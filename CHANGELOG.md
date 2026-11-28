@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+## 0.44.3 – 28.11.2026
+
+Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 23:30, mit Bildschirmfoto).
+
+- **Meldungen über Fenstern wurden abgeschnitten:** 0.44.2 setzte die Meldung ins oberste Fenster; Safari schnitt sie dort am unteren Fensterrand ab. Jetzt ist die Meldung ein Popover (`popover="manual"`, `showPopover`) und liegt selbst in der obersten Ebene, ganz sichtbar über jedem Fenster; geht danach ein Fenster auf, wird sie neu darübergelegt (`toastTop`). Browser ohne Popover zeigen sie wie früher. Test `meldung_fenster.py` prüft jetzt am Bildschirmfoto, dass die Meldung an allen Ecken sichtbar ist, auch eine lange.
+
 ## 0.44.2 – 28.11.2026
 
 Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 22:51, mit Bildschirmfotos).

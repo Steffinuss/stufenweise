@@ -196,7 +196,7 @@ legend{font-weight:700;padding:0;float:left;margin-bottom:2px;font-size:17px}
 .help-step h3{font-size:18px;margin:0 0 3px}
 .help-step p{font-size:16px;line-height:1.5;margin:0}
 .help-note{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:16px;line-height:1.5}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:16px;z-index:50;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:16px;z-index:50;pointer-events:none}.toast[popover]{inset:auto;left:50%;bottom:22px;margin:0;border:0;overflow:visible;width:max-content;max-width:calc(100vw - 32px)}
 
 /* Erfolg */
 .okring{position:fixed;width:110px;height:110px;border-radius:50%;border:3px solid var(--ok);pointer-events:none;z-index:40}
@@ -1599,17 +1599,20 @@ function setHint(text, tone=''){
   h.textContent = text || '';
 }
 let toastTimer;
-/* Meldungen (Toast) über offenen Fenstern zeigen (Rückmeldung Stefan 28.11.2026: Meldungen lagen hinter „Einstellungen“ und „Material drucken“).
-   Ein Fenster mit showModal liegt in der obersten Ebene des Browsers; die Meldung muss deshalb im obersten offenen Fenster stehen. */
-const modalStack = [];
-const topModal = () => { while(modalStack.length && !modalStack.at(-1).open) modalStack.pop(); return modalStack.at(-1) || null; };
+/* Meldungen (Toast) über offenen Fenstern zeigen (Rückmeldung Stefan 28.11.2026: Meldungen lagen hinter „Einstellungen“ und „Material drucken“;
+   0.44.2 setzte sie ins Fenster, dort schnitt Safari sie am Fensterrand ab). Jetzt ist die Meldung ein Popover: Es liegt in der obersten
+   Ebene des Browsers wie die Fenster, unabhängig von deren Rand. Geht danach ein Fenster auf, wird die Meldung neu darübergelegt.
+   Ohne Popover-Unterstützung (ältere Browser) wie früher im Dokument. */
+const toastPop = () => typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+function toastTop(t){ if(!t || !toastPop()) return; try { if(t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch {} }
 if(window.HTMLDialogElement && !HTMLDialogElement.prototype.__swModal){
   const show = HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal = function(){ show.call(this); modalStack.push(this); const t = document.querySelector('.toast'); if(t) this.append(t);
-    this.addEventListener('close', () => { const i = modalStack.indexOf(this); if(i >= 0) modalStack.splice(i, 1); const tt = this.querySelector(':scope > .toast'); if(tt) (topModal() || document.body).append(tt); }, {once: true}); };
+  HTMLDialogElement.prototype.showModal = function(){ show.call(this); toastTop(document.querySelector('.toast')); };
   HTMLDialogElement.prototype.__swModal = true;
 }
-function toast(text){ document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; (topModal() || document.body).append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
+function toast(text){ document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
+  if(toastPop()) t.setAttribute('popover', 'manual'); document.body.append(t); toastTop(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
 /* Ruhige Erfolgs-Rückmeldung: Ring + kleine Material-Würfel in den Stellenwertfarben */
 const okCheck = '<svg class="okcheck" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>';
 function celebrate(anchor){
@@ -11853,7 +11856,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.44.2 · 28.11.2026';
+const APP_VERSION = '0.44.3 · 28.11.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
