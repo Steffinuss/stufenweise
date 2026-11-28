@@ -1599,7 +1599,17 @@ function setHint(text, tone=''){
   h.textContent = text || '';
 }
 let toastTimer;
-function toast(text){ document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
+/* Meldungen (Toast) über offenen Fenstern zeigen (Rückmeldung Stefan 28.11.2026: Meldungen lagen hinter „Einstellungen“ und „Material drucken“).
+   Ein Fenster mit showModal liegt in der obersten Ebene des Browsers; die Meldung muss deshalb im obersten offenen Fenster stehen. */
+const modalStack = [];
+const topModal = () => { while(modalStack.length && !modalStack.at(-1).open) modalStack.pop(); return modalStack.at(-1) || null; };
+if(window.HTMLDialogElement && !HTMLDialogElement.prototype.__swModal){
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function(){ show.call(this); modalStack.push(this); const t = document.querySelector('.toast'); if(t) this.append(t);
+    this.addEventListener('close', () => { const i = modalStack.indexOf(this); if(i >= 0) modalStack.splice(i, 1); const tt = this.querySelector(':scope > .toast'); if(tt) (topModal() || document.body).append(tt); }, {once: true}); };
+  HTMLDialogElement.prototype.__swModal = true;
+}
+function toast(text){ document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; (topModal() || document.body).append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
 /* Ruhige Erfolgs-Rückmeldung: Ring + kleine Material-Würfel in den Stellenwertfarben */
 const okCheck = '<svg class="okcheck" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>';
 function celebrate(anchor){
@@ -11843,7 +11853,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.44.1 · 28.11.2026';
+const APP_VERSION = '0.44.2 · 28.11.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';

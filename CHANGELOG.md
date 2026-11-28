@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+## 0.44.2 – 28.11.2026
+
+Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 22:51, mit Bildschirmfotos).
+
+- **Meldungen lagen hinter offenen Fenstern:** Die schwarz hinterlegten Meldungen (Toast) erschienen hinter „Einstellungen“, „Material drucken“ usw., weil diese Fenster in der obersten Ebene des Browsers liegen (`showModal`). Jetzt steht eine Meldung im obersten offenen Fenster; geht ein Fenster nach der Meldung auf, wandert sie hinein, beim Schließen wieder heraus (`modalStack`, `topModal`, Hülle um `showModal`). Test: neu `meldung_fenster.py`.
+
 ## 0.44.1 – 28.11.2026
 
 Fehlerbehebung (Rückmeldung Stefan 28.11.2026 abends).
