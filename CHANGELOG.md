@@ -15,6 +15,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
   - **Nach dem zweiten Test am iPad (Stefan 28.11.2026, 22:51: „viel besser“, alle Bilder da, Größe im PDF gut):** zum Anschauen **300 dpi** gebaut (Seiten etwa doppelt so groß); Stefan 23:30: „200 dpi reichen“ → wieder **200 dpi**. Geblieben: je Dokument höchstens so viele dpi, wie in ein Bild passen (`dpi = min(PDF_DPI, …)`), SVG-Rasterbilder bis 3600 px. **Vorschau der Broschüre auf dem iPad** zeigte die Seiten in Originalgröße statt verkleinert („Zu lang für ein Blatt“, Text abgeschnitten) – auch schon in 0.44.1, also ein Safari-Problem mit CSS-`zoom`. Die Heftseiten im Bogen werden jetzt mit `transform:scale` verkleinert statt mit `zoom` (Vorschau und Druck; im Messmodus `transform:none`); in Chrome gleiches Bild und gleicher Druck wie vorher.
   - Tests: neu `pdf_ios.py` (Seitenzahl wie beim Drucken in Chrome, Format, Größe je A4-Fläche, Seite nicht leer – für Einzelblatt, Basis groß mit Bastelseite, Legeblatt quer, Blattsammlung, Heft A4, Broschüre A5 und A4 aus A3, Lösungsheft; Knöpfe am Computer und auf iPad/iPhone, Teilen nur mit der Datei, Abbrechen); `drucken_ios.py` angepasst. Anleitung: Abschnitt „Drucken auf iPad und iPhone“ neu.
 
+## 0.44.3 – 28.11.2026
+
+Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 23:30, mit Bildschirmfoto).
+
+- **Meldungen über Fenstern wurden abgeschnitten:** 0.44.2 setzte die Meldung ins oberste Fenster; Safari schnitt sie dort am unteren Fensterrand ab. Jetzt ist die Meldung ein Popover (`popover="manual"`, `showPopover`) und liegt selbst in der obersten Ebene, ganz sichtbar über jedem Fenster; geht danach ein Fenster auf, wird sie neu darübergelegt (`toastTop`). Browser ohne Popover zeigen sie wie früher. Test `meldung_fenster.py` prüft jetzt am Bildschirmfoto, dass die Meldung an allen Ecken sichtbar ist, auch eine lange.
+
 ## 0.44.2 – 28.11.2026
 
 Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 22:51, mit Bildschirmfotos).
