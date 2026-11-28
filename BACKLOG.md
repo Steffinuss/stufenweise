@@ -474,4 +474,6 @@ Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
 
 **Erster Test am iPad (Stefan, 28.11.2026, 21:53):** „noch nicht wirklich brauchbar“ – viele Bilder fehlten, Broschürenseiten unten abgeschnitten; die HTML-Variante bzw. Drucken am Mac/PC war besser. Stefans Wahl per Auswahl: **„Noch ein gezielter Versuch“** (SVG selbst in Pixelbilder umwandeln und auf fertiges Zeichnen warten, Broschüren aus einzelnen A4-Seiten, Bilder-Zähler im PDF-Fenster). Wenn das am iPad nicht trägt: W zurückstellen.
 
+**Zweiter Test am iPad (Stefan, 28.11.2026, 22:51):** „viel besser“ – im PDF alle Bilder da, Größe gut. Wünsche: 300 dpi ansehen; Meldungen hinter Fenstern (→ 0.44.2); Vorschau der Broschüre auf dem iPad zu groß (auch in 0.44.1) → Bogen-Seiten mit `transform` statt `zoom`. Beides in der Testversion.
+
 **Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Offen: Lernstandsbericht als PDF? (fließender Text mit Rand; erst nach Rückfrage).
