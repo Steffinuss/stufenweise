@@ -3782,7 +3782,7 @@ async function shareDoc(name, html){
    kennt unsere Seitenformate nicht (Broschüren). Deshalb macht die App aus jeder Druckseite (.page bzw. Broschüren-Bogen .bk-side) mit
    html2canvas ein Bild (200 dpi, JPEG) und setzt die Bilder mit einem kleinen eigenen PDF-Schreiber zu einem PDF im Seitenformat aus @page
    zusammen – ohne Rand, ohne Kopf- und Fußzeile. html2canvas (vendor/, MIT) wird erst beim ersten PDF geladen. */
-const PDF_DPI = 300, PDF_Q = .82, PDF_MAXPX = 16e6;   /* 300 dpi seit Stefans Wunsch 28.11.2026 abends (vorher 200) */   /* iOS: höchstens ca. 16,7 Mio. Pixel je Canvas */
+const PDF_DPI = 200, PDF_Q = .82, PDF_MAXPX = 16e6;   /* 200 dpi (Stefan 28.11.2026, 23:30: „200 dpi reichen“ – 300 dpi angesehen) */   /* iOS: höchstens ca. 16,7 Mio. Pixel je Canvas */
 let pdfLib = null, pdfRun = null;
 /* Zusatzknopf am Computer (Stefans Wahl): Drucken bleibt über den Browser, daneben „Als PDF“ */
 function pdfBtn(id, dis){ return iosDevice() ? '' : `<button class="icon-btn" id="${id}-pdf" ${dis ? 'disabled' : ''}>${icon('check')}<span style="display:inline">Als PDF</span></button>`; }

@@ -47,7 +47,7 @@ async def case(br, pg, name, expr, fmt):
     check(f'{name}: {n0} Seiten wie beim Drucken', len(sizes) == n0, f'PDF {len(sizes)}, Chrome {n0}')
     check(f'{name}: Format {fmt[0]} × {fmt[1]} mm', sizes and all(abs(w - fmt[0]) <= 1 and abs(h - fmt[1]) <= 1 for w, h in sizes), sizes[:3])
     a4 = fmt[0]*fmt[1]/(210*297)
-    check(f'{name}: höchstens 0,7 MB je A4-Fläche (300 dpi)', kb < 720*a4, f'{kb:.0f} KB je Seite, {len(pdf)/1048576:.1f} MB')
+    check(f'{name}: höchstens 0,35 MB je A4-Fläche (200 dpi)', kb < 360*a4, f'{kb:.0f} KB je Seite, {len(pdf)/1048576:.1f} MB')
     px = png.split(b'\n', 3)[-1] if png[:2] == b'P5' else b''
     check(f'{name}: Seite 1 nicht leer', px and min(px) < 120 and sum(1 for v in px if v < 200) > len(px)//200, f'{sum(1 for v in px if v < 200)} dunkle von {len(px)}')
     return len(sizes)
