@@ -316,7 +316,7 @@ Alle Materialbilder auf einem Blatt haben dieselbe Größe, Hunderter liegen in 
 Auf iPad und iPhone druckt Safari immer eine Kopf- und Fußzeile mit, und als App vom Home-Bildschirm öffnet sich gar kein Druckdialog. Deshalb baut Stufenweise dort selbst ein **PDF** – genau im Seitenformat des Blatts oder Hefts, ohne Rand und ohne Kopf- und Fußzeile. Das gilt für Einzelblatt, Blattsammlung, Arbeitsheft (auch die Broschüren A5 und A4 aus A3) und Lösungsheft.
 
 1. Auf **Drucken (PDF)** tippen (beim Heft „Heft drucken (PDF)“, bei der Blattsammlung „Alle drucken (PDF)“).
-2. Stufenweise baut das PDF Seite für Seite („Seite 12 von 48“). Bei einem dicken Heft dauert das eine Weile, auf älteren Geräten auch einige Minuten. **Abbrechen** hört sofort auf.
+2. Stufenweise baut das PDF Seite für Seite („Seite 12 von 48“) und zählt die Bilder mit. Bei einem dicken Heft dauert das eine Weile, auf älteren Geräten länger. **Abbrechen** hört sofort auf. Meldet das Fenster am Ende fehlende Bilder, das PDF noch einmal bauen oder am Computer drucken.
 3. Ist das PDF fertig, auf **Teilen und drucken** tippen und im Teilen-Menü **Drucken** wählen (oder „In Dateien sichern“). Die Skalierung bei 100 % lassen, dann stimmen auch Legeblätter für echtes Material.
 
 Broschüren beidseitig drucken und an der kurzen Kante wenden, wie am Computer.

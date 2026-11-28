@@ -27,7 +27,7 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 | 14 | ~~**U** Arbeitshefte stringenter (U1–U3)~~ | mittel | freigegeben in 0.42.0 (27.11.2026) |
 | 15 | **T** Basis-Arbeitsblätter überarbeiten | mittel | **erledigt** in 0.43.0 (28.11.2026) |
 | 16 | **V** Drucken auf iPad und iPhone | klein | **erledigt** in 0.44.0 (28.11.2026) |
-| 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | gebaut in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
+| 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | 2. Versuch in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
 
 Alternative: B zuerst als schneller Gewinn, während Stefan den Basis-Test ausprobiert.
 
@@ -471,5 +471,7 @@ Ziel (Stefan): Jede Druckseite (`.page` bzw. `.bk-side`) wird mit html2canvas zu
 4. **Hinweiskasten:** **kürzen auf das PDF** (ein Satz: PDF ohne Kopf- und Fußzeile, im Teilen-Menü „Drucken“, nicht verkleinern).
 
 Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
+
+**Erster Test am iPad (Stefan, 28.11.2026, 21:53):** „noch nicht wirklich brauchbar“ – viele Bilder fehlten, Broschürenseiten unten abgeschnitten; die HTML-Variante bzw. Drucken am Mac/PC war besser. Stefans Wahl per Auswahl: **„Noch ein gezielter Versuch“** (SVG selbst in Pixelbilder umwandeln und auf fertiges Zeichnen warten, Broschüren aus einzelnen A4-Seiten, Bilder-Zähler im PDF-Fenster). Wenn das am iPad nicht trägt: W zurückstellen.
 
 **Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Offen: Lernstandsbericht als PDF? (fließender Text mit Rand; erst nach Rückfrage).

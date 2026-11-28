@@ -3788,13 +3788,20 @@ function pdfPageSize(html){
   if(/^A3/i.test(v)) return /landscape/i.test(v) ? [420, 297] : [297, 420];
   return /landscape/i.test(v) ? [297, 210] : [210, 297];
 }
-/* html2canvas kann CSS-zoom nicht (Broschüre, .gross, .fitz, .bb-match, .bb-stairs): in der Kopie, die html2canvas zeichnet, jedes
-   Element mit zoom ≠ 1 durch dieselbe Größe mit transform:scale ersetzen (Probe 28.11.: deckungsgleich mit dem Druck in Chrome). */
+/* Zoom: Chrome (ab 128) liefert getBoundingClientRect in sichtbaren Pixeln, Safari/WebKit in den Pixeln des Elements vor seinem zoom.
+   PDF_RLOC wird je Dokument gemessen; pdfRect liefert immer sichtbare Pixel. (Rückmeldung Stefan 28.11. abends: auf dem iPad
+   waren Broschürenseiten unten abgeschnitten – die Umrechnung ging von Chrome aus.) */
+let PDF_RLOC = false;
+function pdfZoomLocal(d){ const t = d.createElement('div'); t.style.cssText = 'position:absolute;left:0;top:0;zoom:2;width:100px;height:10px'; d.body.append(t); const w = t.getBoundingClientRect().width; t.remove(); return w < 150; }
+function pdfEff(win, e){ let z = 1; for(let p = e; p && p.nodeType === 1; p = p.parentElement) z *= parseFloat(win.getComputedStyle(p).zoom) || 1; return z; }
+function pdfRect(win, e){ const r = e.getBoundingClientRect(); if(!PDF_RLOC) return r; const z = pdfEff(win, e);
+  return {left: r.left*z, top: r.top*z, right: r.right*z, bottom: r.bottom*z, width: r.width*z, height: r.height*z}; }
+/* html2canvas kann CSS-zoom nicht (.gross, .fitz, .bb-match, .bb-stairs): in der Kopie, die html2canvas zeichnet, jedes
+   Element mit zoom ≠ 1 durch dieselbe Größe mit transform:scale ersetzen. */
 function pdfUnzoom(doc){
   const win = doc.defaultView, zf = e => parseFloat(win.getComputedStyle(e).zoom) || 1;
-  const eff = e => { let z = 1; for(let p = e; p && p.nodeType === 1; p = p.parentElement) z *= zf(p); return z; };
   const m = [...doc.querySelectorAll('body *')].filter(e => Math.abs(zf(e) - 1) > 1e-3).map(e => {
-    const r = e.getBoundingClientRect(), cs = win.getComputedStyle(e), P = e.parentElement ? eff(e.parentElement) : 1;
+    const r = pdfRect(win, e), cs = win.getComputedStyle(e), P = e.parentElement ? pdfEff(win, e.parentElement) : 1;
     return {e, z: zf(e), L: [r.width/P, r.height/P], mr: parseFloat(cs.marginRight) || 0, mb: parseFloat(cs.marginBottom) || 0}; });
   m.forEach(({e, z, L, mr, mb}) => { const w = L[0]/z, h = L[1]/z;
     Object.assign(e.style, {zoom:'1', width: w + 'px', height: h + 'px', minWidth:'0', maxWidth:'none', minHeight:'0', maxHeight:'none', boxSizing:'border-box',
@@ -3803,17 +3810,18 @@ function pdfUnzoom(doc){
 }
 /* Zu lange Seite (Hinweis „wird auf 2 Blätter gedruckt“): wie der Drucker auf mehrere Blätter verteilen, Schnitt nur zwischen Aufgaben
    (Kinder von .ab-grid bzw. der Seite), Folgeblätter oben wieder mit dem Seitenrand. Liefert [von, bis, Abstand oben] in CSS-Pixeln. */
-function pdfCuts(el, r, P, pt, pb){
+function pdfCuts(win, el, r, P, pt, pb){
   const H = r.height; if(H <= P + 2) return [[0, H, 0]];
+  const box = a => { const q = pdfRect(win, a); return [q.top - r.top, q.bottom - r.top]; };
   const atoms = [...el.querySelectorAll('.ab-grid > *'), ...[...el.querySelectorAll(':scope > *, :scope > .fitz > *, :scope > .hf-main > *')].filter(c => !c.matches('.ab-grid, .fitz, .hf-main') && !c.querySelector('.ab-grid'))]
-    .map(a => { const q = a.getBoundingClientRect(); return [q.top - r.top, q.bottom - r.top]; }).filter(q => q[1] > q[0]);
+    .map(box).filter(q => q[1] > q[0]);
   const segs = []; let y0 = 0, off = 0, fine = null;
   while(H - y0 + off > P + 2 && segs.length < 40){
     const lim = y0 + P - off - pb, best = A => { const ok = A.map(q => q[1]).filter(b => b > y0 + 1 && b <= lim && !A.some(q => q[0] < b - .5 && q[1] > b + .5)); return ok.length ? Math.max(...ok) : -1; };
     let cut = best(atoms);
     if(cut < 0){   /* eine Aufgabe größer als ein Blatt: innerhalb zwischen Zeilen, Bildern, Tabellenzeilen schneiden */
       fine ||= [...el.querySelectorAll('*')].filter(e => !e.closest('svg') || e.tagName.toLowerCase() === 'svg').filter(e => !e.children.length || /^(svg|img|tr|li|p|h\d|canvas)$/i.test(e.tagName))
-        .map(a => { const q = a.getBoundingClientRect(); return [q.top - r.top, q.bottom - r.top]; }).filter(q => q[1] > q[0]);
+        .map(box).filter(q => q[1] > q[0]);
       cut = best(fine); if(cut < 0) cut = lim; }
     segs.push([y0, cut, off]);
     const inside = atoms.some(q => q[0] < cut - .5 && q[1] > cut + .5), nxt = atoms.map(q => q[0]).filter(t => t >= cut - .5 && t < cut + P/3);
@@ -3854,38 +3862,75 @@ function pdfFlow(d, pw, ph, m){
     bl.forEach((b, i) => last.children[i < best ? 0 : 1].append(b)); }
   src.remove();
 }
-/* Weitere Grenzen von html2canvas, in der Kopie ausgeglichen: absolut gesetzte SVG (Schere auf der Bastelseite) zeichnet es versetzt →
-   als Bild (img mit SVG-Daten, verwendete Muster/Symbole aus dem Dokument mitgenommen); Aufzählungszeichen von Listen sitzen zu hoch →
-   als Text vor jeden Punkt. */
+/* Ein SVG als eigenständige SVG-Daten (data-URL): verwendete Muster/Symbole aus anderen SVG, Farben/Linien/Schrift aus dem Stylesheet
+   als Angabe am Element, Schrift „Stufenfibel“ bei Text. Im Bild gilt das Stylesheet des Dokuments nicht. */
+function pdfSvgData(doc, sv, cs, w, h){
+  const win = doc.defaultView, c = sv.cloneNode(true), so = [...sv.querySelectorAll('*')], co = [...c.querySelectorAll('*')];   /* gleiche Reihenfolge: vor allen Zusätzen paaren */
+  so.forEach((e, i) => { const o = co[i]; if(!o || e.closest('defs') || /^(style|title|desc|defs)$/i.test(e.tagName)) return; const es = win.getComputedStyle(e);
+    for(const k of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'visibility', 'display']) if(!e.hasAttribute(k)) o.style.setProperty(k, es.getPropertyValue(k));
+    if(/^(text|tspan)$/i.test(e.tagName)){ for(const k of ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing']) o.style.setProperty(k, es.getPropertyValue(k));
+      for(const k of ['text-anchor', 'dominant-baseline']) if(!e.hasAttribute(k)) o.style.setProperty(k, es.getPropertyValue(k)); } });
+  const ids = new Set(), defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  const scan = el => [el, ...el.querySelectorAll('*')].forEach(e => [...e.attributes].forEach(a => { if(!/href|fill|stroke|clip|mask|filter|marker|style/.test(a.name)) return; for(const m of a.value.matchAll(/#([\w.:-]+)/g)) if(!ids.has(m[1])){ ids.add(m[1]); const t = doc.getElementById(m[1]); if(t && !sv.contains(t)){ defs.append(t.cloneNode(true)); scan(t); } } }));
+  scan(sv); if(defs.children.length) c.prepend(defs);
+  if(sv.querySelector('text')){ const fontCss = doc.getElementById('font-css')?.textContent || ([...doc.querySelectorAll('style')].map(st => st.textContent).join('').match(/@font-face\s*\{[^}]*\}/g) || []).join('');
+    const st = doc.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = fontCss; c.prepend(st); }
+  c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', w); c.setAttribute('height', h); c.removeAttribute('style'); c.removeAttribute('class');
+  if(cs.color) c.setAttribute('color', cs.color);
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
+}
+/* img an die Stelle eines SVG: gleiche Größe, Lage und Ränder */
+function pdfImgFor(doc, cs, src){
+  const im = doc.createElement('img'); im.alt = ''; im.src = src;
+  ['display', 'position', 'left', 'top', 'right', 'bottom', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'vertical-align', 'flex-grow', 'flex-shrink', 'flex-basis', 'align-self', 'justify-self', 'grid-column-start', 'grid-column-end', 'grid-row-start', 'grid-row-end', 'order', 'transform', 'transform-origin', 'z-index', 'background-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'box-sizing', 'opacity', 'float']
+    .forEach(k => im.style.setProperty(k, cs.getPropertyValue(k)));
+  im.style.width = cs.width; im.style.height = cs.height; im.style.maxWidth = 'none'; im.style.maxHeight = 'none'; im.style.minWidth = '0'; im.style.minHeight = '0';
+  if(cs.display === 'inline') im.style.display = 'inline-block';
+  return im;
+}
+const pdfSleep = ms => new Promise(r => setTimeout(r, ms));
+function pdfInked(g, w, h){   /* ist auf dem Bild überhaupt etwas zu sehen? */
+  try { const d = g.getImageData(0, 0, w, h).data, step = Math.max(1, Math.floor(Math.sqrt(w*h/40000)));
+    for(let y = 0; y < h; y += step) for(let x = 0; x < w; x += step) if(d[(y*w + x)*4 + 3] > 8) return true;
+    return false; } catch { return true; }
+}
+/* Alle SVG einer Seite selbst in Pixelbilder (PNG) umwandeln, bevor html2canvas zeichnet. Safari gibt SVG-Bilder oft schon weiter,
+   bevor sie gezeichnet sind – dann blieben sie im PDF leer (Rückmeldung Stefan 28.11. abends: viele Bilder fehlten). Deshalb: laden,
+   decode(), zeichnen, kurz warten, noch einmal zeichnen und prüfen, ob etwas zu sehen ist; sonst bis zu 4 Versuche. stat zählt mit. */
+async function pdfRasterSvgs(d, root, scale, stat){
+  const win = d.defaultView, list = [...root.querySelectorAll('svg')].filter(sv => !sv.parentElement?.closest('svg') && !sv.closest('defs'));
+  for(const sv of list){
+    const cs = win.getComputedStyle(sv), w = parseFloat(cs.width), h = parseFloat(cs.height);
+    if(!(w > 0 && h > 0) || cs.display === 'none' || cs.visibility === 'hidden' || !sv.querySelector('path, rect, circle, ellipse, line, polyline, polygon, text, use, image')) continue;
+    stat.n++;
+    const k = pdfEff(win, sv)*scale, cw = Math.max(1, Math.min(2400, Math.round(w*k))), ch = Math.max(1, Math.min(2400, Math.round(h*k)));   /* eigene Größe × zoom (nicht das Rechteck: gedrehte Legeblätter) */
+    let png = null;
+    try {
+      const src = pdfSvgData(d, sv, cs, w, h);
+      for(let t = 0; t < 4 && !png; t++){
+        const im = new Image();
+        await new Promise((ok, no) => { const to = setTimeout(() => no(new Error('Zeit')), 4000); im.onload = () => { clearTimeout(to); ok(); }; im.onerror = () => { clearTimeout(to); no(new Error('Bild')); }; im.src = src; });
+        try { await im.decode(); } catch {}
+        if(t || sv.querySelector('text')) await pdfSleep(60 + 150*t);
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch; const g = c.getContext('2d');
+        g.drawImage(im, 0, 0, cw, ch); await pdfSleep(10 + 20*t); g.clearRect(0, 0, cw, ch); g.drawImage(im, 0, 0, cw, ch);
+        if(pdfInked(g, cw, ch)) png = c.toDataURL('image/png');
+        c.width = c.height = 0;
+      }
+    } catch {}
+    if(png){ sv.replaceWith(pdfImgFor(d, cs, png)); stat.ok++; }
+  }
+}
+/* Weitere Grenzen von html2canvas, in der Kopie ausgeglichen: zoom (pdfUnzoom); übrige SVG (falls die Umwandlung oben nicht klappte)
+   als Bild mit SVG-Daten; Verläufe mit mm-Angaben → px; Aufzählungszeichen von Listen als Text. */
 function pdfFixClone(doc){
   pdfUnzoom(doc);
   const win = doc.defaultView;
-  /* SVG: html2canvas zeichnet manche SVG beschnitten oder versetzt (Einer-Würfel, Schere) und ohne Muster aus anderen SVG.
-     Deshalb jedes sichtbare SVG als Bild (img mit den SVG-Daten) an dieselbe Stelle, mit allem, was es aus dem Dokument braucht. */
-  const fontCss = (doc.getElementById('font-css')?.textContent || [...doc.querySelectorAll('style')].map(st => st.textContent).join('').match(/@font-face\s*\{[^}]*\}/g)?.join('') || '');
   [...doc.querySelectorAll('svg')].forEach(sv => {
     if(sv.parentElement?.closest('svg') || sv.closest('defs')) return;
     const cs = win.getComputedStyle(sv), w = parseFloat(cs.width), h = parseFloat(cs.height);
     if(!(w > 0 && h > 0) || cs.display === 'none' || cs.visibility === 'hidden') return;
-    const c = sv.cloneNode(true), so = [...sv.querySelectorAll('*')], co = [...c.querySelectorAll('*')];   /* gleiche Reihenfolge: vor allen Zusätzen paaren */
-    /* Schrift, Farben, Linien usw., die per Stylesheet auf Teile des SVG wirken, als Angabe am Element mitnehmen (im Bild gilt das Stylesheet nicht) */
-    so.forEach((e, i) => { const o = co[i]; if(!o || e.closest('defs') || /^(style|title|desc|defs)$/i.test(e.tagName)) return; const es = win.getComputedStyle(e);
-      for(const k of ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'visibility', 'display']) if(!e.hasAttribute(k)) o.style.setProperty(k, es.getPropertyValue(k));
-      if(/^(text|tspan)$/i.test(e.tagName)){ for(const k of ['font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing']) o.style.setProperty(k, es.getPropertyValue(k));
-        for(const k of ['text-anchor', 'dominant-baseline']) if(!e.hasAttribute(k)) o.style.setProperty(k, es.getPropertyValue(k)); } });
-    const ids = new Set(), defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const scan = el => [el, ...el.querySelectorAll('*')].forEach(e => [...e.attributes].forEach(a => { if(!/href|fill|stroke|clip|mask|filter|marker|style/.test(a.name)) return; for(const m of a.value.matchAll(/#([\w.:-]+)/g)) if(!ids.has(m[1])){ ids.add(m[1]); const t = doc.getElementById(m[1]); if(t && !sv.contains(t)){ defs.append(t.cloneNode(true)); scan(t); } } }));
-    scan(sv); if(defs.children.length) c.prepend(defs);
-    if(sv.querySelector('text')){ const st = doc.createElementNS('http://www.w3.org/2000/svg', 'style'); st.textContent = fontCss; c.prepend(st); }   /* Schrift „Stufenfibel“ im Bild */
-    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', w); c.setAttribute('height', h); c.removeAttribute('style'); c.removeAttribute('class');
-    if(cs.color) c.setAttribute('color', cs.color);
-    const im = doc.createElement('img'); im.alt = '';
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c));
-    const keep = ['display', 'position', 'left', 'top', 'right', 'bottom', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'vertical-align', 'flex-grow', 'flex-shrink', 'flex-basis', 'align-self', 'justify-self', 'grid-column-start', 'grid-column-end', 'grid-row-start', 'grid-row-end', 'order', 'transform', 'transform-origin', 'z-index', 'background-color', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'box-sizing', 'opacity', 'float'];
-    keep.forEach(k => im.style.setProperty(k, cs.getPropertyValue(k)));
-    im.style.width = cs.width; im.style.height = cs.height; im.style.maxWidth = 'none'; im.style.maxHeight = 'none'; im.style.minWidth = '0'; im.style.minHeight = '0';
-    if(cs.display === 'inline') im.style.display = 'inline-block';
-    sv.replaceWith(im);
+    sv.replaceWith(pdfImgFor(doc, cs, pdfSvgData(doc, sv, cs, w, h)));
   });
   /* Lineatur und andere Verläufe mit mm-Angaben: html2canvas versteht nur px und % */
   doc.querySelectorAll('body *').forEach(e => { const bi = win.getComputedStyle(e).backgroundImage;
@@ -3917,9 +3962,10 @@ function pdfWrite(pages){
   put(`xref\n0 ${size}\n0000000000 65535 f \n` + offs.slice(1, size).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
   return new Blob(parts, {type:'application/pdf'});
 }
-/* Baut das PDF aus einem Druckdokument. onStep(i, n) für den Fortschritt; signal.stop = true bricht ab (liefert null). */
+/* Baut das PDF aus einem Druckdokument. onStep(i, n, stat) für den Fortschritt; signal.stop = true bricht ab (liefert null).
+   Das Ergebnis (Blob) trägt pdfStat = {n, ok}: Zahl der Bilder und wie viele davon sicher im PDF sind. */
 async function pdfFromHtml(html, onStep, signal = {}){
-  const code = await pdfLoad(), [pw, ph] = pdfPageSize(html), px = PDF_DPI/25.4;
+  const code = await pdfLoad(), [pw, ph] = pdfPageSize(html), px = PDF_DPI/25.4, stat = {n: 0, ok: 0};
   /* Druckansicht nachstellen: @media print gilt, @media screen nicht (Seitenhöhen, Legeblätter quer, kein Schatten) */
   const src = html.replace(/@media\s+print/g, '@media all').replace(/@media\s+screen/g, '@media not all');
   const f = document.createElement('iframe');
@@ -3928,42 +3974,60 @@ async function pdfFromHtml(html, onStep, signal = {}){
   try {
     await new Promise(res => { f.onload = res; f.srcdoc = src; });
     const d = f.contentDocument, w = f.contentWindow;
+    PDF_RLOC = pdfZoomLocal(d);
     try { await w.document.fonts.ready; } catch {}
     try { w.__fitPages && w.__fitPages(); } catch {}
     const mg = [...html.matchAll(/@page\s*\{[^}]*margin:\s*([\d.]+)mm/g)].at(-1);
     if(mg && +mg[1] > 0 && d.querySelector('.page.rp')) pdfFlow(d, pw, ph, +mg[1]);
-    if(d.querySelector('.bk-side')){ d.body.classList.add('bk-measure'); try { w.__fitPages && w.__fitPages(); } catch {} d.body.classList.remove('bk-measure'); }
+    const book = [...d.querySelectorAll('.bk-side')];
+    if(book.length){ d.body.classList.add('bk-measure'); try { w.__fitPages && w.__fitPages(); } catch {} }   /* Broschüre: Seiten in Originalgröße messen und so lassen */
     const s = d.createElement('script'); s.textContent = code; d.head.append(s);
     await new Promise(r => w.requestAnimationFrame(() => w.requestAnimationFrame(r)));
-    let els = [...d.querySelectorAll('.bk-side')]; if(!els.length) els = [...d.querySelectorAll('.page')].filter(p => !p.parentElement.closest('.page'));
     const mmPx = w.document.createElement('div'); mmPx.style.cssText = 'position:absolute;width:100mm;height:0'; d.body.append(mmPx);
     const cssMm = mmPx.getBoundingClientRect().width/100 || 96/25.4; mmPx.remove();
-    /* nur die Seite im Dokument, die gerade gezeichnet wird: html2canvas kopiert sonst bei jeder Seite das ganze Heft */
-    const marks = els.map(e => { const c = d.createComment('s'); e.replaceWith(c); return c; });
+    /* Broschüre: je Bogen die zwei Heftseiten einzeln in A4 zeichnen und erst im Bild verkleinert nebeneinandersetzen – ohne zoom im
+       Browser (den rechnet Safari anders). Sonst jede Seite für sich. Es steht immer nur die Seite im Dokument, die gerade gezeichnet wird. */
+    const units = book.length ? book.map(b => ({pages: [...b.querySelectorAll(':scope > .bk-slot > .page')]})) : [...d.querySelectorAll('.page')].filter(p => !p.parentElement.closest('.page')).map(p => ({el: p}));
+    (book.length ? book : units.map(u => u.el)).forEach(e => e.remove());
     const out = [], Wp = Math.round(pw*px), Hp = Math.round(ph*px);
-    for(let i = 0; i < els.length; i++){
+    const shot = async (el, scale) => { await pdfRasterSvgs(d, el, scale, stat); return w.html2canvas(el, {scale, backgroundColor:'#ffffff', logging:false, useCORS:false, onclone: pdfFixClone}); };
+    const jpeg = async pc => { const blob = await new Promise(r => pc.toBlob(r, 'image/jpeg', PDF_Q)); out.push({jpg: new Uint8Array(await blob.arrayBuffer()), w: Wp, h: Hp, mm: [pw, ph]}); pc.width = pc.height = 0; };
+    const sheet = () => { const pc = document.createElement('canvas'); pc.width = Wp; pc.height = Hp; const g = pc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, Wp, Hp); return [pc, g]; };
+    for(let i = 0; i < units.length; i++){
       if(signal.stop) return null;
-      onStep && onStep(i + 1, els.length);
-      const el = els[i]; d.body.append(el);
-      const r = el.getBoundingClientRect(), cs = w.getComputedStyle(el), segs = pdfCuts(el, r, ph*cssMm, parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0);
-      let scale = PDF_DPI/96; const area = r.width*r.height*scale*scale;
-      if(area > PDF_MAXPX) scale *= Math.sqrt(PDF_MAXPX/area);
-      let cv = await w.html2canvas(el, {scale, backgroundColor:'#ffffff', logging:false, useCORS:false, onclone: pdfFixClone});
-      el.remove(); marks[i].replaceWith(el);
-      const sc = Wp/(pw*cssMm*scale);   /* Bild-Pixel → Seiten-Pixel */
-      for(const [a, b, off] of segs){
-        const pc = document.createElement('canvas'); pc.width = Wp; pc.height = Hp;
-        const g = pc.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, Wp, Hp);
-        const sy = a*scale, sw = Math.min(Wp/sc, cv.width), sh = Math.min((b - a)*scale, cv.height - sy, (Hp - off*scale*sc)/sc);
-        if(sw > 0 && sh > 0) g.drawImage(cv, 0, sy, sw, sh, 0, off*scale*sc, sw*sc, sh*sc);   /* Quellrechteck nie über den Rand (Safari zeichnet sonst nichts) */
-        const blob = await new Promise(r => pc.toBlob(r, 'image/jpeg', PDF_Q));
-        out.push({jpg: new Uint8Array(await blob.arrayBuffer()), w: Wp, h: Hp, mm: [pw, ph]});
-        pc.width = pc.height = 0;
+      onStep && onStep(i + 1, units.length, stat);
+      const u = units[i];
+      if(u.pages){
+        const [pc, g] = sheet(), half = Wp/2;
+        for(let j = 0; j < 2; j++){
+          const p = u.pages[j]; if(!p || (p.classList.contains('bk-blank') && !p.textContent.trim() && !p.querySelector('svg, img'))) continue;
+          p.style.zoom = '1'; d.body.append(p);
+          const r = pdfRect(w, p), scale = half/r.width, pageH = 297*cssMm*scale;
+          let cv = await shot(p, scale); p.remove();
+          const sh = Math.min(cv.height, pageH);
+          if(sh > 0) g.drawImage(cv, 0, 0, cv.width, sh, j*half, 0, half, sh*half/cv.width);
+          cv.width = cv.height = 0; cv = null;
+        }
+        await jpeg(pc);
+      } else {
+        const el = u.el; d.body.append(el);
+        const r = pdfRect(w, el), cs = w.getComputedStyle(el), segs = pdfCuts(w, el, r, ph*cssMm, parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0);
+        let scale = PDF_DPI/96; const area = r.width*r.height*scale*scale;
+        if(area > PDF_MAXPX) scale *= Math.sqrt(PDF_MAXPX/area);
+        let cv = await shot(el, scale); el.remove();
+        const sc = Wp/(pw*cssMm*scale);   /* Bild-Pixel → Seiten-Pixel */
+        for(const [a, b, off] of segs){
+          const [pc, g] = sheet();
+          const sy = a*scale, sw = Math.min(Wp/sc, cv.width), sh = Math.min((b - a)*scale, cv.height - sy, (Hp - off*scale*sc)/sc);
+          if(sw > 0 && sh > 0) g.drawImage(cv, 0, sy, sw, sh, 0, off*scale*sc, sw*sc, sh*sc);   /* Quellrechteck nie über den Rand (Safari zeichnet sonst nichts) */
+          await jpeg(pc);
+        }
+        cv.width = cv.height = 0; cv = null;
       }
-      cv.width = cv.height = 0; cv = null;
-      await new Promise(r => setTimeout(r, 0));
+      await pdfSleep(0);
     }
-    return out.length ? pdfWrite(out) : null;
+    if(!out.length) return null;
+    const pdf = pdfWrite(out); pdf.pdfStat = stat; return pdf;
   } finally { f.remove(); }
 }
 /* Knopf → PDF bauen mit Fortschritt und Abbrechen; auf iPad/iPhone danach Teilen (braucht einen neuen Tipp), am Computer Download */
@@ -3971,12 +4035,13 @@ async function pdfMake(name, getHtml){
   if(pdfRun) return;
   const dl = $('#dlg-pdf'), body = $('#pdf-body'), fn = name.replace(/[\\/:*?"<>|]/g, '') + '.pdf', sig = {stop:false};
   pdfRun = sig;
-  body.innerHTML = `<p id="pdf-st">PDF wird vorbereitet …</p><progress id="pdf-pr" max="1" value="0" style="width:100%"></progress><div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px"><button class="icon-btn" id="pdf-stop">Abbrechen</button></div>`;
+  body.innerHTML = `<p id="pdf-st">PDF wird vorbereitet …</p><progress id="pdf-pr" max="1" value="0" style="width:100%"></progress><p class="note" id="pdf-img" style="margin:6px 0 0"></p><div class="row" style="justify-content:flex-start;gap:8px;margin-top:12px"><button class="icon-btn" id="pdf-stop">Abbrechen</button></div>`;
   if(!dl.open) dl.showModal();
   let blob = null;
   try {
     const html = getHtml();
-    blob = await pdfFromHtml(html, (i, n) => { $('#pdf-st').textContent = `PDF wird gebaut – Seite ${i} von ${n}`; const p = $('#pdf-pr'); p.max = n; p.value = i - 1; }, sig);
+    blob = await pdfFromHtml(html, (i, n, st) => { $('#pdf-st').textContent = `PDF wird gebaut – Seite ${i} von ${n}`; const p = $('#pdf-pr'); p.max = n; p.value = i - 1;
+      if(st.n) $('#pdf-img').textContent = st.ok === st.n ? `Bilder bisher: alle ${st.n} drin` : `Bilder bisher: ${st.ok} von ${st.n} drin`; }, sig);
   } catch(err){
     pdfRun = null; if(sig.stop) return;
     body.innerHTML = `<p>Das PDF ließ sich nicht bauen${navigator.onLine === false ? ' (der Baustein dafür wird beim ersten Mal aus dem Internet geladen)' : ''}. Bitte „Als Datei speichern“ verwenden.</p><div class="row"><button class="icon-btn" data-close>Schließen</button></div>`;
@@ -3984,10 +4049,12 @@ async function pdfMake(name, getHtml){
   }
   pdfRun = null;
   if(!blob){ if(dl.open) dl.close(); return; }
+  const st = blob.pdfStat || {n: 0, ok: 0}, miss = st.n - st.ok;
   const file = new File([blob], fn, {type:'application/pdf'}), mb = (blob.size/1048576).toLocaleString('de-DE', {maximumFractionDigits:1});
-  app.pdfFile = file;
+  app.pdfFile = file; app.pdfStat = st;
   const share = iosDevice() && navigator.canShare && navigator.canShare({files:[file]});
-  body.innerHTML = `<p><b>PDF fertig</b> (${mb} MB).${share ? ' Im Teilen-Menü auf „Drucken“ tippen (oder „In Dateien sichern“). Die Skalierung bei 100 % lassen.' : ''}</p><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${share ? `<button class="icon-btn primary" id="pdf-share">${icon('print')}<span style="display:inline">Teilen und drucken</span></button>` : ''}<button class="icon-btn${share ? '' : ' primary'}" id="pdf-dl">${icon('check')}<span style="display:inline">PDF speichern</span></button><button class="icon-btn" data-close>Schließen</button></div>`;
+  const imgs = st.n ? (miss ? ` <b>Achtung: ${miss} von ${st.n} Bildern fehlen.</b> Bitte einmal neu bauen oder am Computer drucken.` : ` Alle ${st.n} Bilder sind drin.`) : '';
+  body.innerHTML = `<p><b>PDF fertig</b> (${mb} MB).${imgs}${share ? ' Im Teilen-Menü auf „Drucken“ tippen (oder „In Dateien sichern“). Die Skalierung bei 100 % lassen.' : ''}</p><div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${share ? `<button class="icon-btn primary" id="pdf-share">${icon('print')}<span style="display:inline">Teilen und drucken</span></button>` : ''}<button class="icon-btn${share ? '' : ' primary'}" id="pdf-dl">${icon('check')}<span style="display:inline">PDF speichern</span></button><button class="icon-btn" data-close>Schließen</button></div>`;
   if(!share){ pdfDownload(file); }
 }
 function pdfDownload(file){

@@ -31,16 +31,17 @@ async def chrome_pages(br, html, name=''):
     return len(re.findall(rb'/Type\s*/Page[^s]', pdf))
 
 async def own_pdf(pg, expr):
-    b64 = await pg.evaluate("""async (expr) => { const html = eval(expr); const b = await pdfFromHtml(html);
-      const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }""", expr)
-    return base64.b64decode(b64)
+    r = await pg.evaluate("""async (expr) => { const html = eval(expr); const b = await pdfFromHtml(html);
+      const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return [btoa(s), b.pdfStat]; }""", expr)
+    return base64.b64decode(r[0]), r[1]
 
 async def case(br, pg, name, expr, fmt):
     html = await pg.evaluate(expr)
     fn = re.sub(r'\W+', '_', name)
     n0 = await chrome_pages(br, html, fn)
-    pdf = await own_pdf(pg, expr)
+    pdf, st = await own_pdf(pg, expr)
     open(f'pdf/{fn}.pdf', 'wb').write(pdf)
+    check(f'{name}: alle Bilder als Pixelbild im PDF', st['n'] == st['ok'], st)
     sizes, png = info(pdf)
     kb = len(pdf)/1024/max(1, len(sizes))
     check(f'{name}: {n0} Seiten wie beim Drucken', len(sizes) == n0, f'PDF {len(sizes)}, Chrome {n0}')
@@ -113,6 +114,8 @@ async def main():
             await pg.wait_for_selector('#pdf-share', timeout=120000)
             await pg.click('#pdf-share'); await pg.wait_for_timeout(400)
             sh = await pg.evaluate("window.__shared")
+            fin = await pg.inner_text('#pdf-body')
+            check(f'{mode}: Fenster meldet „Alle … Bilder sind drin“', re.search(r'Alle \d+ Bilder sind drin', fin) is not None, fin[:120])
             check(f'{mode}: Teilen nur mit der PDF-Datei', len(sh) == 1 and sh[0]['keys'] == 'files' and sh[0]['type'] == 'application/pdf' and sh[0]['name'].endswith('.pdf'), sh)
             await pg.click('#dlg-pdf [data-close]')
             if mode == 'app':
