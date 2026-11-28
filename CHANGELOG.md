@@ -14,6 +14,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
   - **Zweiter Versuch nach Stefans Test am iPad (28.11.2026 abends):** In den PDFs vom iPad fehlten viele Bilder (zufällig, auch kleine Symbole; bei „Bilder und Schilder“ alle), und Broschürenseiten waren unten abgeschnitten. Vermutete Ursachen: Safari gibt SVG-Bilder an html2canvas weiter, bevor sie gezeichnet sind; Safari liefert `getBoundingClientRect` bei `zoom` in anderen Einheiten als Chrome. Geändert: (1) Jedes SVG wird vor html2canvas selbst in ein PNG umgewandelt (`pdfRasterSvgs`: laden, `decode()`, zeichnen, warten, neu zeichnen, prüfen ob etwas zu sehen ist, bis zu 4 Versuche); das PDF-Fenster zählt mit („Bilder bisher: alle 214 drin“, am Ende „Alle … Bilder sind drin“ bzw. „Achtung: n von … Bildern fehlen“). (2) Broschüren: Die zwei Heftseiten eines Bogens werden einzeln in A4 ohne `zoom` gezeichnet und erst im Bild verkleinert nebeneinandergesetzt. (3) `zoom`-Umrechnung misst, wie der Browser Rechtecke liefert (`pdfZoomLocal`, `pdfRect`), und rechnet für Safari um – in Chrome mit nachgestelltem Safari-Verhalten geprüft: gleiches Ergebnis. Nebeneffekt: viel schneller (Heft mit 48 Seiten in Chrome 32 s statt 3 Min.).
   - Tests: neu `pdf_ios.py` (Seitenzahl wie beim Drucken in Chrome, Format, Größe je A4-Fläche, Seite nicht leer – für Einzelblatt, Basis groß mit Bastelseite, Legeblatt quer, Blattsammlung, Heft A4, Broschüre A5 und A4 aus A3, Lösungsheft; Knöpfe am Computer und auf iPad/iPhone, Teilen nur mit der Datei, Abbrechen); `drucken_ios.py` angepasst. Anleitung: Abschnitt „Drucken auf iPad und iPhone“ neu.
 
+## 0.44.2 – 28.11.2026
+
+Fehlerbehebung (Rückmeldung Stefan 28.11.2026, 22:51, mit Bildschirmfotos).
+
+- **Meldungen lagen hinter offenen Fenstern:** Die schwarz hinterlegten Meldungen (Toast) erschienen hinter „Einstellungen“, „Material drucken“ usw., weil diese Fenster in der obersten Ebene des Browsers liegen (`showModal`). Jetzt steht eine Meldung im obersten offenen Fenster; geht ein Fenster nach der Meldung auf, wandert sie hinein, beim Schließen wieder heraus (`modalStack`, `topModal`, Hülle um `showModal`). Test: neu `meldung_fenster.py`.
+
 ## 0.44.1 – 28.11.2026
 
 Fehlerbehebung (Rückmeldung Stefan 28.11.2026 abends).

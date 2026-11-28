@@ -3,7 +3,7 @@
 Was gerade begonnen ist. Erledigtes wandert nach `CHANGELOG.md`, Geplantes steht in `BACKLOG.md`.
 Arbeitsweise mit zwei Zweigen: `docs/entwicklung.md`.
 
-Stand: 28.11.2026 (W in Arbeit; zuletzt freigegeben 0.44.1)
+Stand: 28.11.2026 (W in Arbeit; zuletzt freigegeben 0.44.2)
 
 ## W: PDF auf iPad und iPhone selbst bauen (begonnen 28.11.2026, 20:38, nach Stefans „Ja, so bauen“)
 
