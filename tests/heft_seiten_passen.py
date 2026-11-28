@@ -50,7 +50,7 @@ async def main():
         await pg.evaluate("app.heft.druck = 'a5'; saveHeft()")
         html = await pg.evaluate("buildHeft().html")
         doc = await br.new_page(); await doc.set_content(html); await doc.wait_for_timeout(1500)
-        cut = await doc.evaluate("[...document.querySelectorAll('.bk-slot')].filter(s => s.scrollHeight > s.clientHeight + 2).length")
+        cut = await doc.evaluate("[...document.querySelectorAll('.bk-slot > .page')].filter(p => p.scrollHeight > p.clientHeight + 2).length")
         await doc.close()
         check('A5-Broschüre: keine Seite abgeschnitten', cut == 0, str(cut))
         await pg.evaluate("app.heft = {title:'Mein Arbeitsheft', pid:'none', items:[], toc:true}; saveHeft()")
