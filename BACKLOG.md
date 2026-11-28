@@ -27,7 +27,7 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 | 14 | ~~**U** Arbeitshefte stringenter (U1–U3)~~ | mittel | freigegeben in 0.42.0 (27.11.2026) |
 | 15 | **T** Basis-Arbeitsblätter überarbeiten | mittel | **erledigt** in 0.43.0 (28.11.2026) |
 | 16 | **V** Drucken auf iPad und iPhone | klein | **erledigt** in 0.44.0 (28.11.2026) |
-| 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | Entscheidungen da (28.11.2026), wartet auf Stefans „Ja, so bauen“ |
+| 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | gebaut in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
 
 Alternative: B zuerst als schneller Gewinn, während Stefan den Basis-Test ausprobiert.
 
@@ -470,4 +470,6 @@ Ziel (Stefan): Jede Druckseite (`.page` bzw. `.bk-side`) wird mit html2canvas zu
 3. **Auflösung:** **200 dpi** (Heft mit 48 Seiten ca. 6–10 MB).
 4. **Hinweiskasten:** **kürzen auf das PDF** (ein Satz: PDF ohne Kopf- und Fußzeile, im Teilen-Menü „Drucken“, nicht verkleinern).
 
-**Status:** Entscheidungen da, **wartet auf Stefans „Ja, so bauen“**.
+Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
+
+**Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Offen: Lernstandsbericht als PDF? (fließender Text mit Rand; erst nach Rückfrage).
