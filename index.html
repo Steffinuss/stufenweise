@@ -3772,7 +3772,7 @@ async function shareDoc(name, html){
    kennt unsere Seitenformate nicht (Broschüren). Deshalb macht die App aus jeder Druckseite (.page bzw. Broschüren-Bogen .bk-side) mit
    html2canvas ein Bild (200 dpi, JPEG) und setzt die Bilder mit einem kleinen eigenen PDF-Schreiber zu einem PDF im Seitenformat aus @page
    zusammen – ohne Rand, ohne Kopf- und Fußzeile. html2canvas (vendor/, MIT) wird erst beim ersten PDF geladen. */
-const PDF_DPI = 200, PDF_Q = .82, PDF_MAXPX = 16e6;   /* iOS: höchstens ca. 16,7 Mio. Pixel je Canvas */
+const PDF_DPI = 300, PDF_Q = .82, PDF_MAXPX = 16e6;   /* 300 dpi seit Stefans Wunsch 28.11.2026 abends (vorher 200) */   /* iOS: höchstens ca. 16,7 Mio. Pixel je Canvas */
 let pdfLib = null, pdfRun = null;
 /* Zusatzknopf am Computer (Stefans Wahl): Drucken bleibt über den Browser, daneben „Als PDF“ */
 function pdfBtn(id, dis){ return iosDevice() ? '' : `<button class="icon-btn" id="${id}-pdf" ${dis ? 'disabled' : ''}>${icon('check')}<span style="display:inline">Als PDF</span></button>`; }
@@ -3903,7 +3903,7 @@ async function pdfRasterSvgs(d, root, scale, stat){
     const cs = win.getComputedStyle(sv), w = parseFloat(cs.width), h = parseFloat(cs.height);
     if(!(w > 0 && h > 0) || cs.display === 'none' || cs.visibility === 'hidden' || !sv.querySelector('path, rect, circle, ellipse, line, polyline, polygon, text, use, image')) continue;
     stat.n++;
-    const k = pdfEff(win, sv)*scale, cw = Math.max(1, Math.min(2400, Math.round(w*k))), ch = Math.max(1, Math.min(2400, Math.round(h*k)));   /* eigene Größe × zoom (nicht das Rechteck: gedrehte Legeblätter) */
+    const k = pdfEff(win, sv)*scale, cw = Math.max(1, Math.min(3600, Math.round(w*k))), ch = Math.max(1, Math.min(3600, Math.round(h*k)));   /* eigene Größe × zoom (nicht das Rechteck: gedrehte Legeblätter) */
     let png = null;
     try {
       const src = pdfSvgData(d, sv, cs, w, h);
@@ -3965,7 +3965,7 @@ function pdfWrite(pages){
 /* Baut das PDF aus einem Druckdokument. onStep(i, n, stat) für den Fortschritt; signal.stop = true bricht ab (liefert null).
    Das Ergebnis (Blob) trägt pdfStat = {n, ok}: Zahl der Bilder und wie viele davon sicher im PDF sind. */
 async function pdfFromHtml(html, onStep, signal = {}){
-  const code = await pdfLoad(), [pw, ph] = pdfPageSize(html), px = PDF_DPI/25.4, stat = {n: 0, ok: 0};
+  const code = await pdfLoad(), [pw, ph] = pdfPageSize(html), dpi = Math.min(PDF_DPI, Math.floor(25.4*Math.sqrt(PDF_MAXPX/(pw*ph)))), px = dpi/25.4, stat = {n: 0, ok: 0};   /* A3-Bogen: knapp 290 dpi */
   /* Druckansicht nachstellen: @media print gilt, @media screen nicht (Seitenhöhen, Legeblätter quer, kein Schatten) */
   const src = html.replace(/@media\s+print/g, '@media all').replace(/@media\s+screen/g, '@media not all');
   const f = document.createElement('iframe');
@@ -4001,7 +4001,7 @@ async function pdfFromHtml(html, onStep, signal = {}){
         const [pc, g] = sheet(), half = Wp/2;
         for(let j = 0; j < 2; j++){
           const p = u.pages[j]; if(!p || (p.classList.contains('bk-blank') && !p.textContent.trim() && !p.querySelector('svg, img'))) continue;
-          p.style.zoom = '1'; d.body.append(p);
+          p.style.zoom = '1'; p.style.transform = 'none'; d.body.append(p);
           const r = pdfRect(w, p), scale = half/r.width, pageH = 297*cssMm*scale;
           let cv = await shot(p, scale); p.remove();
           const sh = Math.min(cv.height, pageH);
@@ -4012,7 +4012,7 @@ async function pdfFromHtml(html, onStep, signal = {}){
       } else {
         const el = u.el; d.body.append(el);
         const r = pdfRect(w, el), cs = w.getComputedStyle(el), segs = pdfCuts(w, el, r, ph*cssMm, parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0);
-        let scale = PDF_DPI/96; const area = r.width*r.height*scale*scale;
+        let scale = dpi/96; const area = r.width*r.height*scale*scale;
         if(area > PDF_MAXPX) scale *= Math.sqrt(PDF_MAXPX/area);
         let cv = await shot(el, scale); el.remove();
         const sc = Wp/(pw*cssMm*scale);   /* Bild-Pixel → Seiten-Pixel */
@@ -11083,7 +11083,7 @@ function buildHeft(){
   const n = P.length, sides = [];
   for(let k = 0; k < n/4; k++) sides.push([P[n - 1 - 2*k], P[2*k]], [P[2*k + 1], P[n - 2 - 2*k]]);
   const D = HEFT_DRUCK[druck], [sw, sh] = D.side, z = D.zoom;
-  const bcss = `@page{size:${sw}mm ${sh}mm;margin:0}.bk-side{width:${sw}mm;height:${sh}mm;display:flex;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.bk-side:last-child{page-break-after:auto;break-after:auto}.bk-slot{width:${sw/2}mm;height:${sh}mm;overflow:hidden;flex:none}.bk-slot>.page{zoom:${z};margin:0!important;height:297mm;min-height:297mm!important;box-shadow:none!important;page-break-after:auto!important;overflow:hidden}body.bk-measure .bk-slot>.page{zoom:1;height:auto;min-height:0!important}@media screen{.bk-side{margin:6mm auto;background:#fff;box-shadow:0 2px 8px #0002}.bk-slot+.bk-slot{border-left:1px dashed #bbb}}`;
+  const bcss = `@page{size:${sw}mm ${sh}mm;margin:0}.bk-side{width:${sw}mm;height:${sh}mm;display:flex;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.bk-side:last-child{page-break-after:auto;break-after:auto}.bk-slot{width:${sw/2}mm;height:${sh}mm;overflow:hidden;flex:none}.bk-slot>.page{${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}margin:0!important;width:210mm;height:297mm;min-height:297mm!important;box-shadow:none!important;page-break-after:auto!important;overflow:hidden}body.bk-measure .bk-slot>.page{transform:none;height:auto;min-height:0!important}@media screen{.bk-side{margin:6mm auto;background:#fff;box-shadow:0 2px 8px #0002}.bk-slot+.bk-slot{border-left:1px dashed #bbb}}`;
   const bjs = `<script>(function(){function lay(){document.body.classList.add('bk-measure');try{window.__fitPages&&window.__fitPages();}catch(e){}document.body.classList.remove('bk-measure');}if(document.readyState==='complete')lay();else addEventListener('load',lay);addEventListener('beforeprint',lay);})();<\/script>`;
   return {title: H.title || 'Mein Arbeitsheft', booklet: druck, sheets: n/4, html:`${head}${bcss}</style>${PAGE_FIT_JS}${bjs}</head><body>${B_BW_DEFS}${sides.map(([l, r]) => `<div class="bk-side"><div class="bk-slot">${l}</div><div class="bk-slot">${r}</div></div>`).join('')}</body></html>`};
 }
