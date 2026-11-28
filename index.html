@@ -10931,6 +10931,11 @@ function buildSheet0(limit){
   if(sw) pageHtml = swHtml(pageHtml);
   return {title, n, html:`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${escHtml(title)}</title><style>${SHEET_CSS}${sj === 'B' ? BB_CSS : ''}${sheetRaw ? '' : HEFT_CSS + SHEET_FRAME_CSS}</style>${PAGE_FIT_JS}</head><body>${B_BW || sw ? B_BW_DEFS : ''}${pageHtml}</body></html>`, _bw: B_BW = false, _sim: B_SIM = 0};
 }
+/* Vorschau ans Fenster anpassen (alle Vorschauen: Blatt, Blattsammlung, Heft, Bericht). Früher html{zoom:…}. Safari auf dem iPad hebt bei
+   stark verkleinerter Darstellung kleine Schrift auf eine Mindestgröße an – in der Broschüre (≈ 0,55) liefen die Seiten dadurch über
+   („Zu lang für ein Blatt“), in Chrome und auf dem iPhone nicht (Rückmeldung Stefan 28./29.11.2026). transform verkleinert nur das Bild,
+   die Seiten werden in voller Größe gesetzt und gemessen. body absolut, damit die Bildlaufleiste nur so lang ist wie das verkleinerte Bild. */
+function prevScale(z){ z = +(+z).toFixed(3); return `<style>@media screen{html{overflow-x:hidden}body{position:absolute;left:0;top:0;margin:0;width:${(100/z).toFixed(3)}%;transform:scale(${z});transform-origin:0 0}}</style>`; }
 /* Blatt füllen: in der Vorschau messen, wie viele volle Reihen auf die erste Seite passen */
 /* Gemessen wird ohne gestreckte Kästen (Backlog M): sonst reicht jede Reihe bis zur Fußzeile, und es sähe immer „zu voll“ aus */
 function sheetFit(fr, show = sheetShow){
@@ -11016,7 +11021,7 @@ function renderSamml(){
     <iframe id="sh-frame" title="Vorschau Blattsammlung"></iframe>`);
   app.sammlDoc = buildSamml();
   const fr = $('#sh-frame'); fr.onload = null;
-  fr.srcdoc = app.sammlDoc.html.replace('</head>', `<style>@media screen{html{zoom:${Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/830)).toFixed(2)}}}</style></head>`);
+  fr.srcdoc = app.sammlDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/830)))}</head>`);
 }
 const heftEntries = H => { const chs = H.chapters || [], out = []; H.items.forEach((it, i) => { if(it.toc === false) return; if(it.ch !== undefined && chs[it.ch]){ if(!out.some(e => e.ch === it.ch)) out.push({ch: it.ch, title:`Kapitel ${it.ch + 1}: ${chs[it.ch].title}`, i}); } else out.push({title: it.title, i, back: !!it.back}); }); return out; };
 /* Bastelseiten (Backlog T): Rückseite immer leer. In der Broschüre steht die Bastelseite auf einer rechten Seite (ungerade Seitenzahl),
@@ -11096,7 +11101,7 @@ function buildHeft(){
   const n = P.length, sides = [];
   for(let k = 0; k < n/4; k++) sides.push([P[n - 1 - 2*k], P[2*k]], [P[2*k + 1], P[n - 2 - 2*k]]);
   const D = HEFT_DRUCK[druck], [sw, sh] = D.side, z = D.zoom;
-  const bcss = `@page{size:${sw}mm ${sh}mm;margin:0}.bk-side{width:${sw}mm;height:${sh}mm;display:flex;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.bk-side:last-child{page-break-after:auto;break-after:auto}.bk-slot{width:${sw/2}mm;height:${sh}mm;overflow:hidden;flex:none}.bk-slot>.page{${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}margin:0!important;width:210mm;height:297mm;min-height:297mm!important;box-shadow:none!important;page-break-after:auto!important;overflow:hidden}body.bk-measure .bk-slot>.page{transform:none;height:auto;min-height:0!important}@media screen{.bk-side{margin:6mm auto;background:#fff;box-shadow:0 2px 8px #0002}.bk-slot+.bk-slot{border-left:1px dashed #bbb}}`;
+  const bcss = `@page{size:${sw}mm ${sh}mm;margin:0}.bk-side{width:${sw}mm;height:${sh}mm;display:flex;overflow:hidden;page-break-after:always;break-after:page;margin:0 auto}.bk-side:last-child{page-break-after:auto;break-after:auto}.bk-slot{width:${sw/2}mm;height:${sh}mm;overflow:hidden;flex:none}.bk-slot>.page{${z !== 1 ? `transform:scale(${z});transform-origin:0 0;` : ''}margin:0!important;width:210mm;height:297mm;min-height:297mm!important;box-shadow:none!important;page-break-after:auto!important;overflow:hidden}body.bk-measure .bk-slot>.page{transform:none;height:auto;min-height:0!important}@media screen{.bk-side{margin:6mm auto;background:#fff;box-shadow:0 2px 8px #0002}.bk-slot+.bk-slot{border-left:2px dashed #bbb}}`;
   const bjs = `<script>(function(){function lay(){document.body.classList.add('bk-measure');try{window.__fitPages&&window.__fitPages();}catch(e){}document.body.classList.remove('bk-measure');}if(document.readyState==='complete')lay();else addEventListener('load',lay);addEventListener('beforeprint',lay);})();<\/script>`;
   return {title: H.title || 'Mein Arbeitsheft', booklet: druck, sheets: n/4, html:`${head}${bcss}</style>${PAGE_FIT_JS}${bjs}</head><body>${B_BW_DEFS}${sides.map(([l, r]) => `<div class="bk-side"><div class="bk-slot">${l}</div><div class="bk-slot">${r}</div></div>`).join('')}</body></html>`};
 }
@@ -11564,7 +11569,7 @@ function renderHeft(){
   app.heftDoc = buildHeft();
   const fr = $('#sh-frame'); fr.onload = null;
   const wpx = app.heftDoc.booklet === 'a3' ? 1630 : app.heftDoc.booklet ? 1160 : 830;
-  fr.srcdoc = app.heftDoc.html.replace('</head>', `<style>@media screen{html{zoom:${Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/wpx)).toFixed(2)}}}</style></head>`);
+  fr.srcdoc = app.heftDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/wpx)))}</head>`);
 }
 const sheetModeSwitch = () => `<div class="seg sh-mode" role="group" aria-label="Was drucken?"><button data-shmode="single" aria-pressed="${app.sheetMode === 'single'}">Einzelblatt</button><button data-shmode="samml" aria-pressed="${app.sheetMode === 'samml'}">Blattsammlung${app.samml.items.length ? ` <small>(${app.samml.items.length})</small>` : ''}</button><button data-shmode="heft" aria-pressed="${app.sheetMode === 'heft'}">Arbeitsheft</button></div>`;
 function renderSheets(keep){
@@ -11611,7 +11616,7 @@ function renderSheets(keep){
 function sheetShow(){
   const fr = $('#sh-frame'); if(!fr) return;
   fr.onload = () => sheetFit(fr);
-  fr.srcdoc = app.sheetDoc.html.replace('</head>', `<style>@media screen{html{zoom:${Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/(app.sheetDoc.quer ? 1160 : 830))).toFixed(2)}}}</style></head>`);
+  fr.srcdoc = app.sheetDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/(app.sheetDoc.quer ? 1160 : 830))))}</head>`);
 }
 function sheetEvents(e){
   const S = app.sheet, H = app.heft;
@@ -11912,7 +11917,7 @@ function renderReport(){
     <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn primary" id="rp-print">${icon('print')}${prLabel('Drucken')}</button><button class="icon-btn" id="rp-save">${icon('check')}<span style="display:inline">Als Datei speichern</span></button></div>${printHint()}
     <p class="note">Falls „Drucken“ hier nichts tut: als Datei speichern und im Browser drucken. Die Elterninfo nutzt die Ich-kann-Sätze der Lernlandkarte.</p></div><iframe id="rp-frame" title="Vorschau Bericht"></iframe>`;
   app.reportDoc = buildReport(R.pid, R.kind);
-  const fr = $('#rp-frame'); fr.srcdoc = app.reportDoc.html.replace('</head>', `<style>@media screen{html{zoom:${Math.min(1, Math.max(.4, ((fr.clientWidth || 700) - 30)/830)).toFixed(2)}}}</style></head>`);
+  const fr = $('#rp-frame'); fr.srcdoc = app.reportDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.4, ((fr.clientWidth || 700) - 30)/830)))}</head>`);
 }
 
 /* ---------- Ereignisse ---------- */

@@ -476,4 +476,6 @@ Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
 
 **Zweiter Test am iPad (Stefan, 28.11.2026, 22:51):** „viel besser“ – im PDF alle Bilder da, Größe gut. Wünsche: 300 dpi ansehen; Meldungen hinter Fenstern (→ 0.44.2); Vorschau der Broschüre auf dem iPad zu groß (auch in 0.44.1) → Bogen-Seiten mit `transform` statt `zoom`. Beides in der Testversion. **Stefan 23:30:** „200 dpi reichen“ (zurück auf 200); Vorschau stimmt auf dem iPhone, auf dem iPad Pro 11 Zoll nicht – Bildschirmfoto zeigte aber noch die vorige Testversion (Hinweis „Neue Version … ist da“), erneut prüfen; Meldungen liegen oben, werden aber abgeschnitten → 0.44.3 (Popover).
 
+**Stefan 29.11.2026, 00:00:** Vorschau auf dem iPad in Safari und Home-Bildschirm-App weiter zu groß, in Chrome (iPad) richtig → Vorschau-Anpassung ans Fenster mit `transform` statt `html{zoom}` (`prevScale`).
+
 **Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Offen: Lernstandsbericht als PDF? (fließender Text mit Rand; erst nach Rückfrage).
