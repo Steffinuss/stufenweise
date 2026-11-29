@@ -27,6 +27,7 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 | 14 | ~~**U** Arbeitshefte stringenter (U1–U3)~~ | mittel | freigegeben in 0.42.0 (27.11.2026) |
 | 15 | **T** Basis-Arbeitsblätter überarbeiten | mittel | **erledigt** in 0.43.0 (28.11.2026) |
 | 16 | **V** Drucken auf iPad und iPhone | klein | **erledigt** in 0.44.0 (28.11.2026) |
+| 18 | **X** Blätter und Hefte abwechslungsreicher (Review) | groß | Review fertig (29.11.2026), wartet auf Stefans Antworten |
 | 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | 2. Versuch in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
 
 Alternative: B zuerst als schneller Gewinn, während Stefan den Basis-Test ausprobiert.
@@ -481,3 +482,11 @@ Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
 **Stefan 29.11.2026, 00:51:** „jetzt stimmt es“ (Vorschau auf dem iPad). **00:56:** „der Lernstandsbericht kann auch ein PDF bekommen“ → gebaut (alle vier Berichtsarten).
 
 **Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Lernstandsbericht als PDF: gebaut 29.11.2026.
+
+## X: Blätter und Hefte didaktisch abwechslungsreicher (Stefan, 29.11.2026 nachts)
+
+Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohne Zehnerübergang“ bringt 5 + 13 (Zwerg- und Riesenaufgaben, Tauschaufgaben als Zwischenschritt); Zählen nur in Einerschritten (auch 20, 18, 16 … oder 900, 910, 920 …); „Unterschiede bestimmen“: „mit Materialbildern“ wirkungslos, Zahlenstrahl immer 0–1000 statt Ausschnitt; Themenhefte eintönig; Frage, ob man Zahlbegriff und Rechnen so trennen kann. Bitte um ein umfangreiches Review.
+
+**Review:** Claude-Doc „Stufenweise – Review: Arbeitsblätter und Hefte abwechslungsreicher“ (https://claude.ai/artifact/VD8UG6pf3WbdRHj7VEF7dB) mit Bestandsaufnahme (61 Übungsblätter, 33 mit nur einer Aufgabenform), Grundsätzen (Blöcke, Auftrag einmal je Block, Päckchen, Material planmäßig zurücknehmen), Vorschlägen je Bereich, Zahlbegriff ↔ Rechnen (fürs Testen trennen, fürs Üben verzahnen), Heft-Rhythmus mit Seitenarten, 3 Entwurfsbildern und 8 Fragen. Auch bemerkt: Test R2 nutzt Riesenaufgaben (11 … 15 + b), das Blatt dazu mischt beliebige Aufgaben ohne Übergang.
+
+**Status:** Review fertig, **wartet auf Stefans Antworten**; gebaut wird erst nach Auswahl und „Ja, so bauen“.
