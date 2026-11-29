@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+- **Schreibplatz** (Stefan 29.11.2026 abends):
+  - Wörter schreiben die Kinder jetzt auf die **gewählte Lineatur** statt in einen Kasten, mit mehr Platz (Sätze untersuchen: Mehrzahl, Vergangenheit).
+  - **Sachaufgaben:** keine Kästen mehr im Kästchenfeld. Die Kinder schreiben die Rechnung selbst. Im Beispiel (Einstieg im Heft) steht die Rechnung **Ziffer für Ziffer in den Kästchen**, so wie die Kinder es lernen sollen. Die Antwort in Stufe 1 ist ein Lückensatz mit Linie. Gleiches gilt für das Kästchenfeld bei Ergänzen und Unterschiede bis 1000.
+  - **Rechne und male:** Die Aufgaben passen in die Felder (Schrift passt sich an die Feldgröße an, Tür und Fenster größer).
 - **Backlog X, Rest** (Stefan 29.11.2026 abends: „Bau X weiter“):
   - **X7 neue Aufgabenarten:** Geld (genau so viel Geld einkreisen, „Reicht das Geld?“, „Was ist teurer?“), Zerlegen bis 20 (Zahlenhaus, Schüttelbox), Über 10 („Mach erst die 10 voll“ in Schritten), Uhr (Uhr und Uhrzeit verbinden; Tagesablauf mit Satz).
   - **X6 Deutsch-Blöcke:** Anfangsbuchstaben lesen (Bilder mit gleichem Anfang einkreisen, Bild und Buchstabe verbinden), Anfangsbuchstaben schreiben (Bilder mit gleichem Anfang verbinden), Wörter abschreiben (erst nachspuren, dann abschreiben, dann auswendig mit Knick), Silben (Bilder nach Silbenzahl verbinden), Merkstellen (Merkstelle einkreisen, einsetzen, abschreiben). Fehler behoben: Die Lücke beim Einsetzen war unsichtbar.

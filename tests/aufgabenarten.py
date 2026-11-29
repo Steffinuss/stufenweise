@@ -40,6 +40,8 @@ async def main():
         for st, want in ((1, ('Rechnung:', 'Antwort:', 'class="sx-a"')), (2, ('Rechnung:', 'Antwort:', 'ab-wline')), (3, ('Frage:', 'Rechnung:', 'Antwort:', 'ab-wline'))):
             h = await b('M:sach', {'zr': 20, 'sart': 'mix', 'pstufe': st})
             check(f'Sachaufgaben Stufe {st}: Frage – Rechnung – Antwort', all(w in h for w in want) and 'class="sx-karo"' in h, '')
+            kar = re.findall(r'<div class="sx-karo">(.*?)</div>', h.split('<body>', 1)[-1])
+            check(f'Sachaufgaben Stufe {st}: keine Kästen im Kästchenfeld, Beispiel Ziffer für Ziffer (Stefan 29.11. abends)', kar and not any('ab-box' in k for k in kar) and all('sx-kw' in k for k in kar), str(kar[:1])[:120])
         h = await b('M:unterschied', {'zr': 100})
         h = h.split('<body>', 1)[1]
         check('Unterschiede: keine Materialbilder, Sachaufgabe mit Kästchenfeld, Strahl-Ausschnitt', 'class="ab-bars"' not in h and 'class="sx-karo"' in h and 'ab-strip' in h)
@@ -61,6 +63,11 @@ async def main():
         check('L10–L12: Aufgaben mit 3 Antworten und richtiger Lösung', all(x[1] == 'choice' and x[2] == 3 and x[3] for x in r), str([x for x in r if not (x[2] == 3 and x[3])][:3]))
         lv = await pg.evaluate("L_LEVELS.slice(-3).join()")
         check('Lesetest geht bis L12', lv == 'L10,L11,L12', lv)
+        h = await b('L:L11', {'n': 12})
+        check('L11: Mehrzahl und Vergangenheit auf der Lineatur statt im Kasten', h.count('class="ab-lrow"') >= 3 and 'Mehrzahl' in h)
+        for zr in (20, 100, 1000):
+            fs = await pg.evaluate(f"() => {{ const out = []; for(let i = 0; i < 12; i++){{ const g = malGen({zr}); for(const m of g.body.matchAll(/font-size=\"([0-9.]+)\"[^>]*>([^<]+)</g)) out.push([+m[1], m[2].length]); }} return out; }}")
+            check(f'Rechne und male bis {zr}: Schrift wird in kleinen Feldern kleiner', fs and min(x[0] for x in fs) >= 4.5 and all(x[0] <= 8.5 for x in fs), str(sorted(fs)[:3]))
         for t in ('L:L10', 'L:L11', 'L:L12'):
             h = await b(t)
             check(f'Blatt {t}', h.count('class="ab-task"') >= 1 and 'Stufenweise' in h)
@@ -91,7 +98,7 @@ async def main():
         await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'M|1000', von:'M|1000|IV', bis:'M|1000|V', pages:16}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
         await pg.wait_for_timeout(300); await pg.click('#hf-zone')
         await pg.wait_for_function("app.heft.items.length > 0 && !document.querySelector('#hf-zone').disabled", timeout=300000)
-        it = await pg.evaluate("app.heft.items.map(i => ({k: i.kind, t: i.title, sx: i.html.includes('class=\"sx\"'), st: i.html.includes('ab-strip'), v: (i.html.match(/ab-bsp-v/g) || []).length, intro: /So geht es:/.test(i.html)}))")
+        it = await pg.evaluate("app.heft.items.map(i => ({k: i.kind, t: i.title, sx: i.html.includes('class=\"sx\"'), st: i.html.includes('ab-strip'), v: (i.html.match(/ab-bsp-v/g) || []).length + (i.html.match(/class=.ab-rw sx-kw.>/g) || []).length*4, intro: /So geht es:/.test(i.html)}))")
         u = [x for x in it if x['k'] == 'ueben' and x['t'].startswith('Unterschiede')]
         seq = ''.join('S' if x['sx'] and not x['st'] else 'Z' if x['st'] and not x['sx'] else 'M' for x in u)
         check('Heft: erst Sachaufgaben-Seiten, dann Zahlenstrahl-Seiten (keine gemischten Seiten)', re.fullmatch(r'S+Z+', seq) is not None, seq)
