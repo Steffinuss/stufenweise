@@ -47,6 +47,12 @@ async def main():
         for tart in ('kennen', 'geld', 'rechnen', 'pruefen', 'alle'):
             h = await b('M:rechner', {'zr': 1000, 'tart': tart})
             check(f'Taschenrechner {tart}: Rechner oben, Aufgaben', 'tr-calc' in h and h.count('class="ab-task"') >= 2, str(h.count('class="ab-task"')))
+        # Einmaleins-Aufgabenarten (X7)
+        for e in ('kern', 'nachbar', 'tausch'):
+            h = await b('M:einmaleins', {'eart': e, 'pstufe': 2})
+            check(f'Einmaleins {e}: Erklärkasten, Titel mit Art', 'class="pk-erk"' in h and re.search(r'<h1>[^<]*· (Kern|Nachbar|Tausch)aufgaben', h) is not None)
+        h = await b('M:einmaleins', {'eart': 'alle'})
+        check('Einmaleins gemischt wie bisher (ohne Erklärkasten)', 'class="pk-erk"' not in h.split('<body>', 1)[1])
         # Zählen in Schritten: Reihen brechen nicht um, Strahl mit Sprüngen
         h = await b('M:zaehlen', {'zr': 100, 'zstep': 10})
         check('Zählen in 10er-Schritten: Block mit Strahl und Sprüngen, Reihen ohne Umbruch', 'Zähle in 10er-Schritten weiter.' in h and 'Q ' in h and 'ab-row seq' in h)

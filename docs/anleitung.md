@@ -305,7 +305,7 @@ Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins
 
 **Geld zählen:** Wähle „nur Euro“, „Euro und Cent“ (10-, 20- und 50-Cent-Münzen) oder „auf den Cent“ (auch 1, 2 und 5 Cent), wie beim Üben.
 
-**Einmaleins:** Unter „Reihen“ kreuzt du an, welche Reihen auf dem Blatt vorkommen. Die Auswahl steht auch in der Überschrift, zum Beispiel „Einmaleins: 3er- und 7er-Reihe“.
+**Einmaleins:** Unter „Aufgaben“ wählst du gemischt (wie bisher), Kernaufgaben (1 mal, 2 mal, 5 mal, 10 mal), Nachbaraufgaben (6 · 4 von 5 · 4 aus) oder Tauschaufgaben; bei Nachbar- und Tauschaufgaben schreiben die Kinder auf Stufe 2 die zweite Aufgabe selbst. Unter „Reihen“ kreuzt du an, welche Reihen auf dem Blatt vorkommen. Die Auswahl steht auch in der Überschrift, zum Beispiel „Einmaleins: 3er- und 7er-Reihe“.
 
 **Zehnerpartner und Rechnen über die 10:** Zwei Blätter zum Zehnerübergang. „Zehnerpartner“ hat Aufgaben am Zehnerfeld (4 + ☐ = 10), ohne Bild (☐ + 9 = 10, 10 = 7 + ☐, 10 − 8 = ☐) und zum Verbinden der Partner. „Rechnen über die 10“ zeigt den Rechenweg mit einem Zerlegungsast: 7 + 8 = ☐, darunter 7 + ☐ + ☐ = ☐. Die erste Plus- und die erste Minus-Aufgabe sind als Beispiel grau ausgefüllt. Unter „Rechenart“ wählst du Plus, Minus oder gemischt. Bei Minus wählst du unter „Minus im Bild“, ob das Wegstreichen im Zwanzigerfeld schon eingezeichnet ist oder ob nur die Ausgangsmenge zu sehen ist und die Kinder selbst streichen („Streiche 5 weg.“). Dieselbe Auswahl gibt es beim Blatt Minus bis 20. Bei den Förderzonen R1 bis R3 stehen beide Blätter auch unter „Passend zur Förderzone“.
 

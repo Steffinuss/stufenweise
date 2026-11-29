@@ -10434,6 +10434,20 @@ const TR_CSS = `.tr-k{display:inline-flex;align-items:center;justify-content:cen
 .tr-help{font-size:12pt}.tr-help p{margin:0 0 2mm;display:flex;align-items:center;gap:1.5mm;flex-wrap:wrap}
 .tr-bon{border:1.2px dashed #777;padding:2mm 4mm;min-width:62mm;font-size:13pt}.tr-bon>div{display:flex;justify-content:space-between;gap:6mm;padding:.8mm 0}.tr-bon .sum{border-top:1.4px solid #333;margin-top:1mm;padding-top:2mm;font-weight:700;align-items:center}
 .tr-chk{display:grid;gap:2mm;font-size:13pt}.tr-chk>div{display:grid;grid-template-columns:1fr 18mm 18mm;align-items:center;justify-items:center}.tr-chk>div>.ab-row{justify-self:start;margin:0}.tr-chk .h{font-size:10.5pt;font-weight:700}.tr-x{width:7mm;height:7mm;border:1.4px solid #333;border-radius:1mm}`;
+/* ---------- Einmaleins-Aufgabenarten (Backlog X7) ---------- */
+const EM_NAMES = {alle:'gemischt (wie bisher)', kern:'Kernaufgaben', nachbar:'Nachbaraufgaben', tausch:'Tauschaufgaben'};
+const emRow = (a, b, m = 'full') => `<p class="ab-row big seq">${m === 'none' ? box(13) : a} · ${m === 'full' ? b : box(13)} = ${box(16)}</p>`;
+function emKern(){ const b = pick(sheetRows()), as = Math.random() < .4 ? [1, 2, 5, 10] : shuffle([1, 2, 5, 10]); return {...T_('rechne', 'Rechne die Kernaufgaben.', `<div class="pk-rows">${as.map(a => emRow(a, b)).join('')}</div>`, as.map(a => `${a} · ${b} = ${a*b}`).join('; '), b), k:`k${b}${as.join('')}`}; }
+function emNachbar(){ const b = pick(sheetRows()), [k, n] = pick([[2, 3], [5, 4], [5, 6], [10, 9]]), st = pSt();
+  return {...T_(st > 1 ? ['schreibe', 'rechne'] : 'rechne', st > 1 ? 'Rechne die Kernaufgabe. Schreibe die Nachbaraufgabe fertig.' : 'Rechne erst die Kernaufgabe, dann die Nachbaraufgabe.', `<div class="pk-rows">${emRow(k, b)}${emRow(n, b, st > 1 ? 'a' : 'full')}</div>`, `${k} · ${b} = ${k*b}; ${n} · ${b} = ${n*b}`, n*b), k:`n${k}${n}${b}`}; }
+function emTausch(){ let b = pick(sheetRows()), a = rnd(2, 9); for(let t = 0; a === b && t < 9; t++) a = rnd(2, 9); const st = pSt();
+  return {...T_(st > 1 ? ['schreibe', 'rechne'] : 'rechne', st > 1 ? 'Rechne. Schreibe die Tauschaufgabe.' : 'Rechne. Die Tauschaufgabe hat dasselbe Ergebnis.', `<div class="pk-rows">${emRow(a, b)}${emRow(b, a, st > 1 ? 'none' : 'full')}</div>`, `${a} · ${b} = ${a*b}; ${b} · ${a} = ${a*b}`, a*b), k:`t${Math.min(a, b)}${Math.max(a, b)}`}; }
+function emErk(S){
+  const e = S.eart; if(!['kern', 'nachbar', 'tausch'].includes(e)) return '';
+  const say = {kern:'Kernaufgaben kannst du dir gut merken: 1 mal, 2 mal, 5 mal und 10 mal.', nachbar:'Von der Kernaufgabe aus: 6 · 4 ist 5 · 4 und noch einmal 4.', tausch:'3 · 4 und 4 · 3: gleich viele Punkte, nur gedreht.'}[e];
+  const ex = {kern:['1 · 4 = 4', '2 · 4 = 8', '5 · 4 = 20', '10 · 4 = 40'], nachbar:['5 · 4 = 20', '6 · 4 = 24'], tausch:['3 · 4 = 12', '4 · 3 = 12']}[e];
+  return `<div class="pk-erk"><div class="pk-et">${EM_NAMES[e]}</div><div class="pk-ecs"><div class="pk-rows">${ex.map(t => `<p class="ab-row seq">${t}</p>`).join('')}</div></div><p class="pk-say">${say}</p></div>`;
+}
 const M_SHEETS = {
   zaehlen: {name:'Zählen und Zahlenreihen', cols: S => S.gross ? 1 : 2, gens:[   /* große Aufgaben: Zahlenreihen brauchen die ganze Breite (nie umbrechen) */
     zr => { const n = zr <= 10 ? rnd(5, 10) : zr <= 20 ? rnd(11, 20) : rnd(21, 34), k = fresh(['Apfel','Ball','Tomate','Nagel','Stift','Fisch','Blume','Banane']); return T_('zaehle', `Wie viele? Schreibe die Zahl.`, `${abScatterIcons(n, k)}${ans()}`, n); },
@@ -10492,7 +10506,9 @@ const M_SHEETS = {
     /* Euro und Cent: mit 10-, 20-, 50-Cent-Münzen; „auf den Cent“ auch mit 1, 2 und 5 Cent */
     const eu = rnd(Math.max(0, Math.ceil(T*.2) - 1), Math.max(1, Math.floor(T*.6))), ct = gc === 'cent10' ? rnd(1, 9)*10 : rnd(1, 99), coins = gc === 'cent10' ? [50, 20, 10] : [50, 20, 10, 5, 2, 1];
     const list = [...(greedy(eu*100, notes) || []), ...greedy(ct, coins)]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(22, '€')}`, `${eu},${String(ct).padStart(2, '0')} €`, eu*100 + ct); }]},
-  einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }]},
+  einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }],
+    /* Backlog X7: Einmaleins-Aufgabenarten (app.sheet.eart): Kernaufgaben (1·, 2·, 5·, 10·), Nachbaraufgaben (von der Kernaufgabe aus), Tauschaufgaben */
+    gensFor: S => S.eart === 'kern' ? [emKern] : S.eart === 'nachbar' ? [emNachbar] : S.eart === 'tausch' ? [emTausch] : M_SHEETS.einmaleins.gens, erk:true, top: S => emErk(S)},
   schriftlich: {name:'Schriftlich rechnen', cols:3, gens:[zr => {
     const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, lim = 10**d, wop = app.sheet.wop, op = wop === 'add' ? '+' : wop === 'sub' ? '−' : pick(['+', '−']), ue = app.sheet.ue;
     let a, b, t = 0;
@@ -10992,10 +11008,10 @@ function zoneToSheet(key){
   return null;
 }
 const sheetRows = () => { const r = app.sheet.rows || (settings.timesRows.length ? settings.timesRows : [2, 5, 10]); return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
-app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto'};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
+app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto'};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
 /* Grundeinstellungen der Blätter: Das Heft baut damit, nicht mit den Einstellungen des letzten Einzelblatts (Backlog N, Stefan 26.11.2026) */
 const SHEET_BASE = Object.freeze({...app.sheet, recent:undefined});
-const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin'];
+const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin'];
 /* Arbeitsblatt-Einstellungen über das Neuladen hinaus merken (nur auf diesem Gerät; das Kind wird nicht gemerkt) */
 try { const m = JSON.parse(localStorage.getItem(SHEET_KEY) || 'null'); if(m && typeof m === 'object') for(const k of SHEET_KEEP) if(k !== 'rows' && k in m && m[k] !== undefined && m[k] !== null && typeof m[k] === typeof app.sheet[k]) app.sheet[k] = m[k]; if(Array.isArray(m?.rows)){ const r = m.rows.filter(n => Number.isInteger(n) && n >= 1 && n <= 10); if(r.length) app.sheet.rows = r; } } catch {}
 function sheetSave(){ try { localStorage.setItem(SHEET_KEY, JSON.stringify(Object.fromEntries(SHEET_KEEP.map(k => [k, app.sheet[k]])))); } catch(e){ storeHint(e); } }
@@ -11287,7 +11303,7 @@ function buildSheet0(limit){
   B_BW = sj === 'B' && !!S.bw; B_SIM = sj === 'B' && def?.sim && [0, 1, 2].includes(S.bsim) ? S.bsim : 0;   /* Ähnlichkeit nur bei Arten, die sie nutzen (Backlog T) */
   const name = S.pid && S.pid !== 'none' ? (kids().find(p => p.id === S.pid)?.name || '') : '';
   const sub = sj === 'M' ? (key === 'schriftlich' ? ` bis ${S.wzr}` : key === 'geld' ? ` bis ${S.zr === 1000 ? 100 : S.zr} €` : key === 'einmaleins' ? `: ${sheetRows().length === 10 ? 'alle Reihen' : sheetRows().length === 1 ? sheetRows()[0] + 'er-Reihe' : sheetRows().slice(0, -1).join('er-, ') + 'er- und ' + sheetRows().at(-1) + 'er-Reihe'}` : ['stellenwert', 'zehnerpartner', 'ueber10'].includes(key) ? '' : ` bis ${S.zr}`) + (['plus', 'minus', 'schriftlich'].includes(key) && S.ue !== 'egal' ? (S.ue === 'mit' ? (key === 'schriftlich' ? ', mit Übertrag' : ', mit Zehnerübergang') : (key === 'schriftlich' ? ', ohne Übertrag' : ', ohne Zehnerübergang')) : '') : '';
-  const pkName = ['plus', 'minus'].includes(key) && sj === 'M' && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' ? ': ' + PK_NAMES[pkOf(key === 'plus' ? '+' : '−', S.zr)] : '';
+  const pkName = ['plus', 'minus'].includes(key) && sj === 'M' && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' ? ': ' + PK_NAMES[pkOf(key === 'plus' ? '+' : '−', S.zr)] : '' + (sj === 'M' && key === 'einmaleins' && EM_NAMES[S.eart] && S.eart !== 'alle' ? ' · ' + EM_NAMES[S.eart] : '');
   const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
   const fill = S.n === 'fill', cols0 = def.match ? 1 : (typeof def.cols === 'function' ? def.cols(S) : def.cols || 2);
   /* große Aufgaben (135 %): höchstens 2 Spalten, sonst zu breit (Stefan, 26.11.2026: Schriftlich bis 1000); Hundertertafel groß nur einspaltig; Materialblätter bleiben normal groß */
@@ -12039,6 +12055,7 @@ function renderSheets(keep){
     ${isM && ['plus', 'minus'].includes(key) ? `<label class="row">Aufgaben ${sel('sh-paket', pkKinds(key === 'plus' ? '+' : '−', S.zr).map(k => [k, k === 'einzeln' ? 'einzeln (wie bisher)' : PK_NAMES[k]]), pkOf(key === 'plus' ? '+' : '−', S.zr))}</label>` : ''}
     ${isM && ['plus', 'minus', 'schriftlich'].includes(key) && !(['zwerg', 'nachbar'].includes(pkOf(key === 'plus' ? '+' : '−', S.zr))) ? `<label class="row">${key === 'schriftlich' ? 'Übertrag' : 'Zehnerübergang'} ${sel('sh-ue', [['egal', 'gemischt'], ['ohne', 'ohne'], ['mit', 'mit']], S.ue)}</label>` : ''}
     ${isM && ['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' || isM && ['sach', 'unterschied'].includes(key) ? `<label class="row">${key === 'unterschied' ? 'Sachaufgaben' : 'Stufe'} ${sel('sh-pstufe', PSTUFEN.map(([v, n]) => [v, ['sach', 'unterschied'].includes(key) || pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach' ? ['1 · Frage steht da, Antwortsatz mit Lücke', '2 · Rechnung und Antwort selbst', '3 · auch die Frage selbst'][v - 1] : n]), pSt())}</label>` : ''}
+    ${isM && key === 'einmaleins' ? `<label class="row">Aufgaben ${sel('sh-eart', Object.entries(EM_NAMES), S.eart || 'alle')}</label>${['nachbar', 'tausch'].includes(S.eart) ? `<label class="row">Stufe ${sel('sh-pstufe', [[1, '1 · vorgegeben rechnen'], [2, '2 · selbst schreiben']], Math.min(pSt(), 2))}</label>` : ''}` : ''}
     ${isM && key === 'sach' ? `<label class="row">Art ${sel('sh-sart', Object.entries(SX_NAMES), S.sart || 'mix')}</label>` : ''}
     ${isM && key === 'rechner' ? `<label class="row">Aufgaben ${sel('sh-tart', Object.entries(TR_NAMES), S.tart || 'alle')}</label>` : ''}
     ${isM && key === 'zaehlen' ? `<label class="row">Zählen ${sel('sh-zstep', [...zSteps(S.zr).map(n => [n, n === 1 ? 'in Einerschritten' : `in ${n}er-Schritten`]), ...(zSteps(S.zr).length > 2 ? [['mix', 'verschiedene Schritte']] : [])], zSteps(S.zr).includes(+S.zstep) || S.zstep === 'mix' ? S.zstep : 1)}</label>` : ''}
@@ -12136,6 +12153,7 @@ function sheetChange(e){
   if(t.id === 'sh-pstufe') S.pstufe = +t.value;
   if(t.id === 'sh-sart') S.sart = t.value;
   if(t.id === 'sh-tart') S.tart = t.value;
+  if(t.id === 'sh-eart') S.eart = t.value;
   if(t.id === 'sh-zstep') S.zstep = t.value === 'mix' ? 'mix' : +t.value;   /* Backlog X3 */
   if(t.id === 'sh-case') S.lcase = t.value === 'mixed';
   if(t.id === 'sh-mat'){ S.mat = t.checked; S.draw = false; }

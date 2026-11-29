@@ -508,6 +508,7 @@ Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohn
 - X4 Unterschiede ohne Materialbilder, Strahl-Ausschnitt um beide Zahlen, Sachaufgaben im Ablauf Frage – Rechnung – Antwort.
 - Neu: Blatt „Sachaufgaben“ (dazu, weg, ergänzen, vergleichen, einkaufen, gemischt; Stufe 1–3) und Heft-Bereich „Sachaufgaben“ (SA1–SA7).
 - Neu: Blatt „Rechnen mit dem Taschenrechner“ (Tasten, Geld und Komma, große Zahlen, prüfen) und Heft-Bereich „Taschenrechner“ (TR1–TR4).
+- X7 (Teil): Einmaleins-Aufgabenarten Kern-, Nachbar-, Tauschaufgaben mit Erklärkasten.
 - Neu: Lesen L10 Schwierige Wörter, L11 Sätze untersuchen (Satzzeichen, Verb, Nomen, Umstellprobe, Vergangenheit, Mehrzahl), L12 Anspruchsvolle Texte (7 Sachtexte/Berichte). Lesetest geht bis L12; Blätter und Heft-Kapitel dazu.
 
-**Noch offen:** X5 Seitenrhythmus im Heft und Zahlbegriff-Brücken, „Rechne und male“, X6 Deutsch-Blöcke (L3/W1/W2/W5/P1/P2), X7 Uhr/Geld/Einmaleins/Zerlegen/Über10-Varianten. Mathe-Test: Vorschlag in `claude/uebergabe.md` (noch nicht umgesetzt).
+**Noch offen:** X5 Seitenrhythmus im Heft und Zahlbegriff-Brücken, „Rechne und male“, X6 Deutsch-Blöcke (L3/W1/W2/W5/P1/P2), X7 Uhr/Geld/Zerlegen/Über10-Varianten. Mathe-Test: Vorschlag in `claude/uebergabe.md` (noch nicht umgesetzt).
