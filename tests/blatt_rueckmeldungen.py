@@ -36,9 +36,9 @@ async def main():
         for t in ('M:ergaenzen', 'M:unterschied'):
             for zr, want in ((1000, True), (100, False)):
                 h = await pg.evaluate(BUILD, [t, zr, {}])
-                n = h.count('class="ab-task"'); k = h.count('class="ab-karo"')
+                n = h.count('class="ab-task"'); k = h.count('class="ab-karo"') + h.count('class="sx-karo"')   # Sachaufgaben (Backlog X4): Rechnung im Kästchenfeld
                 cols = re.search(r'grid-template-columns:repeat\((\d+)', h.split('<body>', 1)[1]).group(1)
-                ok = (k == n and cols == '1') if want else (k == 0 and cols == '2')
+                ok = (k == n and cols == '1') if want else (k == h.count('class="sx-karo"') and cols == '2')
                 check(f'S5/S6 {t} bis {zr}: {"Kästchen, einspaltig" if want else "ohne Kästchen, zweispaltig"}', ok, f'{n} Aufgaben, {k} Kästchen, {cols} Spalten')
         h = await pg.evaluate(BUILD, ['M:ergaenzen', 1000, {}])
         doc = await br.new_page(viewport={'width': 820, 'height': 1160}); await doc.set_content(h); await doc.wait_for_timeout(150)

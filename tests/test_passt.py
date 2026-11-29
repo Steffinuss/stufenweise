@@ -31,7 +31,7 @@ async def main():
                     await pg.click('#d-start'); await pg.wait_for_timeout(80); cur = subj
                 for rep in range(3):
                     r = await pg.evaluate(GET, id_)
-                    if r['more'] and not id_.startswith('L|L9') and vw > 560: bad.append(f'{id_} scrollt')  # Handy: Scrollen mit Hinweis erlaubt
+                    if r['more'] and not id_.startswith(('L|L9', 'L|L12')) and vw > 560: bad.append(f'{id_} scrollt')  # Handy: Scrollen mit Hinweis erlaubt
                     if r['hidden'] and not r['more']: bad.append(f'{id_}: {r["hidden"]} Antwortknöpfe unsichtbar')
             print(vw, vh, len(ids), 'Aufgaben, Probleme:', sorted(set(bad))[:8])
             errs += sorted(set(bad)); await pg.close()

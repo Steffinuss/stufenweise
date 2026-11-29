@@ -42,7 +42,7 @@ async def main():
 
         # Auswahl im Generator nur bei Blättern mit Schreibzeilen
         lt = await pg.evaluate("sheetTopics().flatMap(([, o]) => o).map(x => x[0]).filter(sheetHasLines)")
-        check('Blätter mit Schreibzeilen erkannt', {'W:W3', 'W:W4', 'W:W6', 'U:U3'} <= set(lt) and not any(t.startswith('M:') or t.startswith('B:') for t in lt), str(lt))
+        check('Blätter mit Schreibzeilen erkannt', {'W:W3', 'W:W4', 'W:W6', 'U:U3'} <= set(lt) and not any((t.startswith('M:') and t not in ('M:sach', 'M:unterschied')) or t.startswith('B:') for t in lt), str(lt))   # Sachaufgaben: Antwortzeile mit Lineatur (Backlog X)
         await pg.evaluate("pid => { app.sheet.topic = 'W:W3'; app.sheet.lin = 'auto'; openSheets(pid); }", gs); await pg.wait_for_timeout(500)
         opt = await pg.evaluate("[...document.querySelectorAll('#sh-lin option')].map(o => o.textContent)")
         check('Auswahl Lineatur bei W3, Standard nennt die Art', len(opt) == 4 and 'Haus' in opt[0], str(opt))

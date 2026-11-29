@@ -287,6 +287,22 @@ In den Einstellungen unter **Allgemein → Beim Start** kannst du festlegen, das
 
 **Materialbilder:** Bei Plus, Minus, Ergänzen, Einmaleins, Zehnerpartnern und „Rechnen über die 10“ wählst du „bei allen Aufgaben“, „1. Aufgabe vorgegeben, dann selbst zeichnen“ oder „ohne“. Beim Zeichnen zeigt die erste Aufgabe das Bild als Beispiel, bei Zahlen ab 20 in der Kurzschreibweise (| Zehner, • Einer). Die weiteren Aufgaben haben ein leeres Zwanzigerfeld (bei Plus und Minus immer mit 20 Feldern, auch bis 10) oder ein Zeichenfeld.
 
+**Aufgaben in Blöcken:** Aufgaben gleicher Art stehen zusammen. Der Auftrag („Rechne.“) steht einmal über dem Block, in den Aufgaben stehen nur Nummer und Symbol.
+
+**Plus und Minus – Aufgabenarten:** Unter „Aufgaben“ wählst du: einzeln (wie bisher), Zwerg und Riese, Tauschaufgaben, Umkehraufgaben, Nachbaraufgaben, Päckchen oder Sachaufgaben. Ein Blatt hat immer nur eine Art. Oben erklärt ein Kasten mit Bild die Art (im Heft nur auf der Einstiegsseite). Unter „Stufe“ wählst du, wie viel die Kinder selbst schreiben:
+1. vorgegeben rechnen,
+2. die zweite Aufgabe fertig schreiben (z. B. „8 − ☐ = ☐“),
+3. die zweite Aufgabe ganz selbst schreiben; bei Päckchen das Muster fortsetzen, bei Zwerg und Riese zum Riesen den Zwerg finden.
+Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins leere Feld.
+
+**Sachaufgaben:** Immer im selben Ablauf: Frage – Rechnung (Kästchenfeld) – Antwort (Zeile mit Lineatur). Stufe 1: Frage steht da, Rechnung als Vorlage, Antwortsatz mit Lücke. Stufe 2: Rechnung und Antwort selbst. Stufe 3: auch die Frage selbst. Das eigene Blatt „Sachaufgaben“ (Mathe → Rechnen) hat die Arten dazu, weg, ergänzen, vergleichen, einkaufen und gemischt. Im Heft-Assistenten („Für einen Bereich“, Mathe) gibt es den Bereich **Sachaufgaben** mit 7 Kapiteln.
+
+**Rechnen mit dem Taschenrechner:** Tasten lesen und aufschreiben, Geld am Rechner (der Punkt ist das Komma: 3.5 = 3,50 €), Einkaufszettel, große Zahlen und „Stimmt das?“ prüfen. Oben ist ein Rechner abgebildet. Im Heft-Assistenten gibt es den Bereich **Taschenrechner** mit 4 Kapiteln.
+
+**Zählen in Schritten:** Bei „Zählen und Zahlenreihen“ wählst du Einer-, Zweier-, Fünfer-, Zehner- oder Hunderterschritte oder „verschiedene Schritte“, vorwärts und rückwärts. Der erste Block zeigt die Sprünge am Zahlenstrahl. Ab 100 zeigt der Zahlenstrahl nur einen Ausschnitt.
+
+**Deutsch für Fortgeschrittene:** Nach „Längere Texte“ (L9) kommen drei Stufen: **L10 Schwierige Wörter** (Wörter aus Alltag, Ausbildung und Behörde, zusammengesetzte Wörter), **L11 Sätze untersuchen** (Satzzeichen, Verb, Nomen, Sätze umstellen, Vergangenheit, Mehrzahl) und **L12 Anspruchsvolle Texte** (Sachtexte und Berichte). Der Lesetest geht bis L12; zum Üben, als Blatt und im Heft gibt es alle drei.
+
 **Geld zählen:** Wähle „nur Euro“, „Euro und Cent“ (10-, 20- und 50-Cent-Münzen) oder „auf den Cent“ (auch 1, 2 und 5 Cent), wie beim Üben.
 
 **Einmaleins:** Unter „Reihen“ kreuzt du an, welche Reihen auf dem Blatt vorkommen. Die Auswahl steht auch in der Überschrift, zum Beispiel „Einmaleins: 3er- und 7er-Reihe“.
