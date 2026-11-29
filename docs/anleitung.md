@@ -305,6 +305,12 @@ Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins
 
 **Deutsch für Fortgeschrittene:** Nach „Längere Texte“ (L9) kommen drei Stufen: **L10 Schwierige Wörter** (Wörter aus Alltag, Ausbildung und Behörde, zusammengesetzte Wörter), **L11 Sätze untersuchen** (Satzzeichen, Verb, Nomen, Sätze umstellen, Vergangenheit, Mehrzahl) und **L12 Anspruchsvolle Texte** (Sachtexte und Berichte). Der Lesetest geht bis L12; zum Üben, als Blatt und im Heft gibt es alle drei.
 
+**Neue Arten auf vielen Blättern:** Geld (Geld einkreisen, „Reicht das Geld?“, „Was ist teurer?“), Zerlegen (Zahlenhaus, Schüttelbox), Über 10 („Mach erst die 10 voll“), Uhr (Uhr und Uhrzeit verbinden, Tagesablauf), Deutsch (Bilder mit gleichem Anfang, nachspuren und auswendig schreiben, Silben verbinden, Merkstellen einkreisen). Auf einem Blatt stehen die Arten in Blöcken; mit „Neue Aufgaben“ kommen andere Arten dran. Im Heft bekommt jede Art eigene Seiten.
+
+**Rechne und male:** Ein großes Bild (Haus oder Boot) mit Aufgaben in den Feldern. Die Kinder rechnen und malen jedes Feld in der Farbe des Ergebnisses an. Die Farben stehen auch als Wort da, so geht es auch schwarz-weiß.
+
+**Heft-Rhythmus bei Plus und Minus:** Einstieg, Übungsseiten mit Bild, zum Selbstzeichnen und im Kopf, dann „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben), zum Schluss „Das kann ich schon“. Im Heft für ein Kind gibt der Assistent einen Tipp, wenn für ein Rechenkapitel eine Grundlage aus dem Zahlbegriff noch fehlt.
+
 **Geld zählen:** Wähle „nur Euro“, „Euro und Cent“ (10-, 20- und 50-Cent-Münzen) oder „auf den Cent“ (auch 1, 2 und 5 Cent), wie beim Üben.
 
 **Einmaleins:** Unter „Aufgaben“ wählst du gemischt (wie bisher), Kernaufgaben (1 mal, 2 mal, 5 mal, 10 mal), Nachbaraufgaben (6 · 4 von 5 · 4 aus) oder Tauschaufgaben; bei Nachbar- und Tauschaufgaben schreiben die Kinder auf Stufe 2 die zweite Aufgabe selbst. Unter „Reihen“ kreuzt du an, welche Reihen auf dem Blatt vorkommen. Die Auswahl steht auch in der Überschrift, zum Beispiel „Einmaleins: 3er- und 7er-Reihe“.

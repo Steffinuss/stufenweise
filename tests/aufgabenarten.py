@@ -79,6 +79,14 @@ async def main():
         body = h.split('<body>', 1)[1]
         check('Schriftlich Stufe 4: Expertenaufgaben mit fehlenden Ziffern', 'Expertenaufgaben: Ziffern fehlen' in body and body.count('class="sr-q"') >= 8)
         check('Schriftlich: Übertragszeile mit Kästchen in jeder Aufgabe', body.count('class="sr-cb"') >= 9)
+        # X7: Geld, Zerlegen, Über 10, Uhr – neue Arten erscheinen auf den Blättern
+        for t, o, want in (('M:geld', {'zr': 100, 'n': 24}, ['Kreise genau so viel Geld ein', 'Reicht das Geld?', 'Was ist teurer?']), ('M:zerlegen', {'zr': 20, 'n': 24}, ['Zahlenhaus', 'Schüttelbox']),
+                           ('M:ueber10', {'zr': 20, 'n': 20, 'wop': 'mix'}, ['10 voll', 'Rechne erst bis 10']), ('U:U2', {'n': 24}, ['Verbinde Uhr und Uhrzeit.', 'Tagesablauf']),
+                           ('L:L3', {'n': 24}, ['Welche Bilder fangen mit diesem Buchstaben an?', 'Verbinde Bild und Anfangsbuchstabe.']), ('W:W2', {'n': 24}, ['Verbinde Bilder, die gleich anfangen.']),
+                           ('W:W1', {'n': 24}, ['Spure das Wort nach.', 'auswendig']), ('W:W5', {'n': 24}, ['Kreise die Merkstelle ein', 'Markiere die Merkstelle']), ('P:P1', {'n': 24}, ['Verbinde mit der passenden Zahl von Silben.']),
+                           ('M:malen', {'zr': 20}, ['Male jedes Feld in der Farbe des Ergebnisses an.', '= <i style'])):
+            h = await b(t, o)
+            check(f'{t}: neue Arten {want[0][:25]} …', all(w in h for w in want), str([w for w in want if w not in h]))
         # Heft (Stefan 29.11. morgens): Arten nacheinander über mehrere Seiten; Beispiel auf der Einstiegsseite ganz ausgefüllt
         await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'M|1000', von:'M|1000|IV', bis:'M|1000|V', pages:16}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
         await pg.wait_for_timeout(300); await pg.click('#hf-zone')
@@ -89,6 +97,12 @@ async def main():
         check('Heft: erst Sachaufgaben-Seiten, dann Zahlenstrahl-Seiten (keine gemischten Seiten)', re.fullmatch(r'S+Z+', seq) is not None, seq)
         e = [x for x in it if x['k'] == 'einstieg']
         check('Einstieg: „So geht es:“, Beispiel mit ausgefüllten Kästen', all(x['intro'] for x in e) and all(x['v'] >= 1 for x in e) and any(x['v'] >= 4 for x in e), str([(x['t'], x['v']) for x in e]))
+        # X5: Plus-Kapitel enden mit Entdecken (Päckchen) und Anwenden (Sachaufgaben)
+        await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'R', von:'R|R2', bis:'R|R2', pages:12}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
+        await pg.wait_for_timeout(300); await pg.click('#hf-zone')
+        await pg.wait_for_function("app.heft.items.length > 0 && !document.querySelector('#hf-zone').disabled", timeout=300000)
+        ti = await pg.evaluate("app.heft.items.filter(i => i.kind === 'ueben').map(i => i.title)")
+        check('Heft: Plus-Kapitel mit „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben) am Ende', len(ti) >= 4 and 'Päckchen' in ti[-2] and 'Sachaufgaben' in ti[-1], str(ti[-3:]))
         await br.close()
     print('FEHLER' if ERR else 'alles ok', ERR)
 

@@ -5,7 +5,11 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
-(noch nichts)
+- **Backlog X, Rest** (Stefan 29.11.2026 abends: „Bau X weiter“):
+  - **X7 neue Aufgabenarten:** Geld (genau so viel Geld einkreisen, „Reicht das Geld?“, „Was ist teurer?“), Zerlegen bis 20 (Zahlenhaus, Schüttelbox), Über 10 („Mach erst die 10 voll“ in Schritten), Uhr (Uhr und Uhrzeit verbinden; Tagesablauf mit Satz).
+  - **X6 Deutsch-Blöcke:** Anfangsbuchstaben lesen (Bilder mit gleichem Anfang einkreisen, Bild und Buchstabe verbinden), Anfangsbuchstaben schreiben (Bilder mit gleichem Anfang verbinden), Wörter abschreiben (erst nachspuren, dann abschreiben, dann auswendig mit Knick), Silben (Bilder nach Silbenzahl verbinden), Merkstellen (Merkstelle einkreisen, einsetzen, abschreiben). Fehler behoben: Die Lücke beim Einsetzen war unsichtbar.
+  - **X5 Hefte:** Plus- und Minus-Kapitel folgen dem Rhythmus Einstieg → mit Bild → selbst zeichnen → im Kopf → **Entdecken** (Päckchen) → **Anwenden** (Sachaufgaben) → Das kann ich schon. Neues Blatt **Rechne und male** (Haus oder Boot, Farben auch als Wort). Heft-Assistent für ein Kind: **Tipp**, wenn für ein Rechenkapitel die Grundlage aus dem Zahlbegriff noch fehlt (R1 ← M 10 III/IV, R2 ← M 20 II/III, R3 ← Zehnerpartner und M 20 IV, R4/R5 ← Stellenwerte und M 100 II, R7 ← M 100 I).
+  - Einzelblätter mit mehreren Arten wählen die Arten in zufälliger Reihenfolge, damit mit „Neue Aufgaben“ alle Arten drankommen.
 
 ## 0.45.0 – 29.11.2026
 

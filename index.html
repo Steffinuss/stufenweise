@@ -10547,6 +10547,114 @@ function srErk(S){
 const SR_CSS = `.sr-color .sr-t,.ab-col th.sr-t{background:#fcebd4}.sr-color .sr-h{background:#f7e1e2}.sr-color .sr-z{background:#e2eaf7}.sr-color .sr-e{background:#e3f1e7}
 .ab-col th.sr-h{color:#c9414a}.ab-col th.sr-z{color:#346bc3}.ab-col th.sr-e{color:#27834b}.ab-col th.sr-t{color:#b36a08}.sr-color td,.sr-color th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sr-c{font-size:10pt;color:#c9414a}.ab-col .ab-carry td{height:7.5mm}.sr-cb{display:inline-block;width:4.5mm;height:4.5mm;border:1px dashed #999;border-radius:.8mm;vertical-align:middle}.sr-q{display:inline-block;width:7mm;height:8mm;border:1.6px solid #222;border-radius:1mm;background:#fff;vertical-align:middle}.sr-steps{margin:0;padding-left:5mm;font-size:12pt;max-width:95mm}.sr-steps li{margin:0 0 1.5mm}`;
+/* ---------- Backlog X7: weitere Aufgabenarten (Stefan 29.11.2026, „Bau X weiter“) ---------- */
+/* Geld: Geld einkreisen, „Reicht das Geld?“, Preise vergleichen (nur Euro) */
+const GELD_DINGE = [[1, 9, ['Das Heft', 'Das Eis', 'Das Brot', 'Die Zeitung']], [10, 30, ['Der Ball', 'Das Buch', 'Die Mütze', 'Das T-Shirt']], [31, 1000, ['Das Spiel', 'Die Jacke', 'Der Rucksack', 'Das Fahrrad']]];
+const geldDing = v => pick((GELD_DINGE.find(([lo, hi]) => v >= lo && v <= hi) || GELD_DINGE[1])[2]);
+const kostet = d => `${d} kostet`;
+const geldNotes = T => T >= 100 ? [5000, 2000, 1000, 500, 200, 100] : T >= 20 ? [1000, 500, 200, 100] : [500, 200, 100];
+function geldKreis(zr){
+  const T = zr === 1000 ? 100 : zrMax(zr), p = rnd(Math.max(2, Math.ceil(T*.2)), Math.floor(T*.8)), need = greedy(p*100, geldNotes(T)) || [100], extra = geldNotes(T).filter(x => x <= p*100).slice(-3);
+  const list = shuffle([...need, ...shuffle(extra).slice(0, 2)]).sort((a, b) => b - a), d = geldDing(p);
+  return {...T_(['lies', 'kreise'], 'Kreise genau so viel Geld ein, wie du bezahlen musst.', `<p class="ab-sent">${kostet(d)} <b>${p} €</b>.</p>${abMoney(list)}`, `${p} €: ${need.map(c => c >= 100 ? c/100 + ' €' : c + ' ct').join(' + ')}`, p), k:`gk${p}`};
+}
+function geldReicht(zr){
+  const T = zr === 1000 ? 100 : zrMax(zr), have = rnd(Math.max(3, Math.ceil(T*.2)), Math.floor(T*.8)), p = Math.max(2, have + pick([-3, -2, -1, 1, 2, 4].map(x => x*Math.max(1, Math.round(T/40))))), list = greedy(have*100, geldNotes(T)) || [100], d = geldDing(p);
+  return {...T_(['zaehle', 'kreuze'], 'Reicht das Geld? Kreuze an.', `${abMoney(list)}<p class="ab-sent">${kostet(d)} <b>${p} €</b>.</p><p class="ab-row seq">☐ Ja&nbsp;&nbsp;&nbsp;&nbsp;☐ Nein</p>`, `${have} € – ${have >= p ? 'Ja, das reicht.' : 'Nein, das reicht nicht.'}`, have), k:`gr${have}|${p}`};
+}
+function geldTeurer(zr){
+  const T = zr === 1000 ? 100 : zrMax(zr); let a, b, t = 0; do { a = rnd(2, Math.floor(T*.9)); b = rnd(2, Math.floor(T*.9)); t++; } while((a === b || Math.abs(a - b) > T/2) && t < 40);
+  let da = geldDing(a), db = geldDing(b); for(let i = 0; da === db && i < 9; i++) db = geldDing(b);
+  return {...T_(['lies', 'kreuze'], 'Was ist teurer? Kreuze an.', `<div class="ab-row seq gt-row"><span>☐ ${da}<br><b>${a} €</b></span><span>☐ ${db}<br><b>${b} €</b></span></div>`, `${a > b ? da : db} (${Math.max(a, b)} €)`, Math.max(a, b)), k:`gt${a}|${b}`};
+}
+/* Zerlegen: Zahlenhaus und Schüttelbox (bis 20) */
+function zZahlenhaus(zr){
+  const n = rnd(zr <= 10 ? 5 : 11, zr <= 10 ? 10 : 20), as = shuffle([...Array(n + 1).keys()]).slice(0, 4).sort((x, y) => x - y);
+  const rows = as.map((a, i) => i % 2 ? `<tr><td>${box(12)}</td><td>${n - a}</td></tr>` : `<tr><td>${a}</td><td>${box(12)}</td></tr>`).join('');
+  return {...T_('schreibe', 'Fülle das Zahlenhaus aus. Beide Zahlen zusammen sind so viel wie die Zahl im Dach.', `<div class="zh"><svg viewBox="0 0 120 44" class="zh-roof"><path d="M4 42 L60 3 L116 42 Z" fill="#f4f4f2" stroke="#222" stroke-width="2"/><text x="60" y="34" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial">${n}</text></svg><table class="zh-t">${rows}</table></div>`, as.map(a => `${a} + ${n - a}`).join('; '), n), k:`zh${n}${as.join('')}`};
+}
+function zSchuettel(zr){
+  const n = rnd(4, zr <= 10 ? 10 : 12), l = rnd(1, n - 1), dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#c9414a" stroke="#222" stroke-width=".8"/>`;
+  let s = `<rect x="2" y="2" width="156" height="56" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><line x1="80" y1="2" x2="80" y2="58" stroke="#222" stroke-width="2" stroke-dasharray="4 3"/>`;
+  for(let i = 0; i < l; i++) s += dot(14 + (i % 5)*13, 18 + Math.floor(i/5)*20);
+  return {...T_(['zaehle', 'schreibe'], `In der Schüttelbox sind immer ${n} Plättchen. Wie viele liegen rechts unter dem Deckel?`, `<svg viewBox="0 0 160 60" class="ab-svg zs">${s}<rect x="82" y="4" width="74" height="52" fill="#bbb" opacity=".55"/></svg><p class="ab-row seq">${n} = ${l} + ${box(13)}</p>`, `${n} = ${l} + ${n - l}`, n), k:`zs${n}|${l}`};
+}
+/* Über 10: „Mach die 10 voll“ in Schritten */
+function u10Voll(zr){
+  const op = app.sheet.wop === 'sub' ? '−' : app.sheet.wop === 'add' ? '+' : pick(['+', '−']);
+  if(op === '+'){ const a = rnd(5, 9), b = rnd(11 - a, 9), f = 10 - a;
+    return {...T_('rechne', 'Mach erst die 10 voll. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} + ${b} = ${box(16)}</p><p class="ab-row seq u10s">${a} + ${box(13)} = 10</p><p class="ab-row seq u10s">10 + ${box(13)} = ${box(16)}</p></div>`, `${a} + ${f} = 10; 10 + ${b - f} = ${a + b}`, a + b), k:`v${a}+${b}`}; }
+  const a = rnd(11, 17), b = rnd(a - 9, 9), f = a - 10;
+  return {...T_('rechne', 'Rechne erst bis 10. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} − ${b} = ${box(16)}</p><p class="ab-row seq u10s">${a} − ${box(13)} = 10</p><p class="ab-row seq u10s">10 − ${box(13)} = ${box(16)}</p></div>`, `${a} − ${f} = 10; 10 − ${b - f} = ${a - b}`, a), k:`v${a}-${b}`};
+}
+/* Uhr: Uhr und Zeit verbinden; Tagesablauf */
+function uMatch(lv){
+  const ts = []; while(ts.length < 3){ const h = rnd(1, 12), m = lv === 1 ? 0 : lv === 2 ? pick([0, 30]) : pick([0, 15, 30, 45]); if(!ts.some(([x, y]) => x === h && y === m)) ts.push([h, m]); }
+  const right = shuffle(ts.map(([h, m]) => lv === 3 ? timeWords(h, m) : m === 30 ? `halb ${H12(h + 1)}` : `${h} Uhr`));
+  return {...T_(['lies', 'verbinde'], 'Verbinde Uhr und Uhrzeit.', `<div class="um">${ts.map(([h, m], i) => `<div class="um-r"><span class="ab-ic" style="width:24mm">${clockSvg(h, m, {size:200})}</span><span class="um-d">●</span><span class="um-gap"></span><span class="um-d">●</span><span class="um-t">${right[i]}</span></div>`).join('')}</div>`, ts.map(([h, m]) => `${dig(h, m)}`).join(', ')), k:`um${ts.flat().join('')}`};
+}
+const U_TAG = [['steht', 'auf', 6, 7], ['geht', 'zur Schule', 7, 8], ['isst', 'zu Mittag', 12, 13], ['macht', 'Hausaufgaben', 14, 16], ['isst', 'zu Abend', 18, 19], ['geht', 'ins Bett', 20, 21]];
+function uTag(lv){
+  const who = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara']), xs = shuffle(U_TAG).slice(0, 2).sort((a, b) => a[2] - b[2]);
+  const rows = xs.map(([v, w, h0, h1]) => { const h = rnd(h0, h1), m = lv === 2 ? pick([0, 30]) : 0;
+    return [`<div class="ut"><span class="ab-ic" style="width:26mm">${clockSvg(h, m, {size:200})}</span><p class="ab-sent">${who} ${v} um ${m === 30 ? `halb ${box(12)}` : `${box(12)} Uhr`} ${w}.</p></div>`, m === 30 ? `halb ${H12(h + 1)}` : `${H12(h)} Uhr`]; });
+  return {...T_(['lies', 'schreibe'], 'Tagesablauf: Schau auf die Uhr. Schreibe die Uhrzeit in den Satz.', rows.map(r => r[0]).join(''), rows.map(r => r[1]).join('; ')), k:`ut${who}${rows.map(r => r[1]).join()}`};
+}
+const X7_CSS = `.gt-row{gap:12mm;justify-content:center;text-align:center}.gt-row span{border:1.2px solid #999;border-radius:2mm;padding:2mm 5mm}
+.zh{display:flex;flex-direction:column;align-items:center}.zh-roof{width:46mm;height:auto;display:block}.zh-t{border-collapse:collapse;width:44mm;margin-top:-.6mm}.zh-t td{border:1.6px solid #222;width:50%;height:11mm;text-align:center;font-size:16pt}
+.ab-svg.zs{width:62mm;height:auto;max-height:none}.u10s{font-size:13pt;color:#333}
+.um{display:flex;flex-direction:column;gap:2mm}.um-r{display:flex;align-items:center;gap:3mm}.um-d{font-size:14pt}.um-gap{flex:1}.um-t{min-width:30mm;font-size:14pt}
+.ab-grid.gross>.ab-task:has(.um,.ut,.gt-row,.ab-sent){grid-column:1/-1}.ut{display:flex;align-items:center;gap:4mm;margin:1mm 0}.ut .ab-sent{text-align:left;font-size:15pt}`;
+/* ---------- Backlog X6: Deutsch-Blöcke (Stefan 29.11.2026) ---------- */
+const initGroups = () => Object.entries(INITIAL).filter(([L]) => !/[AEIOUÄÖÜ]/.test(L)).map(([L, ws]) => [L, ws.filter(w => wClear(w) && !wHidden().has(w))]).filter(([, ws]) => ws.length >= 2);
+/* L3: Welche Bilder fangen mit … an? Kreise ein. */
+function l3Kreise(){
+  const gs = initGroups(), [L, ws] = gs[rnd(0, gs.length - 1)], right = shuffle(ws).slice(0, 2), wrong = shuffle(gs.filter(([M]) => M !== L).map(([, w]) => pick(w))).slice(0, 2);
+  return {...T_('kreise', 'Welche Bilder fangen mit diesem Buchstaben an? Kreise sie ein.', `<div class="ab-pics"><span class="x6-big">${L}</span><span class="ab-sep"></span>${shuffle([...right, ...wrong]).map(x => iconP(x, 18)).join('')}</div>`, `${L}: ${right.join(', ')}`), k:`l3k${L}`};
+}
+/* L3/W2: Bild und Buchstabe verbinden; W2: Bilder mit gleichem Anfang verbinden */
+function x6Match(kind){
+  const gs = shuffle(initGroups()).slice(0, 3), left = gs.map(([L, ws]) => [L, pick(ws)]);
+  const right = shuffle(kind === 'bild' ? gs.map(([L, ws]) => { const o = ws.filter(w => !left.some(l => l[1] === w)); return [L, pick(o.length ? o : ws)]; }) : gs.map(([L]) => [L, L]));
+  const cell = x => kind === 'bild' ? iconP(x[1], 15) : `<span class="x6-big sm">${x[1]}</span>`;
+  return {...T_(['lies', 'verbinde'], kind === 'bild' ? 'Verbinde Bilder, die gleich anfangen.' : 'Verbinde Bild und Anfangsbuchstabe.', `<div class="um x6-m">${left.map((l, i) => `<div class="um-r">${iconP(l[1], 15)}<span class="um-d">●</span><span class="um-gap"></span><span class="um-d">●</span>${cell(right[i])}</div>`).join('')}</div>`, left.map(l => `${l[1]} – ${kind === 'bild' ? right.find(r => r[0] === l[0])[1] : l[0]}`).join('; ')), k:`m${kind}${left.map(l => l[1]).join()}`};
+}
+/* W1: nachspuren, abschreiben, auswendig schreiben */
+const W1_POOL = () => [...LAUT_SHORT, 'Lampe', 'Tasse', 'Hose', 'Banane', 'Blume', 'Kiste'];
+function w1Spur(){ const k = fresh(W1_POOL()); return {...T_('schreibe', 'Spure das Wort nach. Schreibe es dann selbst.', `<div class="ab-pw">${iconP(k, 16)}<p class="ab-word x6-trace">${k}</p></div>${lineW()}`, k), k:`sp${k}`}; }
+function w1Auswendig(){ const k = fresh(W1_POOL()); return {...T_(['lies', 'schreibe'], 'Lies das Wort genau. Knicke es nach hinten. Schreibe es auswendig.', `<div class="ab-pw">${iconP(k, 16)}<p class="ab-word">${k}</p></div><div class="x6-fold">✂ hier nach hinten knicken</div>${lineW()}`, k), k:`aw${k}`}; }
+/* P1: Silben sortieren (Bild mit der Silbenzahl verbinden) */
+function p1Sort(){
+  const pool = pWords(), by = n => pool.filter(w => sylOf(w).length === n), ws = shuffle([...shuffle(by(1)).slice(0, 1), ...shuffle(by(2)).slice(0, 2), ...shuffle(by(3)).slice(0, 1)]).filter(Boolean);
+  const tg = n => `<span class="x6-syl">${'◯'.repeat(n)}</span>`;
+  return {...T_(['zaehle', 'verbinde'], 'Sprich jedes Bild in Silben. Verbinde mit der passenden Zahl von Silben.', `<div class="x6-sort"><div>${ws.map(w => `<div class="um-r">${iconP(w, 15)}<span class="um-d">●</span></div>`).join('')}</div><div>${[1, 2, 3].map(n => `<div class="um-r"><span class="um-d">●</span>${tg(n)}</div>`).join('')}</div></div>`, ws.map(w => `${w}: ${sylOf(w).length}`).join('; ')), k:`ps${ws.join()}`};
+}
+/* W5: Merkstelle markieren, abschreiben */
+const merkOf = k => (k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz)/) || [''])[0];
+function w5Mark(){ const ks = freshN(wPool(MERK).filter(merkOf), 3); return {...T_(['lies', 'kreise'], 'Kreise die Merkstelle ein: ss, ll, ck, tz …', `<p class="ab-row words x6-words">${ks.map(k => `<span>${k}</span>`).join('')}</p>`, ks.map(k => `${k}: ${merkOf(k)}`).join('; ')), k:`mk${ks.join()}`}; }
+function w5Ab(){ const k = fresh(wPool(MERK).filter(merkOf)); return {...T_(['lies', 'schreibe'], 'Schreibe das Wort ab. Sprich dabei deutlich. Markiere die Merkstelle.', `<div class="ab-pw">${iconP(k, 16)}<p class="ab-word">${k}</p></div>${lineW()}`, `${k} (${merkOf(k)})`), k:`ab${k}`}; }
+const X6_CSS = `.x6-big{display:inline-flex;align-items:center;justify-content:center;min-width:16mm;height:16mm;font:700 30pt 'Stufenfibel',sans-serif;border:1.6px solid #222;border-radius:2mm}.x6-big.sm{min-width:11mm;height:11mm;font-size:20pt}
+.x6-trace{color:#c4c4c4;-webkit-text-stroke:.35px #888;letter-spacing:1.5mm}.x6-fold{border-top:1.4px dashed #777;margin:3mm 0 1mm;padding-top:.8mm;font-size:9pt;color:#777;text-align:center}
+.x6-sort{display:flex;justify-content:space-between;gap:20mm}.x6-sort>div{display:flex;flex-direction:column;justify-content:space-around;gap:2mm}.x6-syl{font-size:15pt;letter-spacing:1mm}.x6-words{flex-wrap:nowrap;white-space:nowrap}.x6-words span{font-size:16pt;padding:0 2mm}.ab-gap{display:inline-block;width:13mm;height:.9em;border-bottom:2.2px solid #222;margin:0 1mm;vertical-align:baseline}
+.ab-grid>.ab-task:has(.x6-sort){grid-column:1/-1}.ab-grid>.ab-task:has(.x6-m){grid-column:span 2}`;
+/* ---------- Backlog X5: Rechne und male (Stefan 29.11.2026) – Farben auch als Wort, damit es schwarz-weiß gedruckt geht ---------- */
+const MAL_COL = [['rot', '#ef9a9a'], ['blau', '#90caf9'], ['gelb', '#fff59d'], ['grün', '#a5d6a7'], ['braun', '#bcaaa4']];
+const MAL_PICS = [
+  {n:'Haus', reg:[['Sonne', 'gelb', '<circle cx="170" cy="30" r="20"/>', 170, 33], ['Dach', 'rot', '<path d="M28 72 L100 18 L172 72 Z"/>', 100, 58], ['Wand', 'grün', '<rect x="40" y="72" width="120" height="78"/>', 100, 98],
+    ['Tür', 'braun', '<rect x="88" y="106" width="26" height="44"/>', 101, 132], ['Fenster links', 'blau', '<rect x="50" y="82" width="30" height="24"/>', 65, 97], ['Fenster rechts', 'blau', '<rect x="122" y="82" width="30" height="24"/>', 137, 97]]},
+  {n:'Boot', reg:[['Sonne', 'gelb', '<circle cx="35" cy="30" r="20"/>', 35, 33], ['Segel links', 'rot', '<path d="M98 20 L98 104 L50 104 Z"/>', 82, 88], ['Segel rechts', 'gelb', '<path d="M104 30 L104 104 L148 104 Z"/>', 118, 88],
+    ['Boot', 'braun', '<path d="M30 110 L170 110 L150 138 L50 138 Z"/>', 100, 128], ['Wasser', 'blau', '<path d="M0 140 L200 140 L200 160 L0 160 Z"/>', 100, 154], ['Fahne', 'grün', '<path d="M101 1 L150 12.5 L101 24 Z"/>', 119, 15.5]]}];
+function malGen(zr){
+  const P = pick(MAL_PICS), T = Math.min(zrMax(zr), 100), op = app.sheet.wop === 'sub' ? '−' : app.sheet.wop === 'add' ? '+' : null;
+  const cols = [...new Set(P.reg.map(r => r[1]))], res = {}; const used = new Set();
+  for(const c of cols){ let r; do { r = rnd(Math.max(4, Math.ceil(T*.3)), T); } while(used.has(r)); used.add(r); res[c] = r; }
+  const seen = new Set();
+  const tasks = P.reg.map(([name, c, path, x, y]) => { let t, k = 0; do { const r = res[c], o = op || pick(['+', '−']); if(o === '+'){ const a = rnd(1, r - 1); t = `${a} + ${r - a}`; } else { const b = rnd(1, Math.max(1, T - r)); t = `${r + b} − ${b}`; } k++; } while(seen.has(t) && k < 30); seen.add(t); return [name, c, path, x, y, t]; });
+  const svg = `<svg viewBox="0 0 200 162" class="ab-svg mal-svg"><g fill="#fff" stroke="#222" stroke-width="1.6">${tasks.map(t => t[2]).join('')}</g>${tasks.map(t => `<text x="${t[3]}" y="${t[4]}" text-anchor="middle" font-size="${t[0] === 'Fahne' ? 7 : 8.5}" font-family="Arial" font-weight="700">${t[5].replace('−', '&#8722;')}</text>`).join('')}</svg>`;
+  const legend = `<div class="mal-leg">${cols.sort((a, b) => res[a] - res[b]).map(c => `<span><b>${res[c]}</b> = <i style="background:${MAL_COL.find(x => x[0] === c)[1]}"></i> ${c}</span>`).join('')}</div>`;
+  return {...T_(['rechne', 'male'], 'Rechne. Male jedes Feld in der Farbe des Ergebnisses an.', `${svg}${legend}`, tasks.map(t => `${t[0]}: ${t[5]} = ${res[t[1]]} (${t[1]})`).join('; ')), k:`mal${P.n}${Object.values(res).join()}`};
+}
+const X5_CSS = `.ab-svg.mal-svg{width:100%;max-width:170mm;height:auto;max-height:none;display:block;margin:0 auto}.mal-leg{display:flex;flex-wrap:wrap;gap:3mm 7mm;justify-content:center;font-size:14pt;margin-top:3mm}.mal-leg i{display:inline-block;width:7mm;height:5mm;border:1.2px solid #222;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
 const M_SHEETS = {
   zaehlen: {name:'Zählen und Zahlenreihen', cols: S => S.gross ? 1 : 2, gens:[   /* große Aufgaben: Zahlenreihen brauchen die ganze Breite (nie umbrechen) */
     zr => { const n = zr <= 10 ? rnd(5, 10) : zr <= 20 ? rnd(11, 20) : rnd(21, 34), k = fresh(['Apfel','Ball','Tomate','Nagel','Stift','Fisch','Blume','Banane']); return T_('zaehle', `Wie viele? Schreibe die Zahl.`, `${abScatterIcons(n, k)}${ans()}`, n); },
@@ -10562,7 +10670,8 @@ const M_SHEETS = {
     gensFor: S => S.zr >= 100 ? [zLineCut, M_SHEETS.zahlenstrahl.gens[1], zNbZ, ...M_SHEETS.zahlenstrahl.gens.slice(2)] : M_SHEETS.zahlenstrahl.gens},   /* Backlog X3: ab 100 Ausschnitt statt ganzem Strahl, dazu Nachbarzehner/-hunderter */
   zerlegen: {name:'Mengen erfassen und zerlegen', cols:2, gens:[
     zr => { if(zr <= 20){ const n = rnd(zr === 10 ? 4 : 11, zr); return T_(['zaehle', 'schreibe'], 'Wie viele Punkte?', `${abField(n, 0, '+', zr)}${ans()}`, n); } const n = zr === 100 ? rnd(2, 8)*10 + rnd(1, 9) : rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 7); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
-    zr => { if(zr <= 20){ const n = rnd(5, zr), a = rnd(1, n - 1); let b = rnd(1, n - 2); if(b >= a) b++; /* zwei verschiedene Zerlegungen */ return T_('schreibe', 'Zerlege.', `<p class="ab-row">${n} = ${a} + ${box(13)}</p><p class="ab-row">${n} = ${b} + ${box(13)}</p>`, `${n - a}; ${n - b}`); } const big = zr === 1000 ? 100 : 10, a = rnd(2, 8)*big, b = rnd(1, 9)*(big/10); return T_('rechne', 'Rechne.', `<p class="ab-row">${a} + ${b} = ${box(18)}</p><p class="ab-row">${a + b + big} = ${a + big} + ${box(13)}</p>`, `${a + b}; ${b}`); }]},
+    zr => { if(zr <= 20){ const n = rnd(5, zr), a = rnd(1, n - 1); let b = rnd(1, n - 2); if(b >= a) b++; /* zwei verschiedene Zerlegungen */ return T_('schreibe', 'Zerlege.', `<p class="ab-row">${n} = ${a} + ${box(13)}</p><p class="ab-row">${n} = ${b} + ${box(13)}</p>`, `${n - a}; ${n - b}`); } const big = zr === 1000 ? 100 : 10, a = rnd(2, 8)*big, b = rnd(1, 9)*(big/10); return T_('rechne', 'Rechne.', `<p class="ab-row">${a} + ${b} = ${box(18)}</p><p class="ab-row">${a + b + big} = ${a + big} + ${box(13)}</p>`, `${a + b}; ${b}`); }],
+    gensFor: S => S.zr <= 20 ? [...M_SHEETS.zerlegen.gens, zZahlenhaus, zSchuettel] : M_SHEETS.zerlegen.gens},   /* Backlog X7: Zahlenhaus, Schüttelbox */
   ergaenzen: {name:'Ergänzen', cols: S => S.zr >= 1000 ? 1 : 2, gens:[   /* ab 1000 eine Aufgabe je Zeile mit Kästchen zum Rechnen (Backlog S6) */
     zr => { const T = zrMax(zr), n = zr === 1000 ? rnd(2, 8)*100 + rnd(1, 9)*10 : rnd(Math.ceil(T*.3), T - 1); return T_('schreibe', abSent(`In den Karton passen ${T}.`, `${n} sind schon drin.`, 'Wie viele fehlen?'), `${app.sheet.mat ? (zr <= 20 ? abMV(abField(n, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : zr === 100 ? abMV(abMat(n, 100), '<div class="ab-draw"></div>') : '') : ''}${abKaro(zr, ans(), `${n} + ${T - n} = ${T}`)}`, T - n); },
     zr => { const step = zr === 1000 ? 100 : 10, t = zr === 10 ? 10 : rnd(2, zrMax(zr)/step - 1)*step, a = t - rnd(1, step === 100 ? 9 : 8)*(step/10); return T_('rechne', 'Ergänze.', `${app.sheet.mat && zr <= 20 ? abMV(abField(a, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : ''}${abKaro(zr, `<p class="ab-row">${a} + ${box(13)} = ${t}</p>`, `${a} + ${t - a} = ${t}`)}`, t - a); }]},
@@ -10575,7 +10684,8 @@ const M_SHEETS = {
       if(op === '+'){ a = rnd(3, 9); b = rnd(11 - a, 9); } else { a = rnd(11, 17); b = rnd(a - 9, 9); }
       const selbst = op === '−' && app.sheet.mstrich === 'selbst' && !app.sheet.draw;
       const fld = app.sheet.mat ? (op === '+' ? abMV(abField(a, b, '+', 20), abEmptyField(20)) : abMV(selbst ? abField(a, 0, '+', 20) : abField(a, b, '−', 20), abEmptyField(20))) : '';
-      return T_(selbst && app.sheet.mat ? ['streiche', 'rechne'] : 'rechne', `§EK:${op === '+' ? 'p' : 'm'}§` + abEx(`<b>Beispiel:</b> ${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`, `${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`), `${fld}${abAst(a, b, op)}`, op === '+' ? `${a} + ${10 - a} + ${b - 10 + a} = ${a + b}` : `${a} − ${a - 10} − ${b - a + 10} = ${a - b}`, op === '+' ? a + b : 30 - a + b); }]},
+      return T_(selbst && app.sheet.mat ? ['streiche', 'rechne'] : 'rechne', `§EK:${op === '+' ? 'p' : 'm'}§` + abEx(`<b>Beispiel:</b> ${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`, `${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`), `${fld}${abAst(a, b, op)}`, op === '+' ? `${a} + ${10 - a} + ${b - 10 + a} = ${a + b}` : `${a} − ${a - 10} − ${b - a + 10} = ${a - b}`, op === '+' ? a + b : 30 - a + b); }],
+    gensFor: S => [u10Voll, ...M_SHEETS.ueber10.gens]},   /* Backlog X7: erst „Mach die 10 voll“ in Schritten */
   unterschied: {name:'Unterschiede bestimmen', cols: S => S.zr >= 1000 ? 1 : 2, lines:true, gens:[   /* Backlog X4: ohne Materialbilder, Strahl als Ausschnitt; Sachaufgaben im Ablauf Frage – Rechnung – Antwort */
     zr => sxGen('vergleich', zr),
     zr => { const T = zrMax(zr), a = rnd(1, Math.floor(T*.6)), b = a + rnd(Math.max(1, Math.floor(T*.08)), Math.max(2, Math.floor(T*.3))); return {...T_('rechne', `Wie weit ist es von ${a} bis ${b}?`, `${udCut(zr, a, Math.min(b, T))}${abKaro(zr, ans(), `${Math.min(b, T)} − ${a} = ${Math.min(b, T) - a}`)}`, Math.min(b, T) - a), k:`${a}|${b}`}; }]}, /* k: gleiche Lösung ist erlaubt, gleiche Aufgabe nicht */
@@ -10588,6 +10698,7 @@ const M_SHEETS = {
     if(D) return T_(['skizze', 'streiche', 'rechne'], `Zeichne ${a}. Streiche ${b} weg. Rechne.`, `${abEx(`${abSketch(a)}${abKey(zr)}`, '<div class="ab-draw"></div>')}<p class="ab-row big">${a} − ${b} = ${box(18)}</p>`, a - b, carries(a, b, '−')*1e5 + a);
     const selbst = zr <= 20 && app.sheet.mstrich === 'selbst'; /* nur die Ausgangsmenge, die Kinder streichen selbst */
     const mat = !app.sheet.mat ? '' : zr <= 20 ? (selbst ? abField(a, 0, '+', zr) : abField(a, b, '−', zr)) : app.sheet.tausch ? abMatTausch(a, b) : abMat(a, zr); return T_((zr <= 20 && !selbst) || !app.sheet.mat ? 'rechne' : ['streiche', 'rechne'], (zr <= 20 && !selbst) || !app.sheet.mat ? 'Rechne.' : `Streiche ${b} weg und rechne.`, `${mat}<p class="ab-row big">${a} − ${b} = ${box(18)}</p>`, a - b, carries(a, b, '−')*1e5 + a); }]},
+  malen: {name:'Rechne und male', cols:1, max:1, gens:[malGen]},   /* Backlog X5 */
   sach: {name:'Sachaufgaben', cols:1, lines:true, gens:[zr => sxGen(app.sheet.sart || 'mix', zr)]},   /* eigenes Thema (Stefan, 29.11.2026); Art und Stufe in den Optionen */
   rechner: {name:'Rechnen mit dem Taschenrechner', cols: S => S.gross || ['kennen', 'pruefen'].includes(S.tart) ? 1 : 2, erk:true, top: () => TR_ERK, gens:[...TR_GENS.kennen, ...TR_GENS.geld, ...TR_GENS.rechnen, ...TR_GENS.pruefen],
     gensFor: S => TR_GENS[S.tart] || M_SHEETS.rechner.gens},
@@ -10604,7 +10715,8 @@ const M_SHEETS = {
     if(gc === 'euro'){ const amt = rnd(Math.ceil(T*.3), T), list = greedy(amt*100, notes) || [100]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(18, '€')}`, amt + ' €'); }
     /* Euro und Cent: mit 10-, 20-, 50-Cent-Münzen; „auf den Cent“ auch mit 1, 2 und 5 Cent */
     const eu = rnd(Math.max(0, Math.ceil(T*.2) - 1), Math.max(1, Math.floor(T*.6))), ct = gc === 'cent10' ? rnd(1, 9)*10 : rnd(1, 99), coins = gc === 'cent10' ? [50, 20, 10] : [50, 20, 10, 5, 2, 1];
-    const list = [...(greedy(eu*100, notes) || []), ...greedy(ct, coins)]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(22, '€')}`, `${eu},${String(ct).padStart(2, '0')} €`, eu*100 + ct); }]},
+    const list = [...(greedy(eu*100, notes) || []), ...greedy(ct, coins)]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(22, '€')}`, `${eu},${String(ct).padStart(2, '0')} €`, eu*100 + ct); }],
+    gensFor: S => (S.gcent || 'euro') === 'euro' ? [M_SHEETS.geld.gens[0], geldKreis, geldReicht, geldTeurer] : M_SHEETS.geld.gens},   /* Backlog X7: einkreisen, reicht es?, teurer */
   einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }],
     /* Backlog X7: Einmaleins-Aufgabenarten (app.sheet.eart): Kernaufgaben (1·, 2·, 5·, 10·), Nachbaraufgaben (von der Kernaufgabe aus), Tauschaufgaben */
     gensFor: S => S.eart === 'kern' ? [emKern] : S.eart === 'nachbar' ? [emNachbar] : S.eart === 'tausch' ? [emTausch] : M_SHEETS.einmaleins.gens, erk:true, top: S => emErk(S)},
@@ -10623,6 +10735,8 @@ const U_SHEETS = {
     () => { const h = rnd(8, 14), m = pick([40, 45, 50]), d = pick([15, 20, 25]), e = h*60 + m + d; return T_(['lies', 'rechne'], `Die Pause beginnt um ${dig(h, m)} und endet um ${dig(Math.floor(e/60), e % 60)}. Wie lange dauert die Pause?`, `<p class="ab-row big">${box(14)} Minuten</p>`, `${d} Minuten`); },
     () => { const h = rnd(14, 19), d = pick([[1, 30], [2, 0], [1, 15]]), e = h*60 + d[0]*60 + d[1]; return T_(['lies', 'rechne'], `Der Film beginnt um ${h}:00 Uhr. Er dauert ${d[0]} Stunde${d[0] > 1 ? 'n' : ''}${d[1] ? ` und ${d[1]} Minuten` : ''}. Wann ist er zu Ende?`, `<p class="ab-row big">Um ${box(12)}<b>:</b>${box(12)} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); }]}
 };
+/* Backlog X7: Uhr und Uhrzeit verbinden, Tagesablauf */
+U_SHEETS.U1.gens.push(() => uMatch(1), () => uTag(1)); U_SHEETS.U2.gens.push(() => uMatch(2), () => uTag(2)); U_SHEETS.U3.gens.push(() => uMatch(3));
 U_SHEETS.U6 = {name:'Kalender und Termine', cols:1, max:2, gens:[() => { const c = calMonth(), p = calPair(c), d = rnd(1, c.n), mm = String(c.mo + 1).padStart(2, '0');
   const qs = [[`Welcher Wochentag ist der ${d}. ${MONATE[c.mo]}?`, WD7[wdIdx(c.y, c.mo, d)]], [`Heute ist der ${p.t}. ${MONATE[c.mo]}. In wie vielen Tagen ist „${p.n1}“?`, `in ${p.e - p.t} Tagen`], [`An welchem Wochentag ist „${p.n2}“?`, WD7[wdIdx(c.y, c.mo, p.e2)]], [`Schreibe das Datum von „${p.n1}“ kurz.`, `${String(p.e).padStart(2, '0')}.${mm}.${c.y}`], [`Welcher Monat kommt nach ${MONATE[c.mo]}?`, MONATE[(c.mo + 1) % 12]]];
   return T_(['lies', 'schreibe'], 'Schau in den Kalender. Schreibe die Antworten auf.', `<div class="ab-doc">${calHtml(c.y, c.mo, {marks:{[p.e]: p.n1, [p.e2]: p.n2}})}</div>${qs.map(([q]) => `<div class="ab-q"><b>${q}</b>${lineW()}</div>`).join('')}`, qs.map(q => q[1]).join(' · ')); }]};
@@ -10684,7 +10798,7 @@ const W_SHEETS = {
   W2: {name:'Anfangsbuchstaben schreiben', cols:3, gens:[() => { const k = fresh(wPool(W_POOLS.W2())); return T_('schreibe', 'Erster Buchstabe', `${iconP(k, 22)}${ans(13)}`, `${k}: ${k[0]}`); }]},
   W3: {name:'Kurze Wörter schreiben', cols:2, gens:[() => { const k = fresh(wPool(LAUT_SHORT)); return T_('schreibe', 'Schreibe das Wort.', `${iconP(k, 22)}${lineW()}`, k); }]},
   W4: {name:'Lange Wörter schreiben', cols:2, gens:[() => { const k = fresh(wPool(LAUT_LONG)); return T_('schreibe', 'Sprich in Silben und schreibe.', `${iconP(k, 22)}<p class="ab-syl">${(WORDS[k] || [k]).map(() => '◡').join(' ')}</p>${lineW()}`, `${k} (${(WORDS[k] || [k]).join('-')})`); }]},
-  W5: {name:'Merkstellen: doppelte Mitlaute, ck, tz', cols:2, gens:[() => { const k = fresh(wPool(MERK)); const m = k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz|sch|ft)/); const gap = m ? k.replace(m[0], '__') : k; return T_('schreibe', 'Setze ein und schreibe das Wort.', `${iconP(k, 20)}<p class="ab-word">${gap.replace('__', '<span class="ab-gap"></span>')}</p>${lineW()}`, `${k}${m ? ` (${m[0]})` : ''}`); }]},
+  W5: {name:'Merkstellen: doppelte Mitlaute, ck, tz', cols:2, gens:[() => { const k = fresh(wPool(MERK).filter(w => merkOf(w)).length ? wPool(MERK).filter(w => merkOf(w)) : wPool(MERK)); const m = k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz|sch|ft)/); const gap = m ? k.replace(m[0], '__') : k; return T_('schreibe', 'Setze ein und schreibe das Wort.', `${iconP(k, 20)}<p class="ab-word">${gap.replace('__', '<span class="ab-gap"></span>')}</p>${lineW()}`, `${k}${m ? ` (${m[0]})` : ''}`); }]},
   W6: {name:'Sätze richtig schreiben', cols:1, gens:[() => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = [cap(art(n)), n, 'ist', ...t.split(' ')]; return T_(['lege', 'schreibe'], 'Ordne die Wörter zu einem Satz und schreibe ihn auf.', `<div class="ab-pw">${iconP(n, 16)}<p class="ab-row">${shuffle(s).map(w => `<span class="ab-card">${w}</span>`).join(' ')}</p></div>${lineW()}`, s.join(' ') + '.'); },
        () => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = `${cap(art(n))} ${n} ist ${t}.`; return T_(['lies', 'schreibe'], 'Schreibe richtig ab. Denk an Großbuchstaben und den Punkt.', `<p class="ab-sent">${s.toLowerCase().replace('.', '')}</p>${lineW()}`, s); }]}
 };
@@ -11002,7 +11116,7 @@ const PAGE_FIT_JS = `<script>(function(){
   if(document.readyState === 'complete') fit(); else addEventListener('load', fit);
   addEventListener('beforeprint', fit);
 })();<\/script>`;
-const SHEET_CSS = document.getElementById('font-css').textContent + PK_CSS + TR_CSS + SR_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
+const SHEET_CSS = document.getElementById('font-css').textContent + PK_CSS + TR_CSS + SR_CSS + X7_CSS + X6_CSS + X5_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
 .page{width:210mm;padding:12mm;margin:0 auto;page-break-after:always;-webkit-box-decoration-break:clone;box-decoration-break:clone}.page:last-child{page-break-after:auto}
 .ab-top{border-bottom:2.5px solid #222;padding-bottom:2.5mm;margin-bottom:3mm}.ab-top h1{font-size:20pt;margin:0 0 3mm;line-height:1.15}
 .ab-meta{display:grid;grid-template-columns:2fr 1fr;gap:8mm;font-size:11pt}.ab-meta div{display:flex;gap:2mm;align-items:flex-end}.ab-meta span{flex:1;border-bottom:1.2px solid #444;min-height:6mm;font-weight:700;padding-left:1mm}
@@ -11060,7 +11174,7 @@ function sheetTree(){
   const T = Object.fromEntries(sheetTopics().flatMap(([, o]) => o)), ks = Object.keys(T), of = pre => ks.filter(t => t.startsWith(pre)), lg = g => ks.filter(t => t.startsWith('K:') && LEGE[t.slice(2)]?.grp === g), M = a => a.map(k => 'M:' + k);
   return [
     {id:'B', name:'Basis', areas:[['Vergleichen', of('B:V')], ['Orientieren', of('B:O')], ['Legeblätter', lg('B')]]},
-    {id:'M', name:'Mathe', areas:[['Zahlen', M(['zaehlen', 'zahlenstrahl', 'zerlegen', 'stellenwert', 'zeichnen'])], ['Rechnen', M(['ergaenzen', 'zehnerpartner', 'ueber10', 'unterschied', 'plus', 'minus', 'einmaleins', 'schriftlich', 'sach', 'rechner'])],
+    {id:'M', name:'Mathe', areas:[['Zahlen', M(['zaehlen', 'zahlenstrahl', 'zerlegen', 'stellenwert', 'zeichnen'])], ['Rechnen', M(['ergaenzen', 'zehnerpartner', 'ueber10', 'unterschied', 'plus', 'minus', 'einmaleins', 'schriftlich', 'sach', 'rechner', 'malen'])],
       ['Hundertertafel', of('H:')], ['Uhr', of('U:')], ['Größen und Geld', ['M:geld', ...of('G:')]], ['Legeblätter', lg('M')]]},
     {id:'D', name:'Deutsch', areas:[['Lesen', of('L:')], ['Schreiben', of('W:')], ['Hören', of('P:')], ['Legeblätter', lg('D')]]}
   ].map(f => ({...f, areas: f.areas.map(([name, items]) => ({name, items: items.filter(t => T[t]).map(t => [t, T[t]])})).filter(a => a.items.length)}));
@@ -11329,6 +11443,12 @@ const P_SHEETS = {
   P4: {name:'Anlaute hören', cols:1, gens:[() => { const groups = Object.entries(INITIAL).filter(([L]) => !/[AEIOUÄÖÜ]/.test(L)).map(([L, ws]) => [L, ws.filter(w => wClear(w) && !wHidden().has(w))]).filter(([, ws]) => ws.length >= 3); const [L, ws] = groups[rnd(0, groups.length - 1)], [a, ...same] = shuffle(ws); const right = same.slice(0, 2), wrong = shuffle(groups.filter(([K]) => K !== L).map(([, w]) => pick(w))).slice(0, 2);
     return T_(['kreise'], 'Was fängt genauso an wie das erste Bild? Kreise ein.', `<div class="ab-pics">${iconP(a, 22)}<span class="ab-sep"></span>${shuffle([...right, ...wrong]).map(x => iconP(x, 20)).join('')}</div>`, `${a}: ${right.join(', ')} (${L})`); }]}
 };
+/* Backlog X6: Deutsch-Blöcke (Stefan 29.11.2026) – je Blatt mehrere Arten nacheinander, im Heft auf eigenen Seiten */
+R_SHEETS.L3.gens.push(l3Kreise, () => x6Match('buchst'));
+W_SHEETS.W2.gens.push(() => x6Match('bild'));
+W_SHEETS.W1.gens.unshift(w1Spur); W_SHEETS.W1.gens.push(w1Auswendig);
+W_SHEETS.W5.gens.unshift(w5Mark); W_SHEETS.W5.gens.push(w5Ab);
+P_SHEETS.P1.gens.push(p1Sort);
 SHEET_SETS.P = P_SHEETS; SHEET_INFO.P = L_INFO;
 /* ---------- Neue Papier-Formate für Deutsch (Backlog J, Schritt 4) ----------
    Lesen: Lesen und malen (L4, L6), Wörter im Text unterstreichen und Sätze ordnen (L7), mittlere Texte auf schwereren Heftseiten (L7).
@@ -11434,7 +11554,8 @@ function buildSheet0(limit){
          eine Art allein in einer halben Reihe und der Rest der Reihe bleibt leer */
       if(G.cols > 1 && G.tasks.length > G.cols){
         const by = new Map(); G.gi.forEach((g, i) => { if(!by.has(g)) by.set(g, []); by.get(g).push(i); });
-        const ord = []; for(let r = 0; ord.length < G.tasks.length; r++) for(const l of by.values()) ord.push(...l.slice(r*G.cols, (r + 1)*G.cols));
+        const kinds = shuffle([...by.values()]);   /* zufällige Reihenfolge der Arten: auf kurzen Blättern kommen so mit „Neue Aufgaben“ auch die anderen Arten dran */
+        const ord = []; for(let r = 0; ord.length < G.tasks.length; r++) for(const l of kinds) ord.push(...l.slice(r*G.cols, (r + 1)*G.cols));
         for(const k of ['tasks', 'sols', 'ops', 'd', 'gi', 'cuts']) G[k] = ord.map(i => G[k][i]);
       }
     }
@@ -12029,7 +12150,12 @@ async function heftMake(pid){
       const K = mat ? 1 : heftKinds(c.t), split = K > 1 && m >= K;
       for(let i = 0; i < (mat ? p : m); i++){
         const k = split ? Math.floor(i*K/m) : null, i0 = split ? Math.ceil(k*m/K) : 0, n = split ? Math.ceil((k + 1)*m/K) - i0 : m;
-        const o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})}; specs.push({kind:'ueben', t: c.t, ch: ci, o, label: o.label}); }
+        let o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})};
+        /* Seitenrhythmus (Backlog X5): Plus/Minus-Kapitel enden mit „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben) */
+        const pm = /^M:(plus|minus)$/.test(c.t.topic) && !mat && m >= 4, opx = c.t.topic === 'M:plus' ? '+' : '−';
+        if(pm && i === m - 2 && pkKinds(opx, c.t.zr || 20).includes('paeckchen')) o = {...o, paket:'paeckchen', pstufe:2, mat:false, draw:false, label:'Entdecken'};
+        if(pm && i === m - 1) o = {...o, paket:'sach', pstufe:1, mat:false, draw:false, label:'Anwenden'};
+        specs.push({kind:'ueben', t: c.t, ch: ci, o, label: o.label}); }
       if(p >= 3 && !mat) specs.push({kind:'kann', t: c.t, ch: ci});
     }
     if(ci % 2 === 1) specs.push({kind:'wdh', parts:[ci - 1, ci].map(k => ({t: used[k].t, ch: k, ...(wdhO[k] ? {o: wdhO[k]} : {})}))});
@@ -12048,6 +12174,16 @@ async function heftMake(pid){
   toast(`Fertig: Heft mit ${1 + (P.tocOwn ? 1 : 0) + items.length} Seiten${kid ? ` für ${kid.name}` : ''}.`);
 }
 /* kid = null: Heft „für einen Bereich“ (Backlog U1) */
+/* Backlog X5: Zahlbegriff als Grundlage der Rechenstufen – Hinweis im Heft-Assistenten, wenn die Grundlage fehlt */
+const R_GRUND = {R1:['M|10|III', 'M|10|IV'], R2:['M|20|II', 'M|20|III'], R3:['Z|Z1', 'Z|Z2', 'M|20|IV'], R4:['S|S1', 'S|S2', 'M|100|II'], R5:['S|S1', 'S|S2', 'M|100|II'], R7:['M|100|I']};
+function heftGrundHint(kid, P){
+  if(!kid) return '';
+  const M = matrixOf(kid.id), out = [];
+  for(const c of P.chapters || []){ const m = /^R\|(R\d)$/.exec(c.key || ''); if(!m || !c.pages) continue;
+    const miss = (R_GRUND[m[1]] || []).filter(k => M[k] && M[k].status !== 'erreicht' || !M[k] && cellInfo(k)?.name);
+    if(miss.length) out.push(`<li><b>${escHtml(cellInfo(c.key)?.name || c.key)}</b>: Grundlage noch nicht erreicht – ${miss.map(k => { const i = cellInfo(k) || {}; return escHtml([i.place, i.name].filter(Boolean).join(': ') || k); }).join(', ')}</li>`); }
+  return out.length ? `<div class="note hf-grund"><b>Tipp:</b> Für diese Rechenkapitel fehlt noch eine Grundlage aus dem Zahlbegriff. Übe sie vorher oder nimm sie ins Heft (Wie weit nach vorne).<ul>${out.join('')}</ul></div>` : '';
+}
 function heftAssistHtml(kid){
   const H = app.heft, bereich = !kid, ss = bereich ? [] : heftSubjects(kid.id);
   if(!bereich && !ss.length) return `<p class="note">Für ${escHtml(kid.name)} gibt es noch keine Förderzone mit passendem Arbeitsblatt. Zuerst einen Test machen – oder oben „Für einen Bereich“ wählen.</p>`;
@@ -12068,7 +12204,7 @@ function heftAssistHtml(kid){
     <span class="sh-lab">Fach</span>${seg('hffach', opts.map(s => [s, s === 'mix' ? 'Gemischt' : SUBJECTS[s].name]), P.fach, 'Fach')}
     <span class="sh-lab">Umfang in Seiten</span>${seg('hfpages', HEFT_PAGES.map(n => [n, n]), P.N, 'Umfang in Seiten')}
     <span class="sh-lab">Wie weit nach vorne</span><select id="hf-vor">${HEFT_VOR.map(([v, n]) => `<option value="${v}" ${v === P.vor ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
-    <span class="sh-lab">Kapitel</span><ol class="hf-plan">${plan}</ol>
+    <span class="sh-lab">Kapitel</span><ol class="hf-plan">${plan}</ol>${heftGrundHint(bereich ? null : kid, P)}
     ${P.storyAvail ? `<label class="row">Fortsetzungsgeschichte <select id="hf-story">${[...Object.entries(STORIES).map(([k, g]) => [k, g.t]), ['aus', 'keine']].map(([k, n]) => `<option value="${k}" ${k === (H.story === 'aus' ? 'aus' : P.storyKey) ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` : ''}
     <span class="note">Jede Stufe ist ein Kapitel: Einstieg mit Beispiel, Übungsseiten (Seite für Seite etwas schwerer), zum Schluss „Das kann ich schon“. Jede Seite hat neue Aufgaben. Dazu kommen Deckblatt${P.tocOwn ? ', eine Seite Inhalt' : ' mit Inhalt'}${P.wdh ? `, ${P.wdh === 1 ? 'eine Wiederholung' : `${P.wdh} Wiederholungen`} (nach je zwei Kapiteln)` : ''}${P.story ? `, ${P.story} Teile der Geschichte (je eine Seite Text und Aufgaben)` : ''}${P.helps.length ? `, hinten ${P.helps.map(k => HEFT_HELP[k].label).join(', ')}` : ''}${P.back ? ` und als Rückseite zum Nachschauen: ${HEFT_HELP[P.back].name.replace(' zum Nachschauen', '')}` : ''} – zusammen ${P.N} Seiten.${bereich ? ' Alle Kapitel bekommen gleich viele Seiten; die Namenszeile auf dem Deckblatt bleibt leer.' : ''} Die Lösungen gibt es als eigenes Heft.${P.chapters.some(c => c.cut) ? ' Für einige Kapitel ist kein Platz mehr: mehr Seiten wählen oder Kapitel abwählen.' : ''}</span>
     <label class="row">Lineatur zum Schreiben ${lin()}</label>
@@ -12173,7 +12309,7 @@ function renderSheets(keep){
     ${isM && key === 'sach' ? `<label class="row">Art ${sel('sh-sart', Object.entries(SX_NAMES), S.sart || 'mix')}</label>` : ''}
     ${isM && key === 'rechner' ? `<label class="row">Aufgaben ${sel('sh-tart', Object.entries(TR_NAMES), S.tart || 'alle')}</label>` : ''}
     ${isM && key === 'zaehlen' ? `<label class="row">Zählen ${sel('sh-zstep', [...zSteps(S.zr).map(n => [n, n === 1 ? 'in Einerschritten' : `in ${n}er-Schritten`]), ...(zSteps(S.zr).length > 2 ? [['mix', 'verschiedene Schritte']] : [])], zSteps(S.zr).includes(+S.zstep) || S.zstep === 'mix' ? S.zstep : 1)}</label>` : ''}
-    ${isM && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'unterschied', 'sach', 'rechner'].includes(key) && !(['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach') ? (DRAW_KEYS.includes(key) ? `<label class="row">Materialbilder ${sel('sh-matm', [['bild', 'bei allen Aufgaben'], ['zeichnen', '1. Aufgabe vorgegeben, dann selbst zeichnen'], ['ohne', 'ohne']], !S.mat ? 'ohne' : S.draw ? 'zeichnen' : 'bild')}</label>` : `<label class="row cb"><input type="checkbox" id="sh-mat" ${S.mat ? 'checked' : ''}> mit Materialbildern</label>`) : ''}
+    ${isM && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'unterschied', 'sach', 'rechner', 'malen'].includes(key) && !(['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach') ? (DRAW_KEYS.includes(key) ? `<label class="row">Materialbilder ${sel('sh-matm', [['bild', 'bei allen Aufgaben'], ['zeichnen', '1. Aufgabe vorgegeben, dann selbst zeichnen'], ['ohne', 'ohne']], !S.mat ? 'ohne' : S.draw ? 'zeichnen' : 'bild')}</label>` : `<label class="row cb"><input type="checkbox" id="sh-mat" ${S.mat ? 'checked' : ''}> mit Materialbildern</label>`) : ''}
     ${S.mat && !S.draw && ((S.topic === 'M:minus' && S.zr <= 20) || (S.topic === 'M:ueber10' && S.wop !== 'add')) ? `<label class="row">Minus im Bild ${sel('sh-mstrich', [['gezeigt', 'Wegstreichen schon eingezeichnet'], ['selbst', 'nur Ausgangsmenge – selbst streichen']], S.mstrich || 'gezeigt')}</label>` : ''}
     ${S.topic === 'M:minus' && S.mat && !S.draw && S.zr >= 100 && S.ue !== 'ohne' ? `<label class="row cb"><input type="checkbox" id="sh-tausch" ${S.tausch ? 'checked' : ''}> Zehnerübergang: Umtausch schon im Bild zeigen</label>` : ''}
     ${S.topic === 'L:L2' ? `<label class="row">Schrift ${sel('sh-case', [['up', 'nur Großbuchstaben'], ['mixed', 'Groß- und Kleinschreibung']], S.lcase ? 'mixed' : 'up')}</label>` : ''}

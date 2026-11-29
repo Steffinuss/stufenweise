@@ -47,7 +47,7 @@ async def main():
 
         # 4. Über die 10: Zerlegung stimmt, Beispiel ausgefüllt: je Rechenart genau die erste Aufgabe
         bad = await pg.evaluate("""()=>{const out=[];for(const wop of ['add','sub','both'])for(let k=0;k<20;k++){Object.assign(app.sheet,{topic:'M:ueber10',wop,draw:false,mat:true,n:8,sol:true});
-            const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); const ts=[...d.querySelectorAll('.ab-task')]; const seenOp=new Set();
+            const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); const ts=[...d.querySelectorAll('.ab-task')].filter(x=>x.querySelector('.ab-ast')); const seenOp=new Set();   /* Backlog X7: „Mach die 10 voll“ ohne Rechenbaum */
             ts.forEach((x,i)=>{const sp=[...x.querySelector('.ab-ast').children].filter(c=>c.tagName!=='svg').map(c=>c.textContent.trim());
               const [a,o,bb]=[+sp[0],sp[1],+sp[2]]; const ex=x.querySelectorAll('.bsp').length;
               const firstOp=!seenOp.has(o); seenOp.add(o); if(firstOp && ex!==4) out.push('Beispiel nicht ausgefüllt'); if(!firstOp && ex) out.push('Beispiel doppelt');
@@ -60,7 +60,7 @@ async def main():
 
         # 5. Geld
         for gc, rx in [('euro', r'^\d+ €$'), ('cent10', r'^\d+,\d0 €$'), ('exact', r'^\d+,\d\d €$')]:
-            r = await pg.evaluate("""(gc)=>{const out=[];for(let k=0;k<20;k++){Object.assign(app.sheet,{topic:'M:geld',zr:20,gcent:gc,n:8,sol:true}); const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); out.push(...[...d.querySelectorAll('.sol li')].map(l=>l.textContent)); } return out}""", gc)
+            r = await pg.evaluate("""(gc)=>{const out=[];for(let k=0;k<20;k++){Object.assign(app.sheet,{topic:'M:geld',zr:20,gcent:gc,n:8,sol:true}); const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); out.push(...[...d.querySelectorAll('.sol li')].map(l=>l.textContent).filter(x=>!/[:–]/.test(x) && !/\(/.test(x)));   /* nur „Wie viel Geld ist das?“; neue Arten (Backlog X7) haben eigene Lösungen */ } return out}""", gc)
             wrong = [x for x in r if not re.match(rx, x)]
             small = sum(1 for x in r if re.search(r',\d[1-9] €$', x))
             print('Geld', gc, len(r), 'falsches Format:', wrong[:3], 'mit 1/2/5 Cent:', small)
@@ -90,7 +90,7 @@ async def main():
         # 7b. Minus im Bild: Wegstreichen eingezeichnet oder nur Ausgangsmenge
         for t, zr, wop in [('M:minus', 20, 'both'), ('M:ueber10', 20, 'sub')]:
             r = await pg.evaluate("""([t,zr,wop])=>{const out={};for(const ms of ['gezeigt','selbst']){Object.assign(app.sheet,{topic:t,zr,wop,mstrich:ms,mat:true,draw:false,n:8,sol:false});
-                const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); const ts=[...d.querySelectorAll('.ab-task')];
+                const d=new DOMParser().parseFromString(buildSheet().html,'text/html'); const ts=[...d.querySelectorAll('.ab-task')].filter(x=>x.querySelector('svg.ab-svg'));   /* Backlog X7: „Mach die 10 voll“ ohne Bild */
                 out[ms]={n:ts.length, kreuz:ts.filter(x=>x.innerHTML.includes('#c9414a')).length, streiche:ts.filter(x=>/Streiche \d+ weg/.test(x.textContent)).length,
                   menge:ts.every(x=>{const a=x.querySelector('.ab-ast') ? +x.querySelector('.ab-ast').children[0].textContent : +x.querySelector('.ab-row.big').textContent.match(/(\d+)/)[1]; return x.querySelectorAll('svg.ab-svg circle').length===a;})};} return out}""", [t, zr, wop])
             print('Minus im Bild', t, r)
