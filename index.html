@@ -6164,14 +6164,16 @@ const TR_INFO = {
 for(const v of Object.values(SA_INFO)) v.bp = SA_BP;
 for(const v of Object.values(TR_INFO)) v.bp = TR_BP;
 /* Schriftlich rechnen als Heft-Bereich (Stefan 29.11.2026, „Ja, so bauen“; Minus: Ergänzen mit Erweitern) */
-const SR_LEVELS = ['SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'SR6'];
+const SR_LEVELS = ['SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'SR6', 'SR7'];
+/* Reihenfolge (Stefan 29.11.: „erst das Rechnen üben, dann das Schreiben“): plus rechnen → schreiben und rechnen → minus → bis 10 000 → Experten */
 const SR_INFO = {
-  SR1:{name:'Richtig untereinander schreiben', short:'untereinander', zr:1000, o:{wart:'stellen', wop:'add', wzr:1000, ue:'egal'}, kann:'schreibt Zahlen stellengerecht untereinander', ziel:'schreibt Einer unter Einer, Zehner unter Zehner, Hunderter unter Hunderter'},
-  SR2:{name:'Schriftlich plus ohne Übertrag', short:'plus ohne Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'ohne'}, kann:'addiert schriftlich ohne Übertrag bis 1000', ziel:'rechnet Stelle für Stelle, mit den Einern zuerst'},
-  SR3:{name:'Schriftlich plus mit Übertrag', short:'plus mit Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'mit'}, kann:'addiert schriftlich mit Übertrag bis 1000', ziel:'schreibt den Übertrag klein in die nächste Spalte und rechnet ihn mit'},
+  SR1:{name:'Schriftlich plus ohne Übertrag', short:'plus ohne Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'ohne'}, kann:'addiert schriftlich ohne Übertrag bis 1000', ziel:'rechnet Stelle für Stelle, mit den Einern zuerst'},
+  SR2:{name:'Schriftlich plus mit Übertrag', short:'plus mit Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'mit'}, kann:'addiert schriftlich mit Übertrag bis 1000', ziel:'schreibt den Übertrag klein in die nächste Spalte und rechnet ihn mit'},
+  SR3:{name:'Untereinander schreiben und rechnen', short:'schreiben', zr:1000, o:{wart:'stellen', wop:'add', wzr:1000, ue:'egal'}, kann:'schreibt Zahlen verschiedener Länge stellengerecht untereinander und rechnet', ziel:'schreibt Einer unter Einer, auch bei zwei- und dreistelligen Zahlen'},
   SR4:{name:'Schriftlich minus ohne Übertrag', short:'minus ohne Ü.', zr:1000, o:{wart:'rechnen', wop:'sub', wzr:1000, ue:'ohne'}, kann:'subtrahiert schriftlich ohne Übertrag bis 1000 (Ergänzen)', ziel:'ergänzt Stelle für Stelle von unten nach oben'},
   SR5:{name:'Schriftlich minus mit Übertrag', short:'minus mit Ü.', zr:1000, o:{wart:'rechnen', wop:'sub', wzr:1000, ue:'mit'}, kann:'subtrahiert schriftlich mit Übertrag bis 1000 (Ergänzen mit Erweitern)', ziel:'erweitert oben um 10 und schreibt den Übertrag unten in die nächste Spalte'},
-  SR6:{name:'Schriftlich plus und minus bis 10 000', short:'bis 10 000', zr:1000, o:{wart:'rechnen', wop:'mix', wzr:10000, ue:'egal'}, kann:'rechnet schriftlich plus und minus bis 10 000', ziel:'rechnet sicher mit vier Stellen'}};
+  SR6:{name:'Schriftlich plus und minus bis 10 000', short:'bis 10 000', zr:1000, o:{wart:'rechnen', wop:'mix', wzr:10000, ue:'egal'}, kann:'rechnet schriftlich plus und minus bis 10 000', ziel:'rechnet sicher mit vier Stellen'},
+  SR7:{name:'Expertenaufgaben: Ziffern fehlen', short:'Experten', zr:1000, o:{wart:'rechnen', wop:'mix', wzr:1000, ue:'egal', pstufe:4}, kann:'findet fehlende Ziffern in schriftlichen Rechnungen', ziel:'nutzt Stellenwerte und Übertrag, um fehlende Ziffern zu bestimmen'}};
 for(const v of Object.values(SR_INFO)) v.bp = 'BP GENT 2022, M 2.1.1 Zahlen und Operationen (schriftliche Rechenverfahren)';
 function cellInfo(key){
   const [ax, a, b] = key.split('|');
@@ -10207,7 +10209,7 @@ function abPair(op, zr, ue){
    Materialbilder: Bild der ersten Aufgabe, oder „selbst zeichnen“ (leeres Feld). */
 const PK_NAMES = {einzeln:'einzeln', zwerg:'Zwerg und Riese', tausch:'Tauschaufgaben', umkehr:'Umkehraufgaben', nachbar:'Nachbaraufgaben', paeckchen:'Päckchen', sach:'Sachaufgaben'};
 const PSTUFEN = [[1, '1 · vorgegeben rechnen'], [2, '2 · zweite Aufgabe fertig schreiben'], [3, '3 · ganz selbst schreiben']];
-const pSt = () => [1, 2, 3].includes(+app.sheet.pstufe) ? +app.sheet.pstufe : 1;
+const pSt = () => [1, 2, 3, 4].includes(+app.sheet.pstufe) ? +app.sheet.pstufe : 1;   /* 4 nur beim Schriftlichen (Expertenaufgaben) */
 function pkKinds(op, zr){   /* welche Arten es je Rechenart und Zahlenraum gibt */
   const k = ['einzeln'];
   if(zr === 20 || zr === 100) k.push('zwerg');
@@ -10259,7 +10261,7 @@ const PK_TEXT = {
   nachbar: ['Rechne.', 'Schreibe die Nachbaraufgabe fertig. Rechne.', 'Schreibe eine Nachbaraufgabe. Rechne.'],
   paeckchen: ['Rechne.', 'Rechne. Setze das Päckchen fort.', 'Rechne. Setze das Päckchen fort.']};
 function pkTask(op, zr){
-  const p = pkOf(op, zr), st = pSt();
+  const p = pkOf(op, zr), st = Math.min(3, pSt());
   if(p === 'sach') return sxGen(op === '+' ? 'plus' : 'minus', zr);
   const g = p === 'zwerg' ? pkZwerg(op, zr) : p === 'tausch' ? pkTausch(zr) : p === 'umkehr' ? pkUmkehr(op, zr) : p === 'nachbar' ? pkNachbar(zr) : pkPaeckchen(op, zr);
   let rows = g.rows, modes;
@@ -10346,7 +10348,7 @@ function sxNums(kind, op, zr){
 }
 function sxGen(kind, zr){
   if(kind === 'mix') kind = pick(SX_KINDS.filter(k => k !== 'geld' || zr >= 20));
-  const st = pSt(), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']);
+  const st = Math.min(3, pSt()), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']);
   let f = pick(SX[kind]); const op0 = SX_OP[kind] || f(1, 1, nm, nm2).op || '+', n = sxNums(kind, op0, zr);
   if(SX_OP[kind]){ const big = Math.max(n.a, n.b, pkRes(n.calc)), ok = SX[kind].filter(g => big <= (SX_MAX[g(1, 1, nm, nm2).u] ?? Infinity)); if(ok.length) f = pick(ok); }
   const o = f(n.a, n.b, nm, nm2), c = n.calc, r = pkRes(c);
@@ -10470,7 +10472,7 @@ function emErk(S){
    schrittweise Anleitung hilfreich.“; Minus: Ergänzen mit Erweitern) ----------
    app.sheet.wart: 'rechnen' | 'stellen' (nur stellengerecht untereinander schreiben); app.sheet.pstufe:
    1 = Stellentafel in Farben, Zahlen stehen da · 2 = Stellentafel ohne Farben · 3 = Aufgabe steht nebeneinander, selbst untereinander schreiben. */
-const SR_STUFEN = [[1, '1 · Stellentafel in Farben'], [2, '2 · Stellentafel'], [3, '3 · selbst untereinander schreiben']];
+const SR_STUFEN = [[1, '1 · Stellentafel in Farben'], [2, '2 · Stellentafel'], [3, '3 · selbst untereinander schreiben'], [4, '4 · Expertenaufgaben (Ziffern fehlen)']];
 const SR_PL = ['T', 'H', 'Z', 'E'];
 function srPair(d, op, ue, short){
   const lim = 10**d, lo = 10**(d - 1);
@@ -10484,9 +10486,10 @@ function srPair(d, op, ue, short){
 }
 /* Stellentafel: a, b (oder leer), Übertragszeile, Ergebniszeile; color = Spalten in Stellenwertfarben */
 function srTable(d, op, a, b, {color = false, empty = false, carry = '', res = '', rw = false} = {}){
+  /* a, b, res dürfen „?“ enthalten: dort ein Kästchen (Expertenaufgaben). Übertragszeile immer mit kleinen Kästchen (Stefan 29.11.: „Das muss schon sein.“) */
   const pl = SR_PL.slice(4 - d), cls = i => color ? ` class="sr-${pl[i].toLowerCase()}"` : '';
-  const cells = (n, gray) => (n === '' || n == null ? ' '.repeat(d) : String(n).padStart(d, ' ')).split('').map((x, i) => `<td${cls(i)}>${gray && x.trim() ? `<span class="ab-bsp-v">${x}</span>` : x.trim()}</td>`).join('');
-  return `<table class="ab-col${color ? ' sr-color' : ''}"><tr><th></th>${pl.map((x, i) => `<th${cls(i)}>${x}</th>`).join('')}</tr><tr><td></td>${cells(empty ? '' : a, rw)}</tr><tr><td>${op}</td>${cells(empty ? '' : b, rw)}</tr><tr class="ab-carry"><td></td>${cells(carry, true).replace(/ab-bsp-v/g, 'ab-bsp-v sr-c')}</tr><tr class="ab-res"><td></td>${cells(res, true)}</tr></table>`;
+  const cells = (n, gray, cb) => (n === '' || n == null ? ' '.repeat(d) : String(n).padStart(d, ' ')).split('').map((x, i) => `<td${cls(i)}>${x === '?' ? '<span class="sr-q"></span>' : gray && x.trim() ? `<span class="ab-bsp-v${cb ? ' sr-c' : ''}">${x}</span>` : x.trim() ? x : cb ? '<span class="sr-cb"></span>' : ''}</td>`).join('');
+  return `<table class="ab-col${color ? ' sr-color' : ''}"><tr><th></th>${pl.map((x, i) => `<th${cls(i)}>${x}</th>`).join('')}</tr><tr><td></td>${cells(empty ? '' : a, rw)}</tr><tr><td>${op}</td>${cells(empty ? '' : b, rw)}</tr><tr class="ab-carry"><td></td>${cells(carry, true, true)}</tr><tr class="ab-res"><td></td>${String(res).includes('?') ? cells(res) : cells(res, true)}</tr></table>`;
 }
 /* Übertrag je Stelle (für das Beispiel): Plus = Übertrag; Minus (Ergänzen mit Erweitern) = Übertrag unten beim Subtrahenden */
 function srCarry(d, op, a, b){
@@ -10497,19 +10500,41 @@ function srCarry(d, op, a, b){
   return out.join('');
 }
 function srTask(zr){
-  const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, wop = app.sheet.wop, op = wop === 'add' ? '+' : wop === 'sub' ? '−' : pick(['+', '−']), st = app.sheet.wart === 'stellen' ? 0 : pSt();
-  const [a, b] = srPair(d, op, app.sheet.wart === 'stellen' ? 'egal' : app.sheet.ue, app.sheet.wart === 'stellen' || (st === 3 && Math.random() < .4)), res = op === '+' ? a + b : a - b;
-  const fill = `${a}|${b}`;
-  if(st === 0) return {...T_('schreibe', 'Schreibe richtig untereinander: Einer unter Einer, Zehner unter Zehner.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div data-sr="${d}|${op}|${a}|${b}|stellen">${srTable(d, op, a, b, {empty:true})}</div>`, `${a} ${op} ${b}: Einer unter Einer`), k:`s${a}${op}${b}`};
+  const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, wop = app.sheet.wop, op = wop === 'add' ? '+' : wop === 'sub' ? '−' : pick(['+', '−']), st = pSt();
+  const short = d > 2 && Math.random() < .35;   /* auch verschieden lange Zahlen (Stefan 29.11.: „manchmal zweistellig, manchmal dreistellig“) */
+  const [a, b] = srPair(d, op, app.sheet.ue, short), res = op === '+' ? a + b : a - b, sr = m => `data-sr="${d}|${op}|${a}|${b}|${m}"`;
+  if(st === 4) return srExpert(d, op, a, b, res);
   const ex = st === 3 ? `<p class="ab-row big seq">${a} ${op} ${b}</p>` : '';
-  return {...T_(st === 3 ? ['schreibe', 'rechne'] : 'rechne', st === 3 ? 'Schreibe untereinander. Rechne schriftlich.' : 'Rechne schriftlich.', `${ex}<div data-sr="${d}|${op}|${a}|${b}|rechnen">${srTable(d, op, a, b, {color: st === 1, empty: st === 3})}</div>`, res), k:`r${a}${op}${b}`};
+  return {...T_(st === 3 ? ['schreibe', 'rechne'] : 'rechne', st === 3 ? 'Schreibe untereinander. Rechne schriftlich.' : 'Rechne schriftlich.', `${ex}<div ${sr('rechnen')}>${srTable(d, op, a, b, {color: st === 1, empty: st === 3})}</div>`, res), k:`r${a}${op}${b}`};
+}
+/* nur untereinander schreiben (wenige Aufgaben, Zahlen verschieden lang) */
+function srStellen(zr){
+  const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, op = app.sheet.wop === 'sub' ? '−' : '+', [a, b] = srPair(d, op, 'egal', true);
+  return {...T_('schreibe', 'Schreibe richtig untereinander: Einer unter Einer, Zehner unter Zehner.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div data-sr="${d}|${op}|${a}|${b}|stellen">${srTable(d, op, a, b, {empty:true})}</div>`, `${a} ${op} ${b}: Einer unter Einer`), k:`s${a}${op}${b}`};
+}
+/* untereinander schreiben und rechnen */
+function srSchreibRechne(zr){
+  const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, op = app.sheet.wop === 'sub' ? '−' : app.sheet.wop === 'add' ? '+' : pick(['+', '−']), [a, b] = srPair(d, op, app.sheet.ue, d > 2 && Math.random() < .6), res = op === '+' ? a + b : a - b;
+  return {...T_(['schreibe', 'rechne'], 'Schreibe untereinander. Rechne schriftlich.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div data-sr="${d}|${op}|${a}|${b}|rechnen">${srTable(d, op, a, b, {empty:true})}</div>`, res), k:`w${a}${op}${b}`};
+}
+/* Expertenaufgaben: in den Zahlen fehlen Ziffern, das Ergebnis steht da (Stefan 29.11.) */
+function srExpert(d, op, a, b, res){
+  const A = String(a).padStart(d, ' ').split(''), B = String(b).padStart(d, ' ').split(''), spots = [];
+  for(let i = 0; i < d; i++){ if(A[i] !== ' ') spots.push(['a', i]); if(B[i] !== ' ') spots.push(['b', i]); }
+  const n = d >= 4 ? 3 : 2, hide = shuffle(spots).slice(0, n), miss = [];
+  for(const [w, i] of hide){ const X = w === 'a' ? A : B; miss.push(X[i]); X[i] = '?'; }
+  return {...T_(['rechne', 'schreibe'], 'Expertenaufgabe: Welche Ziffern fehlen? Das Ergebnis stimmt.', `<div data-sr="${d}|${op}|${a}|${b}|experte">${srTable(d, op, A.join(''), B.join(''), {res: String(res)})}</div>`, `${a} ${op} ${b} = ${res}`), k:`x${a}${op}${b}`};
 }
 /* Erklärkasten: Beispiel Schritt für Schritt */
 function srErk(S){
   const d = {100:2, 1000:3, 10000:4}[S.wzr] || 3, op = S.wop === 'sub' ? '−' : '+', mit = S.ue !== 'ohne';
   if(S.wart === 'stellen'){
-    const t = srTable(3, '+', 345, 32, {color:true});
-    return `<div class="pk-erk"><div class="pk-et">Richtig untereinander schreiben</div><div class="pk-ecs"><p class="ab-row big seq">345 + 32</p><span class="pk-arr">→</span>${t}</div><p class="pk-say">Fang rechts an: Einer unter Einer, Zehner unter Zehner, Hunderter unter Hunderter.</p></div>`;
+    const t = srTable(3, '+', 345, 32, {color:true, res:'377'});
+    return `<div class="pk-erk"><div class="pk-et">Erst richtig untereinander schreiben, dann rechnen</div><div class="pk-ecs"><p class="ab-row big seq">345 + 32</p><span class="pk-arr">→</span>${t}</div><p class="pk-say">Fang rechts an: Einer unter Einer, Zehner unter Zehner. Die 32 hat keine Hunderter – die Stelle bleibt leer.</p></div>`;
+  }
+  if(pSt() === 4){
+    const t = srTable(3, '+', '2?7', '13?', {color:true, carry:' 1 ', res:'382'});
+    return `<div class="pk-erk"><div class="pk-et">Expertenaufgaben: Ziffern fehlen</div><div class="pk-ecs">${t}<ol class="sr-steps"><li>Einer: 7 + ☐ = 12. Es fehlt die 5. Übertrag 1.</li><li>Zehner: ☐ + 3 + 1 = 8. Es fehlt die 4.</li><li>Hunderter: 2 + 1 = 3. Stimmt.</li></ol></div><p class="pk-say">Rechne Stelle für Stelle. Denk an den Übertrag.</p></div>`;
   }
   const [a, b, steps] = op === '+' ? (mit ? [247, 135, ['Einer: 7 + 5 = 12. Schreibe 2. Den Zehner schreibst du klein unten in die Zehner-Spalte.', 'Zehner: 4 + 3 + 1 = 8. Schreibe 8.', 'Hunderter: 2 + 1 = 3. Schreibe 3.']]
                                             : [243, 125, ['Einer: 3 + 5 = 8.', 'Zehner: 4 + 2 = 6.', 'Hunderter: 2 + 1 = 3.']])
@@ -10521,7 +10546,7 @@ function srErk(S){
 }
 const SR_CSS = `.sr-color .sr-t,.ab-col th.sr-t{background:#fcebd4}.sr-color .sr-h{background:#f7e1e2}.sr-color .sr-z{background:#e2eaf7}.sr-color .sr-e{background:#e3f1e7}
 .ab-col th.sr-h{color:#c9414a}.ab-col th.sr-z{color:#346bc3}.ab-col th.sr-e{color:#27834b}.ab-col th.sr-t{color:#b36a08}.sr-color td,.sr-color th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sr-c{font-size:10pt;color:#c9414a}.sr-steps{margin:0;padding-left:5mm;font-size:12pt;max-width:95mm}.sr-steps li{margin:0 0 1.5mm}`;
+.sr-c{font-size:10pt;color:#c9414a}.ab-col .ab-carry td{height:7.5mm}.sr-cb{display:inline-block;width:4.5mm;height:4.5mm;border:1px dashed #999;border-radius:.8mm;vertical-align:middle}.sr-q{display:inline-block;width:7mm;height:8mm;border:1.6px solid #222;border-radius:1mm;background:#fff;vertical-align:middle}.sr-steps{margin:0;padding-left:5mm;font-size:12pt;max-width:95mm}.sr-steps li{margin:0 0 1.5mm}`;
 const M_SHEETS = {
   zaehlen: {name:'Zählen und Zahlenreihen', cols: S => S.gross ? 1 : 2, gens:[   /* große Aufgaben: Zahlenreihen brauchen die ganze Breite (nie umbrechen) */
     zr => { const n = zr <= 10 ? rnd(5, 10) : zr <= 20 ? rnd(11, 20) : rnd(21, 34), k = fresh(['Apfel','Ball','Tomate','Nagel','Stift','Fisch','Blume','Banane']); return T_('zaehle', `Wie viele? Schreibe die Zahl.`, `${abScatterIcons(n, k)}${ans()}`, n); },
@@ -10583,7 +10608,8 @@ const M_SHEETS = {
   einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }],
     /* Backlog X7: Einmaleins-Aufgabenarten (app.sheet.eart): Kernaufgaben (1·, 2·, 5·, 10·), Nachbaraufgaben (von der Kernaufgabe aus), Tauschaufgaben */
     gensFor: S => S.eart === 'kern' ? [emKern] : S.eart === 'nachbar' ? [emNachbar] : S.eart === 'tausch' ? [emTausch] : M_SHEETS.einmaleins.gens, erk:true, top: S => emErk(S)},
-  schriftlich: {name:'Schriftlich rechnen', cols: S => S.wart !== 'stellen' && pSt() < 3 ? 3 : 2, erk:true, top: S => srErk(S), gens:[srTask]}   /* Stufen und Erklärkasten (Stefan 29.11.2026) */
+  schriftlich: {name:'Schriftlich rechnen', cols: S => S.wart !== 'stellen' && pSt() < 3 ? 3 : 2, erk:true, top: S => srErk(S), gens:[srTask],
+    gensFor: S => S.wart === 'stellen' ? [srStellen, srSchreibRechne, srSchreibRechne] : [srTask], noSplit:true}   /* „stellen“: ein Drittel nur schreiben, zwei Drittel schreiben und rechnen (Stefan 29.11.) */   /* Stufen und Erklärkasten (Stefan 29.11.2026) */
 };
 const abClock = (h, m, hands = true) => `<span class="ab-ic" style="width:40mm">${clockSvg(h, m, {size:200, hands, ring: false})}</span>`;
 const digBox = () => `<p class="ab-row big">${box(12)}<b>:</b>${box(12)}</p>`;
@@ -11370,7 +11396,7 @@ function buildSheet0(limit){
   const name = S.pid && S.pid !== 'none' ? (kids().find(p => p.id === S.pid)?.name || '') : '';
   const sub = sj === 'M' ? (key === 'schriftlich' ? ` bis ${S.wzr === 10000 ? '10 000' : S.wzr}` : key === 'geld' ? ` bis ${S.zr === 1000 ? 100 : S.zr} €` : key === 'einmaleins' ? `: ${sheetRows().length === 10 ? 'alle Reihen' : sheetRows().length === 1 ? sheetRows()[0] + 'er-Reihe' : sheetRows().slice(0, -1).join('er-, ') + 'er- und ' + sheetRows().at(-1) + 'er-Reihe'}` : ['stellenwert', 'zehnerpartner', 'ueber10'].includes(key) ? '' : ` bis ${S.zr}`) + (['plus', 'minus', 'schriftlich'].includes(key) && S.ue !== 'egal' ? (S.ue === 'mit' ? (key === 'schriftlich' ? ', mit Übertrag' : ', mit Zehnerübergang') : (key === 'schriftlich' ? ', ohne Übertrag' : ', ohne Zehnerübergang')) : '') : '';
   const pkName = ['plus', 'minus'].includes(key) && sj === 'M' && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' ? ': ' + PK_NAMES[pkOf(key === 'plus' ? '+' : '−', S.zr)] : '' + (sj === 'M' && key === 'einmaleins' && EM_NAMES[S.eart] && S.eart !== 'alle' ? ' · ' + EM_NAMES[S.eart] : '');
-  const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wart === 'stellen' ? 'Richtig untereinander schreiben' : S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
+  const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wart === 'stellen' ? 'Untereinander schreiben und rechnen' : pSt() === 4 ? 'Expertenaufgaben: Ziffern fehlen' : S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
   const fill = S.n === 'fill', cols0 = def.match ? 1 : (typeof def.cols === 'function' ? def.cols(S) : def.cols || 2);
   /* große Aufgaben (135 %): höchstens 2 Spalten, sonst zu breit (Stefan, 26.11.2026: Schriftlich bis 1000); Hundertertafel groß nur einspaltig; Materialblätter bleiben normal groß */
   const gross = S.gross && !def.mat, cols = !gross ? cols0 : (def.taf || sj === 'B') && cols0 <= 2 ? (def.grossCols || 1) : Math.min(cols0, 2);
@@ -11440,7 +11466,7 @@ function buildSheet0(limit){
    Unterscheidet sich der Auftrag (Sachaufgaben, „Kreise ein: 45, 44, 36“), bleibt er in der Aufgabe und der Block bekommt nur einen Abstand.
    Ein vorgemachtes Beispiel („Beispiel: …“) zählt mit; es behält das Wort „Beispiel“. */
 function abBlocks(tasks, gis){
-  const out = [], P = new DOMParser();
+  const out = [], P = new DOMParser(); let lastH = null;
   const parts = tasks.map(h => { const d = P.parseFromString(`<body>${h}</body>`, 'text/html'), t = d.body.firstElementChild, ins = t?.querySelector(':scope > .ab-ins'), sp = ins?.querySelector(':scope > span:not(.nr):not(.ops)');
     const raw = sp ? sp.innerHTML : null, txt = raw == null ? null : raw.replace(/^\s*<b>Beispiel:<\/b>\s*/, '');
     return {h, d, t, ins, sp, txt, ex: raw != null && raw !== txt, ops: ins?.querySelector(':scope > .ops')?.innerHTML || ''}; });
@@ -11449,9 +11475,11 @@ function abBlocks(tasks, gis){
     const grp = parts.slice(i, j), same = grp.every(p => p.txt != null && p.txt === grp[0].txt && p.ops === grp[0].ops)
       && (grp.length > 1 || grp[0].txt.replace(/<[^>]+>/g, '').length <= 40);   /* eine einzelne Aufgabe mit langem Satz behält ihren Text (Stefan 29.11.: Frage als Überschrift verwirrt) */
     if(same){
-      out.push(`<div class="ab-bh"><span class="ops">${grp[0].ops}</span><span>${grp[0].txt}</span></div>`);
+      if(lastH !== grp[0].ops + grp[0].txt) out.push(`<div class="ab-bh"><span class="ops">${grp[0].ops}</span><span>${grp[0].txt}</span></div>`);   /* gleiche Art aus zwei Generatoren: eine Überschrift */
+      lastH = grp[0].ops + grp[0].txt;
       grp.forEach(p => { if(p.ex) p.sp.innerHTML = '<b>Beispiel</b>'; else p.sp.remove(); out.push(p.t.outerHTML); });
     } else {
+      lastH = null;
       if(i > 0) out.push('<div class="ab-bh ab-bh-gap"></div>');
       grp.forEach(p => out.push(p.h));
     }
@@ -11734,12 +11762,12 @@ const FACH_COL = {M:'#346bc3', D:'#c9414a', B:'#27834b'};
    dazu innerhalb des Zahlenraums von kleinen zu großen Zahlen (app.sheet.stufe 0…1 wählt Aufgaben passender Schwierigkeit) */
 function heftKinds(t){   /* Zahl der Aufgabenarten eines Blatts (Generatoren) */
   const [sj, key] = t.topic.split(':'); if(sj === 'B') return 1;
-  const def = ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key]; if(!def?.gens) return 1;
+  const def = ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key]; if(!def?.gens || def.noSplit) return 1;
   try { return (def.gensFor ? def.gensFor({...app.sheet, ...SHEET_BASE, zr: t.zr || 20, ...(t.o || {})}) : def.gens).length || 1; } catch { return 1; }
 }
 function heftStufe(t, p){
   const [sj, key] = t.topic.split(':'), o = {stufe: p}, third = p < 1/3 ? 0 : p < 2/3 ? 1 : 2;
-  if(sj === 'M' && ['sach', 'unterschied', 'rechner', 'schriftlich'].includes(key) || (['plus', 'minus'].includes(key) && t.o?.paket && t.o.paket !== 'einzeln')) o.pstufe = third + 1;   /* Stufen der Aufgabenarten (Backlog X2) */
+  if(!t.o?.pstufe && (sj === 'M' && ['sach', 'unterschied', 'rechner', 'schriftlich'].includes(key) || (['plus', 'minus'].includes(key) && t.o?.paket && t.o.paket !== 'einzeln'))) o.pstufe = third + 1;   /* feste Stufe im Kapitel (Expertenaufgaben) bleibt */   /* Stufen der Aufgabenarten (Backlog X2) */
   if(sj === 'M' && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'stellenwert', 'sach', 'rechner'].includes(key) && !(key === 'ergaenzen' && (t.zr || 20) >= 1000) && key !== 'unterschied'){   /* ohne Material ab 1000: kein „mit Bild“/„Bild selbst zeichnen“ */
     if(third === 0) Object.assign(o, {mat:true, draw:false, mstrich:'gezeigt', label:'mit Bild'});
     else if(third === 1){
@@ -12140,7 +12168,7 @@ function renderSheets(keep){
     ${isM && ['plus', 'minus'].includes(key) ? `<label class="row">Aufgaben ${sel('sh-paket', pkKinds(key === 'plus' ? '+' : '−', S.zr).map(k => [k, k === 'einzeln' ? 'einzeln (wie bisher)' : PK_NAMES[k]]), pkOf(key === 'plus' ? '+' : '−', S.zr))}</label>` : ''}
     ${isM && ['plus', 'minus', 'schriftlich'].includes(key) && !(['zwerg', 'nachbar'].includes(pkOf(key === 'plus' ? '+' : '−', S.zr))) ? `<label class="row">${key === 'schriftlich' ? 'Übertrag' : 'Zehnerübergang'} ${sel('sh-ue', [['egal', 'gemischt'], ['ohne', 'ohne'], ['mit', 'mit']], S.ue)}</label>` : ''}
     ${isM && ['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' || isM && ['sach', 'unterschied'].includes(key) ? `<label class="row">${key === 'unterschied' ? 'Sachaufgaben' : 'Stufe'} ${sel('sh-pstufe', PSTUFEN.map(([v, n]) => [v, ['sach', 'unterschied'].includes(key) || pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach' ? ['1 · Frage steht da, Antwortsatz mit Lücke', '2 · Rechnung und Antwort selbst', '3 · auch die Frage selbst'][v - 1] : n]), pSt())}</label>` : ''}
-    ${isM && key === 'schriftlich' ? `<label class="row">Aufgaben ${sel('sh-wart', [['rechnen', 'schriftlich rechnen'], ['stellen', 'nur untereinander schreiben']], S.wart || 'rechnen')}</label>${S.wart !== 'stellen' ? `<label class="row">Stufe ${sel('sh-pstufe', SR_STUFEN, pSt())}</label>` : ''}` : ''}
+    ${isM && key === 'schriftlich' ? `<label class="row">Aufgaben ${sel('sh-wart', [['rechnen', 'schriftlich rechnen'], ['stellen', 'untereinander schreiben und rechnen']], S.wart || 'rechnen')}</label>${S.wart !== 'stellen' ? `<label class="row">Stufe ${sel('sh-pstufe', SR_STUFEN, pSt())}</label>` : ''}` : ''}
     ${isM && key === 'einmaleins' ? `<label class="row">Aufgaben ${sel('sh-eart', Object.entries(EM_NAMES), S.eart || 'alle')}</label>${['nachbar', 'tausch'].includes(S.eart) ? `<label class="row">Stufe ${sel('sh-pstufe', [[1, '1 · vorgegeben rechnen'], [2, '2 · selbst schreiben']], Math.min(pSt(), 2))}</label>` : ''}` : ''}
     ${isM && key === 'sach' ? `<label class="row">Art ${sel('sh-sart', Object.entries(SX_NAMES), S.sart || 'mix')}</label>` : ''}
     ${isM && key === 'rechner' ? `<label class="row">Aufgaben ${sel('sh-tart', Object.entries(TR_NAMES), S.tart || 'alle')}</label>` : ''}

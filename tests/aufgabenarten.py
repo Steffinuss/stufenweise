@@ -66,14 +66,19 @@ async def main():
             check(f'Blatt {t}', h.count('class="ab-task"') >= 1 and 'Stufenweise' in h)
         # Heft-Bereiche ohne Test
         bs = await pg.evaluate("heftBereiche('M').map(b => b.id + ':' + b.keys.length).filter(x => /^(SA|TR|SR):/.test(x)).join()")
-        check('Heft „für einen Bereich“: Sachaufgaben (7), Taschenrechner (4), Schriftlich rechnen (6)', bs == 'SA:7,TR:4,SR:6', bs)
+        check('Heft „für einen Bereich“: Sachaufgaben (7), Taschenrechner (4), Schriftlich rechnen (7)', bs == 'SA:7,TR:4,SR:7', bs)
         # Schriftlich rechnen in Stufen (Stefan 29.11.: Ergänzen mit Erweitern)
         for st, want in ((1, 'sr-color'), (2, 'class="ab-col"'), (3, 'Schreibe untereinander.')):
             h = await b('M:schriftlich', {'wop': 'sub', 'ue': 'mit', 'wzr': 1000, 'pstufe': st, 'wart': 'rechnen'})
             body = h.split('<body>', 1)[1]
             check(f'Schriftlich Stufe {st}: Erklärkasten (Ergänzen) und passende Tafel', 'So rechnest du schriftlich minus mit Übertrag' in body and 'Von 8 bis 13 sind 5' in body and want in body)
-        h = await b('M:schriftlich', {'wart': 'stellen', 'wzr': 1000})
-        check('Schriftlich: nur untereinander schreiben', 'Richtig untereinander schreiben' in h and 'Einer unter Einer' in h)
+        h = await b('M:schriftlich', {'wart': 'stellen', 'wzr': 1000, 'n': 9})
+        body = h.split('<body>', 1)[1]
+        check('Schriftlich: untereinander schreiben und rechnen (erst schreiben, dann schreiben + rechnen, eine Überschrift je Art)', 'Untereinander schreiben und rechnen' in h and 'Einer unter Einer' in body and body.count('Schreibe untereinander. Rechne schriftlich.') == 1, str(body.count('Schreibe untereinander. Rechne schriftlich.')))
+        h = await b('M:schriftlich', {'wop': 'add', 'wzr': 1000, 'pstufe': 4, 'wart': 'rechnen'})
+        body = h.split('<body>', 1)[1]
+        check('Schriftlich Stufe 4: Expertenaufgaben mit fehlenden Ziffern', 'Expertenaufgaben: Ziffern fehlen' in body and body.count('class="sr-q"') >= 8)
+        check('Schriftlich: Übertragszeile mit Kästchen in jeder Aufgabe', body.count('class="sr-cb"') >= 9)
         # Heft (Stefan 29.11. morgens): Arten nacheinander über mehrere Seiten; Beispiel auf der Einstiegsseite ganz ausgefüllt
         await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'M|1000', von:'M|1000|IV', bis:'M|1000|V', pages:16}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
         await pg.wait_for_timeout(300); await pg.click('#hf-zone')
