@@ -10437,13 +10437,13 @@ const TR_GENS = {
     zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_(['lies', 'schreibe'], 'Was zeigt der Rechner? Tippe die Tasten.', `<div class="tr-row">${trKeys(seq)}<span class="tr-arr">→</span>${box(20)}</div>`, op === '+' ? a + b : a - b), k:`k${seq}`}; },
     zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_('schreibe', 'Welche Tasten drückst du? Schreibe sie auf.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div class="tr-row">${[...seq].map(() => '<span class="tr-k leer"></span>').join('')}</div>`, [...seq].join(' ').replace('-', '−')), k:`t${seq}`}; }],
   rechnen: [
-    zr => { const op = pick(['+', '−']), rows = [0, 1, 2].map(() => { const [a, b] = trPair(op, zr); return R_(a, op, b); }); return {...T_('rechne', 'Rechne mit dem Taschenrechner.', `<div class="pk-rows">${rows.map(r => pkR(r)).join('')}</div>`, rows.map(pkTxt).join('; '), rows[0].a), k:`r${rows.map(pkTxt).join()}`}; }],
+    zr => { const op = pick(['+', '−']), rows = []; for(let t = 0; rows.length < 3 && t < 60; t++){ const [a, b] = trPair(op, zr); if(!rows.some(r => r.a === a && r.b === b)) rows.push(R_(a, op, b)); } while(rows.length < 3) rows.push(R_(rows[0].a + rows.length, op, rows[0].b));   /* keine doppelten Zeilen */ return {...T_('rechne', 'Rechne mit dem Taschenrechner.', `<div class="pk-rows">${rows.map(r => pkR(r)).join('')}</div>`, rows.map(pkTxt).join('; '), rows[0].a), k:`r${rows.map(pkTxt).join()}`}; }],
   geld: [
     zr => { const c = rnd(1, 19)*50 + pick([0, 10, 20, 30, 40]), v = c/100, d = String(v); return {...T_('lies', 'Wie viel Geld zeigt der Rechner?', `<div class="tr-row">${trD(d)}<span class="tr-arr">→</span>${box(22)} €</div>`, trEur(v)), k:`g${d}`}; },
     zr => { const p = [0, 1, 2].map(() => (rnd(1, 9)*100 + pick([0, 10, 20, 49, 50, 90, 99]))/100), it = shuffle(['Brot', 'Milch', 'Käse', 'Äpfel', 'Saft', 'Nudeln', 'Butter', 'Eier']).slice(0, 3), sum = p.reduce((s, x) => s + x, 0);
       return {...T_(['lies', 'rechne'], 'Wie viel kostet alles zusammen? Rechne mit dem Taschenrechner.', `<div class="tr-bon">${it.map((n, i) => `<div><span>${n}</span><span>${trEur(p[i])}</span></div>`).join('')}<div class="sum"><span>zusammen</span><span>${box(22)} €</span></div></div>`, trEur(sum)), k:`b${p.join()}`}; }],
   pruefen: [
-    zr => { const rows = [0, 1, 2].map(() => { const op = pick(['+', '−']), [a, b] = trPair(op, zr), r = op === '+' ? a + b : a - b, ok = Math.random() < .5; return {a, op, b, show: ok ? r : r + pick([-10, 10, 1, -1, 100].filter(x => r + x > 0)), ok}; });
+    zr => { const rows = []; for(let t = 0; rows.length < 3 && t < 60; t++){ const op = pick(['+', '−']), [a, b] = trPair(op, zr), r = op === '+' ? a + b : a - b, ok = Math.random() < .5; if(!rows.some(x => x.a === a && x.b === b)) rows.push({a, op, b, show: ok ? r : r + pick([-10, 10, 1, -1, 100].filter(x => r + x > 0)), ok}); }   /* keine doppelten Zeilen */
       return {...T_(['rechne', 'kreuze'], 'Stimmt das? Prüfe mit dem Taschenrechner. Kreuze an.', `<div class="tr-chk"><div class="h"><span></span><span>richtig</span><span>falsch</span></div>${rows.map(r => `<div><span class="ab-row seq">${r.a} ${r.op} ${r.b} = ${r.show}</span><span class="tr-x"></span><span class="tr-x"></span></div>`).join('')}</div>`, rows.map(r => `${r.a} ${r.op} ${r.b} = ${r.show}: ${r.ok ? 'richtig' : 'falsch'}`).join('; ')), k:`p${rows.map(r => r.a + r.op + r.b).join()}`}; }]};
 const TR_ERK = `<div class="pk-erk"><div class="pk-et">Der Taschenrechner</div><div class="pk-ecs">${trCalc()}<div class="tr-help"><p>${trK('C')} löscht alles.</p><p>${trK('=')} zeigt das Ergebnis.</p><p>${trK('.')} ist das Komma: ${trD('3.5')} heißt 3,50 €.</p><p>Tippe Zahl, Zeichen, Zahl, dann ${trK('=')}.</p></div></div></div>`;
 const TR_CSS = `.tr-k{display:inline-flex;align-items:center;justify-content:center;min-width:8.5mm;height:8.5mm;padding:0 1mm;border:1.3px solid #333;border-radius:1.8mm;background:#fff;font-weight:700;font-size:13pt;box-shadow:0 .6mm 0 #999;margin:0 .6mm}
@@ -12758,7 +12758,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.44.3 · 28.11.2026';
+const APP_VERSION = '0.45.0 · 29.11.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';

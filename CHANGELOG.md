@@ -5,6 +5,13 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+(noch nichts)
+
+## 0.45.0 – 29.11.2026
+
+Freigegeben von Stefan am 29.11.2026, 15:37 („freigeben“). Enthält Backlog W (PDF auf iPad und iPhone) und den ersten großen Teil von Backlog X.
+
+- Fehlerbehebung bei der Freigabe: Taschenrechner-Blätter hatten manchmal zwei gleiche Zeilen in einer Aufgabe (Test `doppelte_zeilen`).
 - **Blätter abwechslungsreicher, in Stufen** (Backlog X, Stefan 29.11.2026 nachts, „Bau das alles in Entwicklung“):
   - **Blöcke:** Aufgaben gleicher Art stehen zusammen; der Auftrag („Rechne.“) steht einmal als Block-Überschrift statt in jeder Aufgabe. Beim Kürzen werden je Art ganze Reihen gewählt.
   - **Plus und Minus – Auswahl „Aufgaben“:** einzeln (wie bisher) · Zwerg und Riese · Tauschaufgaben · Umkehraufgaben · Nachbaraufgaben · Päckchen · Sachaufgaben. Nie gemischt; oben ein Erklärkasten mit Bild (im Heft nur auf der Einstiegsseite). **Stufe 1–3:** vorgegeben rechnen · zweite Aufgabe fertig schreiben · ganz selbst schreiben bzw. Päckchen fortsetzen (Zwerg/Riese Stufe 3: Riese steht da, Zwerg selbst finden). Materialbild der ersten Aufgabe oder „selbst zeichnen“ (leeres Feld).

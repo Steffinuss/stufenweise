@@ -27,8 +27,8 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 | 14 | ~~**U** Arbeitshefte stringenter (U1–U3)~~ | mittel | freigegeben in 0.42.0 (27.11.2026) |
 | 15 | **T** Basis-Arbeitsblätter überarbeiten | mittel | **erledigt** in 0.43.0 (28.11.2026) |
 | 16 | **V** Drucken auf iPad und iPhone | klein | **erledigt** in 0.44.0 (28.11.2026) |
-| 18 | **X** Blätter und Hefte abwechslungsreicher, Sachaufgaben, Taschenrechner, Deutsch L10–L12 | groß | in Arbeit (29.11.2026 nachts), erster Stand in der Testversion |
-| 17 | **W** PDF auf iPad und iPhone selbst bauen | mittel | 2. Versuch in `entwicklung` (28.11.2026), Testversion; wartet auf Stefans Test am iPad |
+| 18 | **X** Blätter und Hefte abwechslungsreicher, Sachaufgaben, Taschenrechner, Deutsch L10–L12, Schriftlich rechnen | groß | großer Teil freigegeben in 0.45.0 (29.11.2026); offen: X5, X6, X7 (Uhr, Geld, Zerlegen, Über 10) |
+| 17 | ~~**W** PDF auf iPad und iPhone selbst bauen~~ | mittel | **erledigt** in 0.45.0 (29.11.2026) |
 
 Alternative: B zuerst als schneller Gewinn, während Stefan den Basis-Test ausprobiert.
 
