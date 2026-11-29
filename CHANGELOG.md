@@ -5,6 +5,9 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+- **Vorschau vergrößern** (Stefan 29.11.2026): In der Vorschau (Arbeitsblatt, Blattsammlung, Heft, Bericht) geht Pinch-to-Zoom mit Trackpad und Touchscreen, am Computer auch Strg + Mausrad. Doppeltipp/Doppelklick: zurück. Satz und Druck ändern sich nicht. Test `vorschau_zoom.py`.
+- **Schwierige Wörter verstehen (L10)** in einer Schriftgröße: Satz, Wort und Antworten gleich groß, nur das gesuchte Wort fett; Wörter zur Auswahl in Rähmchen, Lücke als Linie.
+- Uhr „Verbinde Uhr und Uhrzeit“ mit „Große Aufgaben“ passt wieder auf ein Blatt (kleinere Uhren).
 - **Schreibplatz** (Stefan 29.11.2026 abends):
   - Wörter schreiben die Kinder jetzt auf die **gewählte Lineatur** statt in einen Kasten, mit mehr Platz (Sätze untersuchen: Mehrzahl, Vergangenheit).
   - **Sachaufgaben:** keine Kästen mehr im Kästchenfeld. Die Kinder schreiben die Rechnung selbst. Im Beispiel (Einstieg im Heft) steht die Rechnung **Ziffer für Ziffer in den Kästchen**, so wie die Kinder es lernen sollen. Die Antwort in Stufe 1 ist ein Lückensatz mit Linie. Gleiches gilt für das Kästchenfeld bei Ergänzen und Unterschiede bis 1000.

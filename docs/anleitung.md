@@ -327,6 +327,8 @@ Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins
 
 **Ein Blatt = eine Seite:** Was die Vorschau als ein Blatt zeigt, wird auch auf genau ein Blatt gedruckt. Ist ein Blatt etwas zu hoch (zum Beispiel ein langer Lesetext), verkleinert Stufenweise es leicht, höchstens auf 80 %. Passt es auch so nicht, steht in der Vorschau ein oranger Hinweis „wird auf 2 Blätter gedruckt“; dann weniger Aufgaben wählen.
 
+**Vorschau vergrößern:** Mit zwei Fingern auf dem Touchscreen oder dem Trackpad auseinanderziehen (am Computer auch Strg bzw. ctrl und Mausrad). Ein Doppeltipp bzw. Doppelklick bringt die Vorschau zurück auf die normale Größe. Der Druck bleibt gleich.
+
 ![Arbeitsblatt-Generator mit Vorschau](bilder/13_arbeitsblatt.png)
 
 Unter „Hundertertafel und Tausenderbuch“ gibt es Blätter zu allen sieben Stufen und drei Material-Blätter. Auf den Blättern zur Hundertertafel steht oben ein kleines Tafel-Bild mit „Hundertertafel“. Mit dem Häkchen „Ausgefüllte Hundertertafel als Extraseite zum Nachschauen“ kommt eine Seite mit der Tafel 1 bis 100 dazu. Die Material-Blätter sind eine ausgefüllte Hundertertafel, eine leere Tafel zum Eintragen und das Tausenderbuch: Unter „Seite“ wählst du eine bestimmte Seite (zum Beispiel 701–800) oder „ganzes Tausenderbuch“. Dann kommen alle 10 Seiten von 1–100 bis 901–1000 zum Ausdrucken und Binden; mit „Zur Blattsammlung“ kommen alle 10 Seiten in die Blattsammlung.
