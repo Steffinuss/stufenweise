@@ -42,7 +42,7 @@ async def main():
             check(f'Sachaufgaben Stufe {st}: Frage – Rechnung – Antwort', all(w in h for w in want) and 'class="sx-karo"' in h, '')
         h = await b('M:unterschied', {'zr': 100})
         h = h.split('<body>', 1)[1]
-        check('Unterschiede: keine Materialbilder, Sachaufgabe mit Kästchenfeld, Strahl-Ausschnitt', 'class="ab-bars"' not in h and 'class="sx-karo"' in h and 'viewBox="0 0 200 52"' in h)
+        check('Unterschiede: keine Materialbilder, Sachaufgabe mit Kästchenfeld, Strahl-Ausschnitt', 'class="ab-bars"' not in h and 'class="sx-karo"' in h and 'ab-strip' in h)
         # Taschenrechner
         for tart in ('kennen', 'geld', 'rechnen', 'pruefen', 'alle'):
             h = await b('M:rechner', {'zr': 1000, 'tart': tart})
@@ -67,6 +67,16 @@ async def main():
         # Heft-Bereiche ohne Test
         bs = await pg.evaluate("heftBereiche('M').map(b => b.id + ':' + b.keys.length).filter(x => /^(SA|TR):/.test(x)).join()")
         check('Heft „für einen Bereich“: Sachaufgaben (7) und Taschenrechner (4)', bs == 'SA:7,TR:4', bs)
+        # Heft (Stefan 29.11. morgens): Arten nacheinander über mehrere Seiten; Beispiel auf der Einstiegsseite ganz ausgefüllt
+        await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'M|1000', von:'M|1000|IV', bis:'M|1000|V', pages:16}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
+        await pg.wait_for_timeout(300); await pg.click('#hf-zone')
+        await pg.wait_for_function("app.heft.items.length > 0 && !document.querySelector('#hf-zone').disabled", timeout=300000)
+        it = await pg.evaluate("app.heft.items.map(i => ({k: i.kind, t: i.title, sx: i.html.includes('class=\"sx\"'), st: i.html.includes('ab-strip'), v: (i.html.match(/ab-bsp-v/g) || []).length, intro: /So geht es:/.test(i.html)}))")
+        u = [x for x in it if x['k'] == 'ueben' and x['t'].startswith('Unterschiede')]
+        seq = ''.join('S' if x['sx'] and not x['st'] else 'Z' if x['st'] and not x['sx'] else 'M' for x in u)
+        check('Heft: erst Sachaufgaben-Seiten, dann Zahlenstrahl-Seiten (keine gemischten Seiten)', re.fullmatch(r'S+Z+', seq) is not None, seq)
+        e = [x for x in it if x['k'] == 'einstieg']
+        check('Einstieg: „So geht es:“, Beispiel mit ausgefüllten Kästen', all(x['intro'] for x in e) and all(x['v'] >= 1 for x in e) and any(x['v'] >= 4 for x in e), str([(x['t'], x['v']) for x in e]))
         await br.close()
     print('FEHLER' if ERR else 'alles ok', ERR)
 

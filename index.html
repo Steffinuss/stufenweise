@@ -10092,7 +10092,7 @@ const box = (w = 16) => `<span class="ab-box" style="width:${w}mm"></span>`;
 /* Sätze nur zwischen den Sätzen umbrechen (Backlog S6: „640“ stand allein am Zeilenende) */
 const abSent = (...xs) => xs.map(x => `<span class="ab-s">${x}</span>`).join(' ');
 /* ab Zahlenraum 1000: Kästchen zum Rechnen neben der Antwort (Backlog S5/S6, Stefan: „Kästchen in jeder Aufgabe“) */
-const abKaro = (zr, inner) => zr >= 1000 ? `<div class="ab-kr"><div class="ab-karo"></div>${inner}</div>` : inner;
+const abKaro = (zr, inner, rw = '') => zr >= 1000 ? `<div class="ab-kr"><div class="ab-karo">${rw ? `<span class="ab-rw" hidden>${rw}</span>` : ''}</div>${inner}</div>` : inner;   /* rw = Rechenweg, nur im Beispiel der Einstiegsseite sichtbar */
 const ans = (w = 18, unit = '') => `<div class="ab-ans">${box(w)}${unit ? ` ${unit}` : ''}</div>`;
 const iconP = (k, mm = 24) => `<span class="ab-ic" style="width:${mm}mm">${iconSvg(k, 100)}</span>`;
 const svgCls = (svg, cls = 'ab-svg') => svg.replace('<svg', `<svg class="${cls}"`);
@@ -10259,7 +10259,7 @@ function pkTask(op, zr){
   const mat = !M ? '' : D ? abEmptyField(20) : abField(f.a, f.b, f.op === '−' ? '−' : '+', 20);
   const text = (M && D ? 'Male die erste Aufgabe ins Feld. ' : '') + PK_TEXT[p][st - 1];
   return {...T_(M && D ? ['male', st > 1 ? 'schreibe' : 'rechne', 'rechne'].filter((x, i, a) => a.indexOf(x) === i) : st > 1 ? ['schreibe', 'rechne'] : 'rechne', text,
-    `${mat}<div class="pk-rows">${rows.map((r, i) => pkR(r, modes[i])).join('')}</div>`, rows.map(pkTxt).join('; '), g.d), k: g.k};
+    `${mat}<div class="pk-rows" data-fill="${rows.flatMap((r, i) => modes[i] === 'full' ? [pkRes(r)] : modes[i] === 'a' ? [r.b, pkRes(r)] : [r.a, r.b, pkRes(r)]).join('|')}">${rows.map((r, i) => pkR(r, modes[i])).join('')}</div>`, rows.map(pkTxt).join('; '), g.d), k: g.k};
 }
 /* Erklärkasten oben auf dem Blatt: die Art einmal mit Bild */
 function pkErk(op, zr){
@@ -10290,13 +10290,15 @@ const SX = {
     (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} bekommt ${b} Murmeln geschenkt.`], q:`Wie viele Murmeln hat ${x} jetzt?`, an: B => `${x} hat jetzt ${B} Murmeln.`, u:'Murmeln'}),
     (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Mia legt ${b} Äpfel dazu.`], q:'Wie viele Äpfel sind jetzt in der Kiste?', an: B => `Jetzt sind ${B} Äpfel in der Kiste.`, u:'Äpfel'}),
     (a, b, x) => ({s:[`${x} hat ${a} €.`, `${x} bekommt ${b} € dazu.`], q:`Wie viel Geld hat ${x} jetzt?`, an: B => `${x} hat jetzt ${B} €.`, u:'€'}),
-    (a, b) => ({s:[`Im Regal stehen ${a} Bücher.`, `Lea stellt ${b} Bücher dazu.`], q:'Wie viele Bücher stehen jetzt im Regal?', an: B => `Jetzt stehen ${B} Bücher im Regal.`, u:'Bücher'})],
+    (a, b) => ({s:[`Im Regal stehen ${a} Bücher.`, `Lea stellt ${b} Bücher dazu.`], q:'Wie viele Bücher stehen jetzt im Regal?', an: B => `Jetzt stehen ${B} Bücher im Regal.`, u:'Bücher'}),
+    (a, b) => ({s:[`Im Stadion sind ${a} Zuschauer.`, `${b} Zuschauer kommen noch dazu.`], q:'Wie viele Zuschauer sind jetzt im Stadion?', an: B => `Jetzt sind ${B} Zuschauer im Stadion.`, u:'Zuschauer'})],
   minus: [
     (a, b) => ({s:[`Im Bus sitzen ${a} Kinder.`, `${b} Kinder steigen aus.`], q:'Wie viele Kinder sind noch im Bus?', an: B => `Es sind noch ${B} Kinder im Bus.`, u:'Kinder'}),
     (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} verliert ${b} Murmeln.`], q:`Wie viele Murmeln hat ${x} noch?`, an: B => `${x} hat noch ${B} Murmeln.`, u:'Murmeln'}),
     (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Tom nimmt ${b} Äpfel heraus.`], q:'Wie viele Äpfel sind noch in der Kiste?', an: B => `Es sind noch ${B} Äpfel in der Kiste.`, u:'Äpfel'}),
     (a, b, x) => ({s:[`${x} hat ${a} €.`, `${x} kauft ein Buch für ${b} €.`], q:`Wie viel Geld hat ${x} noch?`, an: B => `${x} hat noch ${B} €.`, u:'€'}),
-    (a, b) => ({s:[`Auf dem Teller liegen ${a} Kekse.`, `Die Kinder essen ${b} Kekse.`], q:'Wie viele Kekse liegen noch auf dem Teller?', an: B => `Es liegen noch ${B} Kekse auf dem Teller.`, u:'Kekse'})],
+    (a, b) => ({s:[`Auf dem Teller liegen ${a} Kekse.`, `Die Kinder essen ${b} Kekse.`], q:'Wie viele Kekse liegen noch auf dem Teller?', an: B => `Es liegen noch ${B} Kekse auf dem Teller.`, u:'Kekse'}),
+    (a, b) => ({s:[`Im Lager sind ${a} Flaschen.`, `Der Händler verkauft ${b} Flaschen.`], q:'Wie viele Flaschen sind noch im Lager?', an: B => `Es sind noch ${B} Flaschen im Lager.`, u:'Flaschen'})],
   /* Unterschied: b − a (Stefan: „Auch das Unterschiede bestimmen mit dem Geld sind quasi Sachaufgaben.“) */
   vergleich: [
     (a, b, x, y) => ({s:[`${x} hat ${a} €.`, `${y} hat ${b} €.`], q:`Wie viel mehr hat ${y}?`, an: B => `${y} hat ${B} € mehr.`, u:'€'}),
@@ -10313,6 +10315,8 @@ const SX = {
     (a, b) => { const it = v => pick(v <= 8 ? ['ein Heft', 'ein Stift', 'ein Eis', 'ein Brot'] : v <= 40 ? ['ein Ball', 'ein Buch', 'eine Mütze', 'ein T-Shirt'] : ['ein Spiel', 'eine Jacke', 'ein Rucksack']); let p = it(a), q = it(b); for(let t = 0; q === p && t < 9; t++) q = it(b); return {s:[`${cap(p)} kostet ${a} €.`, `${cap(q)} kostet ${b} €.`], q:'Wie viel kostet beides zusammen?', an: B => `Beides zusammen kostet ${B} €.`, u:'€', op:'+'}; },
     (a, b, x) => ({s:[`${x} bezahlt mit ${a} €.`, `${b <= 5 ? 'Das Eis' : b <= 15 ? 'Die Pizza' : b <= 40 ? 'Das Buch' : 'Der Pulli'} kostet ${b} €.`], q:`Wie viel Geld bekommt ${x} zurück?`, an: B => `${x} bekommt ${B} € zurück.`, u:'€', op:'−'})]};
 const SX_OP = {plus:'+', minus:'−', vergleich:'−', ergaenzen:'−'};
+/* größte glaubwürdige Zahl je Einheit (Stefan 29.11.: „Ben ist 228 Jahre alt“ geht nicht) */
+const SX_MAX = {Kinder:60, Äpfel:100, Bücher:300, Kekse:50, Murmeln:200, Jahre:90, cm:400, Eier:30};
 const SX_TITLE = {plus:'Plus-Geschichten', minus:'Minus-Geschichten', vergleich:'Sachaufgaben: Vergleichen', ergaenzen:'Sachaufgaben: Wie viele fehlen?', geld:'Sachaufgaben: Einkaufen', mix:'Sachaufgaben'};
 const SX_NAMES = {plus:'dazu (plus)', minus:'weg (minus)', vergleich:'vergleichen', ergaenzen:'ergänzen', geld:'einkaufen', mix:'gemischt'};
 const SX_KINDS = ['plus', 'minus', 'vergleich', 'ergaenzen', 'geld'];
@@ -10331,17 +10335,20 @@ function sxNums(kind, op, zr){
 }
 function sxGen(kind, zr){
   if(kind === 'mix') kind = pick(SX_KINDS.filter(k => k !== 'geld' || zr >= 20));
-  const st = pSt(), f = pick(SX[kind]), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']);
-  const op0 = SX_OP[kind] || f(1, 1, nm, nm2).op || '+', n = sxNums(kind, op0, zr), o = f(n.a, n.b, nm, nm2), c = n.calc, r = pkRes(c);
+  const st = pSt(), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']);
+  let f = pick(SX[kind]); const op0 = SX_OP[kind] || f(1, 1, nm, nm2).op || '+', n = sxNums(kind, op0, zr);
+  if(SX_OP[kind]){ const big = Math.max(n.a, n.b, pkRes(n.calc)), ok = SX[kind].filter(g => big <= (SX_MAX[g(1, 1, nm, nm2).u] ?? Infinity)); if(ok.length) f = pick(ok); }
+  const o = f(n.a, n.b, nm, nm2), c = n.calc, r = pkRes(c);
   const L = t => `<span class="sx-l">${t}</span>`, tpl = `<p class="ab-row big seq">${box(14)} ${c.op} ${box(14)} = ${box(16)}</p>`;
-  const body = `<div class="sx"><p class="sx-t">${o.s.join(' ')}${st < 3 ? ` <b>${o.q}</b>` : ''}</p>
-    ${st === 3 ? `<div class="sx-r">${L('Frage:')}<div class="sx-c">${lineW(1)}</div></div>` : ''}
-    <div class="sx-r">${L('Rechnung:')}<div class="sx-c"><div class="sx-karo">${st === 1 ? tpl : ''}</div></div></div>
-    <div class="sx-r">${L('Antwort:')}<div class="sx-c">${st === 1 ? `<p class="sx-a">${o.an(box(14))}</p>` : lineW(1)}</div></div></div>`;
+  const RW = t => `<span class="ab-rw" hidden>${t}</span>`;   /* im Beispiel der Einstiegsseite sichtbar (Stefan 29.11.: „beim Beispiel in die leeren Kästen schreiben“) */
+  const body = `<div class="sx"${st === 1 ? ` data-fill="${[c.a, c.b, r, r].join('|')}"` : ''}><p class="sx-t">${o.s.join(' ')}${st < 3 ? ` <b>${o.q}</b>` : ''}</p>
+    ${st === 3 ? `<div class="sx-r">${L('Frage:')}<div class="sx-c">${RW(o.q)}${lineW(1)}</div></div>` : ''}
+    <div class="sx-r">${L('Rechnung:')}<div class="sx-c"><div class="sx-karo">${st === 1 ? tpl : RW(pkTxt(c))}</div></div></div>
+    <div class="sx-r">${L('Antwort:')}<div class="sx-c">${st === 1 ? `<p class="sx-a">${o.an(box(14))}</p>` : RW(o.an(r)) + lineW(1)}</div></div></div>`;
   const text = ['Lies. Rechne. Schreibe die Antwort.', 'Lies. Schreibe die Rechnung und die Antwort.', 'Lies. Schreibe eine Frage, die Rechnung und die Antwort.'][st - 1];
   return {...T_(st === 3 ? ['lies', 'schreibe', 'rechne'] : ['lies', 'rechne', 'schreibe'], text, body, `${pkTxt(c)}. ${o.an(String(r))}`, r), k:`sx${kind}${c.a}${c.op}${c.b}`};
 }
-const PK_CSS = `.ab-grid>.ab-task:has(.sx),.ab-grid>.ab-task:has(.tr-chk),.ab-grid>.ab-task:has(.tr-ks){grid-column:1/-1}
+const PK_CSS = `.ab-grid>.ab-task:has(.sx),.ab-grid>.ab-task:has(.tr-chk),.ab-grid>.ab-task:has(.tr-ks),.ab-grid>.ab-task:has(.ab-strip){grid-column:1/-1}.ab-svg.ab-strip{display:block;width:100%;max-width:178mm;height:auto;max-height:none;margin:1mm auto}
 .pk-rows{display:flex;flex-direction:column;align-items:center;gap:2.5mm}.pk-rows .ab-row{justify-content:flex-end;min-width:44mm}
 .pk-erk{border:1.4px solid #999;background:#f4f4f2;border-radius:3mm;padding:3mm 5mm;margin:0 0 4mm;break-inside:avoid}.pk-et{font-weight:700;font-size:12.5pt;margin-bottom:2mm}
 .pk-ecs{display:flex;align-items:center;justify-content:center;gap:6mm}.pk-ec{display:flex;flex-direction:column;align-items:center;gap:1.5mm}.pk-ec .ab-row{font-size:15pt}.pk-fld svg{width:52mm;height:auto}
@@ -10369,14 +10376,14 @@ function zSeq(zr, st, back){
 const zRow = (row, gaps = [3, 4]) => `<p class="ab-row seq">${row.map((v, i) => gaps.includes(i) ? box(14) : v).join('<span class="sep">,</span>')}</p>`;
 /* Zahlenstrahl-Ausschnitt von a bis b; Teilstriche alle st (kleine dazwischen bei st/2 oder st/5), Zahlen an labels; marks = Pfeil; jumps = Bögen */
 function abStrip(a, b, st, {labels = [], mark = null, jumps = [], dots = []} = {}){
-  const X = v => 10 + (v - a)*180/(b - a); let s = `<line x1="4" y1="34" x2="196" y2="34" stroke="#222" stroke-width="1.2"/>`;
+  const X = v => 14 + (v - a)*372/(b - a); let s = `<line x1="6" y1="34" x2="394" y2="34" stroke="#222" stroke-width="1.2"/>`;   /* Stefan 29.11.: Strahl länger für mehr Übersicht */
   const sub = st >= 10 && st % 10 === 0 ? st/10 : st >= 2 && st % 2 === 0 ? st/2 : st;
   for(let v = a; v <= b + 1e-9; v += sub){ const big = Math.abs((v - a) % st) < 1e-9 || Math.abs((v - a) % st - st) < 1e-9; s += `<line x1="${X(v)}" y1="${big ? 28 : 31}" x2="${X(v)}" y2="${big ? 40 : 37}" stroke="#222" stroke-width="${big ? 1.2 : .6}"/>`; }
-  for(const v of labels) s += `<text x="${X(v)}" y="49" text-anchor="middle" font-size="7.5" font-family="Arial">${v}</text>`;
+  for(const v of labels) s += `<text x="${X(v)}" y="49" text-anchor="middle" font-size="9" font-family="Arial">${v}</text>`;
   for(const [p, q] of jumps) s += `<path d="M${X(p)} 27 Q ${(X(p) + X(q))/2} 12 ${X(q)} 27" fill="none" stroke="#2f5ea8" stroke-width="1.2"/><path d="M${X(q)} 27 l-3 -3.5 M${X(q)} 27 l1 -4.4" stroke="#2f5ea8" stroke-width="1.2"/>`;
   for(const v of dots) s += `<circle cx="${X(v)}" cy="34" r="2.2" fill="#c9414a"/>`;
   if(mark != null) s += `<path d="M${X(mark)} 25 l-3 -6 h6 z" fill="#c9414a"/>`;
-  return `<svg class="ab-svg wide" viewBox="0 0 200 52">${s}</svg>`;
+  return `<svg class="ab-svg ab-strip" viewBox="0 0 400 54">${s}</svg>`;
 }
 /* Strahl-Ausschnitt mit Sprüngen für eine Zahlenfolge */
 function zStripTask(zr, st){
@@ -10465,8 +10472,8 @@ const M_SHEETS = {
     zr => { if(zr <= 20){ const n = rnd(zr === 10 ? 4 : 11, zr); return T_(['zaehle', 'schreibe'], 'Wie viele Punkte?', `${abField(n, 0, '+', zr)}${ans()}`, n); } const n = zr === 100 ? rnd(2, 8)*10 + rnd(1, 9) : rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 7); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
     zr => { if(zr <= 20){ const n = rnd(5, zr), a = rnd(1, n - 1); let b = rnd(1, n - 2); if(b >= a) b++; /* zwei verschiedene Zerlegungen */ return T_('schreibe', 'Zerlege.', `<p class="ab-row">${n} = ${a} + ${box(13)}</p><p class="ab-row">${n} = ${b} + ${box(13)}</p>`, `${n - a}; ${n - b}`); } const big = zr === 1000 ? 100 : 10, a = rnd(2, 8)*big, b = rnd(1, 9)*(big/10); return T_('rechne', 'Rechne.', `<p class="ab-row">${a} + ${b} = ${box(18)}</p><p class="ab-row">${a + b + big} = ${a + big} + ${box(13)}</p>`, `${a + b}; ${b}`); }]},
   ergaenzen: {name:'Ergänzen', cols: S => S.zr >= 1000 ? 1 : 2, gens:[   /* ab 1000 eine Aufgabe je Zeile mit Kästchen zum Rechnen (Backlog S6) */
-    zr => { const T = zrMax(zr), n = zr === 1000 ? rnd(2, 8)*100 + rnd(1, 9)*10 : rnd(Math.ceil(T*.3), T - 1); return T_('schreibe', abSent(`In den Karton passen ${T}.`, `${n} sind schon drin.`, 'Wie viele fehlen?'), `${app.sheet.mat ? (zr <= 20 ? abMV(abField(n, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : zr === 100 ? abMV(abMat(n, 100), '<div class="ab-draw"></div>') : '') : ''}${abKaro(zr, ans())}`, T - n); },
-    zr => { const step = zr === 1000 ? 100 : 10, t = zr === 10 ? 10 : rnd(2, zrMax(zr)/step - 1)*step, a = t - rnd(1, step === 100 ? 9 : 8)*(step/10); return T_('rechne', 'Ergänze.', `${app.sheet.mat && zr <= 20 ? abMV(abField(a, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : ''}${abKaro(zr, `<p class="ab-row">${a} + ${box(13)} = ${t}</p>`)}`, t - a); }]},
+    zr => { const T = zrMax(zr), n = zr === 1000 ? rnd(2, 8)*100 + rnd(1, 9)*10 : rnd(Math.ceil(T*.3), T - 1); return T_('schreibe', abSent(`In den Karton passen ${T}.`, `${n} sind schon drin.`, 'Wie viele fehlen?'), `${app.sheet.mat ? (zr <= 20 ? abMV(abField(n, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : zr === 100 ? abMV(abMat(n, 100), '<div class="ab-draw"></div>') : '') : ''}${abKaro(zr, ans(), `${n} + ${T - n} = ${T}`)}`, T - n); },
+    zr => { const step = zr === 1000 ? 100 : 10, t = zr === 10 ? 10 : rnd(2, zrMax(zr)/step - 1)*step, a = t - rnd(1, step === 100 ? 9 : 8)*(step/10); return T_('rechne', 'Ergänze.', `${app.sheet.mat && zr <= 20 ? abMV(abField(a, 0, '+', zr), abEmptyField(zr === 10 ? 10 : 20)) : ''}${abKaro(zr, `<p class="ab-row">${a} + ${box(13)} = ${t}</p>`, `${a} + ${t - a} = ${t}`)}`, t - a); }]},
   zehnerpartner: {name:'Zehnerpartner', cols:2, max:24, gens:[
     zr => { const n = rnd(1, 9); return T_('rechne', 'Wie viele fehlen bis 10?', `${app.sheet.mat ? abMV(abField(n, 0, '+', 10), abEmptyField(10)) : ''}<p class="ab-row big">${n} + ${box(13)} = 10</p>`, 10 - n, n); },
     zr => { const ns = []; while(ns.length < 3){ const n = rnd(1, 9); if(!ns.includes(n)) ns.push(n); } const f = [n => [`${box(12)} + ${n} = 10`, 10 - n], n => [`10 = ${n} + ${box(12)}`, 10 - n], n => [`10 − ${n} = ${box(12)}`, 10 - n]]; const rows = ns.map((n, i) => f[i](n)); return T_('rechne', 'Ergänze bis 10.', rows.map(r => `<p class="ab-row">${r[0]}</p>`).join(''), rows.map(r => r[1]).join('; '), 20); },
@@ -10479,7 +10486,7 @@ const M_SHEETS = {
       return T_(selbst && app.sheet.mat ? ['streiche', 'rechne'] : 'rechne', `§EK:${op === '+' ? 'p' : 'm'}§` + abEx(`<b>Beispiel:</b> ${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`, `${selbst && app.sheet.mat ? `Streiche ${b} weg. ` : ''}Rechne über die 10.`), `${fld}${abAst(a, b, op)}`, op === '+' ? `${a} + ${10 - a} + ${b - 10 + a} = ${a + b}` : `${a} − ${a - 10} − ${b - a + 10} = ${a - b}`, op === '+' ? a + b : 30 - a + b); }]},
   unterschied: {name:'Unterschiede bestimmen', cols: S => S.zr >= 1000 ? 1 : 2, lines:true, gens:[   /* Backlog X4: ohne Materialbilder, Strahl als Ausschnitt; Sachaufgaben im Ablauf Frage – Rechnung – Antwort */
     zr => sxGen('vergleich', zr),
-    zr => { const T = zrMax(zr), a = rnd(1, Math.floor(T*.6)), b = a + rnd(Math.max(1, Math.floor(T*.08)), Math.max(2, Math.floor(T*.3))); return {...T_('rechne', `Wie weit ist es von ${a} bis ${b}?`, `${udCut(zr, a, Math.min(b, T))}${abKaro(zr, ans())}`, Math.min(b, T) - a), k:`${a}|${b}`}; }]}, /* k: gleiche Lösung ist erlaubt, gleiche Aufgabe nicht */
+    zr => { const T = zrMax(zr), a = rnd(1, Math.floor(T*.6)), b = a + rnd(Math.max(1, Math.floor(T*.08)), Math.max(2, Math.floor(T*.3))); return {...T_('rechne', `Wie weit ist es von ${a} bis ${b}?`, `${udCut(zr, a, Math.min(b, T))}${abKaro(zr, ans(), `${Math.min(b, T)} − ${a} = ${Math.min(b, T) - a}`)}`, Math.min(b, T) - a), k:`${a}|${b}`}; }]}, /* k: gleiche Lösung ist erlaubt, gleiche Aufgabe nicht */
   plus: {name:'Plus', cols: S => S.mat && S.zr >= 1000 && pkOf('+', S.zr) === 'einzeln' ? 1 : pkOf('+', S.zr) === 'sach' ? 1 : 2, erk:true, top: S => pkErk('+', S.zr), gens:[zr => { if(pkOf('+', zr) !== 'einzeln') return pkTask('+', zr); const [a, b] = abPair('+', zr, app.sheet.ue), D = app.sheet.mat && app.sheet.draw;
     if(D && zr <= 20) return T_(['male', 'rechne'], abEx('Rechne.', 'Male ins Feld und rechne.'), `${abEx(abField(a, b, '+', 20), abEmptyField(20))}<p class="ab-row big">${a} + ${b} = ${box(18)}</p>`, a + b, carries(a, b, '+')*1e5 + a + b);
     if(D) return T_(['skizze', 'rechne'], 'Zeichne beide Zahlen. Rechne.', `${abEx(`<div class="ab-matrow">${abSketch(a)}<b>+</b>${abSketch(b)}</div>${abKey(zr)}`, '<div class="ab-draw"></div>')}<p class="ab-row big">${a} + ${b} = ${box(18)}</p>`, a + b, carries(a, b, '+')*1e5 + a + b);
@@ -11315,7 +11322,8 @@ function buildSheet0(limit){
       const nb = fill ? 3 : Math.max(1, Math.round(S.n/4));
       for(let i = 0; i < nb; i++){ const g = def.gen(); G.sols.push(g.a); G.ops.push(['verbinde']); G.d.push(0); G.gi.push(0); G.tasks.push(`<div class="ab-task"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${abOp('verbinde')}</span><span>Verbinde, was zusammengehört.</span></div><div class="ab-body"><div class="ab-match">${g.left.map((l, j) => `<div class="l">${l}<span class="ab-dot"></span></div><div></div><div class="r"><span class="ab-dot"></span>${g.right[j]}</div>`).join('')}</div></div></div>`); }
     } else {
-      const GS = def.gensFor ? def.gensFor(S) : def.gens;   /* Backlog X3: Aufgabenarten je Einstellung */
+      let GS = def.gensFor ? def.gensFor(S) : def.gens;   /* Backlog X3: Aufgabenarten je Einstellung */
+      if(S.onlyGi != null && GS.length > 1) GS = [GS[S.onlyGi % GS.length]];   /* Heft: eine Art je Seite */
       const lvl = typeof S.stufe === 'number', want = fill ? (def.max || 30) : lvl ? Math.max(Math.min(S.n, def.max || S.n), Math.min(def.max || 30, S.n*3)) : Math.min(S.n, def.max || S.n), seen = new Set();
       const K = g => String(g.k ?? g.a), KT = g => g.text + '|' + (sj === 'B' ? g.body : g.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')), seenT = new Set();   /* Basis: Bilder vergleichen (Backlog T) */
       for(let i = 0; i < want; i++){
@@ -11379,7 +11387,8 @@ function abBlocks(tasks, gis){
     return {h, d, t, ins, sp, txt, ex: raw != null && raw !== txt, ops: ins?.querySelector(':scope > .ops')?.innerHTML || ''}; });
   for(let i = 0; i < parts.length;){
     let j = i; while(j < parts.length && gis[j] === gis[i]) j++;
-    const grp = parts.slice(i, j), same = grp.every(p => p.txt != null && p.txt === grp[0].txt && p.ops === grp[0].ops);
+    const grp = parts.slice(i, j), same = grp.every(p => p.txt != null && p.txt === grp[0].txt && p.ops === grp[0].ops)
+      && (grp.length > 1 || grp[0].txt.replace(/<[^>]+>/g, '').length <= 40);   /* eine einzelne Aufgabe mit langem Satz behält ihren Text (Stefan 29.11.: Frage als Überschrift verwirrt) */
     if(same){
       out.push(`<div class="ab-bh"><span class="ops">${grp[0].ops}</span><span>${grp[0].txt}</span></div>`);
       grp.forEach(p => { if(p.ex) p.sp.innerHTML = '<b>Beispiel</b>'; else p.sp.remove(); out.push(p.t.outerHTML); });
@@ -11593,7 +11602,7 @@ const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;fl
 .hf-merk{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}.hf-merk div{border:1.4px solid #222;border-radius:2mm;padding:2mm;display:flex;flex-direction:column;align-items:center;gap:1mm;font-size:16pt;font-weight:600}.hf-merk svg{width:15mm;height:15mm}.hf-merk u{text-decoration-thickness:.6mm;text-underline-offset:1.2mm}
 .hf-form{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm;margin-bottom:6mm}.hf-form div{border:1.4px solid #222;border-radius:2mm;padding:3mm;display:flex;flex-direction:column;align-items:center;gap:2mm;font-size:14pt}.hf-form svg{width:22mm;height:22mm}
 .hf-intro{font-size:13pt;line-height:1.35;margin:0 0 4mm;padding:3mm 4mm;background:#f1ece1;border-radius:3mm}
-.ab-task.ab-bsp{outline:1.8px dashed #777;outline-offset:1.2mm}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}
+.ab-task.ab-bsp{outline:1.8px dashed #777;outline-offset:1.2mm}.ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}
 .ab-stufe{font-size:12pt;font-weight:600;color:#555;margin-left:2mm;white-space:nowrap}
 .hf-kis{margin-top:6mm;border:2px solid #222;border-radius:3mm;padding:3mm 5mm;break-inside:avoid}.hf-kis h2{font-size:14pt;margin:0 0 1mm}.hf-kis-row{display:flex;align-items:center;gap:4mm;font-size:14pt;padding:1.5mm 0}.hf-kis-row .kb{width:8mm;height:8mm;border:2px solid #222;border-radius:1.5mm;flex:none}.hf-kis-row svg{width:8mm;height:8mm;flex:none}
 .hf-sub{font-size:14pt;margin:4mm 0 2mm;border-bottom:1.5px solid #999;padding-bottom:1mm}.hf-sub .ab-op{width:6mm;height:6mm;vertical-align:-1mm;margin-right:1.5mm}
@@ -11664,10 +11673,15 @@ function heftBackFor(c){
 const FACH_COL = {M:'#346bc3', D:'#c9414a', B:'#27834b'};
 /* Mathe-Feinstufen (Schritt 3): Übungsseiten eines Kapitels werden schwerer – mit Bild → Bild selbst zeichnen/streichen → im Kopf;
    dazu innerhalb des Zahlenraums von kleinen zu großen Zahlen (app.sheet.stufe 0…1 wählt Aufgaben passender Schwierigkeit) */
+function heftKinds(t){   /* Zahl der Aufgabenarten eines Blatts (Generatoren) */
+  const [sj, key] = t.topic.split(':'); if(sj === 'B') return 1;
+  const def = ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key]; if(!def?.gens) return 1;
+  try { return (def.gensFor ? def.gensFor({...app.sheet, ...SHEET_BASE, zr: t.zr || 20, ...(t.o || {})}) : def.gens).length || 1; } catch { return 1; }
+}
 function heftStufe(t, p){
   const [sj, key] = t.topic.split(':'), o = {stufe: p}, third = p < 1/3 ? 0 : p < 2/3 ? 1 : 2;
   if(sj === 'M' && ['sach', 'unterschied', 'rechner'].includes(key) || (['plus', 'minus'].includes(key) && t.o?.paket && t.o.paket !== 'einzeln')) o.pstufe = third + 1;   /* Stufen der Aufgabenarten (Backlog X2) */
-  if(sj === 'M' && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'stellenwert', 'sach', 'rechner'].includes(key)){
+  if(sj === 'M' && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'stellenwert', 'sach', 'rechner'].includes(key) && !(key === 'ergaenzen' && (t.zr || 20) >= 1000) && key !== 'unterschied'){   /* ohne Material ab 1000: kein „mit Bild“/„Bild selbst zeichnen“ */
     if(third === 0) Object.assign(o, {mat:true, draw:false, mstrich:'gezeigt', label:'mit Bild'});
     else if(third === 1){
       if(key === 'minus' && (t.zr || 20) <= 20) Object.assign(o, {mat:true, draw:false, mstrich:'selbst', label:'selbst wegstreichen'});
@@ -11687,7 +11701,7 @@ async function heftPages(pid, specs, prog = () => {}){
   /* Grundeinstellungen statt der Einstellungen des letzten Einzelblatts (Backlog N); große Aufgaben nur über das Häkchen im Heft-Assistenten */
   const G0 = !!H.gross;
   const set = (t, {label, ...o} = {}) => { for(const k of ['kt', 'bcase']) delete app.sheet[k];
-    return Object.assign(app.sheet, {...SHEET_BASE, recent: keep.recent, pid, topic:t.topic, zr:t.zr || SHEET_BASE.zr, ue:t.ue || 'egal', n:'fill', sol:true, taf:false, bw:!!H.bw, stufe:null, gross:G0, noTop:true, lin: LIN[H.lin] ? H.lin : 'auto'}, t.o || {}, o); };
+    return Object.assign(app.sheet, {...SHEET_BASE, recent: keep.recent, pid, topic:t.topic, zr:t.zr || SHEET_BASE.zr, ue:t.ue || 'egal', n:'fill', sol:true, taf:false, bw:!!H.bw, stufe:null, gross:G0, noTop:true, onlyGi:null, lin: LIN[H.lin] ? H.lin : 'auto'}, t.o || {}, o); };
   const parse = (html, title = app.sheetDoc.title) => { const d = new DOMParser().parseFromString(html, 'text/html'), pg = d.querySelector('.page'); pg.querySelector('.ab-meta')?.remove(); return {pg, title, bas: d.querySelector('.page.bastel'), sol: [...d.querySelectorAll('.page.sol ol > li')].map(li => li.textContent.trim())}; };
   /* Seiten gleichmäßig füllen (Stefan, 26.11.2026): ein Blatt einmal mit vielen Aufgaben bauen, dann hinten kürzen – nur ganze Reihen */
   const tasksOf = r => [...r.pg.querySelectorAll('.ab-grid > .ab-task')];
@@ -11750,8 +11764,13 @@ async function heftPages(pid, specs, prog = () => {}){
         const r = await fixed(s.t, {gross:true, stufe:0, mat:true, draw:false, mstrich:'gezeigt', ...(s.o || {}), noTop:false}, 8, r => {
           const top = r.pg.querySelector('.ab-top'), t1 = r.pg.querySelector('.ab-task');
           top.insertAdjacentHTML('beforebegin', band('Einstieg', ch));
-          r.pg.querySelector('.ab-legend')?.insertAdjacentHTML('afterend', `<p class="hf-intro"><b>Das übst du in diesem Kapitel.</b> ${demo ? 'Die erste Aufgabe ist grau ganz vorgemacht.' : 'Die erste Aufgabe ist ein Beispiel. Schaut sie zusammen an.'}</p>`);
-          if(!demo && t1){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); if(r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
+          r.pg.querySelector('.ab-legend')?.insertAdjacentHTML('afterend', `<p class="hf-intro"><b>So geht es:</b> ${demo ? 'Die erste Aufgabe ist schon gemacht (grau). Mach die anderen Aufgaben genauso.' : 'Die erste Aufgabe ist ein Beispiel. Sie ist schon gelöst. Mach die anderen Aufgaben genauso.'}</p>`);
+          if(!demo && t1){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = r.sol[0] != null && !/[;,]/.test(String(r.sol[0])) && r.sol[0] !== '–', fl = t1.querySelector('[data-fill]');
+            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
+            const fv = fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
+            if(fv) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
+            if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
+            else if(!fv && !rw.length && r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
         });
         items.push({title:`Einstieg: ${r.title}`, base: r.title, kind:'einstieg', html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       } else if(s.kind === 'kann'){
@@ -11793,7 +11812,7 @@ async function heftPages(pid, specs, prog = () => {}){
     }
     /* Sicherheitsnetz (Stefan, 26.11.: Überlauf selbst beheben): passt eine Seite trotzdem nicht, darf sie bis 60 % verkleinert werden */
     for(const it of items) if(await tooLong(it.html, it.cls)){ it.cls = `${it.cls || ''} fitlow`.trim(); if(await tooLong(it.html, it.cls)) it.over = true; }
-  } finally { fr.remove(); Object.assign(app.sheet, keep); delete app.sheet.noTop; app.sheetDoc = null; sheetRaw = raw0; app.sheetWorld = w0; }
+  } finally { fr.remove(); Object.assign(app.sheet, keep); delete app.sheet.noTop; delete app.sheet.onlyGi; app.sheetDoc = null; sheetRaw = raw0; app.sheetWorld = w0; }
   return items;
 }
 async function heftFromZones(pid, per = 1){
@@ -11916,7 +11935,11 @@ async function heftMake(pid){
       wdhO[ci] = bo(A[last][2]?.bastel && last ? last - 1 : last, .5);   /* Wiederholung ohne Bastelseite */
     } else {
       if(p >= 2 && !mat) specs.push({kind:'einstieg', t: c.t, ch: ci});
-      for(let i = 0; i < (mat ? p : m); i++){ const o = heftStufe(c.t, m > 1 && !mat ? i/(m - 1) : .5); specs.push({kind:'ueben', t: c.t, ch: ci, o, label: o.label}); }
+      /* Aufgabenarten nacheinander: erst mehrere Seiten der einen Art, dann der anderen (Stefan 29.11.2026); Stufe läuft je Art von leicht nach schwer */
+      const K = mat ? 1 : heftKinds(c.t), split = K > 1 && m >= K;
+      for(let i = 0; i < (mat ? p : m); i++){
+        const k = split ? Math.floor(i*K/m) : null, i0 = split ? Math.ceil(k*m/K) : 0, n = split ? Math.ceil((k + 1)*m/K) - i0 : m;
+        const o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})}; specs.push({kind:'ueben', t: c.t, ch: ci, o, label: o.label}); }
       if(p >= 3 && !mat) specs.push({kind:'kann', t: c.t, ch: ci});
     }
     if(ci % 2 === 1) specs.push({kind:'wdh', parts:[ci - 1, ci].map(k => ({t: used[k].t, ch: k, ...(wdhO[k] ? {o: wdhO[k]} : {})}))});
