@@ -525,4 +525,9 @@ Vorschlag (noch nicht entschieden, gebaut wird erst nach Stefans OK):
 - **W9 Bewerbung:** Lebenslauf als Tabelle ausfüllen, Anschreiben mit Schreibplan (Wer bin ich? Was kann ich? Warum dieser Beruf/Betrieb?), Satzbausteine zur Auswahl, Checkliste zum Überarbeiten.
 - Möglich zusätzlich: **Texte überarbeiten** (Fehler finden, Satzanfänge abwechseln), **Bericht** (z. B. Praktikumsbericht, Tagesbericht).
 - Datenschutz: persönliche Daten nur auf Papier, nichts davon in der App speichern.
-- Offene Fragen an Stefan: Wo (nur Arbeitsblätter und Hefte wie Sachaufgaben – ohne Test – oder auch in der App/im Test)? Welche Textsorten? Wie viel Unterstützung?
+- **Stefans Entscheidungen (30.11.2026, 00:2x, Auswahl):** Blätter und Hefte **und zusätzlich Übungen in der App** (kein Test). Textsorten: Nachrichten/Notizen, Formulare/E-Mail/Brief, Bewerbung/Lebenslauf, Bericht/Überarbeiten, dazu **Geschichte schreiben, Wochenendbericht, Reisebericht, Ferienbericht**. Unterstützung **Schritt für Schritt** (Lücken → Schreibrahmen mit Satzanfängen → frei mit Checkliste).
+- **Plan (wartet auf Stefans OK):**
+  - Stufen W7 Nachrichten und Notizen · W8 Formulare, E-Mail und Brief · W9 Erzählen und Berichten (Wochenende, Ferien, Reise, Praktikum; Geschichte zu einer Bildfolge oder mit Schreibplan W-Fragen) · W10 Bewerbung und Lebenslauf · W11 Texte überarbeiten.
+  - Jede Stufe auf Blättern in drei Schritten (Lücken, Schreibrahmen, frei mit Checkliste); Schreibzeilen in der gewählten Lineatur. Heft-Bereich „Texte schreiben“ (W7–W11) ohne Test, wie Sachaufgaben.
+  - In der App (Deutsch, Schreiben): Text-Baukasten – Teile eines Briefs/einer Bewerbung in die richtige Reihenfolge bringen, passende Anrede/Gruß/Satzanfang wählen, Fehler im Text finden; mit erfundenen Personen, keine eigenen Daten speichern. Kein Test.
+  - Texte und Beispiele sachlich, Alltag/Ausbildung, einfache Sprache.
