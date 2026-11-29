@@ -124,7 +124,7 @@ async def main():
         check('Layout B: Kopf- und Fußzeile auf jeder Kapitelseite', all(x['foot'] for x in lay) and sum(x['head'] for x in lay) == len(lay), str([i for i, x in enumerate(lay) if not x['head']]))
         filled = [x['fill'] for x in lay if x['fill'] is not None]
         check('Layout B: Aufgaben füllen die Seite bis zur Fußzeile', filled and max(filled) <= 8, str([(x['t'], x['fill']) for x in lay if x['fill'] is not None and x['fill'] > 8]))
-        check('Layout B: keine Seite verkleinert', not any(x['fit'] for x in lay), str([x['fit'] for x in lay if x['fit']]))
+        check('Layout B: keine Seite verkleinert', not any(x['fit'] for x in lay), str([(x['t'], x['fit']) for x in lay if x['fit']]))
         check('Einstieg mit Beispiel', html.count('class="ab-bsp-lab"') == 3 and html.count('class="hf-intro"') == 3)
         check('„Das kann ich schon“ mit drei Stufen zum Ankreuzen', html.count('class="hf-kis"') == 3 and all(t in html for t in ['Das kann ich.', 'Das kann ich fast.', 'Das übe ich noch.']))
         loes = await pg.evaluate("buildLoesung().html")
