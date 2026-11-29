@@ -514,3 +514,15 @@ Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohn
 - Neu: Lesen L10 Schwierige Wörter, L11 Sätze untersuchen (Satzzeichen, Verb, Nomen, Umstellprobe, Vergangenheit, Mehrzahl), L12 Anspruchsvolle Texte (7 Sachtexte/Berichte). Lesetest geht bis L12; Blätter und Heft-Kapitel dazu.
 
 **Stand 30.11.2026:** X5 (Seitenrhythmus Plus/Minus, Grundlagen-Tipp, „Rechne und male“), X6 (L3, W1, W2, W5, P1) und X7 gebaut, dazu Stefans Rückmeldungen vom 29.11. abends (Lineatur statt Kasten, Sachaufgaben, Vorschau-Zoom, L10/L11 einheitlich) – alles in der Testversion, wartet auf Freigabe. **Noch offen:** P2 Silbenbögen, „Anwenden“-Block am Ende der Zahlbegriff-Kapitel (bisher nur Plus/Minus), Mathe-Test erweitern (Vorschlag in `claude/uebergabe.md`, Stefan entscheidet).
+
+## Y: Schreiben für Fortgeschrittene – Texte verfassen (Stefan, 30.11.2026 nachts)
+
+Stefan: „In der Differenzierung nach oben laufen Lesen und Schreiben stark auseinander. Wir brauchen mehr Material zum Schreiben. Auch für Texte (z. B. eigene Bewerbung verfassen).“ Lesen geht bis L12, Schreiben nur bis W6 (Großschreibung und Sätze).
+
+Vorschlag (noch nicht entschieden, gebaut wird erst nach Stefans OK):
+- **W7 Kurze Texte für den Alltag:** Nachricht, Notiz, Entschuldigung, Krankmeldung, Nachricht an den Betrieb – mit Schreibrahmen (Satzanfänge), Schritt für Schritt: erst Lücken, dann Satzanfänge, dann frei.
+- **W8 Formulare, E-Mails und Briefe:** Formular ausfüllen (Name, Adresse, Geburtsdatum, Telefon), E-Mail/Brief mit Bausteinen (Betreff, Anrede, Hauptteil, Gruß), Anrede und Gruß passend wählen.
+- **W9 Bewerbung:** Lebenslauf als Tabelle ausfüllen, Anschreiben mit Schreibplan (Wer bin ich? Was kann ich? Warum dieser Beruf/Betrieb?), Satzbausteine zur Auswahl, Checkliste zum Überarbeiten.
+- Möglich zusätzlich: **Texte überarbeiten** (Fehler finden, Satzanfänge abwechseln), **Bericht** (z. B. Praktikumsbericht, Tagesbericht).
+- Datenschutz: persönliche Daten nur auf Papier, nichts davon in der App speichern.
+- Offene Fragen an Stefan: Wo (nur Arbeitsblätter und Hefte wie Sachaufgaben – ohne Test – oder auch in der App/im Test)? Welche Textsorten? Wie viel Unterstützung?
