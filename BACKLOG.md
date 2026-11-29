@@ -10,7 +10,7 @@ Stand: 28.11.2026 (0.44.1 freigegeben; W geplant)
 
 | Nr. | Aufgabe | Größe | Warum an dieser Stelle |
 | --- | --- | --- | --- |
-| 0 | Basis-Test abschließen (`IN_PROGRESS.md`) | klein | fertig gebaut, braucht nur Ausprobieren und Freigabe |
+| 0 | Basis-Test abschließen (`IN_PROGRESS.md`) | klein | fertig gebaut, braucht nur Ausprobieren und Freigabe (vermutlich längst erledigt – Stefan fragen) |
 | 1 | ~~**C** Basis: bessere Progression~~ | mittel | freigegeben in 0.29.0 (20.11.2026), siehe `CHANGELOG.md` |
 | 2 | ~~**B** Unterricht: Zahl im Zwanzigerfeld~~ | klein | freigegeben in 0.29.0 (20.11.2026), siehe `CHANGELOG.md` |
 | 3 | ~~**A** Plus und Minus aufteilen~~ | groß | freigegeben in 0.29.0 (20.11.2026), siehe `CHANGELOG.md` | 
@@ -513,4 +513,4 @@ Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohn
 - X7 (Teil): Einmaleins-Aufgabenarten Kern-, Nachbar-, Tauschaufgaben mit Erklärkasten.
 - Neu: Lesen L10 Schwierige Wörter, L11 Sätze untersuchen (Satzzeichen, Verb, Nomen, Umstellprobe, Vergangenheit, Mehrzahl), L12 Anspruchsvolle Texte (7 Sachtexte/Berichte). Lesetest geht bis L12; Blätter und Heft-Kapitel dazu.
 
-**Noch offen:** X5 Seitenrhythmus im Heft und Zahlbegriff-Brücken, „Rechne und male“, X6 Deutsch-Blöcke (L3/W1/W2/W5/P1/P2), X7 Uhr/Geld/Zerlegen/Über10-Varianten. Mathe-Test: Vorschlag in `claude/uebergabe.md` (noch nicht umgesetzt).
+**Stand 30.11.2026:** X5 (Seitenrhythmus Plus/Minus, Grundlagen-Tipp, „Rechne und male“), X6 (L3, W1, W2, W5, P1) und X7 gebaut, dazu Stefans Rückmeldungen vom 29.11. abends (Lineatur statt Kasten, Sachaufgaben, Vorschau-Zoom, L10/L11 einheitlich) – alles in der Testversion, wartet auf Freigabe. **Noch offen:** P2 Silbenbögen, „Anwenden“-Block am Ende der Zahlbegriff-Kapitel (bisher nur Plus/Minus), Mathe-Test erweitern (Vorschlag in `claude/uebergabe.md`, Stefan entscheidet).
