@@ -3990,8 +3990,11 @@ async function pdfFromHtml(html, onStep, signal = {}){
     PDF_RLOC = pdfZoomLocal(d);
     try { await w.document.fonts.ready; } catch {}
     try { w.__fitPages && w.__fitPages(); } catch {}
+    /* Seitenrand aus @page (Lösungsheft, Lernstandsbericht: 12 mm). Lösungsheft (zwei Spalten) → feste Seiten über pdfFlow;
+       sonst (Berichte) jede .page wie beim Drucker auf Blätter verteilen, Inhalt im Rand (M, in mm). */
     const mg = [...html.matchAll(/@page\s*\{[^}]*margin:\s*([\d.]+)mm/g)].at(-1);
-    if(mg && +mg[1] > 0 && d.querySelector('.page.rp')) pdfFlow(d, pw, ph, +mg[1]);
+    let M = mg ? +mg[1] : 0;
+    if(M > 0 && d.querySelector('.page.rp .ls-cols')){ pdfFlow(d, pw, ph, M); M = 0; }
     const book = [...d.querySelectorAll('.bk-side')];
     if(book.length){ d.body.classList.add('bk-measure'); try { w.__fitPages && w.__fitPages(); } catch {} }   /* Broschüre: Seiten in Originalgröße messen und so lassen */
     const s = d.createElement('script'); s.textContent = code; d.head.append(s);
@@ -4024,15 +4027,16 @@ async function pdfFromHtml(html, onStep, signal = {}){
         await jpeg(pc);
       } else {
         const el = u.el; d.body.append(el);
-        const r = pdfRect(w, el), cs = w.getComputedStyle(el), segs = pdfCuts(w, el, r, ph*cssMm, parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0);
+        const r = pdfRect(w, el), cs = w.getComputedStyle(el), segs = M ? pdfCuts(w, el, r, (ph - 2*M)*cssMm, 0, 0) : pdfCuts(w, el, r, ph*cssMm, parseFloat(cs.paddingTop) || 0, parseFloat(cs.paddingBottom) || 0);
         let scale = dpi/96; const area = r.width*r.height*scale*scale;
         if(area > PDF_MAXPX) scale *= Math.sqrt(PDF_MAXPX/area);
         let cv = await shot(el, scale); el.remove();
         const sc = Wp/(pw*cssMm*scale);   /* Bild-Pixel → Seiten-Pixel */
         for(const [a, b, off] of segs){
           const [pc, g] = sheet();
-          const sy = a*scale, sw = Math.min(Wp/sc, cv.width), sh = Math.min((b - a)*scale, cv.height - sy, (Hp - off*scale*sc)/sc);
-          if(sw > 0 && sh > 0) g.drawImage(cv, 0, sy, sw, sh, 0, off*scale*sc, sw*sc, sh*sc);   /* Quellrechteck nie über den Rand (Safari zeichnet sonst nichts) */
+          const mx = Math.round(M*px), dy = mx + off*scale*sc;   /* mx: Seitenrand (nur Berichte) */
+          const sy = a*scale, sw = Math.min((Wp - 2*mx)/sc, cv.width), sh = Math.min((b - a)*scale, cv.height - sy, (Hp - mx - dy)/sc);
+          if(sw > 0 && sh > 0) g.drawImage(cv, 0, sy, sw, sh, mx, dy, sw*sc, sh*sc);   /* Quellrechteck nie über den Rand (Safari zeichnet sonst nichts) */
           await jpeg(pc);
         }
         cv.width = cv.height = 0; cv = null;
@@ -11914,7 +11918,7 @@ function openReport(pid){ app.report.pid = pid; $('#dlg-report').showModal(); re
 function renderReport(){
   const R = app.report;
   $('#report-body').innerHTML = `<div class="sheet-form"><div class="seg" role="group" aria-label="Art" style="flex-direction:column;align-items:stretch">${[['teacher', 'Lernstandsbericht (ILEB)'], ['week', 'Wochenübersicht (letzte 7 Tage)'], ['parents', 'Elterninfo (einfache Sprache)'], ['map', 'Lernlandkarte (Kind)']].map(([k, n]) => `<button data-rk="${k}" aria-pressed="${R.kind === k}">${n}</button>`).join('')}</div>
-    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn primary" id="rp-print">${icon('print')}${prLabel('Drucken')}</button><button class="icon-btn" id="rp-save">${icon('check')}<span style="display:inline">Als Datei speichern</span></button></div>${printHint()}
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="icon-btn primary" id="rp-print">${icon('print')}${prLabel('Drucken', 1)}</button>${pdfBtn('rp')}<button class="icon-btn" id="rp-save">${icon('check')}<span style="display:inline">Als Datei speichern</span></button></div>${printHint(1)}
     <p class="note">Falls „Drucken“ hier nichts tut: als Datei speichern und im Browser drucken. Die Elterninfo nutzt die Ich-kann-Sätze der Lernlandkarte.</p></div><iframe id="rp-frame" title="Vorschau Bericht"></iframe>`;
   app.reportDoc = buildReport(R.pid, R.kind);
   const fr = $('#rp-frame'); fr.srcdoc = app.reportDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.4, ((fr.clientWidth || 700) - 30)/830)))}</head>`);
@@ -12293,7 +12297,7 @@ $('#dlg-pdf').addEventListener('cancel', () => { if(pdfRun){ pdfRun.stop = true;
 $('#dlg-sheet').addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target === $('#dlg-sheet')) return $('#dlg-sheet').close(); sheetEvents(e); });
 $('#dlg-sheet').addEventListener('change', sheetChange);
 $('#dlg-report').addEventListener('click', e => { if(e.target.closest('[data-close]') || e.target === $('#dlg-report')) return $('#dlg-report').close(); const k = e.target.closest('[data-rk]'); if(k){ app.report.kind = k.dataset.rk; return renderReport(); }
-  if(e.target.closest('#rp-print') && iosApp()) return shareDoc(app.reportDoc.title, app.reportDoc.html);   /* Backlog V */
+  if(e.target.closest('#rp-pdf') || (e.target.closest('#rp-print') && iosDevice())) return pdfMake(app.reportDoc.title, () => app.reportDoc.html);   /* Backlog W: Bericht als PDF (Stefan 29.11.2026) */
   if(e.target.closest('#rp-print')){ try{ const w = $('#rp-frame').contentWindow; w.focus(); w.print(); }catch{ toast('Drucken geht hier nicht direkt – bitte als Datei speichern.'); } return; }
   if(e.target.closest('#rp-save')) saveFile(`${app.reportDoc.title}.html`.replace(/[\\/:*?"<>|]/g, ''), app.reportDoc.html); });
 $('#btn-home').addEventListener('click', goHome);

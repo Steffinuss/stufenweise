@@ -478,6 +478,6 @@ Danach Stefan: „Ja, so bauen“ (28.11.2026, 20:38).
 
 **Stefan 29.11.2026, 00:00:** Vorschau auf dem iPad in Safari und Home-Bildschirm-App weiter zu groß, in Chrome (iPad) richtig → Vorschau-Anpassung ans Fenster mit `transform` statt `html{zoom}` (`prevScale`).
 
-**Stefan 29.11.2026, 00:51:** „jetzt stimmt es“ (Vorschau auf dem iPad).
+**Stefan 29.11.2026, 00:51:** „jetzt stimmt es“ (Vorschau auf dem iPad). **00:56:** „der Lernstandsbericht kann auch ein PDF bekommen“ → gebaut (alle vier Berichtsarten).
 
-**Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Offen: Lernstandsbericht als PDF? (fließender Text mit Rand; erst nach Rückfrage).
+**Status:** Gebaut in `entwicklung` (Einzelheiten in `CHANGELOG.md` unter „Unveröffentlicht“), in der Testversion. **Wartet auf Stefans Test am iPad** (auch altes 9,7-Zoll-iPad). Lernstandsbericht als PDF: gebaut 29.11.2026.

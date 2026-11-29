@@ -58,10 +58,10 @@ async def main():
         # Bericht
         await pg.evaluate("window.__canShare = true; document.querySelectorAll('dialog[open]').forEach(d => d.close()); openReport('k1')"); await pg.wait_for_timeout(500)
         t = await pg.inner_text('#dlg-report .print-ios')
-        check('App: Bericht weiter „Teilen und drucken“ mit bisherigem Hinweis', (await pg.inner_text('#rp-print')).strip() == 'Teilen und drucken' and 'Als Datei speichern' in t, t[:100])
-        await pg.click('#rp-print'); await pg.wait_for_timeout(400)
+        check('App: Bericht „Drucken (PDF)“ mit PDF-Hinweis (seit 29.11.2026)', (await pg.inner_text('#rp-print')).strip() == 'Drucken (PDF)' and 'PDF' in t, t[:100])
+        await pg.click('#rp-print'); await pg.wait_for_selector('#pdf-share', timeout=120000); await pg.click('#pdf-share'); await pg.wait_for_timeout(400)
         sh = await pg.evaluate("window.__shared")
-        check('App: Bericht als HTML-Datei geteilt, nur die Datei', len(sh) == 1 and sh[0]['type'] == 'text/html' and sh[0]['keys'] == 'files', sh)
+        check('App: Bericht als PDF geteilt, nur die Datei', len(sh) == 1 and sh[0]['type'] == 'application/pdf' and sh[0]['keys'] == 'files', sh)
         await ctx.close(); await br.close()
     print('FEHLER' if ERR else 'alles ok', ERR)
 

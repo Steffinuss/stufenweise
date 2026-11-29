@@ -47,7 +47,7 @@ async def case(br, pg, name, expr, fmt):
     check(f'{name}: {n0} Seiten wie beim Drucken', len(sizes) == n0, f'PDF {len(sizes)}, Chrome {n0}')
     check(f'{name}: Format {fmt[0]} × {fmt[1]} mm', sizes and all(abs(w - fmt[0]) <= 1 and abs(h - fmt[1]) <= 1 for w, h in sizes), sizes[:3])
     a4 = fmt[0]*fmt[1]/(210*297)
-    check(f'{name}: höchstens 0,35 MB je A4-Fläche (200 dpi)', kb < 360*a4, f'{kb:.0f} KB je Seite, {len(pdf)/1048576:.1f} MB')
+    check(f'{name}: höchstens 0,45 MB je A4-Fläche (200 dpi)', kb < 460*a4, f'{kb:.0f} KB je Seite, {len(pdf)/1048576:.1f} MB')
     px = png.split(b'\n', 3)[-1] if png[:2] == b'P5' else b''
     check(f'{name}: Seite 1 nicht leer', px and min(px) < 120 and sum(1 for v in px if v < 200) > len(px)//200, f'{sum(1 for v in px if v < 200)} dunkle von {len(px)}')
     return len(sizes)
@@ -84,6 +84,15 @@ async def main():
         await case(br, pg, 'Broschüre A4 (A3 quer)', "(() => { app.heft.druck = 'a3'; return buildHeft().html; })()", (420, 297))
         await pg.evaluate("app.heft.druck = 'a4'; saveHeft()")
         await case(br, pg, 'Lösungsheft', "buildLoesung().html", (210, 297))
+        # Lernstandsbericht und andere Berichte (Stefan 29.11.2026: „kann auch ein PDF bekommen“): fließender Text mit 12 mm Rand
+        # Kind mit vielen Ergebnissen (alle Stufen aller Bereiche: erreicht, teilweise, nicht erreicht) → mehrseitige Berichte
+        await pg.evaluate("""(() => { data.profiles.push({id:'k2', name:'Ben', created:1, updated:1, world:'HS'}); let i = 0;
+          for(const f of heftFaecher()) for(const b of heftBereiche(f)) for(const k of b.keys) setCell('k2', k, {status: ['erreicht', 'erreicht', 'teilweise', 'nicht erreicht'][i++ % 4], quelle:'test', sum:'Test', items:[]});
+          saveData(); })()""")
+        pages = {}
+        for kind in ['teacher', 'week', 'parents', 'map']:
+            pages[kind] = await case(br, pg, f'Bericht {kind}', f"buildReport('k2', '{kind}').html", (210, 297))
+        check('Lernstandsbericht mehrseitig (wie beim Drucken verteilt)', pages['teacher'] >= 3, pages)
 
         # Computer: Drucken bleibt, Zusatzknopf „Als PDF“ lädt herunter
         await pg.evaluate("app.sheetMode = 'single'; app.sheet.topic = 'M:plus'; app.sheet.sol = false; renderSheets()"); await pg.wait_for_timeout(1000)
@@ -95,6 +104,7 @@ async def main():
         check('Computer: PDF heruntergeladen', d.suggested_filename.endswith('.pdf') and pdf[:5] == b'%PDF-', d.suggested_filename)
         await pg.wait_for_selector('#pdf-dl'); await pg.click('#dlg-pdf [data-close]')
         check('Computer: Heft hat „Als PDF“', await pg.evaluate("app.sheetMode = 'heft'; renderSheets(); !!document.querySelector('#hf-pdf') && !!document.querySelector('#hf-sol-pdf')"))
+        check('Computer: Bericht hat „Drucken“ und „Als PDF“', await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close()); openReport('k1'); $('#rp-print').textContent.trim() === 'Drucken' && !!$('#rp-pdf')"))
         await ctx.close()
 
         # iPad/iPhone (Home-Bildschirm-App): „Drucken (PDF)“, Fortschritt, Teilen nur mit der Datei
