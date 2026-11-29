@@ -1,6 +1,7 @@
 """Vorschau: Pinch-to-Zoom mit Trackpad/Touchscreen (Stefan 29.11.2026)
 - Trackpad in Chrome = wheel mit ctrlKey: vergrößert, Inhalt bleibt unter dem Zeiger, seitlicher Bildlauf möglich
-- Doppelklick bei Zoom: zurück auf die Ausgangsgröße
+- Rauszoomen bis 20 %: ganze Seite sichtbar, mittig
+- Doppelklick: zurück auf die Ausgangsgröße
 - Satz bleibt gleich (Breite des Inhalts ändert sich nicht), Druck unverändert (--uz nur @media screen)
 - L10 „Schwierige Wörter verstehen“: Satz, Wort und Antworten in einer Schriftgröße"""
 import asyncio
@@ -42,7 +43,11 @@ async def main():
         for _ in range(20): await pg.mouse.wheel(0, 200)
         await pg.keyboard.up('Control'); await pg.wait_for_timeout(200)
         s2 = await pg.evaluate(st)
-        check('kleiner als Ausgangsgröße geht nicht', abs(s2['z'] - s0['z']) < .002, f"{s2['z']:.3f}")
+        ov = await pg.evaluate("() => { const d = document.querySelector('#sh-frame').contentDocument, w = d.defaultView, r = d.querySelector('.page').getBoundingClientRect(); return {h: r.height, vh: w.innerHeight, l: r.left, rr: w.innerWidth - r.right}; }")
+        check('Rauszoomen (Stefan 29.11.): ganze Seite sichtbar, mittig', s2['z'] < s0['z']*.4 and ov['h'] < ov['vh'] and abs(ov['l'] - ov['rr']) < 6 and not s2['ox'], f"{s2['z']:.3f} {ov}")
+        await pg.mouse.dblclick(cx, cy); await pg.wait_for_timeout(200)
+        s2b = await pg.evaluate(st)
+        check('Doppelklick nach Rauszoomen: zurück', abs(s2b['z'] - s0['z']) < .002, f"{s2b['z']:.3f}")
         await pg.keyboard.down('Control'); await pg.mouse.wheel(0, -120); await pg.keyboard.up('Control'); await pg.wait_for_timeout(150)
         await pg.mouse.dblclick(cx, cy); await pg.wait_for_timeout(200)
         s3 = await pg.evaluate(st)
@@ -52,8 +57,14 @@ async def main():
         check('Zoom nur auf dem Bildschirm (@media screen)', '@media screen{html{overflow-x:hidden}html.pz' in css)
         # L10: eine Schriftgröße
         fs = await pg.evaluate("""() => { const d = document.querySelector('#sh-frame').contentDocument, w = d.defaultView, out = new Set();
-            for(const el of d.querySelectorAll('.l10 p, .l10 p b, .l10-opts span, .l10-bank span')) out.add(w.getComputedStyle(el).fontSize); return [...out]; }""")
+            for(const el of d.querySelectorAll('.ab-lt p, .ab-lt p b, .lt-opts span, .lt-bank span, .lt-w span, .lt-s')) out.add(w.getComputedStyle(el).fontSize); return [...out]; }""")
         check('L10: Satz, Wort und Antworten in einer Schriftgröße', len(fs) == 1, str(fs))
+        await pg.evaluate("app.sheet.topic='L:L11'; renderSheets()"); await pg.wait_for_timeout(1200)
+        r = await pg.evaluate("""() => { const d = document.querySelector('#sh-frame').contentDocument, w = d.defaultView, out = new Set(), al = new Set();
+            for(const el of d.querySelectorAll('.ab-lt p, .ab-lt p b, .lt-w span, .lt-s')) out.add(w.getComputedStyle(el).fontSize);
+            for(const el of d.querySelectorAll('.ab-task .ab-lt')) al.add(w.getComputedStyle(el).textAlign);
+            return [[...out], [...al], d.querySelectorAll('.ab-task').length, d.querySelectorAll('.ab-task .ab-lt').length]; }""")
+        check('L11: linksbündig und eine Schriftgröße wie L9/L10 (Stefan 29.11.)', len(r[0]) == 1 and r[1] == ['left'] and r[2] == r[3], str(r))
         check('keine Fehler auf der Seite', not errs, str(errs[:2]))
         await b.close()
     print('FEHLER' if ERR else 'alles ok', ERR)

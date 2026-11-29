@@ -63,6 +63,9 @@ async def main():
         check('L10–L12: Aufgaben mit 3 Antworten und richtiger Lösung', all(x[1] == 'choice' and x[2] == 3 and x[3] for x in r), str([x for x in r if not (x[2] == 3 and x[3])][:3]))
         lv = await pg.evaluate("L_LEVELS.slice(-3).join()")
         check('Lesetest geht bis L12', lv == 'L10,L11,L12', lv)
+        dup = await pg.evaluate("""() => { let bad = 0; for(let i = 0; i < 15; i++){ Object.assign(app.sheet, {topic:'L:L10', n:'fill', onlyGi:1}); const d = new DOMParser().parseFromString(buildSheet().html, 'text/html');
+            const ws = [...d.querySelectorAll('.page:not(.sol) .ab-task .ab-lt b')].map(x => x.textContent); bad += ws.length - new Set(ws).size; } app.sheet.onlyGi = null; return bad; }""")
+        check('L10: kein Wort zweimal auf einer Seite (Stefan 29.11.: zweimal „Zahnbürste“)', dup == 0, str(dup))
         h = await b('L:L11', {'n': 12})
         check('L11: Mehrzahl und Vergangenheit auf der Lineatur statt im Kasten', h.count('class="ab-lrow"') >= 3 and 'Mehrzahl' in h)
         for zr in (20, 100, 1000):

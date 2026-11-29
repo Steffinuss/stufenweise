@@ -327,7 +327,7 @@ Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins
 
 **Ein Blatt = eine Seite:** Was die Vorschau als ein Blatt zeigt, wird auch auf genau ein Blatt gedruckt. Ist ein Blatt etwas zu hoch (zum Beispiel ein langer Lesetext), verkleinert Stufenweise es leicht, höchstens auf 80 %. Passt es auch so nicht, steht in der Vorschau ein oranger Hinweis „wird auf 2 Blätter gedruckt“; dann weniger Aufgaben wählen.
 
-**Vorschau vergrößern:** Mit zwei Fingern auf dem Touchscreen oder dem Trackpad auseinanderziehen (am Computer auch Strg bzw. ctrl und Mausrad). Ein Doppeltipp bzw. Doppelklick bringt die Vorschau zurück auf die normale Größe. Der Druck bleibt gleich.
+**Vorschau vergrößern und verkleinern:** Mit zwei Fingern auf dem Touchscreen oder dem Trackpad auseinanderziehen bzw. zusammenschieben (am Computer auch Strg bzw. ctrl und Mausrad). Verkleinert siehst du ganze Seiten auf einen Blick. Ein Doppeltipp bzw. Doppelklick bringt die Vorschau zurück auf die normale Größe. Der Druck bleibt gleich.
 
 ![Arbeitsblatt-Generator mit Vorschau](bilder/13_arbeitsblatt.png)
 
