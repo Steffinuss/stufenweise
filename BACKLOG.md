@@ -531,3 +531,23 @@ Vorschlag (noch nicht entschieden, gebaut wird erst nach Stefans OK):
   - Jede Stufe auf Blättern in drei Schritten (Lücken, Schreibrahmen, frei mit Checkliste); Schreibzeilen in der gewählten Lineatur. Heft-Bereich „Texte schreiben“ (W7–W11) ohne Test, wie Sachaufgaben.
   - In der App (Deutsch, Schreiben): Text-Baukasten – Teile eines Briefs/einer Bewerbung in die richtige Reihenfolge bringen, passende Anrede/Gruß/Satzanfang wählen, Fehler im Text finden; mit erfundenen Personen, keine eigenen Daten speichern. Kein Test.
   - Texte und Beispiele sachlich, Alltag/Ausbildung, einfache Sprache.
+
+## Z: Abschlussrunde – Konsistenz und Vollständigkeit (Stefan, 30.11.2026, 00:27)
+
+Stefan: „Ich möchte im nächsten Chat eine Überprüfung der App auf Konsistenz und Vollständigkeit sowie direkten Bau aller fehlenden Teile in Entwicklung. Ich möchte für mein Gefühl ein leeres Backlog erhalten.“ Damit ist auch **Y (Schreiben W7–W11)** zum Bauen freigegeben.
+
+- **Z1 Automatische Prüfung aller Blätter** (Skript über alle `sheetTopics()` × Optionen: Aufgabenzahl, Zahlenraum, groß, Schwarz-Weiß, Lineatur, Arten): Seite läuft über bzw. wird stark verkleinert; doppelte Aufgaben; Optionen, die nichts ändern (Auswahlfeld entfernen); fehlende sinnvolle Optionen; gemischte Schriftgrößen/Ausrichtung (Deutsch ab L9 linksbündig, eine Schriftgröße); leere Blöcke. Ergebnis als Liste, alles beheben.
+- **Z2 Aufgabenzahl nur, wo sinnvoll:** Bei Text-Blättern (L9, L12 …, ein Text je Blatt) kein Feld „Aufgaben“. Bei L11 mit 10 Aufgaben drei Seiten (Bildschirmfoto 00:24) → Höchstzahl je Blatt so, dass es auf eine Seite passt, oder „Blatt füllen“ als einzige Wahl.
+- **Z3 Themenauswahl in Deutsch statt Zufall:** Bei Text-Blättern (L7, L9, L12, später W7–W11) den Text bzw. das Thema wählen können (Liste der Texte der Themenwelt, „zufällig“ als erste Wahl).
+- **Z4 Inhalte für Grund- und Hauptstufe:** Bisher sehr berufsorientiert (Zählung 30.11.: TEXTS GS 13 / HS 24 / BSS 24 / alle 37; LONG GS 6 / HS 17 / BSS 21 / alle 12; LONG2 nur „alle“; STORIES praktikum, ausflug, wohnen – alle ohne Welt, eher Jugend/Beruf). Neue Texte für GS und HS (Schule, Familie, Freizeit, Tiere, Jahreszeiten, Freundschaft) und je eine **Fortsetzungsgeschichte** für Grundstufe und Hauptstufe (6 Teile, mit Fragen wie die bestehenden), Geschichten nach Welt taggen.
+- **Z5 Rest von X:** P2 Silbenbögen; „Anwenden“-Block am Ende der Zahlbegriff-Kapitel; Mathe-Test: bei 20 Zweierschritte, bei 100 Zehnerschritte.
+- **Z6 Offene Kleinigkeiten aus `claude/uebergabe.md` Abschnitt 7** (z. B. L8 „(undefined)“ im Protokoll, Dialog „Material drucken“ Titel/Vorschau, verwaiste Daten beim Löschen eines Kindes) prüfen und beheben, soweit ohne neue Funktion.
+- Danach alles in die Testversion; nach Stefans „freigeben“ als **1.0.0**.
+
+## Cut nach 1.0.0 (Stefan, 30.11.2026, 00:3x)
+
+Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0 gilt **bis Weihnachten 2026: keine neuen Funktionen.** Erlaubt sind Fehlerbehebungen, Optimierungen am Bestehenden (Layout, Bedienung, Geschwindigkeit) und **neue Inhalte in bestehenden Formaten** (Texte, Wörter, Geschichten). Neue Blattarten, Stufen oder Funktionen kommen auf den **Ideen-Parkplatz** (unten) und werden nicht gebaut. Nach Weihnachten sichten wir den Parkplatz gemeinsam. Claude erinnert Stefan freundlich an den Cut, wenn ein neuer Funktionswunsch kommt, und notiert ihn nur – außer Stefan schreibt ausdrücklich „Cut aufheben“.
+
+### Ideen-Parkplatz (nach Weihnachten sichten)
+
+- (noch leer)
