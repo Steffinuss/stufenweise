@@ -508,6 +508,8 @@ Stefans Beobachtungen: „Rechne.“ steht in jeder Aufgabe; „Plus bis 20, ohn
 - X4 Unterschiede ohne Materialbilder, Strahl-Ausschnitt um beide Zahlen, Sachaufgaben im Ablauf Frage – Rechnung – Antwort.
 - Neu: Blatt „Sachaufgaben“ (dazu, weg, ergänzen, vergleichen, einkaufen, gemischt; Stufe 1–3) und Heft-Bereich „Sachaufgaben“ (SA1–SA7).
 - Neu: Blatt „Rechnen mit dem Taschenrechner“ (Tasten, Geld und Komma, große Zahlen, prüfen) und Heft-Bereich „Taschenrechner“ (TR1–TR4).
+- Schriftlich rechnen in Stufen mit Erklärkasten (Minus: Ergänzen mit Erweitern, Stefan 29.11. 09:45) und Heft-Bereich SR1–SR6.
+- Heft: Aufgabenarten nacheinander über mehrere Seiten; Einstieg „So geht es“ mit ganz ausgefülltem Beispiel (Stefan 29.11. morgens).
 - X7 (Teil): Einmaleins-Aufgabenarten Kern-, Nachbar-, Tauschaufgaben mit Erklärkasten.
 - Neu: Lesen L10 Schwierige Wörter, L11 Sätze untersuchen (Satzzeichen, Verb, Nomen, Umstellprobe, Vergangenheit, Mehrzahl), L12 Anspruchsvolle Texte (7 Sachtexte/Berichte). Lesetest geht bis L12; Blätter und Heft-Kapitel dazu.
 

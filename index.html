@@ -6163,6 +6163,16 @@ const TR_INFO = {
   TR4:{name:'Stimmt das? Mit dem Rechner prüfen', short:'prüfen', zr:1000, o:{tart:'pruefen'}, kann:'prüft Ergebnisse mit dem Rechner', ziel:'vergleicht Ergebnisse und erkennt Fehler'}};
 for(const v of Object.values(SA_INFO)) v.bp = SA_BP;
 for(const v of Object.values(TR_INFO)) v.bp = TR_BP;
+/* Schriftlich rechnen als Heft-Bereich (Stefan 29.11.2026, „Ja, so bauen“; Minus: Ergänzen mit Erweitern) */
+const SR_LEVELS = ['SR1', 'SR2', 'SR3', 'SR4', 'SR5', 'SR6'];
+const SR_INFO = {
+  SR1:{name:'Richtig untereinander schreiben', short:'untereinander', zr:1000, o:{wart:'stellen', wop:'add', wzr:1000, ue:'egal'}, kann:'schreibt Zahlen stellengerecht untereinander', ziel:'schreibt Einer unter Einer, Zehner unter Zehner, Hunderter unter Hunderter'},
+  SR2:{name:'Schriftlich plus ohne Übertrag', short:'plus ohne Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'ohne'}, kann:'addiert schriftlich ohne Übertrag bis 1000', ziel:'rechnet Stelle für Stelle, mit den Einern zuerst'},
+  SR3:{name:'Schriftlich plus mit Übertrag', short:'plus mit Ü.', zr:1000, o:{wart:'rechnen', wop:'add', wzr:1000, ue:'mit'}, kann:'addiert schriftlich mit Übertrag bis 1000', ziel:'schreibt den Übertrag klein in die nächste Spalte und rechnet ihn mit'},
+  SR4:{name:'Schriftlich minus ohne Übertrag', short:'minus ohne Ü.', zr:1000, o:{wart:'rechnen', wop:'sub', wzr:1000, ue:'ohne'}, kann:'subtrahiert schriftlich ohne Übertrag bis 1000 (Ergänzen)', ziel:'ergänzt Stelle für Stelle von unten nach oben'},
+  SR5:{name:'Schriftlich minus mit Übertrag', short:'minus mit Ü.', zr:1000, o:{wart:'rechnen', wop:'sub', wzr:1000, ue:'mit'}, kann:'subtrahiert schriftlich mit Übertrag bis 1000 (Ergänzen mit Erweitern)', ziel:'erweitert oben um 10 und schreibt den Übertrag unten in die nächste Spalte'},
+  SR6:{name:'Schriftlich plus und minus bis 10 000', short:'bis 10 000', zr:1000, o:{wart:'rechnen', wop:'mix', wzr:10000, ue:'egal'}, kann:'rechnet schriftlich plus und minus bis 10 000', ziel:'rechnet sicher mit vier Stellen'}};
+for(const v of Object.values(SR_INFO)) v.bp = 'BP GENT 2022, M 2.1.1 Zahlen und Operationen (schriftliche Rechenverfahren)';
 function cellInfo(key){
   const [ax, a, b] = key.split('|');
   if(AXES[ax]) return {...AXES[ax].info[a], short:a, place:AXES[ax].place};
@@ -6176,6 +6186,7 @@ function cellInfo(key){
   if(ax === 'Z') return {...Z_INFO[a], short:a, place:'Zehnerpartner'};
   if(ax === 'SA') return {...SA_INFO[a], short:a, place:'Sachaufgaben'};
   if(ax === 'TR') return {...TR_INFO[a], short:a, place:'Taschenrechner'};
+  if(ax === 'SR') return {...SR_INFO[a], short:a, place:'Schriftlich rechnen'};
   return {...L_INFO[a], short:a, place: ax === 'L' ? 'Lesen' : 'Hören'};
 }
 function itemsFor(key){
@@ -10455,6 +10466,62 @@ function emErk(S){
   const ex = {kern:['1 · 4 = 4', '2 · 4 = 8', '5 · 4 = 20', '10 · 4 = 40'], nachbar:['5 · 4 = 20', '6 · 4 = 24'], tausch:['3 · 4 = 12', '4 · 3 = 12']}[e];
   return `<div class="pk-erk"><div class="pk-et">${EM_NAMES[e]}</div><div class="pk-ecs"><div class="pk-rows">${ex.map(t => `<p class="ab-row seq">${t}</p>`).join('')}</div></div><p class="pk-say">${say}</p></div>`;
 }
+/* ---------- Schriftlich rechnen in Stufen (Stefan 29.11.2026: „Kann man schriftlich rechnen ins Arbeitsheft bekommen? Auch hier wäre eine
+   schrittweise Anleitung hilfreich.“; Minus: Ergänzen mit Erweitern) ----------
+   app.sheet.wart: 'rechnen' | 'stellen' (nur stellengerecht untereinander schreiben); app.sheet.pstufe:
+   1 = Stellentafel in Farben, Zahlen stehen da · 2 = Stellentafel ohne Farben · 3 = Aufgabe steht nebeneinander, selbst untereinander schreiben. */
+const SR_STUFEN = [[1, '1 · Stellentafel in Farben'], [2, '2 · Stellentafel'], [3, '3 · selbst untereinander schreiben']];
+const SR_PL = ['T', 'H', 'Z', 'E'];
+function srPair(d, op, ue, short){
+  const lim = 10**d, lo = 10**(d - 1);
+  const carry = (x, y) => { let c = 0, any = false; for(let i = 0; i < d; i++){ const s = Math.floor(x/10**i) % 10 + Math.floor(y/10**i) % 10 + c; c = s >= 10 ? 1 : 0; if(c) any = true; } return any; };
+  const borrow = (x, y) => { let c = 0, any = false; for(let i = 0; i < d; i++){ const s = Math.floor(x/10**i) % 10 - Math.floor(y/10**i) % 10 - c; c = s < 0 ? 1 : 0; if(c) any = true; } return any; };
+  let a, b, t = 0;
+  do { t++; const blo = short ? 10**(d - 2) : lo, bhi = short ? lo - 1 : lim - 1;
+    if(op === '+'){ a = rnd(lo, lim - lo - 1); b = rnd(blo, Math.min(bhi, lim - 1 - a)); } else { a = rnd(lo + 1, lim - 1); b = rnd(blo, Math.min(bhi, a - 1)); }
+  } while(t < 500 && (b < 1 || (op === '−' && a - b < lo/2) || (ue !== 'egal' && (op === '+' ? carry(a, b) : borrow(a, b)) !== (ue === 'mit'))));   /* Minus: kein „197 − 196“ */
+  return [a, b];
+}
+/* Stellentafel: a, b (oder leer), Übertragszeile, Ergebniszeile; color = Spalten in Stellenwertfarben */
+function srTable(d, op, a, b, {color = false, empty = false, carry = '', res = '', rw = false} = {}){
+  const pl = SR_PL.slice(4 - d), cls = i => color ? ` class="sr-${pl[i].toLowerCase()}"` : '';
+  const cells = (n, gray) => (n === '' || n == null ? ' '.repeat(d) : String(n).padStart(d, ' ')).split('').map((x, i) => `<td${cls(i)}>${gray && x.trim() ? `<span class="ab-bsp-v">${x}</span>` : x.trim()}</td>`).join('');
+  return `<table class="ab-col${color ? ' sr-color' : ''}"><tr><th></th>${pl.map((x, i) => `<th${cls(i)}>${x}</th>`).join('')}</tr><tr><td></td>${cells(empty ? '' : a, rw)}</tr><tr><td>${op}</td>${cells(empty ? '' : b, rw)}</tr><tr class="ab-carry"><td></td>${cells(carry, true).replace(/ab-bsp-v/g, 'ab-bsp-v sr-c')}</tr><tr class="ab-res"><td></td>${cells(res, true)}</tr></table>`;
+}
+/* Übertrag je Stelle (für das Beispiel): Plus = Übertrag; Minus (Ergänzen mit Erweitern) = Übertrag unten beim Subtrahenden */
+function srCarry(d, op, a, b){
+  let c = 0, out = Array(d).fill(' ');
+  for(let i = 0; i < d; i++){ const x = Math.floor(a/10**i) % 10, y = Math.floor(b/10**i) % 10;
+    if(op === '+'){ c = x + y + c >= 10 ? 1 : 0; } else { c = y + c > x ? 1 : 0; }
+    if(c && i + 1 < d) out[d - 2 - i] = '1'; }
+  return out.join('');
+}
+function srTask(zr){
+  const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, wop = app.sheet.wop, op = wop === 'add' ? '+' : wop === 'sub' ? '−' : pick(['+', '−']), st = app.sheet.wart === 'stellen' ? 0 : pSt();
+  const [a, b] = srPair(d, op, app.sheet.wart === 'stellen' ? 'egal' : app.sheet.ue, app.sheet.wart === 'stellen' || (st === 3 && Math.random() < .4)), res = op === '+' ? a + b : a - b;
+  const fill = `${a}|${b}`;
+  if(st === 0) return {...T_('schreibe', 'Schreibe richtig untereinander: Einer unter Einer, Zehner unter Zehner.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div data-sr="${d}|${op}|${a}|${b}|stellen">${srTable(d, op, a, b, {empty:true})}</div>`, `${a} ${op} ${b}: Einer unter Einer`), k:`s${a}${op}${b}`};
+  const ex = st === 3 ? `<p class="ab-row big seq">${a} ${op} ${b}</p>` : '';
+  return {...T_(st === 3 ? ['schreibe', 'rechne'] : 'rechne', st === 3 ? 'Schreibe untereinander. Rechne schriftlich.' : 'Rechne schriftlich.', `${ex}<div data-sr="${d}|${op}|${a}|${b}|rechnen">${srTable(d, op, a, b, {color: st === 1, empty: st === 3})}</div>`, res), k:`r${a}${op}${b}`};
+}
+/* Erklärkasten: Beispiel Schritt für Schritt */
+function srErk(S){
+  const d = {100:2, 1000:3, 10000:4}[S.wzr] || 3, op = S.wop === 'sub' ? '−' : '+', mit = S.ue !== 'ohne';
+  if(S.wart === 'stellen'){
+    const t = srTable(3, '+', 345, 32, {color:true});
+    return `<div class="pk-erk"><div class="pk-et">Richtig untereinander schreiben</div><div class="pk-ecs"><p class="ab-row big seq">345 + 32</p><span class="pk-arr">→</span>${t}</div><p class="pk-say">Fang rechts an: Einer unter Einer, Zehner unter Zehner, Hunderter unter Hunderter.</p></div>`;
+  }
+  const [a, b, steps] = op === '+' ? (mit ? [247, 135, ['Einer: 7 + 5 = 12. Schreibe 2. Den Zehner schreibst du klein unten in die Zehner-Spalte.', 'Zehner: 4 + 3 + 1 = 8. Schreibe 8.', 'Hunderter: 2 + 1 = 3. Schreibe 3.']]
+                                            : [243, 125, ['Einer: 3 + 5 = 8.', 'Zehner: 4 + 2 = 6.', 'Hunderter: 2 + 1 = 3.']])
+                                     : (mit ? [543, 278, ['Einer: Von 8 bis 3 geht nicht. Von 8 bis 13 sind 5. Schreibe 5. Schreibe 1 klein unten in die Zehner-Spalte.', 'Zehner: 7 + 1 = 8. Von 8 bis 14 sind 6. Schreibe 6. Schreibe 1 klein unten in die Hunderter-Spalte.', 'Hunderter: 2 + 1 = 3. Von 3 bis 5 sind 2. Schreibe 2.']]
+                                            : [587, 243, ['Einer: Von 3 bis 7 sind 4.', 'Zehner: Von 4 bis 8 sind 4.', 'Hunderter: Von 2 bis 5 sind 3.']]);
+  const res = op === '+' ? a + b : a - b;
+  const t = srTable(3, op, a, b, {color:true, carry: srCarry(3, op, a, b), res});
+  return `<div class="pk-erk"><div class="pk-et">So rechnest du schriftlich ${op === '+' ? 'plus' : 'minus'}${mit ? ' mit Übertrag' : ''}</div><div class="pk-ecs">${t}<ol class="sr-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ol></div>${op === '−' ? '<p class="pk-say">Du rechnest von unten nach oben: Wie viele fehlen bis zur oberen Zahl?</p>' : '<p class="pk-say">Fang immer bei den Einern an.</p>'}</div>`;
+}
+const SR_CSS = `.sr-color .sr-t,.ab-col th.sr-t{background:#fcebd4}.sr-color .sr-h{background:#f7e1e2}.sr-color .sr-z{background:#e2eaf7}.sr-color .sr-e{background:#e3f1e7}
+.ab-col th.sr-h{color:#c9414a}.ab-col th.sr-z{color:#346bc3}.ab-col th.sr-e{color:#27834b}.ab-col th.sr-t{color:#b36a08}.sr-color td,.sr-color th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sr-c{font-size:10pt;color:#c9414a}.sr-steps{margin:0;padding-left:5mm;font-size:12pt;max-width:95mm}.sr-steps li{margin:0 0 1.5mm}`;
 const M_SHEETS = {
   zaehlen: {name:'Zählen und Zahlenreihen', cols: S => S.gross ? 1 : 2, gens:[   /* große Aufgaben: Zahlenreihen brauchen die ganze Breite (nie umbrechen) */
     zr => { const n = zr <= 10 ? rnd(5, 10) : zr <= 20 ? rnd(11, 20) : rnd(21, 34), k = fresh(['Apfel','Ball','Tomate','Nagel','Stift','Fisch','Blume','Banane']); return T_('zaehle', `Wie viele? Schreibe die Zahl.`, `${abScatterIcons(n, k)}${ans()}`, n); },
@@ -10516,16 +10583,7 @@ const M_SHEETS = {
   einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }],
     /* Backlog X7: Einmaleins-Aufgabenarten (app.sheet.eart): Kernaufgaben (1·, 2·, 5·, 10·), Nachbaraufgaben (von der Kernaufgabe aus), Tauschaufgaben */
     gensFor: S => S.eart === 'kern' ? [emKern] : S.eart === 'nachbar' ? [emNachbar] : S.eart === 'tausch' ? [emTausch] : M_SHEETS.einmaleins.gens, erk:true, top: S => emErk(S)},
-  schriftlich: {name:'Schriftlich rechnen', cols:3, gens:[zr => {
-    const d = {100:2, 1000:3, 10000:4}[app.sheet.wzr] || 3, lim = 10**d, wop = app.sheet.wop, op = wop === 'add' ? '+' : wop === 'sub' ? '−' : pick(['+', '−']), ue = app.sheet.ue;
-    let a, b, t = 0;
-    const carry = (x, y) => { let c = 0, any = false; for(let i = 0; i < d; i++){ const s = Math.floor(x/10**i) % 10 + Math.floor(y/10**i) % 10 + c; c = s >= 10 ? 1 : 0; if(c) any = true; } return any; };
-    const borrow = (x, y) => { let c = 0, any = false; for(let i = 0; i < d; i++){ const s = Math.floor(x/10**i) % 10 - Math.floor(y/10**i) % 10 - c; c = s < 0 ? 1 : 0; if(c) any = true; } return any; };
-    do { t++; if(op === '+'){ a = rnd(10**(d - 1), lim - 10**(d - 1) - 1); b = rnd(10**(d - 1), lim - 1 - a); } else { a = rnd(10**(d - 1) + 1, lim - 1); b = rnd(10**(d - 1), a - 1); } } while(t < 500 && (b < 10**(d - 1) || (ue !== 'egal' && (op === '+' ? carry(a, b) : borrow(a, b)) !== (ue === 'mit'))));
-    const res = op === '+' ? a + b : a - b;
-    const cells = n => String(n).padStart(d, ' ').split('').map(x => `<td>${x.trim()}</td>`).join('');
-    const head = ['T', 'H', 'Z', 'E'].slice(4 - d).map(x => `<th>${x}</th>`).join('');
-    return T_('rechne', 'Rechne schriftlich.', `<table class="ab-col"><tr><th></th>${head}</tr><tr><td></td>${cells(a)}</tr><tr><td>${op}</td>${cells(b)}</tr><tr class="ab-carry"><td></td>${'<td></td>'.repeat(d)}</tr><tr class="ab-res"><td></td>${'<td></td>'.repeat(d)}</tr></table>`, res); }]}
+  schriftlich: {name:'Schriftlich rechnen', cols: S => S.wart !== 'stellen' && pSt() < 3 ? 3 : 2, erk:true, top: S => srErk(S), gens:[srTask]}   /* Stufen und Erklärkasten (Stefan 29.11.2026) */
 };
 const abClock = (h, m, hands = true) => `<span class="ab-ic" style="width:40mm">${clockSvg(h, m, {size:200, hands, ring: false})}</span>`;
 const digBox = () => `<p class="ab-row big">${box(12)}<b>:</b>${box(12)}</p>`;
@@ -10918,7 +10976,7 @@ const PAGE_FIT_JS = `<script>(function(){
   if(document.readyState === 'complete') fit(); else addEventListener('load', fit);
   addEventListener('beforeprint', fit);
 })();<\/script>`;
-const SHEET_CSS = document.getElementById('font-css').textContent + PK_CSS + TR_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
+const SHEET_CSS = document.getElementById('font-css').textContent + PK_CSS + TR_CSS + SR_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
 .page{width:210mm;padding:12mm;margin:0 auto;page-break-after:always;-webkit-box-decoration-break:clone;box-decoration-break:clone}.page:last-child{page-break-after:auto}
 .ab-top{border-bottom:2.5px solid #222;padding-bottom:2.5mm;margin-bottom:3mm}.ab-top h1{font-size:20pt;margin:0 0 3mm;line-height:1.15}
 .ab-meta{display:grid;grid-template-columns:2fr 1fr;gap:8mm;font-size:11pt}.ab-meta div{display:flex;gap:2mm;align-items:flex-end}.ab-meta span{flex:1;border-bottom:1.2px solid #444;min-height:6mm;font-weight:700;padding-left:1mm}
@@ -11011,14 +11069,15 @@ function zoneToSheet(key){
   if(ax === 'V' || ax === 'O') return B_SHEETS[a] ? {topic:`B:${a}`} : null;
   if(ax === 'SA' && SA_INFO[a]) return {topic:'M:sach', zr: SA_INFO[a].zr, o: SA_INFO[a].o};
   if(ax === 'TR' && TR_INFO[a]) return {topic:'M:rechner', zr: TR_INFO[a].zr, o: TR_INFO[a].o};
+  if(ax === 'SR' && SR_INFO[a]) return {topic:'M:schriftlich', zr: SR_INFO[a].zr, o: SR_INFO[a].o};
   if(ax === 'R') return a === 'R7' ? {topic:'M:einmaleins'} : {topic:'M:plus', zr: R_CONF[a].range, ue: ({without:'ohne', with:'mit'})[R_CONF[a].ten] || 'egal'};
   return null;
 }
 const sheetRows = () => { const r = app.sheet.rows || (settings.timesRows.length ? settings.timesRows : [2, 5, 10]); return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
-app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto'};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
+app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto'};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
 /* Grundeinstellungen der Blätter: Das Heft baut damit, nicht mit den Einstellungen des letzten Einzelblatts (Backlog N, Stefan 26.11.2026) */
 const SHEET_BASE = Object.freeze({...app.sheet, recent:undefined});
-const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin'];
+const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin'];
 /* Arbeitsblatt-Einstellungen über das Neuladen hinaus merken (nur auf diesem Gerät; das Kind wird nicht gemerkt) */
 try { const m = JSON.parse(localStorage.getItem(SHEET_KEY) || 'null'); if(m && typeof m === 'object') for(const k of SHEET_KEEP) if(k !== 'rows' && k in m && m[k] !== undefined && m[k] !== null && typeof m[k] === typeof app.sheet[k]) app.sheet[k] = m[k]; if(Array.isArray(m?.rows)){ const r = m.rows.filter(n => Number.isInteger(n) && n >= 1 && n <= 10); if(r.length) app.sheet.rows = r; } } catch {}
 function sheetSave(){ try { localStorage.setItem(SHEET_KEY, JSON.stringify(Object.fromEntries(SHEET_KEEP.map(k => [k, app.sheet[k]])))); } catch(e){ storeHint(e); } }
@@ -11309,9 +11368,9 @@ function buildSheet0(limit){
   const def = sj === 'B' ? bDef(key, S) : ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key];
   B_BW = sj === 'B' && !!S.bw; B_SIM = sj === 'B' && def?.sim && [0, 1, 2].includes(S.bsim) ? S.bsim : 0;   /* Ähnlichkeit nur bei Arten, die sie nutzen (Backlog T) */
   const name = S.pid && S.pid !== 'none' ? (kids().find(p => p.id === S.pid)?.name || '') : '';
-  const sub = sj === 'M' ? (key === 'schriftlich' ? ` bis ${S.wzr}` : key === 'geld' ? ` bis ${S.zr === 1000 ? 100 : S.zr} €` : key === 'einmaleins' ? `: ${sheetRows().length === 10 ? 'alle Reihen' : sheetRows().length === 1 ? sheetRows()[0] + 'er-Reihe' : sheetRows().slice(0, -1).join('er-, ') + 'er- und ' + sheetRows().at(-1) + 'er-Reihe'}` : ['stellenwert', 'zehnerpartner', 'ueber10'].includes(key) ? '' : ` bis ${S.zr}`) + (['plus', 'minus', 'schriftlich'].includes(key) && S.ue !== 'egal' ? (S.ue === 'mit' ? (key === 'schriftlich' ? ', mit Übertrag' : ', mit Zehnerübergang') : (key === 'schriftlich' ? ', ohne Übertrag' : ', ohne Zehnerübergang')) : '') : '';
+  const sub = sj === 'M' ? (key === 'schriftlich' ? ` bis ${S.wzr === 10000 ? '10 000' : S.wzr}` : key === 'geld' ? ` bis ${S.zr === 1000 ? 100 : S.zr} €` : key === 'einmaleins' ? `: ${sheetRows().length === 10 ? 'alle Reihen' : sheetRows().length === 1 ? sheetRows()[0] + 'er-Reihe' : sheetRows().slice(0, -1).join('er-, ') + 'er- und ' + sheetRows().at(-1) + 'er-Reihe'}` : ['stellenwert', 'zehnerpartner', 'ueber10'].includes(key) ? '' : ` bis ${S.zr}`) + (['plus', 'minus', 'schriftlich'].includes(key) && S.ue !== 'egal' ? (S.ue === 'mit' ? (key === 'schriftlich' ? ', mit Übertrag' : ', mit Zehnerübergang') : (key === 'schriftlich' ? ', ohne Übertrag' : ', ohne Zehnerübergang')) : '') : '';
   const pkName = ['plus', 'minus'].includes(key) && sj === 'M' && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' ? ': ' + PK_NAMES[pkOf(key === 'plus' ? '+' : '−', S.zr)] : '' + (sj === 'M' && key === 'einmaleins' && EM_NAMES[S.eart] && S.eart !== 'alle' ? ' · ' + EM_NAMES[S.eart] : '');
-  const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
+  const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wart === 'stellen' ? 'Richtig untereinander schreiben' : S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
   const fill = S.n === 'fill', cols0 = def.match ? 1 : (typeof def.cols === 'function' ? def.cols(S) : def.cols || 2);
   /* große Aufgaben (135 %): höchstens 2 Spalten, sonst zu breit (Stefan, 26.11.2026: Schriftlich bis 1000); Hundertertafel groß nur einspaltig; Materialblätter bleiben normal groß */
   const gross = S.gross && !def.mat, cols = !gross ? cols0 : (def.taf || sj === 'B') && cols0 <= 2 ? (def.grossCols || 1) : Math.min(cols0, 2);
@@ -11680,7 +11739,7 @@ function heftKinds(t){   /* Zahl der Aufgabenarten eines Blatts (Generatoren) */
 }
 function heftStufe(t, p){
   const [sj, key] = t.topic.split(':'), o = {stufe: p}, third = p < 1/3 ? 0 : p < 2/3 ? 1 : 2;
-  if(sj === 'M' && ['sach', 'unterschied', 'rechner'].includes(key) || (['plus', 'minus'].includes(key) && t.o?.paket && t.o.paket !== 'einzeln')) o.pstufe = third + 1;   /* Stufen der Aufgabenarten (Backlog X2) */
+  if(sj === 'M' && ['sach', 'unterschied', 'rechner', 'schriftlich'].includes(key) || (['plus', 'minus'].includes(key) && t.o?.paket && t.o.paket !== 'einzeln')) o.pstufe = third + 1;   /* Stufen der Aufgabenarten (Backlog X2) */
   if(sj === 'M' && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'stellenwert', 'sach', 'rechner'].includes(key) && !(key === 'ergaenzen' && (t.zr || 20) >= 1000) && key !== 'unterschied'){   /* ohne Material ab 1000: kein „mit Bild“/„Bild selbst zeichnen“ */
     if(third === 0) Object.assign(o, {mat:true, draw:false, mstrich:'gezeigt', label:'mit Bild'});
     else if(third === 1){
@@ -11767,8 +11826,11 @@ async function heftPages(pid, specs, prog = () => {}){
           r.pg.querySelector('.ab-legend')?.insertAdjacentHTML('afterend', `<p class="hf-intro"><b>So geht es:</b> ${demo ? 'Die erste Aufgabe ist schon gemacht (grau). Mach die anderen Aufgaben genauso.' : 'Die erste Aufgabe ist ein Beispiel. Sie ist schon gelöst. Mach die anderen Aufgaben genauso.'}</p>`);
           if(!demo && t1){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = r.sol[0] != null && !/[;,]/.test(String(r.sol[0])) && r.sol[0] !== '–', fl = t1.querySelector('[data-fill]');
             rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
-            const fv = fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
-            if(fv) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
+            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
+            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
+              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
+            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
+            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
             if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
             else if(!fv && !rw.length && r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
         });
@@ -11844,14 +11906,14 @@ function heftRow(key){
   const [ax, a] = key.split('|');
   const row = ax === 'M' ? ZR.filter(z => z >= +a).flatMap(z => N_LEVELS.map(l => `M|${z}|${l}`))
     : ax === 'V' || ax === 'O' ? B_ZONE_ORDER
-    : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS}[ax] || AXES[ax]?.levels || []).map(l => `${ax}|${l}`);
+    : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS}[ax] || AXES[ax]?.levels || []).map(l => `${ax}|${l}`);
   const i = row.indexOf(key); return i < 0 ? [] : row.slice(i + 1);
 }
 /* Heft „für einen Bereich“ (Backlog U1, Stefan 27.11.2026): ohne Kind und Test. Fach → Bereich → Stufen von … bis … (zusammenhängend),
    alle Kapitel gleich viele Seiten, Themenwelt wählbar, Namenszeile auf dem Deckblatt leer. Sonst wie beim Heft für ein Kind. */
 const heftWeg = H => H.weg === 'bereich' || (!H.weg && !kids().length) ? 'bereich' : 'kind';
 const heftKid = H => heftWeg(H) === 'kind' ? kids().find(p => p.id === H.pid) || null : null;
-const heftLevels = ax => ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS}[ax] || AXES[ax]?.levels || []);
+const heftLevels = ax => ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS}[ax] || AXES[ax]?.levels || []);
 function heftBereiche(fach){
   const out = [];
   for(const id of TEST_IDS.filter(t => TESTS[t].subj === fach)) for(const ax of TESTS[id].axes){
@@ -11861,7 +11923,7 @@ function heftBereiche(fach){
       if(keys.length) out.push({id: bid, name, keys});
     }
   }
-  if(fach === 'M') out.push({id:'SA', name:'Sachaufgaben', keys: SA_LEVELS.map(l => `SA|${l}`)}, {id:'TR', name:'Rechnen mit dem Taschenrechner', keys: TR_LEVELS.map(l => `TR|${l}`)});   /* Themenhefte ohne Test */
+  if(fach === 'M') out.push({id:'SA', name:'Sachaufgaben', keys: SA_LEVELS.map(l => `SA|${l}`)}, {id:'TR', name:'Rechnen mit dem Taschenrechner', keys: TR_LEVELS.map(l => `TR|${l}`)}, {id:'SR', name:'Schriftlich rechnen', keys: SR_LEVELS.map(l => `SR|${l}`)});   /* Themenhefte ohne Test */
   return out;
 }
 const heftFaecher = () => SUBJ_IDS.filter(s => FACH_COL[s] && heftBereiche(s).length);
@@ -12078,6 +12140,7 @@ function renderSheets(keep){
     ${isM && ['plus', 'minus'].includes(key) ? `<label class="row">Aufgaben ${sel('sh-paket', pkKinds(key === 'plus' ? '+' : '−', S.zr).map(k => [k, k === 'einzeln' ? 'einzeln (wie bisher)' : PK_NAMES[k]]), pkOf(key === 'plus' ? '+' : '−', S.zr))}</label>` : ''}
     ${isM && ['plus', 'minus', 'schriftlich'].includes(key) && !(['zwerg', 'nachbar'].includes(pkOf(key === 'plus' ? '+' : '−', S.zr))) ? `<label class="row">${key === 'schriftlich' ? 'Übertrag' : 'Zehnerübergang'} ${sel('sh-ue', [['egal', 'gemischt'], ['ohne', 'ohne'], ['mit', 'mit']], S.ue)}</label>` : ''}
     ${isM && ['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' || isM && ['sach', 'unterschied'].includes(key) ? `<label class="row">${key === 'unterschied' ? 'Sachaufgaben' : 'Stufe'} ${sel('sh-pstufe', PSTUFEN.map(([v, n]) => [v, ['sach', 'unterschied'].includes(key) || pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach' ? ['1 · Frage steht da, Antwortsatz mit Lücke', '2 · Rechnung und Antwort selbst', '3 · auch die Frage selbst'][v - 1] : n]), pSt())}</label>` : ''}
+    ${isM && key === 'schriftlich' ? `<label class="row">Aufgaben ${sel('sh-wart', [['rechnen', 'schriftlich rechnen'], ['stellen', 'nur untereinander schreiben']], S.wart || 'rechnen')}</label>${S.wart !== 'stellen' ? `<label class="row">Stufe ${sel('sh-pstufe', SR_STUFEN, pSt())}</label>` : ''}` : ''}
     ${isM && key === 'einmaleins' ? `<label class="row">Aufgaben ${sel('sh-eart', Object.entries(EM_NAMES), S.eart || 'alle')}</label>${['nachbar', 'tausch'].includes(S.eart) ? `<label class="row">Stufe ${sel('sh-pstufe', [[1, '1 · vorgegeben rechnen'], [2, '2 · selbst schreiben']], Math.min(pSt(), 2))}</label>` : ''}` : ''}
     ${isM && key === 'sach' ? `<label class="row">Art ${sel('sh-sart', Object.entries(SX_NAMES), S.sart || 'mix')}</label>` : ''}
     ${isM && key === 'rechner' ? `<label class="row">Aufgaben ${sel('sh-tart', Object.entries(TR_NAMES), S.tart || 'alle')}</label>` : ''}
@@ -12177,6 +12240,7 @@ function sheetChange(e){
   if(t.id === 'sh-sart') S.sart = t.value;
   if(t.id === 'sh-tart') S.tart = t.value;
   if(t.id === 'sh-eart') S.eart = t.value;
+  if(t.id === 'sh-wart') S.wart = t.value;
   if(t.id === 'sh-zstep') S.zstep = t.value === 'mix' ? 'mix' : +t.value;   /* Backlog X3 */
   if(t.id === 'sh-case') S.lcase = t.value === 'mixed';
   if(t.id === 'sh-mat'){ S.mat = t.checked; S.draw = false; }

@@ -65,8 +65,15 @@ async def main():
             h = await b(t)
             check(f'Blatt {t}', h.count('class="ab-task"') >= 1 and 'Stufenweise' in h)
         # Heft-Bereiche ohne Test
-        bs = await pg.evaluate("heftBereiche('M').map(b => b.id + ':' + b.keys.length).filter(x => /^(SA|TR):/.test(x)).join()")
-        check('Heft „für einen Bereich“: Sachaufgaben (7) und Taschenrechner (4)', bs == 'SA:7,TR:4', bs)
+        bs = await pg.evaluate("heftBereiche('M').map(b => b.id + ':' + b.keys.length).filter(x => /^(SA|TR|SR):/.test(x)).join()")
+        check('Heft „für einen Bereich“: Sachaufgaben (7), Taschenrechner (4), Schriftlich rechnen (6)', bs == 'SA:7,TR:4,SR:6', bs)
+        # Schriftlich rechnen in Stufen (Stefan 29.11.: Ergänzen mit Erweitern)
+        for st, want in ((1, 'sr-color'), (2, 'class="ab-col"'), (3, 'Schreibe untereinander.')):
+            h = await b('M:schriftlich', {'wop': 'sub', 'ue': 'mit', 'wzr': 1000, 'pstufe': st, 'wart': 'rechnen'})
+            body = h.split('<body>', 1)[1]
+            check(f'Schriftlich Stufe {st}: Erklärkasten (Ergänzen) und passende Tafel', 'So rechnest du schriftlich minus mit Übertrag' in body and 'Von 8 bis 13 sind 5' in body and want in body)
+        h = await b('M:schriftlich', {'wart': 'stellen', 'wzr': 1000})
+        check('Schriftlich: nur untereinander schreiben', 'Richtig untereinander schreiben' in h and 'Einer unter Einer' in h)
         # Heft (Stefan 29.11. morgens): Arten nacheinander über mehrere Seiten; Beispiel auf der Einstiegsseite ganz ausgefüllt
         await pg.evaluate("() => { app.heft.items = []; Object.assign(app.heft, {weg:'bereich', bfach:'M', ber:'M|1000', von:'M|1000|IV', bis:'M|1000|V', pages:16}); openHeftZone('none'); app.heft.weg = 'bereich'; renderSheets(); }")
         await pg.wait_for_timeout(300); await pg.click('#hf-zone')

@@ -301,6 +301,8 @@ Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins
 
 **Zählen in Schritten:** Bei „Zählen und Zahlenreihen“ wählst du Einer-, Zweier-, Fünfer-, Zehner- oder Hunderterschritte oder „verschiedene Schritte“, vorwärts und rückwärts. Der erste Block zeigt die Sprünge am Zahlenstrahl. Ab 100 zeigt der Zahlenstrahl nur einen Ausschnitt.
 
+**Schriftlich rechnen:** Unter „Aufgaben“ wählst du „schriftlich rechnen“ oder „nur untereinander schreiben“. Oben erklärt ein Kasten Schritt für Schritt an einem Beispiel (Einer zuerst, Übertrag klein unten; Minus mit Ergänzen und Erweitern). Stufe 1: Stellentafel in Farben, Stufe 2: Stellentafel ohne Farben, Stufe 3: Die Aufgabe steht nebeneinander, die Kinder schreiben sie selbst untereinander. Im Heft-Assistenten gibt es den Bereich **Schriftlich rechnen** mit 6 Kapiteln.
+
 **Deutsch für Fortgeschrittene:** Nach „Längere Texte“ (L9) kommen drei Stufen: **L10 Schwierige Wörter** (Wörter aus Alltag, Ausbildung und Behörde, zusammengesetzte Wörter), **L11 Sätze untersuchen** (Satzzeichen, Verb, Nomen, Sätze umstellen, Vergangenheit, Mehrzahl) und **L12 Anspruchsvolle Texte** (Sachtexte und Berichte). Der Lesetest geht bis L12; zum Üben, als Blatt und im Heft gibt es alle drei.
 
 **Geld zählen:** Wähle „nur Euro“, „Euro und Cent“ (10-, 20- und 50-Cent-Münzen) oder „auf den Cent“ (auch 1, 2 und 5 Cent), wie beim Üben.
