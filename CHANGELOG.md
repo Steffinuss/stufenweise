@@ -5,12 +5,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+## 1.0.0-beta.3 – 01.12.2026
+
+- **Lineatur Haus und zwei Linien:** Vorgegebene Wörter vor und zwischen den Schreiblinien stehen jetzt in der Lineatur und nutzen sie wie Handschrift (Stefan: „Großbuchstaben gehen bis oben, g p q in den Keller“): Schriftgröße so, dass die x-Höhe der Stufenfibel (0,50 em, gemessen) das Mittelband füllt – im Haus 10,6 mm, bei zwei Linien 10 mm –, Grundlinie auf der Grundlinie; Großbuchstaben und Oberlängen ragen nach oben, Unterlängen in den Keller. Die Platzrechnung nimmt dafür die größere Druckschrift (Haus 6,2 mm, zwei Linien 5,9 mm je Zeichen). Gilt für alle Blätter mit Satzanfängen (Texte schreiben, L11 u. a.); bei einer einzelnen Linie bleibt es wie bisher. Der Schreibplan (Stichworte) steht immer auf einer einfachen Linie; „Satzanfänge abwechseln“ Schritt 1 ohne doppelten Text.
+
 ## 1.0.0-beta.2 – 01.12.2026
 
 Fehlerbehebungen aus Stefans Durchsicht (01.12.2026):
 - **Hören P2 „Silben verbinden“:** Der Auftrag sagt jetzt, was zu tun ist: „Deine Lehrkraft spricht ein Wort in Silben (zum Beispiel: Ba – na – ne). Welches Wort ist das? Kreise das Bild ein.“
 - **Texte schreiben, Schritt 2:** Kein Satzanfang beginnt mehr mit einer Lücke (vorher „… spielen …“ – man musste die Geschichte schon kennen). Betroffen: Der Ball im Baum, Unfall in der Werkstatt, Anruf für den Vater.
-- **Lineatur Haus und zwei Linien:** Vorgegebene Wörter vor und zwischen den Schreiblinien stehen jetzt in der Lineatur und nutzen sie wie Handschrift (Stefan: „Großbuchstaben gehen bis oben, g p q in den Keller“): Schriftgröße so, dass die x-Höhe der Stufenfibel (0,50 em, gemessen) das Mittelband füllt – im Haus 10,6 mm, bei zwei Linien 10 mm –, Grundlinie auf der Grundlinie; Großbuchstaben und Oberlängen ragen nach oben, Unterlängen in den Keller. Die Platzrechnung nimmt dafür die größere Druckschrift (Haus 6,2 mm, zwei Linien 5,9 mm je Zeichen). Gilt für alle Blätter mit Satzanfängen (Texte schreiben, L11 u. a.); bei einer einzelnen Linie bleibt es wie bisher. Der Schreibplan (Stichworte) steht immer auf einer einfachen Linie; „Satzanfänge abwechseln“ Schritt 1 ohne doppelten Text.
 
 ## 1.0.0-beta.1 – 30.11.2026
 
