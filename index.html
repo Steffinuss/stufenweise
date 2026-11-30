@@ -1723,7 +1723,7 @@ function guideOf(subj){
     if(!axHas('M')){ MATH_RAIL.forEach(x => modes.add(x)); RANGES.forEach(r => zrs.add(r)); }
     g.modes = modes; g.zrs = zrs;
   }
-  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX') return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
+  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX') return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
   g.first = ax => { const lv = {L:L_LEVELS, W:W_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS}[ax]; return lv.find(l => g.zones.has(`${ax}|${l}`)) || [...lv].reverse().find(l => g.lvlOk(l)) || lv[0]; };
   g.axVisible = ax => !axHas(ax) ? gm !== 'zone' : [...allow].some(k => k.startsWith(ax + '|'));
   return g;
@@ -1837,7 +1837,7 @@ function railDeutschHtml(g, lvOk){
     const open = (app.railGrp && app.railGrpLvl === app.read.lvl && app.mode === 'read' ? app.railGrp : null) || (app.mode === 'read' && 'WP'.includes(String(app.read.lvl)[0]) ? String(app.read.lvl)[0] : 'L');
     const fold = (gp, name, n) => `<button class="rail-fold" data-railgrp="${gp}" aria-expanded="false" title="${name} aufklappen"><span>${name}</span><small>${n} Stufen ▾</small></button>`;
     const RL = [...READ_RAIL, ['LS', '<small>⇄</small>'], ...(ownWords().length ? [['LX', '<small>★</small>']] : [])].filter(([l]) => lvOk(l));
-    WR.push(['WE', '<small>☰</small>']); if(ownWords().length) WR.push(['WX', '<small>★</small>']);
+    WR.push(['WE', '<small>☰</small>'], ['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']); if(ownWords().length) WR.push(['WX', '<small>★</small>']);
     const WL = WR.filter(([l]) => lvOk(l));
     h += open !== 'L' ? fold('L', 'Lesen', RL.length) : `<span class="rail-h">Lesen</span>` + RL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${L_INFO[l].short}</button>`).join('');
     h += open !== 'W' ? fold('W', 'Schreiben', WL.length) : `<span class="rail-h">Schreiben</span>` + WL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${W_INFO[l].short}</button>`).join('');
@@ -4683,7 +4683,7 @@ function statsSections(id){
       for(const r of ranges){ const es = E.filter(e => e.range === r); lines.push(`bis ${r}: ${frac(es)} auf einen Blick erkannt`); }
     }
     if(mode === 'write'){
-      for(const l of [...W_LEVELS, 'WE']){ const es = E.filter(e => e.lvl === l); if(es.length) lines.push(`${W_INFO[l].name}: ${frac(es)} beim ersten Versuch richtig`); }
+      for(const l of [...W_LEVELS, 'WE', ...TX_LEVELS]){ const es = E.filter(e => e.lvl === l); if(es.length) lines.push(`${W_INFO[l].name}: ${frac(es)} beim ersten Versuch richtig`); }
       const laut = E.filter(e => !e.ok && e.given && !e.unk).slice(-6).map(e => `${e.task.replace(/^.*: /, '')} → „${e.given}“`); if(laut.length) lines.push(`Schreibungen zum Ansehen: ${laut.join(', ')}`);
     }
     if(mode === 'read'){
@@ -5097,10 +5097,10 @@ const MATH = {
          () => { const a = rnd(1, 4); return seqItem([a, a + 1, a + 2, null, null], [a + 3, a + 4], 'Zähle weiter.', `weiterzählen ab ${a + 2}`); },
          () => { const a = rnd(8, 10); return seqItem([a, a - 1, a - 2, null, null], [a - 3, a - 4], 'Zähle rückwärts.', `rückwärts ab ${a - 2}`); }],
     20: [() => scatterItem(rnd(13, 19)),
-         () => { const a = rnd(7, 13); return seqItem([a, a + 1, a + 2, null, null], [a + 3, a + 4], 'Zähle weiter.', `weiterzählen ab ${a + 2}`); },
+         () => { const a = rnd(1, 5)*2; return seqItem([a, a + 2, a + 4, null, null], [a + 6, a + 8], 'Zähle in Zweierschritten weiter.', `Zweierschritte ab ${a + 4}`); },   /* Abschlussrunde Z5: Zählen in Schritten auch im Test (wie bei 1000) */
          () => { const a = rnd(13, 18); return seqItem([a, a - 1, a - 2, null, null], [a - 3, a - 4], 'Zähle rückwärts.', `rückwärts ab ${a - 2}`); }],
     100: [() => scatterItem(rnd(22, 34)),
-         () => { const z = rnd(3, 8)*10; return seqItem([z - 3, z - 2, z - 1, null, null], [z, z + 1], 'Zähle weiter.', `weiterzählen über ${z}`); },
+         () => { const z = rnd(1, 5)*10 + rnd(1, 9); return seqItem([z, z + 10, z + 20, null, null], [z + 30, z + 40], 'Zähle in Zehnerschritten weiter.', `Zehnerschritte ab ${z + 20}`); },   /* Abschlussrunde Z5 */
          () => { const z = rnd(3, 9)*10; return seqItem([z + 2, z + 1, z, null, null], [z - 1, z - 2], 'Zähle rückwärts.', `rückwärts über ${z}`); }],
     1000: [() => { const h = rnd(2, 8)*100; return seqItem([h - 3, h - 2, h - 1, null, null], [h, h + 1], 'Zähle weiter.', `weiterzählen über ${h}`, {kern:true}); },
          () => { const t = rnd(2, 8)*100 + rnd(2, 5)*10; return seqItem([t, t + 10, t + 20, null, null], [t + 30, t + 40], 'Zähle in Zehnerschritten weiter.', `Zehnerschritte ab ${t + 20}`); },
@@ -5849,7 +5849,7 @@ const STORIES = {
   ]}
 };
 
-const KIND_NAME = {info:'Information finden', folge:'Reihenfolge', warum:'Begründung', schluss:'Schlussfolgern', thema:'Hauptaussage', wort:'Wortbedeutung'};
+const KIND_NAME = {rechnen:'Rechnen mit dem Plan', info:'Information finden', folge:'Reihenfolge', warum:'Begründung', schluss:'Schlussfolgern', thema:'Hauptaussage', wort:'Wortbedeutung'};
 function longHtml(tx){
   const body = tx.chat ? `<div class="dc-chat">${tx.chat.map(([w, m, me]) => `<div class="dc-msg ${me ? 'me' : ''}"><b>${w}</b>${m}</div>`).join('')}</div>`
     : (tx.head ? `<p class="dc-head">${tx.head}</p>` : '') + tx.p.map((p, i) => `<p class="dc-p"><span class="dc-pn" aria-label="Abschnitt ${i + 1}">${i + 1}</span>${p}</p>`).join('');
@@ -6000,6 +6000,91 @@ const LONG2 = [
   {g:'Sachtext', t:'Der Fall der Berliner Mauer', p:['Nach dem Zweiten Weltkrieg wurde Deutschland geteilt. Im Osten entstand die DDR, im Westen die Bundesrepublik. 1961 baute die Regierung der DDR eine Mauer quer durch Berlin. Viele Familien wurden dadurch getrennt.', 'Die Menschen in der DDR durften nicht frei in den Westen reisen. Wer es trotzdem versuchte, brachte sich in große Gefahr. Viele Menschen waren unzufrieden. 1989 gingen in vielen Städten der DDR Tausende auf die Straße und demonstrierten friedlich für Freiheit.', 'Am Abend des 9. November 1989 verkündete ein Politiker im Fernsehen überraschend, dass die Grenze geöffnet wird. Noch in der Nacht strömten viele Menschen zu den Grenzübergängen in Berlin. Die Soldaten öffneten die Tore. Fremde Menschen lagen sich weinend vor Freude in den Armen.', 'Weniger als ein Jahr später, am 3. Oktober 1990, wurde Deutschland wiedervereinigt. Dieser Tag ist heute ein Feiertag: der Tag der Deutschen Einheit. Von der Mauer stehen nur noch wenige Teile. Sie erinnern an die Zeit der Teilung.'],
    q:[['info', 1, 'In welchem Jahr wurde die Mauer gebaut?', '1961', '1989', '1990'], ['warum', 2, 'Warum demonstrierten 1989 viele Menschen in der DDR?', 'Sie wollten Freiheit.', 'Sie wollten eine neue Mauer.', 'Sie wollten mehr Fernsehen.'], ['wort', 3, '„Viele Menschen strömten zu den Grenzübergängen.“ Was bedeutet „strömen“ hier?', 'in großer Zahl schnell irgendwohin gehen', 'langsam nach Hause schlendern', 'im Wasser schwimmen'], ['schluss', 3, 'Warum weinten die Menschen am 9. November?', 'Sie waren sehr glücklich.', 'Sie hatten sich verletzt.', 'Sie waren traurig über die offene Grenze.'], ['info', 4, 'Was feiern wir am 3. Oktober?', 'den Tag der Deutschen Einheit', 'den Bau der Mauer', 'das Ende der Schule'], ['folge', 0, 'Was geschah zuerst?', 'Die Mauer wurde gebaut.', 'Die Grenze wurde geöffnet.', 'Deutschland wurde wiedervereinigt.']]}
 ];
+/* Backlog Z4 (Stefan 30.11.2026): mehr Texte für Grund- und Hauptstufe (Schule, Familie, Freizeit, Tiere, Jahreszeiten, Freundschaft) */
+TEXTS.push(
+  {w:['GS'], text:'Mila hat eine Katze. Die Katze heißt Mimi. Mimi ist grau und hat weiße Pfoten. Am liebsten schläft sie auf dem Sofa.', qs:[['Wie heißt die Katze?', ['Mimi', 'Mila', 'Mia']], ['Welche Farbe hat Mimi?', ['grau', 'schwarz', 'rot']], ['Wo schläft Mimi am liebsten?', ['auf dem Sofa', 'im Bett', 'im Garten']]]},
+  {w:['GS'], text:'Heute ist Sportfest in der Schule. Jonas läuft sehr schnell. Er wird Zweiter. Dafür bekommt er eine Urkunde.', qs:[['Was ist heute in der Schule?', ['Sportfest', 'Schulfest', 'ein Ausflug']], ['Der Wievielte wird Jonas?', ['Zweiter', 'Erster', 'Dritter']], ['Was bekommt Jonas?', ['eine Urkunde', 'einen Pokal', 'ein Eis']]]},
+  {w:['GS'], text:'Es ist Winter. Draußen liegt viel Schnee. Lara und Tim bauen einen Schneemann. Er bekommt eine Karotte als Nase.', qs:[['Welche Jahreszeit ist es?', ['Winter', 'Sommer', 'Herbst']], ['Was bauen Lara und Tim?', ['einen Schneemann', 'eine Sandburg', 'ein Haus']], ['Was ist die Nase?', ['eine Karotte', 'ein Stein', 'ein Apfel']]]},
+  {w:['GS'], text:'Oma kommt zu Besuch. Sie bringt einen Kuchen mit. Es ist ein Apfelkuchen. Alle essen zusammen am Tisch.', qs:[['Wer kommt zu Besuch?', ['Oma', 'Opa', 'die Tante']], ['Was bringt Oma mit?', ['einen Kuchen', 'Blumen', 'ein Buch']], ['Was für ein Kuchen ist es?', ['ein Apfelkuchen', 'ein Schokokuchen', 'ein Käsekuchen']]]},
+  {w:['GS'], text:'Emil und Ida sind Freunde. In der Pause spielen sie Fangen. Danach teilen sie ein Brot. Emil gibt Ida die Hälfte.', qs:[['Was spielen Emil und Ida?', ['Fangen', 'Fußball', 'Verstecken']], ['Wann spielen sie?', ['in der Pause', 'am Abend', 'im Unterricht']], ['Was teilen sie?', ['ein Brot', 'einen Apfel', 'ein Eis']]]},
+  {w:['GS'], text:'Im Herbst fallen die Blätter von den Bäumen. Sie sind rot, gelb und braun. Paul sammelt Kastanien. Daraus bastelt er ein Tier.', qs:[['Wann fallen die Blätter?', ['im Herbst', 'im Sommer', 'im Frühling']], ['Was sammelt Paul?', ['Kastanien', 'Steine', 'Blumen']], ['Was bastelt Paul?', ['ein Tier', 'ein Auto', 'ein Haus']]]},
+  {w:['GS'], text:'Lina hat heute Geburtstag. Sie wird 8 Jahre alt. In der Schule singt die Klasse ein Lied für sie. Lina verteilt Muffins.', qs:[['Wie alt wird Lina?', ['8 Jahre', '10 Jahre', '6 Jahre']], ['Wer singt ein Lied?', ['die Klasse', 'Lina', 'Linas Mama']], ['Was verteilt Lina?', ['Muffins', 'Bonbons', 'Äpfel']]]},
+  {w:['GS'], text:'Ben geht mit Papa in den Zoo. Zuerst sehen sie die Affen. Die Affen klettern und turnen. Dann füttern sie die Ziegen.', qs:[['Mit wem geht Ben in den Zoo?', ['mit Papa', 'mit Mama', 'mit Oma']], ['Was sehen sie zuerst?', ['die Affen', 'die Ziegen', 'die Löwen']], ['Was machen die Affen?', ['Sie klettern und turnen.', 'Sie schlafen.', 'Sie fressen.']]]},
+  {w:['HS'], text:'Die Klasse 6a hat einen Schulgarten. Im Frühling pflanzen alle Kartoffeln und Salat. Jeden Freitag gießen zwei Kinder die Beete. Im Sommer ist die Ernte.', qs:[['Was hat die Klasse 6a?', ['einen Schulgarten', 'ein Klassentier', 'einen Fußballplatz']], ['Was pflanzen sie?', ['Kartoffeln und Salat', 'Blumen und Bäume', 'Äpfel und Birnen']], ['Wann gießen die Kinder?', ['jeden Freitag', 'jeden Montag', 'nie']]]},
+  {w:['HS'], text:'Samir spielt im Fußballverein. Das Training ist am Dienstag und am Donnerstag. Am Samstag hat seine Mannschaft ein Spiel. Sie gewinnen 3 zu 1.', qs:[['Wann ist das Training?', ['am Dienstag und am Donnerstag', 'nur am Montag', 'am Sonntag']], ['Wann ist das Spiel?', ['am Samstag', 'am Freitag', 'am Mittwoch']], ['Wie geht das Spiel aus?', ['3 zu 1', '1 zu 3', '0 zu 0']]]},
+  {w:['HS'], text:'Leonie passt am Wochenende auf den Hund der Nachbarin auf. Der Hund heißt Bruno. Sie geht zweimal am Tag mit ihm raus. Dafür bekommt sie 10 Euro.', qs:[['Wem gehört der Hund?', ['der Nachbarin', 'Leonie', 'dem Lehrer']], ['Wie oft geht Leonie mit Bruno raus?', ['zweimal am Tag', 'einmal in der Woche', 'dreimal am Tag']], ['Was bekommt Leonie dafür?', ['10 Euro', 'einen Kuchen', 'nichts']]]},
+  {w:['HS'], text:'In der Bücherei gibt es neue Comics. Kenan leiht sich zwei Comics aus. Er darf sie drei Wochen behalten. Dann muss er sie zurückbringen.', qs:[['Was gibt es neu in der Bücherei?', ['Comics', 'Spiele', 'Filme']], ['Wie viele Comics leiht Kenan aus?', ['zwei', 'drei', 'einen']], ['Wie lange darf er sie behalten?', ['drei Wochen', 'zwei Tage', 'ein Jahr']]]},
+  {w:['HS'], text:'Am Mittwoch fällt Sport aus. Die Turnhalle wird repariert. Stattdessen macht die Klasse einen Spaziergang im Park. Alle sollen feste Schuhe anziehen.', qs:[['Warum fällt Sport aus?', ['Die Turnhalle wird repariert.', 'Der Lehrer ist krank.', 'Es regnet.']], ['Was macht die Klasse stattdessen?', ['einen Spaziergang im Park', 'Mathe', 'einen Film schauen']], ['Was sollen alle anziehen?', ['feste Schuhe', 'Badeschuhe', 'Hausschuhe']]]}
+);
+LONG.push(
+  {w:['GS'], g:'Erzählung', t:'Der verlorene Turnbeutel', p:['Am Montag hat die Klasse 3 Sport. Tarik sucht seinen Turnbeutel. Er hängt nicht an seinem Haken. Tarik schaut unter die Bank und in den Schrank. Der Beutel ist weg.', 'Frau Koch, die Lehrerin, fragt die Klasse: „Hat jemand einen blauen Turnbeutel gesehen?“ Lotta meldet sich. Sie hat am Freitag einen blauen Beutel im Bus gesehen. Da fällt Tarik ein, dass er am Freitag mit dem Bus nach Hause gefahren ist.', 'In der Pause gehen Tarik und Frau Koch zum Sekretariat. Dort steht eine Kiste mit Fundsachen. Ganz oben liegt der blaue Turnbeutel. Der Busfahrer hat ihn abgegeben. Tarik ist erleichtert. Jetzt schreibt er seinen Namen auf den Beutel.'],
+   q:[['info', 1, 'Was sucht Tarik?', 'seinen Turnbeutel', 'seine Jacke', 'sein Heft'], ['info', 2, 'Wo hat Lotta den Beutel gesehen?', 'im Bus', 'in der Turnhalle', 'auf dem Schulhof'], ['info', 3, 'Wer hat den Beutel abgegeben?', 'der Busfahrer', 'Lotta', 'Frau Koch'], ['warum', 3, 'Warum schreibt Tarik jetzt seinen Namen auf den Beutel?', 'Dann weiß jeder, wem der Beutel gehört.', 'Der Beutel ist dann schöner.', 'Er hat einen neuen Stift.'], ['schluss', 3, 'Wie fühlt sich Tarik am Ende?', 'erleichtert', 'wütend', 'traurig']]},
+  {w:['GS'], g:'Sachtext', t:'Igel im Herbst', p:['Igel sind kleine Tiere mit vielen Stacheln. Sie leben in Gärten, in Hecken und am Waldrand. Am Tag schlafen sie. In der Nacht suchen sie Futter.', 'Igel fressen Käfer, Würmer und Schnecken. Im Herbst fressen sie besonders viel. Sie brauchen ein dickes Fettpolster für den Winter. Denn im Winter finden sie kein Futter.', 'Wenn es kalt wird, bauen Igel ein Nest aus Laub. Dort halten sie Winterschlaf. Sie schlafen bis zum Frühling. Deshalb sollte man im Herbst Laubhaufen im Garten liegen lassen.'],
+   q:[['info', 1, 'Wann suchen Igel Futter?', 'in der Nacht', 'am Mittag', 'am Morgen'], ['info', 2, 'Was fressen Igel?', 'Käfer, Würmer und Schnecken', 'Nüsse und Beeren', 'Gras und Blätter'], ['warum', 2, 'Warum fressen Igel im Herbst besonders viel?', 'Sie brauchen Fett für den Winter.', 'Im Herbst schmeckt das Futter besser.', 'Im Herbst gibt es nur Schnecken.'], ['schluss', 3, 'Warum soll man Laubhaufen liegen lassen?', 'Igel können darin ihr Nest bauen.', 'Laub sieht schön aus.', 'Dann muss man weniger arbeiten.'], ['thema', 0, 'Worum geht es in dem Text?', 'wie Igel leben und den Winter verbringen', 'wie man einen Garten anlegt', 'warum Igel Stacheln haben']]},
+  {w:['GS'], g:'Nachrichten', t:'Chat: Spielen am Nachmittag', chat:[['Emma', 'Hallo Noah! Kommst du heute zu mir zum Spielen?'], ['Noah', 'Ja, gern! Um wie viel Uhr?', 1], ['Emma', 'Um 15 Uhr. Bring dein Fahrrad mit!'], ['Noah', 'Ich muss erst Hausaufgaben machen. Geht es auch um 16 Uhr?', 1], ['Emma', 'Ja, klar. Mama backt Waffeln.'], ['Noah', 'Super! Bis später!', 1]],
+   q:[['info', 0, 'Wer lädt zum Spielen ein?', 'Emma', 'Noah', 'Emmas Mama'], ['schluss', 0, 'Wann kommt Noah?', 'um 16 Uhr', 'um 15 Uhr', 'um 14 Uhr'], ['warum', 0, 'Warum kann Noah nicht um 15 Uhr?', 'Er muss erst Hausaufgaben machen.', 'Sein Fahrrad ist kaputt.', 'Er hat Training.'], ['info', 0, 'Was backt Emmas Mama?', 'Waffeln', 'Kuchen', 'Pizza']]},
+  {w:['GS'], g:'Erzählung', t:'Der erste Schnee', p:['Als Mira am Morgen aus dem Fenster schaut, ist alles weiß. Es hat in der Nacht geschneit. Schnell zieht sie ihre dicke Jacke, die Mütze und die Handschuhe an.', 'Auf dem Schulweg trifft sie ihren Freund Ole. Die beiden machen eine Schneeballschlacht. Dabei vergessen sie die Zeit. Als sie an der Schule ankommen, hat der Unterricht schon angefangen.', 'Herr Bauer, der Lehrer, schaut auf die Uhr. Dann sieht er die roten Wangen der beiden und lacht. „Heute ist das kein Problem“, sagt er. „Nach der Mathestunde gehen wir alle zusammen raus in den Schnee.“'],
+   q:[['info', 1, 'Was ist in der Nacht passiert?', 'Es hat geschneit.', 'Es hat geregnet.', 'Es war ein Gewitter.'], ['info', 2, 'Was machen Mira und Ole auf dem Schulweg?', 'eine Schneeballschlacht', 'einen Schneemann', 'ein Wettrennen'], ['warum', 2, 'Warum kommen die beiden zu spät?', 'Sie haben beim Spielen die Zeit vergessen.', 'Der Bus ist nicht gekommen.', 'Sie haben verschlafen.'], ['schluss', 3, 'Wie reagiert Herr Bauer?', 'Er ist nicht böse.', 'Er schimpft laut.', 'Er schickt sie nach Hause.'], ['info', 3, 'Was macht die Klasse nach der Mathestunde?', 'Sie geht in den Schnee.', 'Sie schreibt einen Test.', 'Sie geht in die Turnhalle.']]},
+  {w:['HS'], g:'Erzählung', t:'Die Schülerzeitung', p:['Die Klasse 7 macht eine Schülerzeitung. Jeder bekommt eine Aufgabe. Jana schreibt über das Mittagessen in der Mensa. Murat macht Fotos. Anna und Leo interviewen den Hausmeister.', 'Das Interview ist schwieriger als gedacht. Herr Ortmann, der Hausmeister, hat wenig Zeit. Er repariert gerade eine Heizung. Anna und Leo warten geduldig. Dann stellen sie ihre Fragen: Seit wann arbeitet er an der Schule? Was macht er am liebsten?', 'Herr Ortmann erzählt, dass er schon 20 Jahre an der Schule ist. Am liebsten pflegt er den Schulgarten. Als die Zeitung fertig ist, liegt sie in jeder Klasse. Herr Ortmann hängt sein Interview in seiner Werkstatt auf.'],
+   q:[['info', 1, 'Was macht Murat für die Zeitung?', 'Er macht Fotos.', 'Er schreibt über das Essen.', 'Er interviewt den Hausmeister.'], ['warum', 2, 'Warum müssen Anna und Leo warten?', 'Der Hausmeister repariert gerade eine Heizung.', 'Der Hausmeister ist krank.', 'Sie haben die Fragen vergessen.'], ['info', 3, 'Wie lange arbeitet Herr Ortmann schon an der Schule?', '20 Jahre', '2 Jahre', '10 Jahre'], ['schluss', 3, 'Wie findet Herr Ortmann das Interview?', 'Er freut sich darüber.', 'Er ärgert sich.', 'Es ist ihm egal.'], ['thema', 0, 'Worum geht es in dem Text?', 'Eine Klasse macht eine Schülerzeitung.', 'Ein Hausmeister repariert eine Heizung.', 'Eine Klasse isst in der Mensa.']]},
+  {w:['HS'], g:'Sachtext', t:'Handyregeln an der Schule', p:['An vielen Schulen gibt es Regeln für Handys. An der Lindenschule müssen alle Handys im Unterricht ausgeschaltet in der Tasche bleiben. In der Pause dürfen die Schülerinnen und Schüler auf dem Schulhof Musik hören.', 'Fotos und Videos von anderen Menschen sind verboten, wenn man sie nicht vorher gefragt hat. Denn jeder Mensch hat ein Recht am eigenen Bild. Wer gegen die Regel verstößt, muss sein Handy bis zum Ende des Schultags im Sekretariat abgeben.', 'Die Regeln hat die Schülervertretung zusammen mit den Lehrkräften gemacht. Einmal im Jahr sprechen alle darüber, ob die Regeln noch passen.'],
+   q:[['info', 1, 'Wo müssen die Handys im Unterricht sein?', 'ausgeschaltet in der Tasche', 'auf dem Tisch', 'beim Lehrer'], ['info', 1, 'Was ist in der Pause erlaubt?', 'auf dem Schulhof Musik hören', 'andere ohne Fragen filmen', 'im Unterricht telefonieren'], ['warum', 2, 'Warum darf man andere nicht einfach fotografieren?', 'Jeder hat ein Recht am eigenen Bild.', 'Die Fotos werden zu dunkel.', 'Das Handy geht sonst kaputt.'], ['info', 2, 'Was passiert, wenn man gegen die Regel verstößt?', 'Man muss das Handy im Sekretariat abgeben.', 'Man bekommt ein neues Handy.', 'Man muss nach Hause gehen.'], ['info', 3, 'Wer hat die Regeln gemacht?', 'die Schülervertretung und die Lehrkräfte', 'nur der Schulleiter', 'die Eltern']]},
+  {w:['HS'], g:'E-Mail', t:'Anmeldung zur Ferien-AG', head:'Von: Herr Kaya · An: Klassen 5 bis 7 · Betreff: Ferien-AG', p:['Hallo zusammen, in den Osterferien gibt es wieder eine Ferien-AG. Sie findet vom 7. bis 9. April statt, jeden Tag von 9 bis 13 Uhr. Ihr könnt wählen: Kochen, Fahrrad reparieren oder Theater.', 'Die AG kostet nichts. Bringt bitte ein Pausenbrot und etwas zu trinken mit. Für die Kochgruppe gibt es nur 8 Plätze. Wer sich zuerst anmeldet, ist zuerst dabei.', 'Meldet euch bis Freitag mit dem Zettel aus dem Klassenzimmer an. Eure Eltern müssen den Zettel unterschreiben. Viele Grüße, Herr Kaya'],
+   q:[['info', 1, 'Wann findet die Ferien-AG statt?', 'vom 7. bis 9. April', 'in den Sommerferien', 'jeden Freitag'], ['info', 1, 'Was kann man wählen?', 'Kochen, Fahrrad reparieren oder Theater', 'Fußball oder Schwimmen', 'Malen oder Singen'], ['info', 2, 'Was kostet die AG?', 'nichts', '8 Euro', '13 Euro'], ['schluss', 2, 'Elif will unbedingt kochen. Was sollte sie tun?', 'sich schnell anmelden', 'bis zum Ende der Ferien warten', 'gar nichts mitbringen'], ['info', 3, 'Wer muss den Zettel unterschreiben?', 'die Eltern', 'Herr Kaya', 'die Klassenlehrerin']]}
+);
+LONG2.push(
+  {w:['GS'], g:'Sachtext', t:'Wie Bienen Honig machen', p:['Bienen leben in großen Gruppen zusammen. Ein Bienenvolk kann im Sommer bis zu 50 000 Bienen haben. Es gibt eine Königin, viele Arbeiterinnen und einige Drohnen. Die Königin legt jeden Tag sehr viele Eier.', 'Die Arbeiterinnen fliegen von Blüte zu Blüte. Mit ihrem Rüssel saugen sie den süßen Nektar auf. Dabei bleibt an ihren haarigen Beinen Blütenstaub hängen. So tragen sie ihn zur nächsten Blüte. Das nennt man Bestäubung. Ohne Bestäubung würden viele Äpfel und Kirschen gar nicht wachsen.', 'Im Bienenstock geben die Bienen den Nektar weiter. Sie geben dabei Stoffe aus ihrem Körper dazu. In den Waben trocknet der Nektar. So wird daraus langsam dicker, süßer Honig. Zum Schluss verschließen die Bienen die Waben mit Wachs.', 'Den Honig brauchen die Bienen als Futter für den Winter. Die Imkerin oder der Imker nimmt nur einen Teil davon. Dafür bekommen die Bienen im Herbst Zuckerwasser. So kommen sie gut durch die kalte Zeit.'],
+   q:[['info', 1, 'Wer legt im Bienenvolk die Eier?', 'die Königin', 'die Arbeiterinnen', 'die Drohnen'], ['wort', 2, 'Was bedeutet „Bestäubung“?', 'Blütenstaub kommt von einer Blüte zur nächsten.', 'Die Bienen putzen den Staub weg.', 'Die Blüten werden gegossen.'], ['warum', 2, 'Warum sind Bienen wichtig für Äpfel und Kirschen?', 'Ohne Bestäubung würden sie nicht wachsen.', 'Bienen fressen die Würmer in den Äpfeln.', 'Bienen pflücken die Früchte.'], ['folge', 3, 'Was passiert mit dem Nektar zuerst?', 'Die Bienen geben ihn im Stock weiter.', 'Er wird mit Wachs verschlossen.', 'Er wird im Winter gegessen.'], ['schluss', 4, 'Warum bekommen die Bienen im Herbst Zuckerwasser?', 'Der Imker hat einen Teil ihres Honigs genommen.', 'Zuckerwasser schmeckt besser als Honig.', 'Im Herbst gibt es zu viele Blüten.'], ['thema', 0, 'Welche Überschrift passt auch gut?', 'Vom Nektar zum Honig', 'Bienen im Zoo', 'Wie man Äpfel pflückt']]},
+  {w:['GS'], g:'Erzählung', t:'Ein Tag in der Tierarztpraxis', p:['Frau Dr. Lehmann ist Tierärztin. Ihre Praxis öffnet um 8 Uhr. Schon vorher wartet ein Mann mit einem Hund im Flur. Der Hund heißt Rocky und humpelt. Er hat sich beim Spielen an einer Scherbe die Pfote verletzt.', 'Frau Dr. Lehmann untersucht die Pfote vorsichtig. Rocky winselt leise. Die Tierärztin macht die Wunde sauber und legt einen Verband an. „Rocky darf eine Woche nicht toben“, sagt sie. Der Mann nickt besorgt.', 'Danach kommt ein Mädchen mit einem Kaninchen. Das Kaninchen frisst nicht mehr. Frau Dr. Lehmann schaut ihm ins Maul. Die Zähne sind zu lang geworden. Sie kürzt sie mit einem kleinen Gerät. Das tut dem Kaninchen nicht weh.', 'Am Abend ist Frau Dr. Lehmann müde. Sie hat elf Tiere behandelt. Am meisten freut sie sich über einen Anruf: Das Kaninchen frisst wieder. „Dafür lohnt sich die Arbeit“, denkt sie.'],
+   q:[['info', 1, 'Warum humpelt Rocky?', 'Er hat sich die Pfote an einer Scherbe verletzt.', 'Er ist zu schnell gerannt.', 'Er ist alt.'], ['info', 2, 'Was darf Rocky eine Woche nicht?', 'toben', 'fressen', 'schlafen'], ['wort', 2, '„Der Mann nickt besorgt.“ Was bedeutet „besorgt“?', 'Er macht sich Sorgen.', 'Er hat etwas besorgt.', 'Er ist fröhlich.'], ['warum', 3, 'Warum frisst das Kaninchen nicht mehr?', 'Seine Zähne sind zu lang.', 'Es mag kein Futter.', 'Es ist zu dick.'], ['schluss', 4, 'Wie fühlt sich Frau Dr. Lehmann nach dem Anruf?', 'froh', 'wütend', 'gelangweilt'], ['thema', 0, 'Worum geht es in dem Text?', 'um die Arbeit einer Tierärztin', 'um einen Hund, der wegläuft', 'um ein Mädchen, das Kaninchen züchtet']]},
+  {w:['HS'], g:'Sachtext', t:'Was passiert mit unserem Müll?', p:['Jeder Mensch in Deutschland macht pro Jahr ungefähr 450 Kilogramm Müll. Damit man ihn gut weiterverwenden kann, wird er getrennt. Dafür gibt es verschiedene Tonnen: die blaue für Papier, die gelbe für Verpackungen, die braune für Bioabfall und die schwarze oder graue für den Restmüll.', 'Aus altem Papier wird neues Papier gemacht, zum Beispiel Toilettenpapier oder Zeitungen. Aus Bioabfall entsteht Kompost, eine Art Dünger für Gärten und Felder. Viele Verpackungen aus Plastik und Metall werden sortiert und zu neuen Dingen verarbeitet. Das nennt man Recycling.', 'Der Restmüll wird meistens verbrannt. Die Wärme nutzt man, um Strom und Heizwärme herzustellen. Trotzdem bleibt Asche übrig, die gelagert werden muss. Glas bringt man zum Glascontainer. Dort sortiert man es nach den Farben Weiß, Grün und Braun.', 'Am besten ist es, wenn gar nicht so viel Müll entsteht. Man kann zum Beispiel eine Brotdose statt Alufolie benutzen oder beim Einkaufen eine Stofftasche mitnehmen. So spart man Rohstoffe und Energie.'],
+   q:[['info', 1, 'In welche Tonne gehört Papier?', 'in die blaue Tonne', 'in die gelbe Tonne', 'in die braune Tonne'], ['wort', 2, 'Was bedeutet „Recycling“?', 'Aus Abfall werden neue Dinge gemacht.', 'Müll wird verbrannt.', 'Man fährt mit dem Fahrrad zum Wertstoffhof.'], ['info', 2, 'Was entsteht aus Bioabfall?', 'Kompost', 'Papier', 'Glas'], ['info', 3, 'Was passiert meistens mit dem Restmüll?', 'Er wird verbrannt.', 'Er wird zu Kompost.', 'Er wird nach Farben sortiert.'], ['schluss', 4, 'Murat nimmt zum Einkaufen eine Stofftasche mit. Warum ist das gut?', 'Es entsteht weniger Müll.', 'Stofftaschen sind teurer.', 'Plastiktüten sind verboten.'], ['thema', 0, 'Was ist die wichtigste Aussage des Textes?', 'Müll wird getrennt und weiterverwendet – noch besser ist weniger Müll.', 'Restmüll ist das Wichtigste.', 'Glas kann man nicht recyceln.']]},
+  {w:['HS'], g:'Bericht', t:'Der Klassenrat entscheidet', p:['In der Klasse 7b gibt es jeden Freitag in der letzten Stunde einen Klassenrat. Dort besprechen die Schülerinnen und Schüler Probleme und Wünsche. Eine Schülerin leitet das Gespräch, ein Schüler schreibt ein Protokoll. Die Lehrerin hört zu, entscheidet aber nicht allein.', 'Diese Woche gibt es zwei Themen. Erstens beschweren sich einige, dass es in der Pause am Tischkicker immer Streit gibt. Zweitens wünscht sich die Klasse einen Ausflug in das Technikmuseum.', 'Zum Tischkicker schlägt Elias einen Plan vor: Jede Tischgruppe darf an einem anderen Tag spielen. Nach einer kurzen Diskussion stimmen 19 von 24 Kindern dafür. Damit ist der Plan beschlossen. Für den Ausflug soll Lea bis nächste Woche die Eintrittspreise herausfinden.', 'Am Ende liest Jonas das Protokoll vor. In der nächsten Woche wird geprüft, ob der Plan für den Tischkicker funktioniert. Wenn nicht, sucht der Klassenrat eine neue Lösung.'],
+   q:[['info', 1, 'Wann findet der Klassenrat statt?', 'jeden Freitag in der letzten Stunde', 'jeden Montag am Morgen', 'einmal im Monat'], ['wort', 1, 'Was ist ein „Protokoll“?', 'eine Mitschrift, was besprochen wurde', 'eine Einladung zum Ausflug', 'ein Spiel am Tischkicker'], ['info', 2, 'Was wünscht sich die Klasse?', 'einen Ausflug ins Technikmuseum', 'einen neuen Tischkicker', 'längere Pausen'], ['schluss', 3, 'Warum ist der Plan von Elias beschlossen?', 'Die meisten haben dafür gestimmt.', 'Die Lehrerin hat es so bestimmt.', 'Elias ist der Klassensprecher.'], ['schluss', 4, 'Was passiert, wenn der Plan nicht funktioniert?', 'Der Klassenrat sucht eine neue Lösung.', 'Der Tischkicker wird verkauft.', 'Elias bekommt Ärger.'], ['thema', 0, 'Worum geht es in dem Bericht?', 'wie eine Klasse gemeinsam Probleme löst', 'wie man Tischkicker spielt', 'wie ein Technikmuseum funktioniert']]}
+);
+/* Fortsetzungsgeschichten nach Themenwelt (Backlog Z4): die bisherigen sind Jugend und Beruf; dazu eine für die Grundstufe und eine für die Hauptstufe */
+STORIES.praktikum.w = ['HS', 'BSS']; STORIES.ausflug.w = ['HS', 'BSS']; STORIES.wohnen.w = ['BSS'];
+STORIES.meerschwein = {w:['GS'], t:'Zwei Meerschweinchen für die Klasse 2', parts:[
+  {t:'Die Überraschung', p:['Am Montag bringt Frau Sommer einen großen Käfig mit in die Klasse 2. Darin sitzen zwei Meerschweinchen. Eines ist weiß, das andere ist braun. Alle Kinder wollen sofort nach vorne laufen.', 'Frau Sommer sagt: „Langsam! Meerschweinchen sind schreckhaft. Wir müssen leise sein.“ Sie erklärt zwei Regeln: Man nimmt die Tiere nur mit einem Erwachsenen aus dem Käfig. Und man klopft nie an das Gitter.', 'Dann sucht die Klasse Namen aus. Alle stimmen ab. Das weiße Meerschweinchen heißt jetzt Flocke, das braune heißt Krümel.'],
+    q:[['Was bringt Frau Sommer mit?', 'zwei Meerschweinchen', 'einen Hund', 'zwei Fische'], ['Warum müssen die Kinder leise sein?', 'Meerschweinchen sind schreckhaft.', 'Die Tiere schlafen.', 'Es ist Mathestunde.'], ['Wie finden die Kinder die Namen?', 'Sie stimmen ab.', 'Frau Sommer bestimmt sie.', 'Sie losen.']],
+    rf:[['Krümel ist braun.', true], ['Man darf an das Gitter klopfen.', false], ['Die Meerschweinchen wohnen in einem Käfig.', true]], schreib:'Wie würdest du ein Meerschweinchen nennen? Schreibe einen Satz.'},
+  {t:'Der Futterplan', p:['Meerschweinchen brauchen jeden Tag frisches Futter. Frau Sommer zeigt, was sie fressen dürfen: Heu, Gurke, Salat und Paprika. Schokolade, Brot und Wurst sind für sie gefährlich.', 'Die Klasse macht einen Futterplan. Jeden Tag haben zwei Kinder Futterdienst. Zuerst sind Ella und Sami dran. Sami legt Heu in die Raufe und schneidet eine Gurke klein. Ella kontrolliert die Wasserflasche. Sie ist fast leer.', '„Gut, dass du daran gedacht hast“, sagt Sami. Ella füllt frisches Wasser ein. Flocke und Krümel fangen sofort an zu fressen und zu trinken.'],
+    q:[['Was dürfen Meerschweinchen fressen?', 'Heu und Gemüse', 'Schokolade', 'Brot und Wurst'], ['Wer hat zuerst Futterdienst?', 'Ella und Sami', 'Frau Sommer', 'die ganze Klasse'], ['Was ist mit der Wasserflasche?', 'Sie ist fast leer.', 'Sie ist kaputt.', 'Sie ist voll.']],
+    rf:[['Meerschweinchen dürfen Schokolade essen.', false], ['Jeden Tag haben zwei Kinder Futterdienst.', true], ['Sami schneidet eine Gurke klein.', true]], schreib:'Was fressen Meerschweinchen gern? Schreibe zwei Sachen auf.'},
+  {t:'Wo ist Krümel?', p:['Am Freitag wird der Käfig geputzt. Flocke und Krümel kommen solange in einen Auslauf auf dem Boden. Dort gibt es ein kleines Holzhaus und einen Tunnel.', 'Die Kinder holen das alte Streu aus dem Käfig und füllen frisches hinein. Als sie fertig sind, sitzt nur Flocke im Auslauf. Krümel ist nicht zu sehen. Alle bekommen einen Schreck.', 'Mia legt sich auf den Boden und schaut in den Tunnel. Ganz hinten sitzt Krümel und knabbert an einem Stück Heu. Die Kinder lachen erleichtert.'],
+    q:[['Wann wird der Käfig geputzt?', 'am Freitag', 'jeden Tag', 'am Montag'], ['Wo sind die Tiere beim Putzen?', 'in einem Auslauf', 'in einer Tasche', 'im Flur'], ['Wo findet Mia Krümel?', 'im Tunnel', 'unter dem Tisch', 'im Schrank']],
+    rf:[['Im Auslauf gibt es ein Holzhaus.', true], ['Krümel ist aus dem Fenster gesprungen.', false], ['Am Ende lachen die Kinder.', true]], schreib:'Wo würdest du dich als Meerschweinchen verstecken? Schreibe einen Satz.'},
+  {t:'Wer nimmt sie in den Ferien?', p:['Bald sind Ferien. Dann ist die Schule zwei Wochen zu. Wer kümmert sich um Flocke und Krümel? Frau Sommer schreibt einen Brief an die Eltern.', 'Leas Familie meldet sich. Lea ist ganz aufgeregt. Am letzten Schultag holt ihr Papa den Käfig mit dem Auto ab. Zu Hause stellt Lea ihn in ihr Zimmer, aber nicht neben die Heizung. Dort wäre es zu warm.', 'Jeden Tag füttert Lea die Tiere und macht ein Foto. Nach den Ferien bringt sie Flocke und Krümel zurück. Sie zeigt der Klasse ihre Fotos.'],
+    q:[['Wie lange sind Ferien?', 'zwei Wochen', 'zwei Tage', 'ein Jahr'], ['Wer nimmt die Meerschweinchen mit?', 'Leas Familie', 'Frau Sommer', 'Sami'], ['Warum steht der Käfig nicht neben der Heizung?', 'Dort wäre es zu warm.', 'Dort ist kein Platz.', 'Die Heizung ist laut.']],
+    rf:[['Frau Sommer schreibt einen Brief an die Eltern.', true], ['Lea vergisst das Füttern.', false], ['Lea macht jeden Tag ein Foto.', true]], schreib:'Was muss man in den Ferien für Haustiere tun? Schreibe einen Satz.'},
+  {t:'Krümel ist krank', p:['Eines Morgens sitzt Krümel still in der Ecke. Er frisst seine Gurke nicht. Auch das Heu lässt er liegen. Sami merkt es beim Futterdienst und sagt sofort Frau Sommer Bescheid.', 'Frau Sommer bringt Krümel am Nachmittag zur Tierärztin. Die Tierärztin schaut ihm ins Maul. Seine Zähne sind zu lang geworden. Damit kann er nicht richtig kauen. Sie kürzt die Zähne vorsichtig.', 'Am nächsten Tag knabbert Krümel wieder an einer Möhre. Frau Sommer lobt Sami: „Gut, dass du so genau hingeschaut hast.“ Sami ist stolz.'],
+    q:[['Woran merkt Sami, dass Krümel krank ist?', 'Er frisst nicht.', 'Er quiekt laut.', 'Er rennt im Kreis.'], ['Was ist mit Krümels Zähnen?', 'Sie sind zu lang.', 'Sie sind ausgefallen.', 'Sie sind schmutzig.'], ['Warum lobt Frau Sommer Sami?', 'Er hat genau hingeschaut.', 'Er hat den Käfig geputzt.', 'Er hat eine Möhre mitgebracht.']],
+    rf:[['Sami sagt Frau Sommer sofort Bescheid.', true], ['Die Tierärztin kürzt die Zähne.', true], ['Krümel frisst danach nie wieder.', false]], schreib:'Was machst du, wenn ein Tier krank ist? Schreibe einen Satz.'},
+  {t:'Unser Meerschweinchen-Plakat', p:['Die Klasse 2 weiß jetzt viel über Meerschweinchen. Deshalb macht sie ein Plakat für die anderen Klassen. Jedes Kind schreibt einen Satz und malt ein Bild dazu.', 'Ella schreibt: „Meerschweinchen brauchen jeden Tag Heu und frisches Wasser.“ Mia schreibt: „Meerschweinchen verstecken sich gern.“ Sami schreibt: „Wenn ein Tier nicht frisst, muss es zum Tierarzt.“', 'Das Plakat hängt jetzt im Flur. Viele Kinder aus anderen Klassen bleiben davor stehen. Manche dürfen Flocke und Krümel in der Pause besuchen. Die Klasse 2 ist stolz auf ihre Meerschweinchen.'],
+    q:[['Für wen macht die Klasse das Plakat?', 'für die anderen Klassen', 'für die Tierärztin', 'für die Eltern'], ['Was schreibt Ella?', 'Meerschweinchen brauchen jeden Tag Heu und frisches Wasser.', 'Meerschweinchen verstecken sich gern.', 'Meerschweinchen mögen Schokolade.'], ['Wo hängt das Plakat?', 'im Flur', 'im Käfig', 'zu Hause']],
+    rf:[['Jedes Kind schreibt einen Satz.', true], ['Niemand schaut das Plakat an.', false], ['Manche Kinder dürfen die Tiere besuchen.', true]], schreib:'Was würdest du auf das Plakat schreiben? Schreibe einen Satz.'}
+]};
+STORIES.kiosk = {w:['HS'], t:'Der Pausenkiosk der Klasse 6', parts:[
+  {t:'Eine Idee', p:['Die Klasse 6 möchte im Sommer in einen Freizeitpark fahren. Aber der Ausflug ist teuer. Im Klassenrat überlegen alle, wie sie Geld verdienen können. Leni hat eine Idee: „Wir machen einen Pausenkiosk!“', 'Herr Albrecht, der Klassenlehrer, findet die Idee gut. Er fragt die Schulleiterin. Sie ist einverstanden. Der Kiosk darf jeden Dienstag in der großen Pause öffnen.', 'Die Klasse verteilt Aufgaben. Can kümmert sich um das Geld. Marie und Leni machen den Einkauf. Tom malt ein Schild. Alle sind gespannt.'],
+    q:[['Wofür braucht die Klasse Geld?', 'für einen Ausflug in den Freizeitpark', 'für neue Bücher', 'für ein Klassentier'], ['Wann darf der Kiosk öffnen?', 'jeden Dienstag in der großen Pause', 'jeden Tag nach der Schule', 'nur am Freitag'], ['Was macht Can?', 'Er kümmert sich um das Geld.', 'Er malt ein Schild.', 'Er macht den Einkauf.']],
+    rf:[['Leni hat die Idee mit dem Kiosk.', true], ['Die Schulleiterin ist dagegen.', false], ['Tom malt ein Schild.', true]], schreib:'Wie würdest du Geld für einen Ausflug verdienen? Schreibe einen Satz.'},
+  {t:'Der Einkauf', p:['Am Montag gehen Marie und Leni mit Herrn Albrecht einkaufen. Sie haben 30 Euro aus der Klassenkasse. Auf ihrem Zettel stehen Äpfel, Brötchen, Käse und Saft.', 'Im Supermarkt vergleichen sie die Preise. Ein Kilo Äpfel kostet 2 Euro. 20 Brötchen kosten 6 Euro. Leni möchte auch Süßigkeiten kaufen. Marie sagt: „Wir wollen gesundes Essen verkaufen. So haben wir es im Klassenrat beschlossen.“', 'An der Kasse bezahlen sie 24 Euro. Es bleiben 6 Euro übrig. Can schreibt alles in ein Kassenbuch: was sie gekauft haben und wie viel es gekostet hat.'],
+    q:[['Wie viel Geld haben Marie und Leni?', '30 Euro', '24 Euro', '6 Euro'], ['Warum kaufen sie keine Süßigkeiten?', 'Sie wollen gesundes Essen verkaufen.', 'Süßigkeiten sind ausverkauft.', 'Herr Albrecht mag keine Süßigkeiten.'], ['Wo schreibt Can alles auf?', 'in ein Kassenbuch', 'auf ein Plakat', 'an die Tafel']],
+    rf:[['Ein Kilo Äpfel kostet 2 Euro.', true], ['Es bleibt kein Geld übrig.', false], ['Sie bezahlen 24 Euro.', true]], schreib:'Was würdest du an einem Pausenkiosk verkaufen? Schreibe zwei Sachen auf.'},
+  {t:'Der erste Verkaufstag', p:['Am Dienstag bauen Marie, Leni und Can den Kiosk im Foyer auf. Sie belegen die Brötchen mit Käse und schneiden die Äpfel in Stücke. Tom hängt das Schild auf: Käsebrötchen 1 Euro, Apfel 50 Cent, Saft 80 Cent.', 'Als es klingelt, kommen viele Kinder auf einmal. Es wird laut und eng. Can muss schnell rechnen. Ein Junge bezahlt ein Käsebrötchen und einen Saft mit 2 Euro. Can gibt ihm 20 Cent zurück.', 'Nach zehn Minuten sind alle Brötchen weg. Am Ende der Pause zählt Can das Geld: 32 Euro! Die Klasse jubelt.'],
+    q:[['Was kostet ein Käsebrötchen?', '1 Euro', '50 Cent', '80 Cent'], ['Wie viel Rückgeld bekommt der Junge?', '20 Cent', '1 Euro', '80 Cent'], ['Wie viel Geld hat die Klasse am Ende?', '32 Euro', '20 Euro', '30 Euro']],
+    rf:[['Der Kiosk steht im Foyer.', true], ['Es kommen nur wenige Kinder.', false], ['Die Brötchen sind schnell weg.', true]], schreib:'Was war am ersten Verkaufstag schwierig? Schreibe einen Satz.'},
+  {t:'Kein Wechselgeld', p:['In der zweiten Woche gibt es ein Problem. Viele Kinder bezahlen mit 5-Euro-Scheinen. Schon nach kurzer Zeit hat Can keine Münzen mehr zum Zurückgeben. Einige Kinder müssen ohne Essen gehen.', 'Nach der Pause sprechen alle darüber. Marie schlägt vor, vor jedem Verkauf eine Wechselgeldkasse vorzubereiten. Darin sollen 10 Euro in Münzen liegen. Herr Albrecht holt die Münzen von der Bank.', 'Can schreibt eine Regel in das Kassenbuch: Vor jedem Verkauf zählen wir das Wechselgeld. Am nächsten Dienstag klappt alles.'],
+    q:[['Warum gibt es ein Problem?', 'Can hat keine Münzen zum Zurückgeben.', 'Die Brötchen sind verschimmelt.', 'Der Kiosk ist geschlossen.'], ['Was schlägt Marie vor?', 'eine Wechselgeldkasse', 'höhere Preise', 'nur noch Saft zu verkaufen'], ['Woher kommen die Münzen?', 'von der Bank', 'aus Cans Sparschwein', 'von den Kindern']],
+    rf:[['Viele Kinder bezahlen mit 5-Euro-Scheinen.', true], ['In der Wechselgeldkasse sind 10 Euro in Münzen.', true], ['Am nächsten Dienstag gibt es wieder Probleme.', false]], schreib:'Wie würdest du das Problem mit dem Wechselgeld lösen? Schreibe einen Satz.'},
+  {t:'Werbung für den Kiosk', p:['Nach ein paar Wochen kommen weniger Kinder zum Kiosk. Leni fragt in der Pause nach. Viele sagen: „Immer nur Käsebrötchen ist langweilig.“', 'Die Klasse überlegt neue Angebote. Am Dienstag gibt es jetzt auch Gemüsesticks mit Quark und Vollkornbrötchen mit Frischkäse. Tom und Marie malen ein Plakat mit dem neuen Angebot. Es hängt neben dem Eingang.', 'Am nächsten Dienstag ist die Schlange so lang wie am ersten Tag. Leni sagt: „Man muss die Kunden fragen, was sie wollen.“'],
+    q:[['Warum kommen weniger Kinder?', 'Das Angebot ist langweilig.', 'Der Kiosk ist zu teuer.', 'Es regnet.'], ['Was ist neu im Angebot?', 'Gemüsesticks mit Quark', 'Schokoriegel', 'Pommes'], ['Wo hängt das Plakat?', 'neben dem Eingang', 'im Klassenzimmer', 'im Lehrerzimmer']],
+    rf:[['Leni fragt die Kinder in der Pause.', true], ['Es gibt jetzt Vollkornbrötchen mit Frischkäse.', true], ['Nach der Werbung kommt niemand mehr.', false]], schreib:'Wie würdest du für den Kiosk Werbung machen? Schreibe einen Satz.'},
+  {t:'Die Abrechnung', p:['Vor den Sommerferien rechnet die Klasse ab. Can liest aus dem Kassenbuch vor. Insgesamt hat der Kiosk 410 Euro eingenommen. Für den Einkauf hat die Klasse 230 Euro ausgegeben.', 'Herr Albrecht schreibt die Rechnung an die Tafel: 410 Euro minus 230 Euro sind 180 Euro. Das ist der Gewinn. Zusammen mit dem Geld aus der Klassenkasse reicht es für den Ausflug.', 'Im Juli fährt die Klasse 6 in den Freizeitpark. Im Bus sagt Can: „Nächstes Jahr machen wir wieder einen Kiosk.“ Alle sind dafür.'],
+    q:[['Wie viel hat der Kiosk eingenommen?', '410 Euro', '230 Euro', '180 Euro'], ['Wie viel Gewinn hat die Klasse gemacht?', '180 Euro', '410 Euro', '230 Euro'], ['Wann fährt die Klasse in den Freizeitpark?', 'im Juli', 'im Dezember', 'im April']],
+    rf:[['Can liest aus dem Kassenbuch vor.', true], ['Das Geld reicht nicht für den Ausflug.', false], ['Alle wollen nächstes Jahr wieder einen Kiosk.', true]], schreib:'Was hat die Klasse durch den Kiosk gelernt? Schreibe einen Satz.'}
+]};
+
 const READ = {
   LX: [() => ownReadItem('same'), () => ownReadItem('caps'), () => ownReadItem('pic'), () => ownReadItem('gap')],
   /* Schüttelsätze (Stefan 24.11.): Wortkarten zu einem Satz ordnen – nur Üben, kein Test */
@@ -6189,6 +6274,7 @@ function cellInfo(key){
   if(ax === 'SA') return {...SA_INFO[a], short:a, place:'Sachaufgaben'};
   if(ax === 'TR') return {...TR_INFO[a], short:a, place:'Taschenrechner'};
   if(ax === 'SR') return {...SR_INFO[a], short:a, place:'Schriftlich rechnen'};
+  if(ax === 'TX') return {...W_INFO[a], short:a, place:'Texte schreiben'};
   return {...L_INFO[a], short:a, place: ax === 'L' ? 'Lesen' : 'Hören'};
 }
 function itemsFor(key){
@@ -6958,7 +7044,7 @@ function setCell(pid, key, rec){
   const m = matrixOf(pid), old = m[key];
   m[key] = {...rec, date: Date.now()};
   if(rec.quelle === 'abgeleitet' && old?.status === rec.status) return;
-  data.mhist ??= {}; (data.mhist[pid] ??= []).push({date: Date.now(), key, status: rec.status, quelle: rec.quelle, sum: rec.sum || ''});
+  data.mhist ??= {}; (data.mhist[pid] ??= []).push({date: Date.now(), key, status: rec.status, quelle: rec.quelle, sum: rec.sum || ''}); if(data.mhist[pid].length > 600) data.mhist[pid] = data.mhist[pid].slice(-500);   /* Verlauf begrenzen (Abschlussrunde Z6) */
 }
 /* alte Schlüssel (100|III, 100|S1) auf das neue Schema umstellen */
 (function migrateMatrix(){
@@ -8341,7 +8427,7 @@ function readDefaultLevel(){
   return z || (L_LEVELS.some(l => m['L|' + l]) ? L_LEVELS.at(-1) : 'L4');
 }
 const rdMode = l => AXES[String(l)[0]]?.mode || ({W:'write', U:'clock', G:'size', H:'board', Z:'tenpair'})[String(l)[0]] || 'read';
-const rdLevels = l => (AXES[String(l)[0]] && axLevels(String(l)[0])) || ({W:W_LEVELS, P:P_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS})[String(l)[0]] || L_LEVELS;
+const rdLevels = l => (TX_LEVELS.includes(l) && TX_LEVELS) || (AXES[String(l)[0]] && axLevels(String(l)[0])) || ({W:W_LEVELS, P:P_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS})[String(l)[0]] || L_LEVELS;
 const rdInfo = l => L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
 function readNew(){
   const R = app.read; R.lvl ||= readDefaultLevel();
@@ -8483,7 +8569,7 @@ function homeAreasMath(g, lvOk){
 }
 function homeAreasDeutsch(g, lvOk){
   const RL = [...READ_RAIL, ['LS', '<small>⇄</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
-  const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>'],['WE','<small>☰</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:W_INFO[l].short}));
+  const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>'],['WE','<small>☰</small>'],['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:W_INFO[l].short}));
   const HR = HEAR_RAIL.filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
   return [['Lesen', RL], ['Schreiben', WR], ['Hören', HR]];
 }
@@ -10635,7 +10721,7 @@ function p1Sort(){
 const merkOf = k => (k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz)/) || [''])[0];
 function w5Mark(){ const ks = freshN(wPool(MERK).filter(merkOf), 3); return {...T_(['lies', 'kreise'], 'Kreise die Merkstelle ein: ss, ll, ck, tz …', `<p class="ab-row words x6-words">${ks.map(k => `<span>${k}</span>`).join('')}</p>`, ks.map(k => `${k}: ${merkOf(k)}`).join('; ')), k:`mk${ks.join()}`}; }
 function w5Ab(){ const k = fresh(wPool(MERK).filter(merkOf)); return {...T_(['lies', 'schreibe'], 'Schreibe das Wort ab. Sprich dabei deutlich. Markiere die Merkstelle.', `<div class="ab-pw">${iconP(k, 16)}<p class="ab-word">${k}</p></div>${lineW()}`, `${k} (${merkOf(k)})`), k:`ab${k}`}; }
-const X6_CSS = `.x6-big{display:inline-flex;align-items:center;justify-content:center;min-width:16mm;height:16mm;font:700 30pt 'Stufenfibel',sans-serif;border:1.6px solid #222;border-radius:2mm}.x6-big.sm{min-width:11mm;height:11mm;font-size:20pt}
+const X6_CSS = `.p2-syl{gap:4mm}.p2-s{display:inline-block;font-size:20pt;font-weight:700;padding:0 3mm 3mm;border-bottom:1.6px solid #222;border-radius:0 0 50% 50% / 0 0 100% 100%}.x6-big{display:inline-flex;align-items:center;justify-content:center;min-width:16mm;height:16mm;font:700 30pt 'Stufenfibel',sans-serif;border:1.6px solid #222;border-radius:2mm}.x6-big.sm{min-width:11mm;height:11mm;font-size:20pt}
 .x6-trace{color:#c4c4c4;-webkit-text-stroke:.35px #888;letter-spacing:1.5mm}.x6-fold{border-top:1.4px dashed #777;margin:3mm 0 1mm;padding-top:.8mm;font-size:9pt;color:#777;text-align:center}
 .x6-sort{display:flex;justify-content:space-between;gap:20mm}.x6-sort>div{display:flex;flex-direction:column;justify-content:space-around;gap:2mm}.x6-syl{font-size:15pt;letter-spacing:1mm}.x6-words{flex-wrap:nowrap;white-space:nowrap}.x6-words span{font-size:16pt;padding:0 2mm}.ab-gap{display:inline-block;width:13mm;height:.9em;border-bottom:2.2px solid #222;margin:0 1mm;vertical-align:baseline}
 .ab-grid>.ab-task:has(.x6-sort){grid-column:1/-1}.ab-grid>.ab-task:has(.x6-m){grid-column:span 2}`;
@@ -10741,7 +10827,7 @@ const U_SHEETS = {
 };
 /* Backlog X7: Uhr und Uhrzeit verbinden, Tagesablauf */
 U_SHEETS.U1.gens.push(() => uMatch(1), () => uTag(1)); U_SHEETS.U2.gens.push(() => uMatch(2), () => uTag(2)); U_SHEETS.U3.gens.push(() => uMatch(3));
-U_SHEETS.U6 = {name:'Kalender und Termine', cols:1, max:2, gens:[() => { const c = calMonth(), p = calPair(c), d = rnd(1, c.n), mm = String(c.mo + 1).padStart(2, '0');
+U_SHEETS.U6 = {name:'Kalender und Termine', cols:1, max:2, noGross:true, gens:[() => { const c = calMonth(), p = calPair(c), d = rnd(1, c.n), mm = String(c.mo + 1).padStart(2, '0');
   const qs = [[`Welcher Wochentag ist der ${d}. ${MONATE[c.mo]}?`, WD7[wdIdx(c.y, c.mo, d)]], [`Heute ist der ${p.t}. ${MONATE[c.mo]}. In wie vielen Tagen ist „${p.n1}“?`, `in ${p.e - p.t} Tagen`], [`An welchem Wochentag ist „${p.n2}“?`, WD7[wdIdx(c.y, c.mo, p.e2)]], [`Schreibe das Datum von „${p.n1}“ kurz.`, `${String(p.e).padStart(2, '0')}.${mm}.${c.y}`], [`Welcher Monat kommt nach ${MONATE[c.mo]}?`, MONATE[(c.mo + 1) % 12]]];
   return T_(['lies', 'schreibe'], 'Schau in den Kalender. Schreibe die Antworten auf.', `<div class="ab-doc">${calHtml(c.y, c.mo, {marks:{[p.e]: p.n1, [p.e2]: p.n2}})}</div>${qs.map(([q]) => `<div class="ab-q"><b>${q}</b>${lineW()}</div>`).join('')}`, qs.map(q => q[1]).join(' · ')); }]};
 /* Lineatur zum Schreiben (Backlog L, Stefan 26.11.2026): Haus mit drei Stockwerken (Dach, Erdgeschoss, Keller) als eigener Kasten mit
@@ -10758,7 +10844,8 @@ const linSelect = (id, cur, pid) => { const a = linFor('auto', pid); return `<se
 /* Blätter mit Schreibzeilen erkennen: an den Aufgaben selbst (lineW in den Aufgaben-Bausteinen des Blatts) */
 function sheetHasLines(topic){
   const [sj, key] = topic.split(':'), def = ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key];
-  return !!def?.lines || (topic === 'M:plus' || topic === 'M:minus') && app.sheet.paket === 'sach' || !!def?.gens?.some(g => /lineW\(|lineRow\(/.test(String(g)));
+  if(['M:sach', 'M:unterschied'].includes(topic) || (topic === 'M:plus' || topic === 'M:minus') && app.sheet.paket === 'sach') return pSt() >= 2;   /* Sachaufgaben: Schreibzeilen erst ab Stufe 2 (Stufe 1 = Antwortsatz mit Lücke); vorher stand „Lineatur“ ohne Wirkung da (Abschlussrunde Z1) */
+  return !!def?.lines || !!def?.gens?.some(g => /lineW\(|lineRow\(/.test(String(g)));
 }
 const lineW = (n = 1) => `<div class="ab-wline lin-${linFor(app.sheet.lin, app.sheet.pid)}"></div>`.repeat(n);
 /* Wort-Antwort mitten im Satz auf der gewählten Lineatur statt im Kasten (Stefan 29.11.2026: „mehr Platz“) */
@@ -10775,8 +10862,8 @@ const R_SHEETS = {
   L6: {name:'Sätze verstehen', cols:1, gens:[() => { const o = fresh(Object.keys(SCENE_OBJ)), pos = scenePos(o); return T_(['lies', 'kreise'], 'Lies den Satz. Kreise das passende Bild ein.', `<p class="ab-sent">${cap(art(o))} ${o} ${SCENE_OBJ[o]} ${pos} dem Tisch.</p><p class="ab-row">${shuffle(['auf', 'unter', 'neben']).map(p => `<span class="ab-ic" style="width:32mm">${tableScene(p, o)}</span>`).join(' ')}</p>`, `${o} ${pos} dem Tisch`); },
                                          () => { let s, yes, n, t = 0; do { [s, yes, n] = factSentence(); t++; } while(FRESH.used.has(s) && t < 20); FRESH.used.add(s); return T_(['lies', 'kreuze'], 'Lies den Satz. Stimmt das?', `<p class="ab-sent">${s}</p><p class="ab-row yn">☐ ja <span style="width:12mm"></span> ☐ nein</p>`, yes ? 'ja' : 'nein'); }]},
   L7: {name:'Texte lesen und verstehen', cols:1, gens:[() => { const tx = shuffle(forWorld(TEXTS)).find(t => !FRESH.used.has(t.text)) || pick(forWorld(TEXTS)); FRESH.used.add(tx.text); return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<p class="ab-text">${tx.text}</p>${tx.qs.map(([q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, tx.qs.map(([q, o]) => `${q} ${o[0]}`).join('; ')); }]},
-  L8: {name:'Pläne und Tabellen lesen', cols:1, max:3, gens:[() => { const g = fresh(docKeys()), d = DOCS[g](); return T_(['lies', 'kreuze'], 'Lies genau. Kreuze die richtige Antwort an.', `<div class="ab-doc">${d.html}</div>${d.qs.slice(0, 4).map(([k, q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${d.title}: ` + d.qs.slice(0, 4).map(([k, q, o]) => o[0]).join(' · ')); }]},
-  L9: {name:'Längere Texte verstehen', cols:1, max:2, gens:[() => { const t = fresh(forWorld(LONG).map(x => x.t)), tx = LONG.find(x => x.t === t); return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<div class="ab-doc">${longHtml(tx)}</div>${tx.q.map(([k, w, q, ...o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${tx.t}: ` + tx.q.map(q => q[3]).join(' · ')); }]},
+  L8: {name:'Pläne und Tabellen lesen', cols:1, max:3, gens:[() => { const id = sheetTextId('L8'), g = id && !FRESH.used.has('doc' + id) ? (FRESH.used.add('doc' + id), FRESH.used.add(id), id) : fresh(docKeys()), d = DOCS[g](); return T_(['lies', 'kreuze'], 'Lies genau. Kreuze die richtige Antwort an.', `<div class="ab-doc" data-doc="${g}">${d.html}</div>${d.qs.slice(0, 4).map(([k, q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${d.title}: ` + d.qs.slice(0, 4).map(([k, q, o]) => o[0]).join(' · ')); }]},
+  L9: {name:'Längere Texte verstehen', cols:1, max:1, oneText:true, noGross:true, gens:[() => { const id = sheetTextId('L9'), t = forWorld(LONG).some(x => x.t === id) ? id : fresh(forWorld(LONG).map(x => x.t)), tx = LONG.find(x => x.t === t);   /* ein Text je Blatt (zwei passten nie), Text wählbar (Backlog Z2/Z3) */ return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<div class="ab-doc">${longHtml(tx)}</div>${tx.q.map(([k, w, q, ...o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${tx.t}: ` + tx.q.map(q => q[3]).join(' · ')); }]},
   /* Deutsch für Fortgeschrittene (Stefan, 29.11.2026) */
   L10: {name:'Schwierige Wörter verstehen', cols:1, gens:[
     () => { const avail = HARD_WORDS.filter(h => !FRESH.used.has(h[0])), [w, ok, f1, f2, sx] = pick(avail.length ? avail : HARD_WORDS); FRESH.used.add(w); return {...T_(['lies', 'kreuze'], 'Lies den Satz. Kreuze die passende Bedeutung an.', `<div class="ab-lt"><p>${escHtml(sx).replace(w, `<b>${w}</b>`)}</p>${l10Opts([ok, f1, f2])}</div>`, `${w}: ${ok}`), k:w}; },
@@ -10789,7 +10876,7 @@ const R_SHEETS = {
     () => { const u = pick(G_UMST); return {...T_(['lies', 'schreibe'], 'Stelle den Satz um. Beginne mit dem fett gedruckten Teil. Das Verb bleibt an Platz 2.', `<div class="ab-lt"><p>${u[0]} ${u[1]} <b>${u[2]}</b> ${u[3]}.</p>${lineW(1)}</div>`, umstOk(u)), k:'u' + u[0] + u[2]}; },
     () => { const z = pick(G_ZEIT), inf = z[0] === 'wir' ? z[1] : z[1].replace(/e$/, 'en'); return {...T_(['lies', 'schreibe'], 'Gestern ist vorbei. Schreibe das Verb in der Vergangenheit.', `<div class="ab-lt">${lineRow('Gestern', '§L§', `${z[0]} ${escHtml(z[3])}. <span class="ab-hint">(${inf})</span>`)}</div>`, `Gestern ${z[2]} ${z[0]} ${z[3]}.`), k:'z' + z[2]}; },
     () => { const ms = freshN(G_MEHR, 3); return {...T_('schreibe', 'Schreibe die Mehrzahl.', `<div class="ab-lt">${ms.map(m => lineRow(`${m[0]} –`, '§L§')).join('')}</div>`, ms.map(m => `${m[0]} – ${m[1]}`).join('; '))}; }]},
-  L12: {name:'Anspruchsvolle Texte verstehen', cols:1, max:1, gens:[() => { const t = fresh(LONG2.map(x => x.t)), tx0 = LONG2.find(x => x.t === t), last = tx0.q.at(-1), tx = {...tx0, q: [...tx0.q.filter(q => q[0] !== 'wort' && q !== last).slice(0, (tx0.p.join('').length > 940 ? 1 : 2) - (app.sheet.gross ? 1 : 0)), tx0.q.find(q => q[0] === 'wort'), last].filter(Boolean)};   /* 4 Fragen, damit Text und Fragen auf eine Seite passen */ return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<div class="ab-doc ab-long">${longHtml(tx)}</div>${tx.q.map(([k, w, q, ...o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${tx.t}: ` + tx.q.map(q => q[3]).join(' · ')); }]}
+  L12: {name:'Anspruchsvolle Texte verstehen', cols:1, max:1, oneText:true, gens:[() => { const id = sheetTextId('L12'), t = forWorld(LONG2).some(x => x.t === id) ? id : fresh(forWorld(LONG2).map(x => x.t)), tx0 = LONG2.find(x => x.t === t), last = tx0.q.at(-1), tx = {...tx0, q: [...tx0.q.filter(q => q[0] !== 'wort' && q !== last).slice(0, (tx0.p.join('').length > 940 ? 1 : 2) - (app.sheet.gross ? 1 : 0)), tx0.q.find(q => q[0] === 'wort'), last].filter(Boolean)};   /* 4 Fragen, damit Text und Fragen auf eine Seite passen */ return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<div class="ab-doc ab-long">${longHtml(tx)}</div>${tx.q.map(([k, w, q, ...o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${tx.t}: ` + tx.q.map(q => q[3]).join(' · ')); }]}
 };
 /* Nachspur-Schrift: hohle Buchstaben. Die Kontur liegt hinter der weißen Füllung (paint-order),
    so verschwinden die Linien, wo sich Teile eines Buchstabens überlappen (N, e, t). */
@@ -10810,6 +10897,181 @@ const W_SHEETS = {
   W6: {name:'Sätze richtig schreiben', cols:1, gens:[() => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = [cap(art(n)), n, 'ist', ...t.split(' ')]; return T_(['lege', 'schreibe'], 'Ordne die Wörter zu einem Satz und schreibe ihn auf.', `<div class="ab-pw">${iconP(n, 16)}<p class="ab-row">${shuffle(s).map(w => `<span class="ab-card">${w}</span>`).join(' ')}</p></div>${lineW()}`, s.join(' ') + '.'); },
        () => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1], s = `${cap(art(n))} ${n} ist ${t}.`; return T_(['lies', 'schreibe'], 'Schreibe richtig ab. Denk an Großbuchstaben und den Punkt.', `<p class="ab-sent">${s.toLowerCase().replace('.', '')}</p>${lineW()}`, s); }]}
 };
+/* =====================================================================
+   Texte schreiben W7–W11 (Backlog Y, Stefan 30.11.2026): Blätter und Hefte in drei Schritten
+   (1 Lücken, 2 Schreibrahmen mit Satzanfängen, 3 frei mit Schreibplan und Checkliste), dazu Übungen in der App (kein Test).
+   Alle Personen sind erfunden. Eigene Daten schreiben die Kinder nur auf Papier; die App speichert davon nichts.
+   Eintrag: w Themenwelten (fehlt = alle), t Titel (Themenauswahl), sit Situation, s Mustertext in Teilen (je Teil eine Zeile im
+   Schreibrahmen), f Satzanfänge (gleich viele wie s), gap Wörter, die in Schritt 1 fehlen, plan Fragen für den Schreibplan,
+   reg Ton (f förmlich, i vertraut) – nur bei Nachrichten, E-Mails und Briefen mit Anrede (erster Teil) und Gruß (letzter Teil).
+   kind: 'text' (Standard), 'form' (Formular, Steckbrief, Lebenslauf: fields [Feld, Beispiel]), 'edit' (Fehler finden: err [falsch, richtig]),
+   'starts' (Satzanfänge abwechseln: s mit lauter „Dann“, f die besseren Anfänge). */
+const TXW = {
+  W7: [
+    {w:['GS'], t:'Zettel: Ich bin bei Lena', sit:'Du gehst nach der Schule zu deiner Freundin Lena. Mama ist noch nicht zu Hause. Schreibe ihr einen Zettel.', reg:'i',
+     s:['Hallo Mama,', 'ich bin bei Lena.', 'Ich komme um 17 Uhr nach Hause.', 'Liebe Grüße, Mia'], f:['Hallo …,', 'ich bin bei …', 'Ich komme um … nach Hause.', 'Liebe Grüße, …'], gap:['Lena', '17 Uhr'], plan:['Wo bist du?', 'Wann kommst du nach Hause?']},
+    {w:['GS'], t:'Nachricht: Hausaufgabe vergessen', sit:'Du hast vergessen, welche Hausaufgabe ihr in Mathe habt. Schreibe deinem Freund Ben eine Nachricht.', reg:'i',
+     s:['Hallo Ben,', 'ich habe die Mathe-Hausaufgabe vergessen.', 'Welche Seite müssen wir rechnen?', 'Danke! Dein Emil'], f:['Hallo …,', 'ich habe … vergessen.', 'Welche … müssen wir …?', 'Danke! Dein …'], gap:['Mathe-Hausaufgabe', 'Seite'], plan:['Was hast du vergessen?', 'Was möchtest du wissen?']},
+    {w:['GS'], t:'Einladung zum Geburtstag', sit:'Du hast bald Geburtstag und lädst deine Freundin Ida ein. Schreibe eine kurze Einladung.', reg:'i',
+     s:['Liebe Ida,', 'ich lade dich zu meinem Geburtstag ein.', 'Die Feier ist am Samstag um 15 Uhr.', 'Wir feiern bei mir zu Hause.', 'Bis bald, deine Lotta'], f:['Liebe …,', 'ich lade dich zu … ein.', 'Die Feier ist am … um …', 'Wir feiern …', 'Bis bald, …'], gap:['Geburtstag', 'Samstag', '15 Uhr'], plan:['Wozu lädst du ein?', 'Wann ist die Feier?', 'Wo ist die Feier?']},
+    {w:['HS', 'BSS'], t:'Nachricht: Ich komme später', sit:'Du hast heute noch Fußballtraining und kommst später nach Hause. Schreibe deiner Mutter eine Nachricht.', reg:'i',
+     s:['Hallo Mama,', 'ich komme heute erst um 18 Uhr nach Hause.', 'Ich habe noch Fußballtraining.', 'Bis später, Tim'], f:['Hallo …,', 'ich komme heute erst um … nach Hause.', 'Ich habe noch …', 'Bis später, …'], gap:['18 Uhr', 'Fußballtraining'], plan:['Wann kommst du nach Hause?', 'Warum kommst du später?']},
+    {w:['HS', 'BSS'], t:'Notiz: Anruf für den Vater', sit:'Das Telefon klingelt. Frau Berg möchte deinen Vater sprechen, aber er ist nicht da. Schreibe ihm eine Notiz.', reg:'i',
+     s:['Hallo Papa,', 'Frau Berg hat um 15 Uhr angerufen.', 'Bitte ruf sie heute noch zurück.', 'Ihre Nummer ist 0731 000 45 18.', 'Gruß, Ali'], f:['Hallo …,', '… hat um … angerufen.', 'Bitte ruf …', 'Ihre Nummer ist …', 'Gruß, …'], gap:['15 Uhr', 'zurück'], plan:['Wer hat angerufen?', 'Wann war das?', 'Was soll Papa tun?', 'Welche Nummer?']},
+    {w:['HS', 'BSS'], t:'Entschuldigung für die Schule', sit:'Du warst gestern krank und konntest nicht in die Schule kommen. Schreibe eine kurze Entschuldigung an deine Lehrerin. Ein Elternteil unterschreibt.', reg:'f',
+     s:['Liebe Frau Kaya,', 'ich konnte am Dienstag nicht in die Schule kommen.', 'Ich hatte Fieber und Halsschmerzen.', 'Viele Grüße, Lea Neumann'], f:['Liebe …,', 'ich konnte am … nicht in die Schule kommen.', 'Ich hatte …', 'Viele Grüße, …'], gap:['Dienstag', 'Fieber'], plan:['An welchem Tag hast du gefehlt?', 'Warum hast du gefehlt?', 'Wer unterschreibt?']},
+    {w:['BSS'], t:'Krankmeldung im Betrieb', sit:'Du bist im Praktikum und wachst krank auf. Schreibe deinem Anleiter Herrn Wolf vor Arbeitsbeginn eine Nachricht.', reg:'f',
+     s:['Guten Morgen Herr Wolf,', 'ich bin heute leider krank und kann nicht zur Arbeit kommen.', 'Ich gehe heute zum Arzt.', 'Ich melde mich morgen früh wieder.', 'Viele Grüße, Jonas Weber'], f:['Guten Morgen …,', 'ich bin heute leider … und kann nicht …', 'Ich gehe heute …', 'Ich melde mich …', 'Viele Grüße, …'], gap:['krank', 'Arzt', 'morgen früh'], plan:['Was ist los?', 'Was machst du heute?', 'Wann meldest du dich wieder?']},
+    {w:['BSS'], t:'Nachricht: Bus verpasst', sit:'Du hast den Bus verpasst und kommst zu spät zur Arbeit. Schreibe deiner Chefin Frau Demir eine Nachricht.', reg:'f',
+     s:['Hallo Frau Demir,', 'ich habe leider den Bus verpasst.', 'Ich komme etwa 20 Minuten später.', 'Es tut mir leid.', 'Viele Grüße, Sara Klein'], f:['Hallo …,', 'ich habe leider …', 'Ich komme etwa … später.', 'Es tut …', 'Viele Grüße, …'], gap:['Bus', '20 Minuten'], plan:['Was ist passiert?', 'Wie viel später kommst du?', 'Entschuldige dich.']}
+  ],
+  W8: [
+    {w:['GS'], kind:'form', t:'Formular: Ausweis für die Bücherei', sit:'Deniz möchte einen Ausweis für die Bücherei. Lies den Steckbrief. Fülle das Formular für Deniz aus.',
+     info:'Ich heiße Deniz Yilmaz. Ich wohne im Gartenweg 5 in 89073 Ulm. Ich bin am 12. März 2017 geboren. Ich gehe in die Klasse 3. Meine Telefonnummer ist 0731 000 12 30.',
+     fields:[['Name', 'Yilmaz'], ['Vorname', 'Deniz'], ['Straße und Hausnummer', 'Gartenweg 5'], ['Postleitzahl und Ort', '89073 Ulm'], ['Geburtsdatum', '12.03.2017'], ['Klasse', '3'], ['Telefon', '0731 000 12 30']]},
+    {w:['GS'], t:'Postkarte an Oma', sit:'Du bist mit deiner Familie im Urlaub am Meer. Schreibe Oma eine Postkarte.', reg:'i',
+     s:['Liebe Oma,', 'wir sind am Meer.', 'Das Wetter ist schön und warm.', 'Jeden Tag baden wir im Wasser.', 'Viele Grüße, deine Nele'], f:['Liebe …,', 'wir sind …', 'Das Wetter ist …', 'Jeden Tag …', 'Viele Grüße, …'], gap:['Meer', 'warm', 'baden'], plan:['Wo bist du?', 'Wie ist das Wetter?', 'Was machst du dort?']},
+    {w:['GS', 'HS'], t:'Brief an eine Brieffreundin', sit:'Eure Klasse schreibt Briefe an eine Klasse in einer anderen Stadt. Schreibe an deine Brieffreundin Sofia.', reg:'i',
+     s:['Liebe Sofia,', 'ich heiße Paul und bin 9 Jahre alt.', 'In meiner Freizeit spiele ich gern Fußball.', 'Mein Lieblingstier ist der Hund.', 'Was machst du gern?', 'Viele Grüße, dein Paul'], f:['Liebe …,', 'ich heiße … und bin … alt.', 'In meiner Freizeit …', 'Mein Lieblingstier ist …', 'Was …?', 'Viele Grüße, …'], gap:['Paul', 'Fußball', 'Hund'], plan:['Wer bist du?', 'Was machst du gern?', 'Was möchtest du wissen?']},
+    {w:['HS', 'BSS'], kind:'form', t:'Formular: Anmeldung im Sportverein', sit:'Jana meldet sich im Sportverein an. Lies, was Jana über sich erzählt. Fülle das Formular für sie aus.',
+     info:'Ich heiße Jana Becker und wohne in der Lindenstraße 12 in 89077 Ulm. Ich bin am 4. Mai 2012 geboren. Ich möchte Volleyball spielen. Meine Mutter heißt Petra Becker, ihre Handynummer ist 0170 000 45 67.',
+     fields:[['Name', 'Becker'], ['Vorname', 'Jana'], ['Straße und Hausnummer', 'Lindenstraße 12'], ['Postleitzahl und Ort', '89077 Ulm'], ['Geburtsdatum', '04.05.2012'], ['Sportart', 'Volleyball'], ['Telefon der Eltern', '0170 000 45 67']]},
+    {w:['HS', 'BSS'], t:'E-Mail an die Lehrerin', sit:'Du hast dein Mathebuch in der Schule vergessen. Schreibe deiner Lehrerin Frau Weber eine E-Mail und frag nach den Hausaufgaben.', reg:'f', mail:'Frage zu den Hausaufgaben',
+     s:['Liebe Frau Weber,', 'ich habe mein Mathebuch in der Schule vergessen.', 'Können Sie mir bitte sagen, welche Aufgaben wir machen sollen?', 'Vielen Dank!', 'Viele Grüße, Murat Aydin'], f:['Liebe …,', 'ich habe … vergessen.', 'Können Sie mir bitte sagen, …?', 'Vielen …', 'Viele Grüße, …'], gap:['Mathebuch', 'Aufgaben'], plan:['Betreff: Worum geht es?', 'Was ist passiert?', 'Was möchtest du wissen?', 'Gruß mit Vor- und Nachnamen']},
+    {w:['BSS'], t:'E-Mail: Frage zum Praktikum', sit:'Du beginnst am Montag ein Praktikum in der Gärtnerei Blum. Du weißt nicht, wann du anfangen sollst. Schreibe Herrn Blum eine E-Mail.', reg:'f', mail:'Frage zum Praktikum',
+     s:['Sehr geehrter Herr Blum,', 'ich beginne am Montag mein Praktikum bei Ihnen.', 'Um wie viel Uhr soll ich kommen?', 'Was soll ich zur Arbeit anziehen?', 'Mit freundlichen Grüßen', 'Emre Kaya'], f:['Sehr geehrter …,', 'ich beginne am … mein Praktikum …', 'Um wie viel Uhr …?', 'Was soll ich …?', 'Mit freundlichen …', '(Vor- und Nachname)'], gap:['Montag', 'Uhr', 'anziehen'], plan:['Betreff: Worum geht es?', 'Wer bist du?', 'Was möchtest du wissen?', 'förmlicher Gruß und Name']},
+    {w:['BSS'], kind:'form', t:'Formular: Antrag auf eine Fahrkarte', sit:'Can braucht eine Monatskarte für den Bus. Lies, was Can über sich sagt. Fülle den Antrag für ihn aus.',
+     info:'Ich heiße Can Öztürk. Ich wohne in der Bahnhofstraße 3 in 89231 Neu-Ulm. Ich bin am 21. Oktober 2008 geboren. Ich fahre jeden Tag mit dem Bus zur Berufsschule nach Ulm. Meine E-Mail-Adresse ist can.oeztuerk@example.org.',
+     fields:[['Name, Vorname', 'Öztürk, Can'], ['Straße und Hausnummer', 'Bahnhofstraße 3'], ['Postleitzahl und Ort', '89231 Neu-Ulm'], ['Geburtsdatum', '21.10.2008'], ['Fahrt von – nach', 'Neu-Ulm – Ulm'], ['Grund', 'Berufsschule'], ['E-Mail', 'can.oeztuerk@example.org']]}
+  ],
+  W9: [
+    {w:['GS'], t:'Mein Wochenende', sit:'Erzähle, was du am Wochenende gemacht hast.', s:['Am Samstag war ich mit Papa im Schwimmbad.', 'Zuerst sind wir gerutscht.', 'Dann haben wir Pommes gegessen.', 'Am Sonntag habe ich mit meinem Bruder gespielt.', 'Mein Wochenende war schön.'], f:['Am Samstag …', 'Zuerst …', 'Dann …', 'Am Sonntag …', 'Mein Wochenende war …'], gap:['Schwimmbad', 'Pommes', 'Bruder'], plan:['Wo warst du?', 'Mit wem?', 'Was hast du gemacht?', 'Wie war es?']},
+    {w:['GS'], t:'Ein Ausflug in den Zoo', sit:'Eure Klasse war im Zoo. Schreibe einen kurzen Bericht für die Klassenzeitung.', s:['Am Mittwoch war die Klasse 3 im Zoo.', 'Wir sind mit dem Bus gefahren.', 'Zuerst haben wir die Elefanten gesehen.', 'Danach haben wir die Ziegen gefüttert.', 'Am schönsten waren die Affen.'], f:['Am … war …', 'Wir sind mit … gefahren.', 'Zuerst haben wir …', 'Danach …', 'Am schönsten …'], gap:['Mittwoch', 'Bus', 'Ziegen'], plan:['Wann war der Ausflug?', 'Wie seid ihr hingekommen?', 'Was habt ihr gesehen und gemacht?', 'Was war am schönsten?']},
+    {w:['GS', 'HS'], t:'Eine Geschichte: Der Ball im Baum', sit:'Schreibe eine Geschichte. Der Anfang: Beim Spielen fliegt der Ball in einen Baum.', s:['Tom und Lisa spielen im Park Fußball.', 'Plötzlich fliegt der Ball in einen hohen Baum.', 'Die beiden kommen nicht an den Ball heran.', 'Da kommt ein Mann mit einer langen Leiter.', 'Er holt den Ball herunter und die Kinder bedanken sich.'], f:['… spielen im Park …', 'Plötzlich …', 'Die beiden …', 'Da kommt …', 'Er …'], gap:['Park', 'Baum', 'Leiter'], plan:['Wer spielt?', 'Was passiert plötzlich?', 'Was ist das Problem?', 'Wie geht es gut aus?']},
+    {w:['HS', 'BSS'], t:'Mein Ferienbericht', sit:'Die Ferien sind vorbei. Schreibe einen Bericht über deine Ferien.', s:['In den Sommerferien war ich zwei Wochen bei meinen Großeltern.', 'Sie wohnen auf einem Bauernhof.', 'Ich habe morgens die Hühner gefüttert.', 'Nachmittags sind wir oft an den See gefahren.', 'Die Ferien waren schön, aber zu kurz.'], f:['In den Sommerferien war ich …', 'Sie wohnen …', 'Ich habe morgens …', 'Nachmittags …', 'Die Ferien waren …'], gap:['Großeltern', 'Hühner', 'See'], plan:['Wo warst du?', 'Wie lange?', 'Was hast du gemacht?', 'Wie fandest du die Ferien?']},
+    {w:['HS', 'BSS'], t:'Reisebericht: Klassenfahrt nach Konstanz', sit:'Eure Klasse war auf Klassenfahrt. Schreibe einen Reisebericht für die Schulhomepage.', s:['Vom 5. bis 7. Juni war die Klasse 8 in Konstanz am Bodensee.', 'Wir sind mit dem Zug gefahren.', 'Am ersten Tag haben wir eine Schifffahrt gemacht.', 'Am zweiten Tag waren wir im Aquarium.', 'Abends haben wir in der Jugendherberge gegrillt.', 'Die Fahrt hat allen gut gefallen.'], f:['Vom … bis … war …', 'Wir sind mit … gefahren.', 'Am ersten Tag …', 'Am zweiten Tag …', 'Abends …', 'Die Fahrt hat …'], gap:['Zug', 'Schifffahrt', 'Jugendherberge'], plan:['Wann und wohin?', 'Wie seid ihr gefahren?', 'Was habt ihr jeden Tag gemacht?', 'Wie war die Fahrt?']},
+    {w:['BSS'], t:'Tagesbericht im Praktikum', sit:'Im Praktikum schreibst du jeden Tag einen kurzen Tagesbericht. Schreibe über einen Arbeitstag.', s:['Am Montag habe ich um 7 Uhr in der Gärtnerei angefangen.', 'Zuerst habe ich die Pflanzen im Gewächshaus gegossen.', 'Danach habe ich mit Frau Blum Blumen umgetopft.', 'Um 12 Uhr hatte ich eine halbe Stunde Pause.', 'Am Nachmittag habe ich Kunden geholfen.', 'Der Tag war anstrengend, aber er hat mir Spaß gemacht.'], f:['Am … habe ich um … angefangen.', 'Zuerst habe ich …', 'Danach habe ich …', 'Um … hatte ich …', 'Am Nachmittag …', 'Der Tag war …'], gap:['7 Uhr', 'gegossen', 'Pause'], plan:['Wann hast du angefangen?', 'Welche Arbeiten hast du gemacht?', 'Wann war Pause?', 'Wie war der Tag?']},
+    {w:['BSS'], t:'Bericht: Ein Unfall in der Werkstatt', sit:'In der Schulwerkstatt hat sich jemand verletzt. Schreibe einen sachlichen Bericht. Ein Bericht beantwortet die W-Fragen.', s:['Am Donnerstag, den 14. März, war ich in der Schulwerkstatt.', 'Um 10 Uhr hat sich Leon mit der Säge in den Finger geschnitten.', 'Herr Maier hat die Wunde sofort verbunden.', 'Danach hat Leons Mutter ihn abgeholt.', 'Jetzt tragen alle beim Sägen Handschuhe.'], f:['Am … war ich …', 'Um … hat sich …', '… hat die Wunde …', 'Danach …', 'Jetzt …'], gap:['Donnerstag', 'Säge', 'Handschuhe'], plan:['Wann?', 'Wo?', 'Wer?', 'Was ist passiert?', 'Was wurde getan?']}
+  ],
+  W10: [
+    {w:['GS'], kind:'form', t:'Steckbrief: Das bin ich', sit:'Lies, was Ella über sich erzählt. Fülle den Steckbrief für Ella aus.', info:'Ich heiße Ella und bin 8 Jahre alt. Ich gehe in die Klasse 2b. In meiner Freizeit male ich gern. Am liebsten esse ich Nudeln. Ich kann gut schnell rennen.',
+     fields:[['Name', 'Ella'], ['Alter', '8 Jahre'], ['Klasse', '2b'], ['Hobby', 'malen'], ['Lieblingsessen', 'Nudeln'], ['Das kann ich gut', 'schnell rennen']]},
+    {w:['GS'], t:'Ich stelle mich vor', sit:'Eine neue Lehrerin kommt in eure Klasse. Schreibe ihr, wer du bist.', s:['Ich heiße Jakob.', 'Ich bin 9 Jahre alt.', 'Ich wohne mit meiner Mama und meiner Schwester in Ulm.', 'Ich spiele gern Fußball.', 'Ich kann gut rechnen.'], f:['Ich heiße …', 'Ich bin … alt.', 'Ich wohne …', 'Ich spiele gern …', 'Ich kann gut …'], gap:['Jakob', 'Fußball', 'rechnen'], plan:['Wie heißt du?', 'Wie alt bist du?', 'Mit wem wohnst du?', 'Was machst du gern?', 'Was kannst du gut?']},
+    {w:['HS'], kind:'form', t:'Steckbrief für die Klassenwand', sit:'Lies, was Kenan über sich erzählt. Fülle den Steckbrief für Kenan aus.', info:'Ich bin Kenan, 12 Jahre alt, und gehe in die Klasse 6. Ich habe zwei Brüder. Mein Hobby ist Basketball. Mein Lieblingsfach ist Sport. Später möchte ich Koch werden.',
+     fields:[['Name', 'Kenan'], ['Alter', '12 Jahre'], ['Klasse', '6'], ['Geschwister', 'zwei Brüder'], ['Hobby', 'Basketball'], ['Lieblingsfach', 'Sport'], ['Berufswunsch', 'Koch']]},
+    {w:['HS', 'BSS'], kind:'form', t:'Lebenslauf ausfüllen', sit:'Lies die Angaben von Selin. Fülle den Lebenslauf für Selin aus.', info:'Selin Arslan wurde am 9. Februar 2009 in Ulm geboren. Sie wohnt in der Mühlenstraße 8 in 89073 Ulm. Von 2015 bis 2019 ging sie in die Grundschule am Kuhberg. Seit 2019 besucht sie die Lindenschule. 2025 hat sie ein Praktikum im Kindergarten Sonnenschein gemacht. Ihre Hobbys sind Tanzen und Kochen. Sie ist pünktlich und hilfsbereit.',
+     fields:[['Name', 'Selin Arslan'], ['Geburtsdatum und -ort', '09.02.2009 in Ulm'], ['Adresse', 'Mühlenstraße 8, 89073 Ulm'], ['Schule', '2015–2019 Grundschule am Kuhberg; seit 2019 Lindenschule'], ['Praktikum', '2025 Kindergarten Sonnenschein'], ['Hobbys', 'Tanzen, Kochen'], ['Stärken', 'pünktlich, hilfsbereit']]},
+    {w:['HS', 'BSS'], t:'Bewerbung um einen Praktikumsplatz', sit:'Du möchtest ein Praktikum in der Bäckerei Sommer machen. Schreibe ein kurzes Anschreiben an Frau Sommer.', reg:'f',
+     s:['Sehr geehrte Frau Sommer,', 'ich möchte gern ein Praktikum in Ihrer Bäckerei machen.', 'Ich gehe in die Klasse 9 der Lindenschule.', 'Ich backe gern und stehe gern früh auf.', 'Ich bin pünktlich und arbeite sorgfältig.', 'Über eine Einladung freue ich mich sehr.', 'Mit freundlichen Grüßen', 'Lukas Braun'], f:['Sehr geehrte …,', 'ich möchte gern ein Praktikum …', 'Ich gehe in die Klasse …', 'Ich … gern …', 'Ich bin …', 'Über eine Einladung …', 'Mit freundlichen …', '(Vor- und Nachname)'], gap:['Praktikum', 'backe', 'pünktlich'], plan:['Wer bist du?', 'Was möchtest du?', 'Was kannst du gut?', 'Warum dieser Betrieb?', 'förmlicher Gruß']},
+    {w:['BSS'], t:'Bewerbung um einen Ausbildungsplatz', sit:'Das Autohaus Krämer sucht Auszubildende als Fachkraft für Lagerlogistik. Schreibe ein Anschreiben an Herrn Krämer.', reg:'f',
+     s:['Sehr geehrter Herr Krämer,', 'hiermit bewerbe ich mich um einen Ausbildungsplatz als Fachkraft für Lagerlogistik.', 'Zurzeit besuche ich die Berufsschulstufe der Lindenschule.', 'In meinem Praktikum im Lager eines Supermarkts habe ich Ware angenommen und eingeräumt.', 'Die Arbeit hat mir viel Spaß gemacht.', 'Ich bin zuverlässig, ordentlich und arbeite gern im Team.', 'Ich freue mich auf ein Vorstellungsgespräch.', 'Mit freundlichen Grüßen', 'Aylin Kaya'], f:['Sehr geehrter …,', 'hiermit bewerbe ich mich um …', 'Zurzeit besuche ich …', 'In meinem Praktikum …', 'Die Arbeit hat …', 'Ich bin …', 'Ich freue mich …', 'Mit freundlichen …', '(Vor- und Nachname)'], gap:['Ausbildungsplatz', 'Praktikum', 'zuverlässig'], plan:['Welcher Beruf?', 'Wer bist du? Welche Schule?', 'Was hast du schon gemacht?', 'Was kannst du gut?', 'Bitte um ein Gespräch']}
+  ],
+  W11: [
+    {w:['GS'], kind:'edit', t:'Fehler finden: Im Garten', sit:'Lies den Text. Hier sind Fehler versteckt: Nomen klein geschrieben und fehlende Punkte.', text:'Lars hilft im garten. Er gießt die blumen Dann pflückt er Äpfel. Die äpfel sind rot.', ok:'Lars hilft im Garten. Er gießt die Blumen. Dann pflückt er Äpfel. Die Äpfel sind rot.', err:[['garten', 'Garten'], ['blumen', 'Blumen.'], ['äpfel', 'Äpfel']]},
+    {w:['GS'], kind:'starts', t:'Satzanfänge: Mein Morgen', sit:'In diesem Text fangen alle Sätze mit „Dann“ an. Das klingt langweilig. Schreibe den Text neu. Nimm jedes Mal einen anderen Satzanfang.', s:['Dann stehe ich auf.', 'Dann putze ich meine Zähne.', 'Dann esse ich ein Brot.', 'Dann gehe ich zur Schule.'], f:['Zuerst', 'Danach', 'Später', 'Zum Schluss']},
+    {w:['HS'], kind:'edit', t:'Fehler finden: Der Ausflug', sit:'Lies den Text. Hier sind Fehler versteckt: Großschreibung, Satzzeichen und Wörter mit Merkstellen.', text:'Am montag war unsere Klasse im Kletterpark. Wir sind mit dem bus gefahren Das klettern hat viel spass gemacht. Am ende waren alle müde.', ok:'Am Montag war unsere Klasse im Kletterpark. Wir sind mit dem Bus gefahren. Das Klettern hat viel Spaß gemacht. Am Ende waren alle müde.', err:[['montag', 'Montag'], ['bus', 'Bus'], ['gefahren', 'gefahren.'], ['klettern', 'Klettern'], ['spass', 'Spaß'], ['ende', 'Ende']]},
+    {w:['HS', 'BSS'], kind:'starts', t:'Satzanfänge: Pizza backen', sit:'In diesem Text fangen alle Sätze mit „Dann“ an. Schreibe den Text neu. Nimm jedes Mal einen anderen Satzanfang.', s:['Dann mache ich den Teig.', 'Dann rolle ich den Teig aus.', 'Dann lege ich Tomaten und Käse darauf.', 'Dann backe ich die Pizza 15 Minuten.', 'Dann essen wir zusammen.'], f:['Zuerst', 'Danach', 'Anschließend', 'Nach 15 Minuten', 'Zum Schluss']},
+    {w:['BSS'], kind:'edit', t:'Fehler finden: E-Mail an den Betrieb', sit:'Lies die E-Mail. Sie ist zu locker und hat Fehler. Schreibe sie höflich und richtig neu.', text:'Hey Herr Wolf, ich kann morgen nich kommen weil ich zum arzt muss. Bis dann, Jonas', ok:'Sehr geehrter Herr Wolf, ich kann morgen nicht kommen, weil ich zum Arzt muss. Mit freundlichen Grüßen, Jonas Weber', err:[['Hey', 'Sehr geehrter'], ['nich', 'nicht'], ['kommen', 'kommen,'], ['arzt', 'Arzt'], ['Bis dann', 'Mit freundlichen Grüßen']]},
+    {w:['BSS'], kind:'edit', t:'Fehler finden: Mein Praktikum', sit:'Lies den Text. Hier sind Fehler versteckt: Großschreibung, Satzzeichen und Wörter mit Merkstellen.', text:'Mein praktikum war in einer Schreinerei. Ich habe holz geschliffen und Schrauben sortiert Mein Anleiter war sehr nett. Ich möchte später gerne Schreiner werden', ok:'Mein Praktikum war in einer Schreinerei. Ich habe Holz geschliffen und Schrauben sortiert. Mein Anleiter war sehr nett. Ich möchte später gerne Schreiner werden.', err:[['praktikum', 'Praktikum'], ['holz', 'Holz'], ['sortiert', 'sortiert.'], ['werden', 'werden.']]}
+  ]
+};
+/* Checklisten zum Überarbeiten (Schritt 3) */
+const TXW_CHECK = {
+  W7: ['Anrede am Anfang', 'Das Wichtigste steht drin (wer, wann, wo).', 'Gruß und Name am Ende', 'Satzanfang groß, Punkt am Ende'],
+  W8: ['passende Anrede', 'Alles Wichtige steht drin.', 'passender Gruß und Name', 'Nomen groß geschrieben', 'Satzzeichen gesetzt'],
+  W9: ['Wann? Wo? Wer? Was?', 'Die Reihenfolge stimmt.', 'verschiedene Satzanfänge', 'Vergangenheit (war, habe … gemacht)', 'Satzanfang groß, Punkt am Ende'],
+  W10: ['förmliche Anrede (Sehr geehrte …)', 'Wer bist du? Was kannst du?', 'Warum dieser Beruf oder Betrieb?', 'förmlicher Gruß und dein Name', 'Rechtschreibung geprüft'],
+  W11: ['Nomen groß geschrieben', 'Punkt oder Komma an der richtigen Stelle', 'Merkwörter richtig geschrieben', 'verschiedene Satzanfänge']
+};
+const TXW_STEPS = [[1, '1 · Lücken füllen (Wörter stehen da)'], [2, '2 · Satzanfänge stehen da'], [3, '3 · frei schreiben mit Plan und Checkliste']];
+/* Anreden und Grüße für die Übungen in der App: passend (f förmlich, i vertraut) oder unpassend */
+const TXW_AN = {f:['Sehr geehrte Frau Sommer,', 'Sehr geehrter Herr Wolf,', 'Liebe Frau Weber,', 'Guten Morgen Herr Wolf,'], i:['Hallo Mama,', 'Liebe Oma,', 'Hallo Ben,', 'Hi Lena,'], x:['Hey Alter,', 'Was geht?', 'Tschüss,']};
+const TXW_GR = {f:['Mit freundlichen Grüßen', 'Viele Grüße'], i:['Liebe Grüße', 'Bis später', 'Bis bald'], x:['Hdl', 'Ciao Kakao', 'Tschö']};
+
+const TX_LEVELS = ['W7', 'W8', 'W9', 'W10', 'W11'];
+Object.assign(W_INFO, {
+  W7:{name:'Nachrichten und Notizen', short:'Nachrichten', bp:'D 2.1.2.7 Texte verfassen (Alltagstexte)', kann:'schreibt kurze Nachrichten und Notizen mit Anrede, Inhalt und Gruß', ziel:'schreibt Zettel, Nachrichten und Entschuldigungen, die das Wichtigste enthalten (wer, wann, wo, warum)', analog:'echte Nachrichten schreiben: Zettel für die Familie, Notiz für die Lehrkraft, Nachricht an den Betrieb'},
+  W8:{name:'Formulare, E-Mails und Briefe', short:'Briefe', bp:'D 2.1.2.7 Texte verfassen (Briefe, Formulare)', kann:'füllt Formulare aus und schreibt E-Mails und Briefe mit passender Anrede und passendem Gruß', ziel:'überträgt Angaben richtig in Formulare und schreibt E-Mails und Briefe im passenden Ton', analog:'echte Formulare ausfüllen (Bücherei, Verein, Fahrkarte); Postkarten und Briefe wirklich verschicken'},
+  W9:{name:'Erzählen und Berichten', short:'Berichten', bp:'D 2.1.2.7 Texte verfassen (Erzählen, Berichten)', kann:'schreibt Erlebnisse und Berichte in der richtigen Reihenfolge', ziel:'schreibt zu Wochenende, Ferien, Ausflug oder Praktikum einen geordneten Text, der die W-Fragen beantwortet', analog:'Wochenendbericht im Morgenkreis; Fotos vom Ausflug ordnen und beschriften; Praktikumstagebuch'},
+  W10:{name:'Sich vorstellen: Steckbrief, Lebenslauf, Bewerbung', short:'Bewerbung', bp:'D 2.1.2.7 Texte verfassen (sich vorstellen, Bewerbung)', kann:'stellt sich in Steckbrief, Lebenslauf und Anschreiben vor', ziel:'füllt Steckbrief und Lebenslauf aus und schreibt mit Schreibplan ein kurzes Anschreiben', analog:'Steckbrief für die Klassenwand; Bewerbungsmappe für das Praktikum; Vorstellungsgespräch im Rollenspiel'},
+  W11:{name:'Texte überarbeiten', short:'Überarbeiten', bp:'D 2.1.2.6 Richtig schreiben und 2.1.2.7 Texte überarbeiten', kann:'findet Fehler in Texten und wählt abwechslungsreiche Satzanfänge', ziel:'überarbeitet Texte mit Checkliste: Großschreibung, Satzzeichen, Merkwörter, Satzanfänge', analog:'eigene Texte mit Partner*in und Checkliste überarbeiten; Fehlerdetektiv mit Farbstiften'}
+});
+for(const k of TX_LEVELS){ const v = W_INFO[k]; v.offer = {text:`Schreiben: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, ' + v.bp; }
+const reEsc = t => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+const txwList = lv => forWorld(TXW[lv] || []);
+const TXW_GREET = /Grüß|Gruß|^Bis |^Danke|^Dein |^deine /;
+/* Zeilen bis zum Ende der Aufgabe (füllen den Kasten; PAGE_FIT_JS rundet auf ganze Zeilen) */
+const LIN_MM = {eins:15, zwei:16, haus:19};
+const txFill = (min = 3) => { const l = linFor(app.sheet.lin, app.sheet.pid); return `<div class="tx-fill lin-${l}" data-p="${LIN_MM[l]}" style="min-height:${min*LIN_MM[l]}mm"></div>`; };
+const txFrame = f => !f.includes('…') ? lineRow('§L§', `<span class="ab-hint">${escHtml(f)}</span>`) : lineRow(...f.split('…').flatMap((p, i, a) => [escHtml(p.trim()), ...(i < a.length - 1 ? ['§L§'] : [])]).filter(Boolean));
+function txwGapHtml(x){   /* Mustertext, die Wörter aus gap als Lücke */
+  return x.s.map(p => { let h = escHtml(p); for(const g of x.gap) h = h.replace(escHtml(g), '<span class="lt-gap"></span>'); return `<p>${h}</p>`; }).join('');
+}
+const txCheck = lv => `<div class="tx-check"><b>Prüfe deinen Text:</b>${(TXW_CHECK[lv] || []).map(c => `<span>☐ ${c}</span>`).join('')}</div>`;
+function txwPick(lv){
+  const L = txwList(lv), id = sheetTextId(lv), x = L.find(e => e.t === id) || shuffle(L).find(e => !FRESH.used.has(e.t)) || pick(L);
+  FRESH.used.add(x.t); return x;
+}
+function txwSheet(lv){
+  const x = txwPick(lv), st = Math.min(3, pSt()), kind = x.kind || 'text', sit = `<p class="tx-t">${escHtml(x.t)}</p><p class="tx-sit">${escHtml(x.sit)}</p>`;
+  const mail = x.mail ? `<p class="tx-mail">An: ${escHtml(x.s[0].replace(/^(Sehr geehrte[r]?|Liebe[r]?|Guten Morgen|Hallo)\s*/, '').replace(/,$/, ''))}</p>${st === 1 ? `<p class="tx-mail">Betreff: ${escHtml(x.mail)}</p>` : lineRow('Betreff:', '§L§')}` : '';
+  const R = (ops, text, body, a) => ({...T_(ops, text, `<div class="ab-lt tx">${body}</div>`, a), k: x.t});
+  const model = x.s ? x.s.join(' ') : x.ok;
+  if(kind === 'form'){
+    const rows = (show1) => `<div class="tx-form">${x.fields.map(([f, v], i) => `<div class="tx-fl">${escHtml(f)}</div>${i === 0 && show1 ? `<div class="tx-fv bsp">${escHtml(v)}</div>` : lineW(1)}`).join('')}</div>`;
+    if(st === 1) return R(['lies', 'schreibe'], 'Lies die Angaben. Schreibe sie in das Formular. Das erste Feld ist schon ausgefüllt.', `${sit}<div class="tx-info"><ul>${x.fields.map(([f, v]) => `<li>${escHtml(f)}: <b>${escHtml(v)}</b></li>`).join('')}</ul></div>${rows(true)}`, x.fields.map(([f, v]) => `${f}: ${v}`).join(' · '));
+    if(st === 2) return R(['lies', 'schreibe'], 'Lies den Text. Suche die Angaben heraus und schreibe sie in das Formular.', `${sit}<div class="tx-info"><p>${escHtml(x.info)}</p></div>${rows(false)}`, x.fields.map(([f, v]) => `${f}: ${v}`).join(' · '));
+    return R('schreibe', 'Fülle das Formular mit deinen eigenen Angaben aus. Frag nach, wenn du etwas nicht weißt.', `<p class="tx-t">${escHtml(x.t)}</p><p class="tx-sit">${escHtml(x.t.replace(/^[^:]*:\s*/, ''))} – mit deinen eigenen Angaben. Deine Angaben stehen nur auf diesem Blatt.</p>${rows(false)}<p class="tx-sit">Prüfe: Steht alles im richtigen Feld? Sind die Zahlen richtig?</p>`, 'eigene Angaben');
+  }
+  if(kind === 'edit'){   /* Satzzeichen-Fehler: Kästchen hinter dem Wort; Wort-Fehler: unterstrichen (Schritt 1) */
+    const P = z => /[.,]$/.test(z[1]) && z[1].slice(0, -1) === z[0], words = x.err.filter(z => !P(z));
+    const marked = st === 1 ? x.err.reduce((h, z) => h.replace(new RegExp('(^|[\\s,.])' + reEsc(z[0]) + '(?=[\\s,.]|$)'), (m, pre) => pre + (P(z) ? z[0] + '<span class="ab-box tx-pz"></span>' : '<u>' + z[0] + '</u>')), escHtml(x.text)) : escHtml(x.text);
+    const list = st === 1 ? `<div class="tx-two">${words.map(([w]) => lineRow(`${escHtml(w)} →`, '§L§')).join('')}</div><p class="tx-sit">Schreibe den ganzen Text richtig ab:</p>` : '';
+    return R(['lies', 'schreibe'], st === 1 ? `Die Fehler sind markiert. Schreibe die unterstrichenen Wörter richtig.${x.err.some(P) ? ' Setze Punkt oder Komma in die Kästchen.' : ''}` : st === 2 ? `Im Text sind ${x.err.length} Fehler. Finde sie. Schreibe den Text richtig ab.` : 'Finde die Fehler. Schreibe den Text richtig ab. Die Checkliste hilft dir.',
+      `${sit}<div class="tx-info tx-src"><p>${marked}</p></div>${list}${st === 3 ? txCheck(lv) : ''}${txFill(st === 1 ? 2 : 3)}`, x.ok);
+  }
+  if(kind === 'starts'){
+    const bank = st === 3 ? '' : `<p class="lt-bank">${(st === 1 ? x.f : shuffle(x.f)).map(f => `<span>${escHtml(f)}</span>`).join('')}</p>`;
+    const rows = st === 1 ? x.s.map(sx => lineRow('§L§', escHtml(sx.replace(/^Dann\s+/, '')))).join('') : txFill(4);
+    return R(['lies', 'schreibe'], st === 1 ? 'Setze die Satzanfänge der Reihe nach ein. Das Verb kommt gleich danach.' : st === 2 ? 'Schreibe den Text neu. Nimm die Satzanfänge aus dem Kasten.' : 'Schreibe den Text neu. Jeder Satz fängt anders an.',
+      `${sit}<div class="tx-info tx-src">${x.s.map(sx => `<p>${escHtml(sx)}</p>`).join('')}</div>${bank}${rows}${st === 3 ? txCheck(lv) : ''}`, x.s.map((sx, i) => sx.replace(/^Dann/, x.f[i] || 'Dann')).join(' '));
+  }
+  if(st === 1) return R(['lies', 'schreibe'], 'Setze die Wörter aus dem Kasten ein. Schreibe dann den ganzen Text ab.', `${sit}${mail}<p class="lt-bank">${shuffle([...x.gap]).map(g => `<span>${escHtml(g)}</span>`).join('')}</p><div class="tx-info tx-src">${txwGapHtml(x)}</div>${txFill(3)}`, x.gap.join(', '));
+  if(st === 2) return R('schreibe', 'Schreibe den Text. Die Satzanfänge helfen dir.', `${sit}${mail}${x.f.map(txFrame).join('')}${txFill(1)}`, `Beispiel: ${model}`);
+  return R(['lies', 'schreibe'], 'Plane zuerst: Schreibe Stichworte auf. Schreibe dann deinen Text.', `${sit}${mail}<div class="tx-plan"><b>Mein Plan:</b>${x.plan.map(q => lineRow(escHtml(q), '§L§')).join('')}</div>${txFill(3)}${txCheck(lv)}`, `Beispiel: ${model}`);
+}
+/* Übungen in der App (Text-Baukasten, kein Test): passende Anrede, passender Gruß, fehlendes Wort, nächster Satz, Formularfeld, Fehler finden */
+function txwItem(lv, n){
+  const L = txwList(lv), x = (() => { const a = L.filter(e => !FRESH.used.has('tx' + e.t)); const y = pick(a.length ? a : L); FRESH.used.add('tx' + y.t); return y; })(), kind = x.kind || 'text';
+  const others = (f, not) => [...new Set([...shuffle(L.filter(e => e !== x).flatMap(f)), ...shuffle(TXW[lv].filter(e => e !== x).flatMap(f))])].filter(v => v && !not.includes(v));   /* erst aus derselben Themenwelt, notfalls aus allen */
+  const doc = (body, g = 'Text') => dcBox(g, escHtml(x.t), body);
+  const item = (q, opts, body, tip, g) => { const o = [...new Set(opts)].filter(Boolean); return mkChoice({layout:'side', html: doc(body, g), q, prompt:'Lies genau. Wähle dann aus.', label:`Text „${x.t}“: ${q}`, tip}, o.slice(0, 3)); };
+  const sit = `<p class="dc-p">${escHtml(x.sit)}</p>`, para = arr => arr.map(p => `<p class="dc-p">${p}</p>`).join('');
+  const GAP = '<span class="dc-gap">?</span>';
+  if(kind === 'form'){ const [f, v] = pick(x.fields); return item(`Was gehört in das Feld „${f}“?`, [v, ...shuffle(x.fields.filter(z => z[1] !== v)).map(z => z[1])], `<p class="dc-p">${escHtml(x.info)}</p>`, `Noch nicht. Suche im Text die Stelle mit „${f}“.`, 'Steckbrief'); }
+  if(kind === 'edit'){
+    const sp = x.err.filter(z => !/\s/.test(z[0] + z[1]) && !/[.,]$/.test(z[1])), e = pick(sp.length ? sp : x.err), okw = x.ok.split(/\s+/).map(w => w.replace(/[.,]$/, '')).filter(w => w.length > 3 && !x.err.some(z => z[0].replace(/[.,]$/, '') === w || z[1].replace(/[.,]$/, '') === w));
+    if(n % 2 === 0 && sp.includes(e)) return item('Welches Wort ist falsch geschrieben?', [e[0], ...shuffle(okw)], `<p class="dc-p">${escHtml(x.text)}</p>`, 'Noch nicht. Prüfe: Ist es ein Nomen? Dann schreibt man es groß. Klingt ein Laut anders?', 'Text mit Fehlern');
+    const v = [/ß/.test(e[1]) ? e[1].replace(/ß/g, 'ss') : '', /[.,]$/.test(e[1]) ? e[1].replace(/[.,]$/, '') + (e[1].endsWith('.') ? ',' : '.') : '', e[1][0] === e[1][0].toUpperCase() ? e[1].toLowerCase() : e[1][0].toUpperCase() + e[1].slice(1), e[1].replace(/([aeiouäöü])([lmnrt])(?=[aeiouäöü])/, '$1$2$2')].filter(y => y && y !== e[1] && y !== e[0]);
+    return item(`Wie ist „${e[0]}“ richtig?`, [e[1], e[0], ...v], `<p class="dc-p">${escHtml(x.text)}</p>`, 'Noch nicht. Denk an Großschreibung, Satzzeichen und Merkwörter.', 'Text mit Fehlern');
+  }
+  if(kind === 'starts'){
+    const last = n % 2 === 1, i = last ? x.s.length - 1 : 0;
+    const body = para(x.s.map((sx, j) => j === i ? `${GAP} ${escHtml(sx.replace(/^Dann\s+/, ''))}` : escHtml(sx.replace(/^Dann/, x.f[j]))));
+    return item(last ? 'Welcher Satzanfang passt zum letzten Satz?' : 'Welcher Satzanfang passt zum ersten Satz?', last ? [x.f.at(-1), x.f[0], x.f[1]] : [x.f[0], x.f.at(-1), x.f[1]], body, last ? 'Noch nicht. Am Ende sagt man zum Beispiel „Zum Schluss“.' : 'Noch nicht. Am Anfang sagt man zum Beispiel „Zuerst“.', 'Satzanfänge');
+  }
+  const gi = x.s.map((p, j) => TXW_GREET.test(p) ? j : -1).filter(j => j > 0).pop();
+  const kinds = [...(x.reg ? ['an'] : []), 'gap', ...(x.reg && gi != null ? ['gr'] : []), 'next'], k = kinds[n % kinds.length];
+  if(k === 'an'){ const alt = x.reg === 'f' ? 'i' : 'f'; return item('Welche Anrede passt hier?', [x.s[0], pick(TXW_AN[alt].filter(a => a !== x.s[0])), pick(TXW_AN.x)], sit + para([GAP, ...x.s.slice(1).map(escHtml)]), x.reg === 'f' ? 'Noch nicht. An Lehrkräfte, Chefs und Ämter schreibt man höflich.' : 'Noch nicht. An Familie und Freunde schreibt man vertraut, aber freundlich.', 'Nachricht'); }
+  if(k === 'gr'){ const p = x.s[gi], [g0, ...nm] = p.split(', '), name = nm.length ? ', ' + nm.join(', ') : '', alt = x.reg === 'f' ? 'i' : 'f';
+    return item('Welcher Gruß passt hier?', [p, pick(TXW_GR[alt].filter(a => a !== g0)) + name, pick(TXW_GR.x) + name], sit + para([...x.s.slice(0, gi).map(escHtml), GAP, ...x.s.slice(gi + 1).map(escHtml)]), x.reg === 'f' ? 'Noch nicht. Förmlich grüßt man zum Beispiel mit „Viele Grüße“ oder „Mit freundlichen Grüßen“.' : 'Noch nicht. Welcher Gruß passt zu Familie und Freunden?', 'Nachricht'); }
+  if(k === 'gap'){ const g = pick(x.gap); return item('Welches Wort fehlt?', [g, ...others(e => e.gap || [], x.gap)], sit + para(x.s.map(p => escHtml(p).replace(escHtml(g), GAP))), 'Noch nicht. Lies den ganzen Satz. Welches Wort ergibt Sinn?', 'Lückentext'); }
+  const j = rnd(1, x.s.length - 1);
+  return item('Welcher Satz kommt als Nächstes?', [x.s[j], ...shuffle([...(x.s[j + 1] && !TXW_GREET.test(x.s[j + 1]) ? [x.s[j + 1]] : []), ...others(e => (e.s || []).slice(1, -1), x.s)])], sit + para([...x.s.slice(0, j).map(escHtml), '…']), 'Noch nicht. Was passt gut zum Satz davor? Was kommt erst später?', 'Reihenfolge');
+}
+for(const lv of TX_LEVELS) WRITE[lv] = [0, 1, 2, 3].map(n => () => txwItem(lv, n));
+Object.assign(W_SHEETS, Object.fromEntries(TX_LEVELS.map(lv => [lv, {name: W_INFO[lv].name, cols:1, max:1, oneText:true, lines:true, noGross:true, steps:true, gens:[() => txwSheet(lv)]}])));
+
 /* Arbeitsblätter zur Hundertertafel und zum Tausenderbuch */
 /* Extraseite „Hundertertafel zum Nachschauen“ (Inhalt einer .page.hilfe; Arbeitsblatt und Heft zur Förderzone) */
 const tafHelp = () => `<div class="ab-top"><h1>Hundertertafel zum Nachschauen</h1></div>${hbP({}, 16.2)}<p class="ab-foot ab-lic">Stufenweise · stufenweise.app · CC BY-SA 4.0</p>`;
@@ -11097,7 +11359,8 @@ const PAGE_FIT_JS = `<script>(function(){
   function fit(){
     var t = document.createElement('div'); t.style.cssText = 'position:absolute;width:100mm;height:0;visibility:hidden'; document.body.appendChild(t);
     var mm = t.getBoundingClientRect().width/100; t.remove(); if(!mm) return;
-    var max = 294*mm;
+    var max = 294*mm, fills = document.querySelectorAll('.tx-fill');
+    [].forEach.call(fills, function(f){ f.style.height = ''; f.style.flex = ''; });
     [].forEach.call(document.querySelectorAll('.page'), function(p){
       if(p.classList.contains('lg') || p.classList.contains('rp')) return;
       /* Hülle nur, solange verkleinert wird: sonst bliebe z. B. das Deckblatt (flex, Fußzeile unten) nicht erhalten.
@@ -11119,12 +11382,23 @@ const PAGE_FIT_JS = `<script>(function(){
       }
       p.style.minHeight = ''; p.dataset.fit = z < 1 ? z.toFixed(2) : '';
     });
+    /* Schreibzeilen (Backlog Y) auf ganze Zeilen kürzen, damit unten keine halbe Zeile steht */
+    if(!document.documentElement.classList.contains('ab-measure')) [].forEach.call(fills, function(f){ var P = parseFloat(f.dataset.p)*mm, h = f.clientHeight; if(!P || !h) return; f.style.flex = 'none'; f.style.height = Math.max(1, Math.floor((h + 1)/P))*P + 'px'; });
   }
   window.__fitPages = fit;
   if(document.readyState === 'complete') fit(); else addEventListener('load', fit);
   addEventListener('beforeprint', fit);
 })();<\/script>`;
-const SHEET_CSS = document.getElementById('font-css').textContent + PK_CSS + TR_CSS + SR_CSS + X7_CSS + X6_CSS + X5_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
+/* Texte schreiben (Backlog Y): Zeilen füllen den Rest der Aufgabe; Muster je Lineatur wie .ab-wline */
+const TX_CSS = `.ab-lt.tx{display:flex;flex-direction:column;flex:1 1 auto}.tx-t{margin:0 0 1mm;font-weight:700}.tx-sit{margin:0 0 3mm}.tx-two{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm}.tx-pz{width:6mm;height:7mm;margin:0 .5mm 0 1mm;vertical-align:-1.5mm}.tx-info{border:.3mm solid #999;border-radius:2mm;padding:2.5mm 4mm;margin:0 0 3mm;background:#f6f6f6}.tx-info ul{margin:0;padding-left:5mm}.tx-info p{margin:0 0 1mm}.tx-src u{text-decoration-thickness:.5mm;text-underline-offset:1mm}
+.tx-mail{margin:0 0 1.5mm;font-size:12.5pt}.tx-plan{border:.3mm dashed #888;border-radius:2mm;padding:2mm 4mm 0;margin:0 0 3mm}.tx-plan>b{display:block;margin-bottom:1mm}
+.tx-check{border:.3mm solid #999;border-radius:2mm;padding:2mm 4mm;margin:3mm 0 0;display:flex;flex-wrap:wrap;gap:1mm 6mm;font-size:12pt;break-inside:avoid}.tx-check b{flex-basis:100%}
+.tx-form{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:4mm;align-items:end;margin:1mm 0 3mm}.tx-fl{padding-bottom:2mm;font-size:12.5pt}.tx-form .ab-wline{margin:0}.tx-fv{border-bottom:1.6px solid #222;min-height:11mm;display:flex;align-items:flex-end;padding:0 0 1mm 2mm;color:#555;font-style:italic}
+.tx-fill{align-self:stretch;flex:1 1 auto;background-position:0 0}.ab-measure .tx-fill{height:auto!important;flex:1 1 auto!important}
+.tx-fill.lin-eins{background-image:linear-gradient(to bottom,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 15mm;background-repeat:repeat-y}
+.tx-fill.lin-zwei{background-image:linear-gradient(to bottom,transparent 8.5mm,#999 8.5mm,#999 8.75mm,transparent 8.75mm,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 16mm;background-repeat:repeat-y}
+.tx-fill.lin-haus{background-image:linear-gradient(to bottom,#333 0,#333 .3mm,transparent .3mm,transparent 4.9mm,#333 4.9mm,#333 5.2mm,transparent 5.2mm,transparent 10.5mm,#333 10.5mm,#333 10.8mm,transparent 10.8mm,transparent 15.7mm,#333 15.7mm,#333 16mm,#fff 16mm,#fff 19mm),linear-gradient(to right,#333 0,#333 1.1px,transparent 1.1px),linear-gradient(to left,#333 0,#333 1.1px,transparent 1.1px);background-size:100% 19mm,100% 100%,100% 100%;background-repeat:repeat-y,no-repeat,no-repeat}`;
+const SHEET_CSS = document.getElementById('font-css').textContent + TX_CSS + PK_CSS + TR_CSS + SR_CSS + X7_CSS + X6_CSS + X5_CSS + `@page{size:A4;margin:0}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,Arial,sans-serif;color:#222;margin:0;font-size:13pt}
 .page{width:210mm;padding:12mm;margin:0 auto;page-break-after:always;-webkit-box-decoration-break:clone;box-decoration-break:clone}.page:last-child{page-break-after:auto}
 .ab-top{border-bottom:2.5px solid #222;padding-bottom:2.5mm;margin-bottom:3mm}.ab-top h1{font-size:20pt;margin:0 0 3mm;line-height:1.15}
 .ab-meta{display:grid;grid-template-columns:2fr 1fr;gap:8mm;font-size:11pt}.ab-meta div{display:flex;gap:2mm;align-items:flex-end}.ab-meta span{flex:1;border-bottom:1.2px solid #444;min-height:6mm;font-weight:700;padding-left:1mm}
@@ -11217,15 +11491,16 @@ function zoneToSheet(key){
   if(ax === 'V' || ax === 'O') return B_SHEETS[a] ? {topic:`B:${a}`} : null;
   if(ax === 'SA' && SA_INFO[a]) return {topic:'M:sach', zr: SA_INFO[a].zr, o: SA_INFO[a].o};
   if(ax === 'TR' && TR_INFO[a]) return {topic:'M:rechner', zr: TR_INFO[a].zr, o: TR_INFO[a].o};
+  if(ax === 'TX' && TX_LEVELS.includes(a)) return {topic:`W:${a}`};
   if(ax === 'SR' && SR_INFO[a]) return {topic:'M:schriftlich', zr: SR_INFO[a].zr, o: SR_INFO[a].o};
   if(ax === 'R') return a === 'R7' ? {topic:'M:einmaleins'} : {topic:'M:plus', zr: R_CONF[a].range, ue: ({without:'ohne', with:'mit'})[R_CONF[a].ten] || 'egal'};
   return null;
 }
 const sheetRows = () => { const r = app.sheet.rows || (settings.timesRows.length ? settings.timesRows : [2, 5, 10]); return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
-app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto'};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
+app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto', texts:{}};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
 /* Grundeinstellungen der Blätter: Das Heft baut damit, nicht mit den Einstellungen des letzten Einzelblatts (Backlog N, Stefan 26.11.2026) */
 const SHEET_BASE = Object.freeze({...app.sheet, recent:undefined});
-const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin'];
+const SHEET_KEY = 'stufenweise.blatt', SHEET_KEEP = ['topic', 'zr', 'n', 'sol', 'mat', 'ue', 'paket', 'zstep', 'pstufe', 'sart', 'tart', 'eart', 'wart', 'wop', 'wzr', 'lcase', 'gross', 'tausch', 'draw', 'gcent', 'rows', 'bcase', 'kt', 'htp', 'mstrich', 'bw', 'bsim', 'bart', 'taf', 'recent', 'lin', 'texts'];
 /* Arbeitsblatt-Einstellungen über das Neuladen hinaus merken (nur auf diesem Gerät; das Kind wird nicht gemerkt) */
 try { const m = JSON.parse(localStorage.getItem(SHEET_KEY) || 'null'); if(m && typeof m === 'object') for(const k of SHEET_KEEP) if(k !== 'rows' && k in m && m[k] !== undefined && m[k] !== null && typeof m[k] === typeof app.sheet[k]) app.sheet[k] = m[k]; if(Array.isArray(m?.rows)){ const r = m.rows.filter(n => Number.isInteger(n) && n >= 1 && n <= 10); if(r.length) app.sheet.rows = r; } } catch {}
 function sheetSave(){ try { localStorage.setItem(SHEET_KEY, JSON.stringify(Object.fromEntries(SHEET_KEEP.map(k => [k, app.sheet[k]])))); } catch(e){ storeHint(e); } }
@@ -11457,6 +11732,10 @@ W_SHEETS.W2.gens.push(() => x6Match('bild'));
 W_SHEETS.W1.gens.unshift(w1Spur); W_SHEETS.W1.gens.push(w1Auswendig);
 W_SHEETS.W5.gens.unshift(w5Mark); W_SHEETS.W5.gens.push(w5Ab);
 P_SHEETS.P1.gens.push(p1Sort);
+/* Abschlussrunde Z5 (Rest von X6): P2 auch ohne Vorsprechen – Silben unter Silbenbögen lesen, verbinden, Bild einkreisen */
+P_SHEETS.P2.gens.push(() => { const pool = pWords().filter(w => sylOf(w).length >= 2), w = fresh(pool), ds = others(pool.filter(x => x[0] !== w[0]), [w], 2);
+  return T_(['lies', 'kreise'], 'Sprich die Silben. Verbinde sie zu einem Wort. Kreise das Bild ein.', `<p class="ab-row p2-syl">${sylOf(w).map(x => `<span class="p2-s">${x}</span>`).join('')}</p><div class="ab-pics">${shuffle([w, ...ds]).map(x => iconP(x, 20)).join('')}</div>`, `${sylOf(w).join(' – ')} (${w})`); });
+P_SHEETS.P2.name = 'Silben verbinden';
 SHEET_SETS.P = P_SHEETS; SHEET_INFO.P = L_INFO;
 /* ---------- Neue Papier-Formate für Deutsch (Backlog J, Schritt 4) ----------
    Lesen: Lesen und malen (L4, L6), Wörter im Text unterstreichen und Sätze ordnen (L7), mittlere Texte auf schwereren Heftseiten (L7).
@@ -11468,7 +11747,7 @@ const txSents = text => text.split(/(?<=[.!?])\s+/).filter(Boolean);
 R_SHEETS.L4.gens.push(() => { const k = fresh(L4_POOL); return T_(['lies', 'male'], 'Lies das Wort. Male ein Bild dazu.', `<p class="ab-word">${k}</p><div class="ab-draw"></div>`, k); });
 R_SHEETS.L6.gens.push(() => { const o = fresh(Object.keys(SCENE_OBJ)), pos = scenePos(o), s = `${cap(art(o))} ${o} ${SCENE_OBJ[o]} ${pos} dem Tisch.`; return T_(['lies', 'male'], 'Lies den Satz. Male ein Bild dazu.', `<p class="ab-sent">${s}</p><div class="ab-draw"></div>`, s); });
 /* L7: auf schwereren Heftseiten (Feinstufe ab der Mitte) mittlere Texte statt Kurztexte */
-R_SHEETS.L7.gens[0] = () => { const mid = (app.sheet.stufe ?? 0) >= .5, pool = forWorld(mid ? TEXTS_MID : TEXTS), tx = shuffle(pool).find(t => !FRESH.used.has(t.text)) || pick(pool); FRESH.used.add(tx.text);
+R_SHEETS.L7.gens[0] = () => { const mid = (app.sheet.stufe ?? 0) >= .5, pool = forWorld(mid ? TEXTS_MID : TEXTS), w = !mid && sheetTextId('L7') ? TEXTS[+sheetTextId('L7')] : null, tx = (w && !FRESH.used.has(w.text) ? w : null) || shuffle(pool).find(t => !FRESH.used.has(t.text)) || pick(pool);   /* gewählter Text zuerst (Backlog Z3) */ FRESH.used.add(tx.text);
   return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `${tx.t ? `<p class="ab-sent" style="text-align:left">${tx.t}</p>` : ''}<p class="ab-text">${tx.text}</p>${tx.qs.map(([q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, tx.qs.map(([q, o]) => `${q} ${o[0]}`).join('; '), mid ? 2 : 1); };
 R_SHEETS.L7.gens.push(() => { const pool = forWorld(TEXTS), tx = shuffle(pool).find(t => !FRESH.used.has(t.text)) || pick(pool); FRESH.used.add(tx.text); const ws = txNouns(tx.text, 3);
   return T_(['lies', 'unterstreiche'], `Lies den Text. Unterstreiche diese Wörter: <b>${ws.join(', ')}</b>`, `<p class="ab-text">${tx.text}</p>`, ws.join(', ')); });
@@ -11525,12 +11804,12 @@ function buildSheet0(limit){
   const sub = sj === 'M' ? (key === 'schriftlich' ? ` bis ${S.wzr === 10000 ? '10 000' : S.wzr}` : key === 'geld' ? ` bis ${S.zr === 1000 ? 100 : S.zr} €` : key === 'einmaleins' ? `: ${sheetRows().length === 10 ? 'alle Reihen' : sheetRows().length === 1 ? sheetRows()[0] + 'er-Reihe' : sheetRows().slice(0, -1).join('er-, ') + 'er- und ' + sheetRows().at(-1) + 'er-Reihe'}` : ['stellenwert', 'zehnerpartner', 'ueber10'].includes(key) ? '' : ` bis ${S.zr}`) + (['plus', 'minus', 'schriftlich'].includes(key) && S.ue !== 'egal' ? (S.ue === 'mit' ? (key === 'schriftlich' ? ', mit Übertrag' : ', mit Zehnerübergang') : (key === 'schriftlich' ? ', ohne Übertrag' : ', ohne Zehnerübergang')) : '') : '';
   const pkName = ['plus', 'minus'].includes(key) && sj === 'M' && pkOf(key === 'plus' ? '+' : '−', S.zr) !== 'einzeln' ? ': ' + PK_NAMES[pkOf(key === 'plus' ? '+' : '−', S.zr)] : '' + (sj === 'M' && key === 'einmaleins' && EM_NAMES[S.eart] && S.eart !== 'alle' ? ' · ' + EM_NAMES[S.eart] : '');
   const title0 = sj === 'H' && key === 'HT' && /^\d$/.test(S.htp) ? `Tausenderbuch: Seite ${hPageName(+S.htp)}` : (key === 'schriftlich' ? (S.wart === 'stellen' ? 'Untereinander schreiben und rechnen' : pSt() === 4 ? 'Expertenaufgaben: Ziffern fehlen' : S.wop === 'add' ? 'Schriftlich plus' : S.wop === 'sub' ? 'Schriftlich minus' : def.name) : sj === 'M' && key === 'sach' ? SX_TITLE[S.sart] || def.name : sj === 'M' && key === 'rechner' && TR_NAMES[S.tart] && S.tart !== 'alle' ? `Taschenrechner: ${TR_NAMES[S.tart]}` : def.name) + sub, title = title0 + pkName;
-  const fill = S.n === 'fill', cols0 = def.match ? 1 : (typeof def.cols === 'function' ? def.cols(S) : def.cols || 2);
+  const fill = S.n === 'fill' || !sheetNOk(S.topic), cols0 = def.match ? 1 : (typeof def.cols === 'function' ? def.cols(S) : def.cols || 2);
   /* große Aufgaben (135 %): höchstens 2 Spalten, sonst zu breit (Stefan, 26.11.2026: Schriftlich bis 1000); Hundertertafel groß nur einspaltig; Materialblätter bleiben normal groß */
-  const gross = S.gross && !def.mat, cols = !gross ? cols0 : (def.taf || sj === 'B') && cols0 <= 2 ? (def.grossCols || 1) : Math.min(cols0, 2);
+  const gross = S.gross && !def.mat && !def.noGross, cols = !gross ? cols0 : (def.taf || sj === 'B') && cols0 <= 2 ? (def.grossCols || 1) : Math.min(cols0, 2);
   if(limit == null){
     FRESH.used = new Set(); if(sj === 'B') B_FIX = {};
-    const G = app.sheetGen = {tasks: [], sols: [], ops: [], d: [], gi: [], cuts: [], match: !!def.match, fill, cols};
+    const G = app.sheetGen = {tasks: [], sols: [], ops: [], d: [], gi: [], cuts: [], match: !!def.match, fill: true, ask: fill ? 0 : S.n, cols};   /* Backlog Z2: auch eine feste Zahl wird eingepasst (höchstens so viele, wie auf die Seite passen; vorher lief z. B. L11 mit 10 Aufgaben über 3 Seiten) */
     if(def.match){
       const nb = fill ? 3 : Math.max(1, Math.round(S.n/4));
       for(let i = 0; i < nb; i++){ const g = def.gen(); G.sols.push(g.a); G.ops.push(['verbinde']); G.d.push(0); G.gi.push(0); G.tasks.push(`<div class="ab-task"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${abOp('verbinde')}</span><span>Verbinde, was zusammengehört.</span></div><div class="ab-body"><div class="ab-match">${g.left.map((l, j) => `<div class="l">${l}<span class="ab-dot"></span></div><div></div><div class="r"><span class="ab-dot"></span>${g.right[j]}</div>`).join('')}</div></div></div>`); }
@@ -11645,8 +11924,12 @@ function prevScale(z){ z = +(+z).toFixed(3); return `<style>@media screen{html{o
 /* Gemessen wird ohne gestreckte Kästen (Backlog M): sonst reicht jede Reihe bis zur Fußzeile, und es sähe immer „zu voll“ aus */
 function sheetFit(fr, show = sheetShow){
   const r = fr.contentDocument?.documentElement; r?.classList.add('ab-measure');
-  try { return sheetFit0(fr, show); } finally { r?.classList.remove('ab-measure'); }
+  try { return sheetFit0(fr, show); } finally { r?.classList.remove('ab-measure'); sheetFitNote(); if(app.sheetGen?.fitted && fr.contentDocument?.querySelector('.tx-fill')) try { fr.contentWindow.__fitPages?.(); } catch {} }
 }
+/* Hinweis unter „Aufgaben“, wenn weniger Aufgaben auf das Blatt passen als gewählt (Backlog Z2) */
+function sheetFitNote(){ const el = document.getElementById('sh-fitnote'), G = app.sheetGen; if(!el) return;
+  const k = G && G.fitted && G.ask && G.limit < Math.min(G.ask, G.tasks.length) ? G.limit : 0;
+  el.hidden = !k; el.textContent = k ? `Auf ein Blatt passen ${k} Aufgaben.` : ''; }
 function sheetFit0(fr, show){
   const G = app.sheetGen; if(!G || !G.fill || G.fitted) return;
   const d = fr.contentDocument; if(!d) return;
@@ -11671,6 +11954,10 @@ function sheetFit0(fr, show){
   if(fit === G.limit && fit === tasks.length){ G.fitted = true; refit(); return; }
   G.checking = 1; G.limit = fit; app.sheetDoc = buildSheet(fit); show();
 }
+/* Fach mit Förderzone des Kindes voreinstellen (beim Wählen des Kindes und beim Öffnen mit Kind; Abschlussrunde Z6: vorher zeigte
+   „Material drucken“ aus dem Üben die Förderzone „Schriftlich rechnen“ an, die Vorschau aber noch „Plus bis 20“) */
+function sheetKidZone(){ const S = app.sheet, zs = TEST_IDS.flatMap(sj => S.pid && S.pid !== 'none' ? zoneReport(S.pid, sj).zones : []).map(z => zoneToSheet(z.key)).filter(z => z && sheetPlace(z.topic));
+  if(zs.length && !zs.some(z => sheetPlace(z.topic).fach === sheetPlace(S.topic)?.fach)){ S.topic = zs[0].topic; if(zs[0].zr) S.zr = zs[0].zr; } }
 function openSheets(pid, zoneKey, lege){
   app.heftListOpen = false;
   const S = app.sheet;
@@ -11679,6 +11966,7 @@ function openSheets(pid, zoneKey, lege){
   if(![10, 20, 100, 1000].includes(S.zr)) S.zr = 20;
   if(lege){ app.sheetMode = 'single'; S.topic = lege.topic; if(lege.zr) S.zr = lege.zr; }
   if(zoneKey){ const z = zoneToSheet(zoneKey); if(z){ S.topic = z.topic; if(z.zr) S.zr = z.zr; S.ue = z.ue || 'egal'; } }
+  else if(!lege) sheetKidZone();
   $('#dlg-sheet').showModal(); sheetScrollTop = true; renderSheets();
 }
 /* ---------- Arbeitsheft: mehrere Blätter sammeln, mit Titelblatt, ohne Lösungen ---------- */
@@ -11927,6 +12215,7 @@ function heftStufe(t, p){
       else Object.assign(o, {mat:true, draw:false, label:'mit Bild'});
     } else Object.assign(o, {mat:false, draw:false, label:'im Kopf'});
   }
+  if(sj === 'W' && W_SHEETS[key]?.steps && !t.o?.pstufe) Object.assign(o, {pstufe: third + 1, label:['Lücken', 'Satzanfänge', 'frei'][third]});   /* Texte schreiben: Schritt 1 bis 3 im Kapitel (Backlog Y) */
   if(['B:V1', 'B:V2', 'B:V3'].includes(t.topic)) Object.assign(o, {bsim: third, label:['deutlich', 'ähnlich', 'fein'][third]});
   return o;
 }
@@ -12088,14 +12377,14 @@ function heftRow(key){
   const [ax, a] = key.split('|');
   const row = ax === 'M' ? ZR.filter(z => z >= +a).flatMap(z => N_LEVELS.map(l => `M|${z}|${l}`))
     : ax === 'V' || ax === 'O' ? B_ZONE_ORDER
-    : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS}[ax] || AXES[ax]?.levels || []).map(l => `${ax}|${l}`);
+    : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS, TX:TX_LEVELS}[ax] || AXES[ax]?.levels || []).map(l => `${ax}|${l}`);
   const i = row.indexOf(key); return i < 0 ? [] : row.slice(i + 1);
 }
 /* Heft „für einen Bereich“ (Backlog U1, Stefan 27.11.2026): ohne Kind und Test. Fach → Bereich → Stufen von … bis … (zusammenhängend),
    alle Kapitel gleich viele Seiten, Themenwelt wählbar, Namenszeile auf dem Deckblatt leer. Sonst wie beim Heft für ein Kind. */
 const heftWeg = H => H.weg === 'bereich' || (!H.weg && !kids().length) ? 'bereich' : 'kind';
 const heftKid = H => heftWeg(H) === 'kind' ? kids().find(p => p.id === H.pid) || null : null;
-const heftLevels = ax => ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS}[ax] || AXES[ax]?.levels || []);
+const heftLevels = ax => ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS, SA:SA_LEVELS, TR:TR_LEVELS, SR:SR_LEVELS, TX:TX_LEVELS}[ax] || AXES[ax]?.levels || []);
 function heftBereiche(fach){
   const out = [];
   for(const id of TEST_IDS.filter(t => TESTS[t].subj === fach)) for(const ax of TESTS[id].axes){
@@ -12106,6 +12395,7 @@ function heftBereiche(fach){
     }
   }
   if(fach === 'M') out.push({id:'SA', name:'Sachaufgaben', keys: SA_LEVELS.map(l => `SA|${l}`)}, {id:'TR', name:'Rechnen mit dem Taschenrechner', keys: TR_LEVELS.map(l => `TR|${l}`)}, {id:'SR', name:'Schriftlich rechnen', keys: SR_LEVELS.map(l => `SR|${l}`)});   /* Themenhefte ohne Test */
+  if(fach === 'D') out.push({id:'TX', name:'Texte schreiben', keys: TX_LEVELS.map(l => `TX|${l}`)});   /* Backlog Y */
   return out;
 }
 const heftFaecher = () => SUBJ_IDS.filter(s => FACH_COL[s] && heftBereiche(s).length);
@@ -12116,7 +12406,10 @@ function heftBer(H = app.heft){
 }
 const heftSubjects = pid => SUBJ_IDS.filter(s => heftZones(pid).some(z => keySubj(z.key) === s));
 const heftFach = (pid, H = app.heft) => { const ss = heftSubjects(pid); return ss.includes(H.fach) || (H.fach === 'mix' && ss.length > 1) ? H.fach : ss.length === 1 ? ss[0] : 'mix'; };
-const heftStoryOk = c => /^(L:L([6-9]|1[0-2])|W:W[56])$/.test(c.t.topic);   /* Geschichte nur, wenn die Förderzone schon bei „Sätze verstehen“ bzw. W5/W6 liegt */
+/* Fortsetzungsgeschichten passend zur Themenwelt (Backlog Z4): Heft für einen Bereich nach dessen Welt, sonst nach der Welt des Kindes */
+function heftStoryKeys(pid, BR){ const p = kids().find(k => k.id === pid), w = BR ? BR.welt : WORLDS[p?.world] ? p.world : WORLDS[settings.world] ? settings.world : 'HS', ks = Object.keys(STORIES).filter(k => !STORIES[k].w || STORIES[k].w.includes(w)); return ks.length ? ks : Object.keys(STORIES); }
+const ZB_ANW = {zaehlen:'plus', zahlenstrahl:'vergleich', zerlegen:'ergaenzen', ergaenzen:'ergaenzen', unterschied:'vergleich'};   /* Zahlbegriff → Art der Sachaufgaben fürs „Anwenden“ */
+const heftStoryOk = c => /^(L:L([6-9]|1[0-2])|W:W([5-9]|1[01]))$/.test(c.t.topic);   /* Geschichte nur, wenn die Förderzone schon bei „Sätze verstehen“ bzw. W5/W6 liegt */
 const chTaf = c => c.t.topic.startsWith('H:') && !!H_SHEETS[c.t.topic.slice(2)]?.taf;
 function heftPlan(pid, H = app.heft){
   const bereich = heftWeg(H) === 'bereich', BR = bereich ? heftBer(H) : null;   /* für einen Bereich: die gewählten Stufen sind die Kapitel, alle gleich gewichtet */
@@ -12152,7 +12445,7 @@ function heftPlan(pid, H = app.heft){
   for(let n = 0; rest < 0 && n < 99; n++){ const i = pg.indexOf(Math.max(...pg)); if(pg[i] <= 1) break; pg[i]--; rest++; }
   ch.forEach(c => { const i = A.indexOf(c); c.pages = i < 0 ? 0 : pg[i]; c.cut = i < 0 && W(c) > 0; });
   const all = helpsOf(A), back = A.length ? backOf(A) : null, helps = all.filter(k => k !== back), wdh = Math.floor(A.length/2), story = storyOf(A);
-  return {bereich, BR, fach, N, vor, chapters: ch, content: C, wdh, helps, back, story, storyKey: STORIES[H.story] ? H.story : Object.keys(STORIES)[0], storyAvail: (fach === 'D' || fach === 'mix') && A.some(c => c.zone && heftStoryOk(c)), helpAvail: Object.keys(HEFT_HELP).filter(k => A.some(HEFT_HELP[k].need)), tocOwn: !!H.toc && A.length + wdh + helps.length + (back ? 1 : 0) + story > 8, taf: all.includes('taf'), bw: A.some(c => c.t.topic.startsWith('B:'))};
+  return {bereich, BR, fach, N, vor, chapters: ch, content: C, wdh, helps, back, story, storyKeys: heftStoryKeys(pid, BR), storyKey: heftStoryKeys(pid, BR).includes(H.story) ? H.story : heftStoryKeys(pid, BR)[0], storyAvail: (fach === 'D' || fach === 'mix') && A.some(c => c.zone && heftStoryOk(c)), helpAvail: Object.keys(HEFT_HELP).filter(k => A.some(HEFT_HELP[k].need)), tocOwn: !!H.toc && A.length + wdh + helps.length + (back ? 1 : 0) + story > 8, taf: all.includes('taf'), bw: A.some(c => c.t.topic.startsWith('B:'))};
 }
 async function heftMake(pid){
   const H = app.heft, bereich = heftWeg(H) === 'bereich', kid = bereich ? null : data.profiles.find(p => p.id === pid); if(!bereich && !kid) return;
@@ -12178,16 +12471,21 @@ async function heftMake(pid){
       if(p >= 3) specs.push({kind:'kann', t: c.t, ch: ci, o: bo(last, lq)});
       wdhO[ci] = bo(A[last][2]?.bastel && last ? last - 1 : last, .5);   /* Wiederholung ohne Bastelseite */
     } else {
-      if(p >= 2 && !mat) specs.push({kind:'einstieg', t: c.t, ch: ci});
+      /* Blätter mit einem Text je Seite (L9, L12, Texte schreiben): kein „So geht es“-Beispiel, dafür eine Übungsseite mehr (Abschlussrunde Z1) */
+      const one = !mat && !sheetNOk(c.t.topic) && p >= 2, mU = one ? m + 1 : m;
+      if(p >= 2 && !mat && !one) specs.push({kind:'einstieg', t: c.t, ch: ci});
       /* Aufgabenarten nacheinander: erst mehrere Seiten der einen Art, dann der anderen (Stefan 29.11.2026); Stufe läuft je Art von leicht nach schwer */
-      const K = mat ? 1 : heftKinds(c.t), split = K > 1 && m >= K;
-      for(let i = 0; i < (mat ? p : m); i++){
-        const k = split ? Math.floor(i*K/m) : null, i0 = split ? Math.ceil(k*m/K) : 0, n = split ? Math.ceil((k + 1)*m/K) - i0 : m;
+      const K = mat ? 1 : heftKinds(c.t), split = K > 1 && mU >= K;
+      for(let i = 0; i < (mat ? p : mU); i++){
+        const k = split ? Math.floor(i*K/mU) : null, i0 = split ? Math.ceil(k*mU/K) : 0, n = split ? Math.ceil((k + 1)*mU/K) - i0 : mU;
         let o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})};
         /* Seitenrhythmus (Backlog X5): Plus/Minus-Kapitel enden mit „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben) */
-        const pm = /^M:(plus|minus)$/.test(c.t.topic) && !mat && m >= 4, opx = c.t.topic === 'M:plus' ? '+' : '−';
-        if(pm && i === m - 2 && pkKinds(opx, c.t.zr || 20).includes('paeckchen')) o = {...o, paket:'paeckchen', pstufe:2, mat:false, draw:false, label:'Entdecken'};
-        if(pm && i === m - 1) o = {...o, paket:'sach', pstufe:1, mat:false, draw:false, label:'Anwenden'};
+        const pm = /^M:(plus|minus)$/.test(c.t.topic) && !mat && mU >= 4, opx = c.t.topic === 'M:plus' ? '+' : '−';
+        if(pm && i === mU - 2 && pkKinds(opx, c.t.zr || 20).includes('paeckchen')) o = {...o, paket:'paeckchen', pstufe:2, mat:false, draw:false, label:'Entdecken'};
+        if(pm && i === mU - 1) o = {...o, paket:'sach', pstufe:1, mat:false, draw:false, label:'Anwenden'};
+        /* Zahlbegriff-Kapitel enden ebenso mit „Anwenden“: passende Sachaufgaben im selben Zahlenraum (Abschlussrunde Z5) */
+        const zb = !mat && mU >= 4 && i === mU - 1 && /^M:/.test(c.t.topic) && ZB_ANW[c.t.topic.slice(2)];
+        if(zb){ specs.push({kind:'ueben', t:{topic:'M:sach', zr: c.t.zr || 20, o:{sart: zb}}, ch: ci, o:{pstufe:1, label:'Anwenden'}, label:'Anwenden'}); continue; }
         specs.push({kind:'ueben', t: c.t, ch: ci, o, label: o.label}); }
       if(p >= 3 && !mat) specs.push({kind:'kann', t: c.t, ch: ci});
     }
@@ -12238,7 +12536,7 @@ function heftAssistHtml(kid){
     <span class="sh-lab">Umfang in Seiten</span>${seg('hfpages', HEFT_PAGES.map(n => [n, n]), P.N, 'Umfang in Seiten')}
     <span class="sh-lab">Wie weit nach vorne</span><select id="hf-vor">${HEFT_VOR.map(([v, n]) => `<option value="${v}" ${v === P.vor ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
     <span class="sh-lab">Kapitel</span><ol class="hf-plan">${plan}</ol>${heftGrundHint(bereich ? null : kid, P)}
-    ${P.storyAvail ? `<label class="row">Fortsetzungsgeschichte <select id="hf-story">${[...Object.entries(STORIES).map(([k, g]) => [k, g.t]), ['aus', 'keine']].map(([k, n]) => `<option value="${k}" ${k === (H.story === 'aus' ? 'aus' : P.storyKey) ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` : ''}
+    ${P.storyAvail ? `<label class="row">Fortsetzungsgeschichte <select id="hf-story">${[...P.storyKeys.map(k => [k, STORIES[k].t]), ['aus', 'keine']].map(([k, n]) => `<option value="${k}" ${k === (H.story === 'aus' ? 'aus' : P.storyKey) ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` : ''}
     <span class="note">Jede Stufe ist ein Kapitel: Einstieg mit Beispiel, Übungsseiten (Seite für Seite etwas schwerer), zum Schluss „Das kann ich schon“. Jede Seite hat neue Aufgaben. Dazu kommen Deckblatt${P.tocOwn ? ', eine Seite Inhalt' : ' mit Inhalt'}${P.wdh ? `, ${P.wdh === 1 ? 'eine Wiederholung' : `${P.wdh} Wiederholungen`} (nach je zwei Kapiteln)` : ''}${P.story ? `, ${P.story} Teile der Geschichte (je eine Seite Text und Aufgaben)` : ''}${P.helps.length ? `, hinten ${P.helps.map(k => HEFT_HELP[k].label).join(', ')}` : ''}${P.back ? ` und als Rückseite zum Nachschauen: ${HEFT_HELP[P.back].name.replace(' zum Nachschauen', '')}` : ''} – zusammen ${P.N} Seiten.${bereich ? ' Alle Kapitel bekommen gleich viele Seiten; die Namenszeile auf dem Deckblatt bleibt leer.' : ''} Die Lösungen gibt es als eigenes Heft.${P.chapters.some(c => c.cut) ? ' Für einige Kapitel ist kein Platz mehr: mehr Seiten wählen oder Kapitel abwählen.' : ''}</span>
     <label class="row">Lineatur zum Schreiben ${lin()}</label>
     <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><label class="row cb"><input type="checkbox" id="hf-gross" ${H.gross ? 'checked' : ''}> Große Aufgaben (mehr Platz zum Schreiben und Streichen)</label><label class="row cb"><input type="checkbox" id="hf-bw" ${H.bw ? 'checked' : ''}> Schwarz-Weiß-Drucker (Muster statt Farben)</label>${P.helpAvail.map(k => `<label class="row cb"><input type="checkbox" id="hf-${k}" ${HEFT_HELP[k].on(H) ? 'checked' : ''}> Hinten im Heft: ${HEFT_HELP[k].label}</label>`).join('')}</div>
@@ -12318,6 +12616,19 @@ function renderHeft(){
   fr.srcdoc = app.heftDoc.html.replace('</head>', `${prevScale(Math.min(1, Math.max(.3, ((fr.clientWidth || 700) - 30)/wpx)))}</head>`);
 }
 const sheetModeSwitch = () => `<div class="seg sh-mode" role="group" aria-label="Was drucken?"><button data-shmode="single" aria-pressed="${app.sheetMode === 'single'}">Einzelblatt</button><button data-shmode="samml" aria-pressed="${app.sheetMode === 'samml'}">Blattsammlung${app.samml.items.length ? ` <small>(${app.samml.items.length})</small>` : ''}</button><button data-shmode="heft" aria-pressed="${app.sheetMode === 'heft'}">Arbeitsheft</button></div>`;
+/* Backlog Z2 (Stefan 30.11.2026): „Aufgaben“ nur, wo die Zahl etwas ändert. Blätter mit einem Text oder Plan je Seite (höchstens 3) füllen immer das Blatt. */
+const sheetDefOf = (topic = app.sheet.topic) => { const [sj, key] = topic.split(':'); return sj === 'B' ? B_SHEETS[key] : ({M:M_SHEETS, L:R_SHEETS, U:U_SHEETS, G:G_SHEETS, H:H_SHEETS, W:W_SHEETS, ...SHEET_SETS})[sj]?.[key]; };
+/* Backlog Z3: Text bzw. Thema wählen statt nur Zufall (je Blatt gemerkt in app.sheet.texts; „zufällig“ zuerst) */
+const TEXT_LISTS = {
+  L7: () => forWorld(TEXTS).map(x => [String(TEXTS.indexOf(x)), x.text.split(/(?<=[.!?])\s/)[0] + ' …']),
+  L8: () => docKeys().map(k => [k, DOC_NAMES[k] || DOCS[k]().title]),
+  L9: () => forWorld(LONG).map(x => [x.t, x.t]),
+  L12: () => forWorld(LONG2).map(x => [x.t, x.t]),
+  ...Object.fromEntries(['W7', 'W8', 'W9', 'W10', 'W11'].map(lv => [lv, () => txwList(lv).map(x => [x.t, x.t])]))
+};
+const DOC_NAMES = {docBus:'Busfahrplan', docMenu:'Speiseplan', docCinema:'Kinoprogramm', docHours:'Öffnungszeiten', docJob:'Aushang: Job gesucht', docRecipe:'Rezept', docWeather:'Wetterbericht', docPlan:'Praktikumsplan', docTimetable:'Stundenplan', docInvite:'Einladung'};
+const sheetTextId = key => { const v = app.sheet.texts?.[key]; return v && TEXT_LISTS[key]?.().some(([id]) => id === v) ? v : ''; };
+const sheetNOk = (topic = app.sheet.topic) => { const d = sheetDefOf(topic); return !(d && d.max && d.max <= 3) && !d?.oneText; };
 function renderSheets(keep){
   if(app.sheetMode === 'heft') return renderHeft();
   if(app.sheetMode === 'samml') return renderSamml();
@@ -12331,6 +12642,8 @@ function renderSheets(keep){
     <label class="row">Kind ${sel('sh-kid', [['none', 'ohne Namen'], ...kids().map(p => [p.id, escHtml(p.name)])], S.pid)}</label>
     ${zones.length ? `<div class="sh-zones"><span class="note">Passend zur Förderzone:</span>${zones.map(z => `<button class="chip-toggle" data-shzone="${z.key}" aria-pressed="${(() => { const t = zoneToSheet(z.key); return t.topic === S.topic && (!t.zr || t.zr === S.zr) && (!t.ue || t.ue === S.ue); })()}">${escHtml(cellLabel(z.key).replace(/ \(.*\)$/, ''))}</button>` + (ZONE_EXTRA[z.key] || []).filter(([t]) => !zones.some(y => zoneToSheet(y.key)?.topic === t) && !zones.some(y => y.key !== z.key && (ZONE_EXTRA[y.key] || []).some(([u]) => u === t) && zones.indexOf(y) < zones.indexOf(z))).map(([t, n]) => `<button class="chip-toggle" data-shtopic="${t}" aria-pressed="${S.topic === t}">${n}</button>`).join('')).join('')}</div>` : ''}
     ${sheetNavHtml()}
+    ${/^[LW]:/.test(S.topic) && TEXT_LISTS[key] ? `<label class="row">${S.topic.startsWith('W:') ? 'Thema' : S.topic === 'L:L8' ? 'Plan' : 'Text'} ${sel('sh-text', [['', 'zufällig'], ...TEXT_LISTS[key]().map(([v, n]) => [escHtml(v), escHtml(n)])], sheetTextId(key))}</label>` : ''}
+    ${sheetDefOf()?.steps ? `<label class="row">Schritt ${sel('sh-pstufe', TXW_STEPS, Math.min(3, pSt()))}</label>` : ''}
     ${isM && key === 'schriftlich' ? `<label class="row">Zahlenraum ${sel('sh-wzr', [[100, 'bis 100 (zweistellig)'], [1000, 'bis 1000 (dreistellig)'], [10000, 'bis 10 000 (vierstellig)']], S.wzr)}</label><label class="row">Rechenart ${sel('sh-wop', [['add', 'nur Plus'], ['sub', 'nur Minus'], ['both', 'gemischt']], S.wop)}</label>` : isM && key === 'ueber10' ? `<label class="row">Rechenart ${sel('sh-wop', [['add', 'nur Plus'], ['sub', 'nur Minus'], ['both', 'gemischt']], S.wop)}</label>` : isM && !['einmaleins', 'zehnerpartner'].includes(key) ? `<label class="row">Zahlenraum ${sel('sh-zr', [10, 20, 100, 1000].map(z => [z, 'bis ' + z]), S.zr)}</label>` : ''}
     ${isM && key === 'geld' ? `<label class="row">Geld ${sel('sh-gcent', [['euro', 'nur Euro'], ['cent10', 'Euro und Cent (10, 20, 50 Cent)'], ['exact', 'auf den Cent (auch 1, 2, 5 Cent)']], S.gcent || 'euro')}</label>` : ''}
     ${isM && key === 'einmaleins' ? `<div class="row sh-rows" role="group" aria-label="Reihen"><span>Reihen</span>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<label class="cb"><input type="checkbox" data-shrow="${n}" ${sheetRows().includes(n) ? 'checked' : ''}>${n}</label>`).join('')}</div>` : ''}
@@ -12342,7 +12655,7 @@ function renderSheets(keep){
     ${isM && key === 'sach' ? `<label class="row">Art ${sel('sh-sart', Object.entries(SX_NAMES), S.sart || 'mix')}</label>` : ''}
     ${isM && key === 'rechner' ? `<label class="row">Aufgaben ${sel('sh-tart', Object.entries(TR_NAMES), S.tart || 'alle')}</label>` : ''}
     ${isM && key === 'zaehlen' ? `<label class="row">Zählen ${sel('sh-zstep', [...zSteps(S.zr).map(n => [n, n === 1 ? 'in Einerschritten' : `in ${n}er-Schritten`]), ...(zSteps(S.zr).length > 2 ? [['mix', 'verschiedene Schritte']] : [])], zSteps(S.zr).includes(+S.zstep) || S.zstep === 'mix' ? S.zstep : 1)}</label>` : ''}
-    ${isM && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'unterschied', 'sach', 'rechner', 'malen'].includes(key) && !(['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach') ? (DRAW_KEYS.includes(key) ? `<label class="row">Materialbilder ${sel('sh-matm', [['bild', 'bei allen Aufgaben'], ['zeichnen', '1. Aufgabe vorgegeben, dann selbst zeichnen'], ['ohne', 'ohne']], !S.mat ? 'ohne' : S.draw ? 'zeichnen' : 'bild')}</label>` : `<label class="row cb"><input type="checkbox" id="sh-mat" ${S.mat ? 'checked' : ''}> mit Materialbildern</label>`) : ''}
+    ${isM && !['schriftlich', 'zahlenstrahl', 'geld', 'zaehlen', 'zeichnen', 'unterschied', 'sach', 'rechner', 'malen', 'zerlegen'].includes(key) && !(['plus', 'minus'].includes(key) && pkOf(key === 'plus' ? '+' : '−', S.zr) === 'sach') ? (DRAW_KEYS.includes(key) ? `<label class="row">Materialbilder ${sel('sh-matm', [['bild', 'bei allen Aufgaben'], ['zeichnen', '1. Aufgabe vorgegeben, dann selbst zeichnen'], ['ohne', 'ohne']], !S.mat ? 'ohne' : S.draw ? 'zeichnen' : 'bild')}</label>` : `<label class="row cb"><input type="checkbox" id="sh-mat" ${S.mat ? 'checked' : ''}> mit Materialbildern</label>`) : ''}
     ${S.mat && !S.draw && ((S.topic === 'M:minus' && S.zr <= 20) || (S.topic === 'M:ueber10' && S.wop !== 'add')) ? `<label class="row">Minus im Bild ${sel('sh-mstrich', [['gezeigt', 'Wegstreichen schon eingezeichnet'], ['selbst', 'nur Ausgangsmenge – selbst streichen']], S.mstrich || 'gezeigt')}</label>` : ''}
     ${S.topic === 'M:minus' && S.mat && !S.draw && S.zr >= 100 && S.ue !== 'ohne' ? `<label class="row cb"><input type="checkbox" id="sh-tausch" ${S.tausch ? 'checked' : ''}> Zehnerübergang: Umtausch schon im Bild zeigen</label>` : ''}
     ${S.topic === 'L:L2' ? `<label class="row">Schrift ${sel('sh-case', [['up', 'nur Großbuchstaben'], ['mixed', 'Groß- und Kleinschreibung']], S.lcase ? 'mixed' : 'up')}</label>` : ''}
@@ -12354,8 +12667,8 @@ function renderSheets(keep){
       ${key !== 'buchst' && lkt !== 'none' ? `<label class="row cb"><input type="checkbox" id="sh-sol" ${S.sol ? 'checked' : ''}> Lösungsblatt anhängen</label>` : ''}`
     : S.topic === 'H:HT' ? `<label class="row">Seite ${sel('sh-htp', [['all', 'ganzes Tausenderbuch (10 Seiten)'], ...Array.from({length:10}, (_, p) => [String(p), hPageName(p)]), ['rnd', 'zufällige Seite']], S.htp ?? 'all')}</label>`
     : /^H:H[ML]$/.test(S.topic) ? ''
-    : `<label class="row">Aufgaben ${sel('sh-n', [['fill', 'Blatt füllen'], ...[4, 6, 8, 10, 12].map(n => [n, n])], S.n)}</label>
-    <label class="row cb"><input type="checkbox" id="sh-gross" ${S.gross ? 'checked' : ''}> Große Aufgaben (mehr Platz zum Schreiben und Streichen)</label>
+    : `${sheetNOk() ? `<label class="row">Aufgaben ${sel('sh-n', [['fill', 'Blatt füllen'], ...[4, 6, 8, 10, 12].filter(n => n < (sheetDefOf()?.max || 99)).map(n => [n, n])], S.n)}</label><p class="note" id="sh-fitnote" hidden></p>` : ''}
+    ${sheetDefOf()?.noGross ? '' : `<label class="row cb"><input type="checkbox" id="sh-gross" ${S.gross ? 'checked' : ''}> Große Aufgaben (mehr Platz zum Schreiben und Streichen)</label>`}
     ${H_SHEETS[key]?.taf && S.topic.startsWith('H:') ? `<label class="row cb"><input type="checkbox" id="sh-taf" ${S.taf ? 'checked' : ''}> Ausgefüllte Hundertertafel als Extraseite zum Nachschauen</label>` : ''}
     ${sheetHasLines(S.topic) ? `<label class="row">Lineatur ${linSelect('sh-lin', S.lin, S.pid)}</label>` : ''}
     <label class="row cb"><input type="checkbox" id="sh-bw" ${S.bw ? 'checked' : ''}> Schwarz-Weiß-Drucker (Muster statt Farben)</label>${S.topic.startsWith('B:') && B_SHEETS[key] ? `<label class="row">Aufgabe ${sel('sh-bart', B_SHEETS[key].arts.map(([n], i) => [i, `${i + 1}. ${escHtml(n)}`]), bArt(S, key))}</label>` : ''}${S.topic.startsWith('B:') && bDef(key, S)?.sim ? `<label class="row">Ähnlichkeit <select id="sh-bsim">${BZ_SIM.map((t, i) => `<option value="${i}" ${(S.bsim || 0) === i ? 'selected' : ''}>${['deutlich (andere Gruppe)', 'ähnlich (gleiche Gruppe)', 'fein (Varianten)'][i]}</option>`).join('')}</select></label>` : ''}${S.topic.startsWith('B:') ? `<p class="note">Jedes Blatt hat nur eine Aufgabenart, unter „Aufgabe“ von leicht nach schwer. Die erste Aufgabe ist grau gestrichelt ganz vorgemacht. Erkläre den Auftrag daran.${bDef(key, S)?.bastel ? ' Zu diesem Blatt gehört eine Bastelseite zum Ausschneiden; ihre Rückseite bleibt leer, deshalb liegt vor und hinter ihr je eine leere Seite.' : ''}</p>` : ''}
@@ -12425,8 +12738,7 @@ function sheetEvents(e){
 function sheetChange(e){
   const S = app.sheet, t = e.target;
   if((t.id && t.id.startsWith('hf-')) || t.dataset.hfoff){ const H = app.heft; if(t.id === 'hf-title') H.title = t.value.trim(); if(t.id === 'hf-kid'){ H.pid = t.value; H.off = {}; H.adj = {}; } if(t.id === 'hf-ber'){ H.ber = t.value; H.von = H.bis = null; H.off = {}; H.adj = {}; } if(t.id === 'hf-von'){ H.von = t.value; H.off = {}; H.adj = {}; } if(t.id === 'hf-bis'){ H.bis = t.value; H.off = {}; H.adj = {}; } if(t.id === 'hf-welt') H.welt = t.value; if(t.id === 'hf-vor') H.vor = t.value; if(t.dataset.hfoff){ H.off ||= {}; if(t.checked) delete H.off[t.dataset.hfoff]; else H.off[t.dataset.hfoff] = true; } if(t.id === 'hf-toc') H.toc = t.checked; if(t.id === 'hf-per') H.per = +t.value; if(t.id === 'hf-bw') H.bw = t.checked; if(t.id === 'hf-gross') H.gross = t.checked; if(t.id === 'hf-lin') H.lin = t.value; if(t.id === 'hf-taf') H.taf = t.checked; if(t.id === 'hf-abc') H.abc = t.checked; if(t.id === 'hf-druck') H.druck = t.value; if(t.id === 'hf-story') H.story = t.value; if(t.id === 'hf-ein') H.ein = t.checked; saveHeft(); return renderHeft(); }
-  if(t.id === 'sh-kid'){ S.pid = t.value; const zs = TEST_IDS.flatMap(sj => S.pid !== 'none' ? zoneReport(S.pid, sj).zones : []).map(z => zoneToSheet(z.key)).filter(z => z && sheetPlace(z.topic)); /* Fach mit Förderzone voreinstellen */
-    if(zs.length && !zs.some(z => sheetPlace(z.topic).fach === sheetPlace(S.topic)?.fach)){ S.topic = zs[0].topic; if(zs[0].zr) S.zr = zs[0].zr; } }
+  if(t.id === 'sh-kid'){ S.pid = t.value; sheetKidZone(); }
   if(t.id === 'sh-topic') S.topic = t.value;
   if(t.id === 'sh-zr') S.zr = +t.value;
   if(t.id === 'sh-wzr') S.wzr = +t.value;
@@ -12452,6 +12764,7 @@ function sheetChange(e){
   if(t.id === 'sh-bsim') S.bsim = +t.value || 0;
   if(t.id === 'sh-bart' && S.topic.startsWith('B:')) S.bart = {...(S.bart || {}), [S.topic.slice(2)]: +t.value || 0};   /* je Blatt gemerkt (Backlog T) */
   if(t.id === 'sh-tausch') S.tausch = t.checked;
+  if(t.id === 'sh-text') S.texts = {...(S.texts || {}), [S.topic.split(':')[1]]: t.value};   /* Backlog Z3 */
   if(t.id === 'sh-n') S.n = t.value === 'fill' ? 'fill' : +t.value;
   if(t.id === 'sh-sol') S.sol = t.checked;
   if(t.id === 'sh-lzr') S.zr = +t.value;
@@ -12993,8 +13306,15 @@ $('#help-title').insertAdjacentHTML('afterend', `<span class="help-ver">Version 
 document.querySelectorAll('.upd-ver').forEach(e => e.textContent = `Installiert: Version ${APP_VERSION}`);
 
 /* ---------- Aktualisieren (wichtig für die App auf dem Home-Bildschirm: iPadOS lädt sie sonst nicht neu) ---------- */
-const verNum = v => String(v).split(' ')[0].split('.').map(n => parseInt(n, 10) || 0);
-const verNewer = (a, b) => { const x = verNum(a), y = verNum(b); for(let i = 0; i < Math.max(x.length, y.length); i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+/* Versionen nach SemVer vergleichen (Abschlussrunde 30.11.2026: Beta als 1.0.0-beta.1): 1.0.0-beta.1 < 1.0.0-beta.2 < 1.0.0 < 1.0.1.
+   Die Testversion hängt eine vierte Stelle an (1.1.0.2612011200). Bis 0.45 las „1.0.0-beta.1“ sich als 1.0.0.1, und 1.0.0 wäre danach „älter“ gewesen. */
+const verNum = v => { const [core, ...pre] = String(v).split(' ')[0].split('-'); return {n: core.split('.').map(n => parseInt(n, 10) || 0), pre: pre.length ? pre.join('-').split('.') : null}; };
+const verNewer = (a, b) => { const x = verNum(a), y = verNum(b);
+  for(let i = 0; i < Math.max(x.n.length, y.n.length); i++) if((x.n[i] || 0) !== (y.n[i] || 0)) return (x.n[i] || 0) > (y.n[i] || 0);
+  if(!x.pre || !y.pre) return !x.pre && !!y.pre;   /* fertige Version ist neuer als jede Vorab-Version derselben Nummer */
+  for(let i = 0; i < Math.max(x.pre.length, y.pre.length); i++){ const p = x.pre[i], q = y.pre[i]; if(p === q) continue; if(p == null) return false; if(q == null) return true;
+    const pn = /^\d+$/.test(p), qn = /^\d+$/.test(q); if(pn && qn) return +p > +q; if(pn !== qn) return !pn; return p > q; }
+  return false; };
 var UPD = {last:0, found:null, later:null};   /* var: render() kann schon vorher laufen */
 async function checkUpdate(manual){
   UPD.last = Date.now();
@@ -13074,7 +13394,7 @@ $('#dlg-profile').addEventListener('click', e => {
   const pick = e.target.closest('[data-pid]'); if(pick){ selectProfile(pick.dataset.pid); return; }
   const del = e.target.closest('[data-del]');
   if(del && !teacherOn()) return requireTeacher(() => renderProfiles());
-  if(del){ const id = del.dataset.del, p = data.profiles.find(x => x.id === id); if(p && del.dataset.sure){ data.profiles = data.profiles.filter(x => x.id !== id); delete data.log[id]; if(data.skips) delete data.skips[id]; if(data.errs) delete data.errs[id]; if(data.kiste) delete data.kiste[id]; if(data.current === id) data.current = null; saveData({empty: true}); renderProfiles(); render(); } else { del.dataset.sure = '1'; del.innerHTML = '<span style="display:inline;font-weight:700;color:var(--bad)">Sicher?</span>'; } return; }
+  if(del){ const id = del.dataset.del, p = data.profiles.find(x => x.id === id); if(p && del.dataset.sure){ data.profiles = data.profiles.filter(x => x.id !== id); delete data.log[id]; if(data.skips) delete data.skips[id]; if(data.errs) delete data.errs[id]; if(data.kiste) delete data.kiste[id]; for(const k of ['matrix', 'mhist', 'warm']) if(data[k]) delete data[k][id];   /* Abschlussrunde Z6: nichts Verwaistes zurücklassen */ if(data.current === id) data.current = null; saveData({empty: true}); renderProfiles(); render(); } else { del.dataset.sure = '1'; del.innerHTML = '<span style="display:inline;font-weight:700;color:var(--bad)">Sicher?</span>'; } return; }
   if(e.target.closest('#p-screen')){ $('#dlg-profile').close(); screenStart(); }
   if(e.target.closest('#p-unlock')){ requireTeacher(() => renderProfiles()); return; }
 });

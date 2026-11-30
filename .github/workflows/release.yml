@@ -25,7 +25,10 @@ jobs:
           if gh release view "v$V" >/dev/null 2>&1; then
             echo "Release v$V gibt es schon."; exit 0
           fi
-          LAST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          # letztes Release, auch Vorab-Versionen (gh release view fände nur das letzte fertige)
+          LAST=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' 2>/dev/null || true)
           python3 .github/scripts/release_notes.py "$V" "$LAST" > notes.md
           cat notes.md
-          gh release create "v$V" --target "$GITHUB_SHA" --title "Stufenweise $V" --notes-file notes.md --latest
+          # Vorab-Versionen (1.0.0-beta.1 …) als „Pre-release“, fertige Versionen als „Latest“
+          case "$V" in *-*) ART="--prerelease" ;; *) ART="--latest" ;; esac
+          gh release create "v$V" --target "$GITHUB_SHA" --title "Stufenweise $V" --notes-file notes.md $ART
