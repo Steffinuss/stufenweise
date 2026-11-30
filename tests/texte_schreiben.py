@@ -50,12 +50,26 @@ async def main():
                             fill: f.map(x => x.className), whole: f.every(x => { const P = parseFloat(x.dataset.p)*96/25.4; return Math.abs(x.clientHeight/P - Math.round(x.clientHeight/P)) < .05; }),
                             check: !!document.querySelector('.tx-check'), box: document.querySelector('.ab-task').getBoundingClientRect().bottom, foot: document.querySelector('.hf-foot').getBoundingClientRect().top}; }""")
                         tag = f'{lv} {w} „{t}“ Schritt {st}'
-                        if k['pages'] != 1 or k['over'] or (k['z'] and float(k['z']) < .95): bad.append(f"{tag}: {k['pages']} S., über {k['over']}, verkleinert {k['z']}")
+                        if k['pages'] != 1 or k['over'] or (k['z'] and float(k['z']) < .97): bad.append(f"{tag}: {k['pages']} S., über {k['over']}, verkleinert {k['z']}")
                         if k['t'] != t: bad.append(f'{tag}: Thema fehlt')
                         if kind in ('text', 'edit', 'starts') and st > 1 and not k['fill']: bad.append(f'{tag}: keine Schreibzeilen')
                         if not k['whole']: bad.append(f'{tag}: halbe Zeile unten')
                         if (st == 3) != k['check'] and kind != 'form': bad.append(f'{tag}: Checkliste {k["check"]}')
         check(f'{n} Schreibblätter: eine Seite, Thema, ganze Zeilen, Checkliste in Schritt 3', not bad, '; '.join(bad[:5]))
+        # Platzrechnung (Stefan 30.11. mittags): Satzanfänge und Lücken passen zum Mustertext, jede Lücke ist so breit wie ihr Wort in Handschrift
+        bad = await pg.evaluate("""() => Object.entries(TXW).flatMap(([lv, L]) => L.filter(x => x.s && (x.kind || 'text') === 'text').flatMap(x => [
+            ...x.f.map((f, i) => f.includes('…') && !txSlots(f, x.s[i]) ? `${lv} ${x.t}: „${f}“ passt nicht zu „${x.s[i]}“` : '').filter(Boolean),
+            ...(x.f.length === x.s.length ? [] : [`${lv} ${x.t}: ${x.f.length} Satzanfänge, ${x.s.length} Teile`]),
+            ...x.gap.filter(g => !x.s.some(p => p.includes(g))).map(g => `${lv} ${x.t}: Lücke „${g}“ fehlt im Text`)]))""")
+        check('Satzanfänge und Lücken passen zum Mustertext', not bad, '; '.join(bad[:4]))
+        h = await pg.evaluate(FIT, ['W:W10', {'pstufe': 1, 'lin': 'eins', 'texts': {'W10': 'Bewerbung um einen Ausbildungsplatz'}}])
+        await doc.set_content(h); await doc.wait_for_timeout(100)
+        w = await doc.evaluate("[...document.querySelectorAll('.tx-gaps .lt-gap')].map(g => Math.round(g.getBoundingClientRect().width*25.4/96))")
+        check('Lücken so breit wie das Wort in Handschrift (Ausbildungsplatz ≥ 98 mm)', len(w) == 3 and max(w) >= 98, w)
+        h = await pg.evaluate(FIT, ['W:W11', {'pstufe': 1, 'texts': {'W11': 'Fehler finden: E-Mail an den Betrieb'}}])
+        await doc.set_content(h); await doc.wait_for_timeout(100)
+        r = await doc.evaluate("[...document.querySelectorAll('.tx-row')].map(r => r.textContent.trim() + ':' + r.querySelectorAll('.ab-wline').length)")
+        check('„Bis dann → Mit freundlichen Grüßen“ bekommt genug Zeilen', 'Bis dann →:1' in r and r[r.index('Bis dann →:1') + 1] == ':1', r)
         h = await pg.evaluate(FIT, ['W:W9', {'pstufe': 2, 'lin': 'haus'}])
         check('Lineatur Haus auch in den Zeilen bis zum Ende', 'tx-fill lin-haus' in h)
         await pg.evaluate("settings.world = 'HS'")
