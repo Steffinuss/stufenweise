@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 30.11.2026 – **Backlog leer.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z, in der Testversion). Als Nächstes: Freigabe als **1.0.0-beta.1** nach Stefans „freigeben“, dann Beta-Phase mit Cut bis Weihnachten. Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 30.11.2026 – **Backlog leer.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z, in der Testversion). **1.0.0-beta.1 freigegeben am 30.11.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 

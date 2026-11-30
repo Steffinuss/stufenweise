@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+## 1.0.0-beta.1 – 30.11.2026
+
+Freigegeben von Stefan am 30.11.2026, 13:14 („Freigeben“). Erste Beta: Abschlussrunde (Backlog Y und Z) und die Rückmeldungen vom 29.11. abends. Bis Weihnachten 2026 Beta-Phase mit Cut: nur Fehlerbehebungen, Optimierungen und neue Inhalte in bestehenden Formaten (1.0.0-beta.2 …); 1.0.0 im Januar 2027.
+
 - **Abschlussrunde für 1.0.0-beta.1** (Stefan 30.11.2026: „Überprüfung der App auf Konsistenz und Vollständigkeit … ein leeres Backlog“):
   - **Prüfskript über alle Blätter** (`tests/konsistenz.py`): jedes Auswahlfeld ändert etwas, jedes Blatt passt auf eine Seite (füllen, größte Zahl, groß, jeder Zahlenraum, jeder Schritt), keine doppelten Aufgaben, keine leeren Blöcke. Gefunden und behoben: „Aufgaben“ ohne Wirkung bei Kalender, Einkaufen, Rechne und male, L9, L12; „Materialbilder“ ohne Wirkung bei Zerlegen; „Lineatur“ ohne Wirkung bei Sachaufgaben Stufe 1; L9 mit zwei Texten und L9/Kalender mit „Großen Aufgaben“ passten nie.
   - **Auswahlfelder aufgeräumt:** „Aufgaben“ ist eine Obergrenze – passen weniger auf die Seite, nimmt das Blatt nur so viele und sagt es (L11 mit 10 Aufgaben lief vorher über 3 Seiten). Kein Feld „Aufgaben“ bei Blättern mit einem Text oder Plan je Seite, nur Zahlen bis zur Höchstzahl des Blatts. Neu: **Text** bzw. **Plan** wählen bei L7, L8, L9, L12, **Thema** und **Schritt** bei Texte schreiben.
