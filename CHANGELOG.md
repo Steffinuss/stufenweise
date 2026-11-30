@@ -11,6 +11,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## 1.0.0-beta.2 – 01.12.2026
 
+- **Lineatur Haus und zwei Linien:** Vorgegebene Wörter vor und zwischen den Schreiblinien stehen jetzt in der Lineatur, auf der Grundlinie (vorher stand der Text daneben). Bei einer einzelnen Linie bleibt es wie bisher.
 Fehlerbehebungen aus Stefans Durchsicht (01.12.2026):
 - **Hören P2 „Silben verbinden“:** Der Auftrag sagt jetzt, was zu tun ist: „Deine Lehrkraft spricht ein Wort in Silben (zum Beispiel: Ba – na – ne). Welches Wort ist das? Kreise das Bild ein.“
 - **Texte schreiben, Schritt 2:** Kein Satzanfang beginnt mehr mit einer Lücke (vorher „… spielen …“ – man musste die Geschichte schon kennen). Betroffen: Der Ball im Baum, Unfall in der Werkstatt, Anruf für den Vater.
