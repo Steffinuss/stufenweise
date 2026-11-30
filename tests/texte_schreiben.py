@@ -60,6 +60,7 @@ async def main():
         bad = await pg.evaluate("""() => Object.entries(TXW).flatMap(([lv, L]) => L.filter(x => x.s && (x.kind || 'text') === 'text').flatMap(x => [
             ...x.f.map((f, i) => f.includes('…') && !txSlots(f, x.s[i]) ? `${lv} ${x.t}: „${f}“ passt nicht zu „${x.s[i]}“` : '').filter(Boolean),
             ...(x.f.length === x.s.length ? [] : [`${lv} ${x.t}: ${x.f.length} Satzanfänge, ${x.s.length} Teile`]),
+            ...x.f.filter(f => f.startsWith('…')).map(f => `${lv} ${x.t}: Satzanfang „${f}“ beginnt mit einer Lücke`),   /* Stefan 01.12.: sonst muss man die Geschichte schon kennen */
             ...x.gap.filter(g => !x.s.some(p => p.includes(g))).map(g => `${lv} ${x.t}: Lücke „${g}“ fehlt im Text`)]))""")
         check('Satzanfänge und Lücken passen zum Mustertext', not bad, '; '.join(bad[:4]))
         h = await pg.evaluate(FIT, ['W:W10', {'pstufe': 1, 'lin': 'eins', 'texts': {'W10': 'Bewerbung um einen Ausbildungsplatz'}}])
@@ -70,6 +71,10 @@ async def main():
         await doc.set_content(h); await doc.wait_for_timeout(100)
         r = await doc.evaluate("[...document.querySelectorAll('.tx-row')].map(r => r.textContent.trim() + ':' + r.querySelectorAll('.ab-wline').length)")
         check('„Bis dann → Mit freundlichen Grüßen“ bekommt genug Zeilen', 'Bis dann →:1' in r and r[r.index('Bis dann →:1') + 1] == ':1', r)
+        h = await pg.evaluate(FIT, ['W:W7', {'pstufe': 2, 'lin': 'zwei', 'texts': {'W7': 'Nachricht: Ich komme später'}}])
+        await doc.set_content(h); await doc.wait_for_timeout(100)
+        b = await doc.evaluate("(() => { const s = document.querySelector('.lr-zwei > .lt-s'), m = document.createElement('span'); m.style.cssText = 'display:inline-block;width:0;height:0'; s.append(m); return (m.getBoundingClientRect().top - s.closest('.ab-lrow').getBoundingClientRect().top)*25.4/96; })()")
+        check('vorgegebener Text steht auf der Grundlinie der Lineatur (zwei Linien: 13,75 mm)', abs(b - 13.75) < .6, round(b, 2))
         h = await pg.evaluate(FIT, ['W:W9', {'pstufe': 2, 'lin': 'haus'}])
         check('Lineatur Haus auch in den Zeilen bis zum Ende', 'tx-fill lin-haus' in h)
         await pg.evaluate("settings.world = 'HS'")

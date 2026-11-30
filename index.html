@@ -10849,7 +10849,7 @@ function sheetHasLines(topic){
 }
 const lineW = (n = 1) => `<div class="ab-wline lin-${linFor(app.sheet.lin, app.sheet.pid)}"></div>`.repeat(n);
 /* Wort-Antwort mitten im Satz auf der gewählten Lineatur statt im Kasten (Stefan 29.11.2026: „mehr Platz“) */
-const lineRow = (...parts) => `<div class="ab-lrow">${parts.map(x => x === '§L§' ? lineW(1) : `<span class="lt-s">${x}</span>`).join('')}</div>`;
+const lineRow = (...parts) => `<div class="ab-lrow lr-${linFor(app.sheet.lin, app.sheet.pid)}">${parts.map(x => x === '§L§' ? lineW(1) : `<span class="lt-s">${x}</span>`).join('')}</div>`;
 /* L10/L11 in einer Schriftgröße und linksbündig wie die Lesetexte (Stefan 29.11.2026: „die vielen verschiedenen Schriftgrößen eher verwirrend“, „sonst immer linksbündig in diesem Niveau“): .ab-lt, nur das gesuchte Wort fett */
 const l10Opts = xs => `<div class="lt-opts">${shuffle(xs).map(x => `<span>☐ ${x}</span>`).join('')}</div>`;
 const R_SHEETS = {
@@ -10917,7 +10917,7 @@ const TXW = {
     {w:['HS', 'BSS'], t:'Nachricht: Ich komme später', sit:'Du hast heute noch Fußballtraining und kommst später nach Hause. Schreibe deiner Mutter eine Nachricht.', reg:'i',
      s:['Hallo Mama,', 'ich komme heute erst um 18 Uhr nach Hause.', 'Ich habe noch Fußballtraining.', 'Bis später, Tim'], f:['Hallo …,', 'ich komme heute erst um … nach Hause.', 'Ich habe noch …', 'Bis später, …'], gap:['18 Uhr', 'Fußballtraining'], plan:['Wann kommst du nach Hause?', 'Warum kommst du später?']},
     {w:['HS', 'BSS'], t:'Notiz: Anruf für den Vater', sit:'Das Telefon klingelt. Frau Berg möchte deinen Vater sprechen, aber er ist nicht da. Schreibe ihm eine Notiz.', reg:'i',
-     s:['Hallo Papa,', 'Frau Berg hat angerufen.', 'Bitte ruf sie zurück: 0731 000 45 18.', 'Ali'], f:['Hallo …,', '… hat angerufen.', 'Bitte ruf sie zurück: …', '(dein Name)'], gap:['angerufen', 'zurück'], plan:['Wer hat angerufen?', 'Was soll Papa tun?', 'Welche Nummer?']},
+     s:['Hallo Papa,', 'Frau Berg hat angerufen.', 'Bitte ruf sie zurück: 0731 000 45 18.', 'Ali'], f:['Hallo …,', 'Frau … hat angerufen.', 'Bitte ruf sie zurück: …', '(dein Name)'], gap:['angerufen', 'zurück'], plan:['Wer hat angerufen?', 'Was soll Papa tun?', 'Welche Nummer?']},
     {w:['HS', 'BSS'], t:'Entschuldigung für die Schule', sit:'Du warst gestern krank und konntest nicht in die Schule kommen. Schreibe eine kurze Entschuldigung an deine Lehrerin. Ein Elternteil unterschreibt.', reg:'f',
      s:['Liebe Frau Kaya,', 'ich konnte am Dienstag nicht in die Schule kommen.', 'Ich hatte Fieber und Halsschmerzen.', 'Viele Grüße, Lea Neumann'], f:['Liebe …,', 'ich konnte am … nicht in die Schule kommen.', 'Ich hatte …', 'Viele Grüße, …'], gap:['Dienstag', 'Fieber'], plan:['An welchem Tag hast du gefehlt?', 'Warum hast du gefehlt?', 'Wer unterschreibt?']},
     {w:['BSS'], t:'Krankmeldung im Betrieb', sit:'Du bist im Praktikum und wachst krank auf. Schreibe deinem Anleiter Herrn Wolf vor Arbeitsbeginn eine Nachricht.', reg:'f',
@@ -10947,11 +10947,11 @@ const TXW = {
   W9: [
     {w:['GS'], t:'Mein Wochenende', sit:'Erzähle, was du am Wochenende gemacht hast.', s:['Am Samstag war ich im Schwimmbad.', 'Dann habe ich Pommes gegessen.', 'Es war schön.'], f:['Am Samstag war ich …', 'Dann habe ich …', 'Es war …'], gap:['Schwimmbad', 'Pommes'], plan:['Wo warst du?', 'Was hast du gemacht?', 'Wie war es?']},
     {w:['GS'], t:'Ein Ausflug in den Zoo', sit:'Eure Klasse war im Zoo. Schreibe einen kurzen Bericht für die Klassenzeitung.', s:['Am Mittwoch war die Klasse 3 im Zoo.', 'Wir haben die Ziegen gefüttert.', 'Die Affen waren lustig.'], f:['Am … war …', 'Wir haben …', 'Die … waren …'], gap:['Mittwoch', 'Ziegen'], plan:['Wann war der Ausflug?', 'Was habt ihr gemacht?', 'Was war am schönsten?']},
-    {w:['GS', 'HS'], t:'Eine Geschichte: Der Ball im Baum', sit:'Schreibe eine Geschichte. Der Anfang: Beim Spielen fliegt der Ball in einen Baum.', s:['Tom und Lisa spielen Fußball.', 'Der Ball fliegt in einen Baum.', 'Ein Mann holt ihn mit einer Leiter.'], f:['… spielen …', 'Der Ball fliegt …', 'Ein Mann …'], gap:['Baum', 'Leiter'], plan:['Wer spielt?', 'Was passiert?', 'Wer hilft?']},
+    {w:['GS', 'HS'], t:'Eine Geschichte: Der Ball im Baum', sit:'Schreibe eine Geschichte. Der Anfang: Beim Spielen fliegt der Ball in einen Baum.', s:['Tom und Lisa spielen Fußball.', 'Der Ball fliegt in einen Baum.', 'Ein Mann holt ihn mit einer Leiter.'], f:['Tom und Lisa spielen …', 'Der Ball fliegt …', 'Ein Mann …'], gap:['Baum', 'Leiter'], plan:['Wer spielt?', 'Was passiert?', 'Wer hilft?']},
     {w:['HS', 'BSS'], t:'Mein Ferienbericht', sit:'Die Ferien sind vorbei. Schreibe einen Bericht über deine Ferien.', s:['In den Ferien war ich bei Oma und Opa.', 'Sie wohnen auf einem Bauernhof.', 'Ich habe die Hühner gefüttert.', 'Die Ferien waren schön.'], f:['In den Ferien war ich …', 'Sie wohnen …', 'Ich habe …', 'Die Ferien waren …'], gap:['Bauernhof', 'Hühner'], plan:['Wo warst du?', 'Was hast du gemacht?', 'Wie war es?']},
     {w:['HS', 'BSS'], t:'Reisebericht: Klassenfahrt nach Konstanz', sit:'Eure Klasse war auf Klassenfahrt. Schreibe einen Reisebericht für die Schulhomepage.', s:['Im Juni war die Klasse 8 in Konstanz.', 'Wir sind mit dem Zug gefahren.', 'Wir haben eine Schifffahrt gemacht.', 'Die Fahrt war toll.'], f:['Im … war …', 'Wir sind mit … gefahren.', 'Wir haben …', 'Die Fahrt war …'], gap:['Zug', 'Schifffahrt'], plan:['Wann und wohin?', 'Wie seid ihr gefahren?', 'Was habt ihr gemacht?', 'Wie war es?']},
     {w:['BSS'], t:'Tagesbericht im Praktikum', sit:'Im Praktikum schreibst du jeden Tag einen kurzen Tagesbericht. Schreibe über einen Arbeitstag.', s:['Am Montag habe ich um 7 Uhr angefangen.', 'Zuerst habe ich Pflanzen gegossen.', 'Danach habe ich Blumen umgetopft.', 'Der Tag hat mir Spaß gemacht.'], f:['Am … habe ich um … angefangen.', 'Zuerst habe ich …', 'Danach habe ich …', 'Der Tag hat …'], gap:['7 Uhr', 'gegossen'], plan:['Wann hast du angefangen?', 'Was hast du gemacht?', 'Wie war der Tag?']},
-    {w:['BSS'], t:'Bericht: Ein Unfall in der Werkstatt', sit:'In der Schulwerkstatt hat sich jemand verletzt. Schreibe einen sachlichen Bericht. Ein Bericht beantwortet die W-Fragen.', s:['Am Donnerstag war ich in der Werkstatt.', 'Leon hat sich mit der Säge geschnitten.', 'Herr Maier hat den Finger verbunden.', 'Jetzt tragen alle Handschuhe.'], f:['Am … war ich …', '… hat sich mit … geschnitten.', '… hat den Finger …', 'Jetzt …'], gap:['Säge', 'Handschuhe'], plan:['Wann? Wo?', 'Wer?', 'Was ist passiert?', 'Was wurde getan?']}
+    {w:['BSS'], t:'Bericht: Ein Unfall in der Werkstatt', sit:'In der Schulwerkstatt hat sich jemand verletzt. Schreibe einen sachlichen Bericht. Ein Bericht beantwortet die W-Fragen.', s:['Am Donnerstag war ich in der Werkstatt.', 'Leon hat sich mit der Säge geschnitten.', 'Herr Maier hat den Finger verbunden.', 'Jetzt tragen alle Handschuhe.'], f:['Am … war ich …', 'Leon hat sich mit … geschnitten.', 'Herr Maier hat den Finger …', 'Jetzt …'], gap:['Säge', 'Handschuhe'], plan:['Wann? Wo?', 'Wer?', 'Was ist passiert?', 'Was wurde getan?']}
   ],
   W10: [
     {w:['GS'], kind:'form', t:'Steckbrief: Das bin ich', sit:'Lies, was Ella über sich erzählt. Fülle den Steckbrief für Ella aus.', info:'Ich heiße Ella und bin 8 Jahre alt. Ich gehe in die Klasse 2b. In meiner Freizeit male ich gern. Am liebsten esse ich Nudeln. Ich kann gut schnell rennen.',
@@ -11019,7 +11019,7 @@ function txSlots(f, s){ const parts = f.split('…').map(p => p.trim()); if(part
 /* Zeile mit gedruckten Teilen und Schreiblinien; jede Linie so breit wie ihre Antwort, sonst Umbruch und ganze Zeilen darunter */
 function txRow(parts, answers, W = TX_W){
   let out = '', row = '', used = 0;
-  const flush = () => { if(row) out += `<div class="ab-lrow tx-row">${row}</div>`; row = ''; used = 0; };
+  const flush = () => { if(row) out += `<div class="ab-lrow tx-row lr-${txLin()}">${row}</div>`; row = ''; used = 0; };
   parts.forEach((p, i) => {
     if(p){ const w = p.length*PR_MM + 3; if(used && used + w > W) flush(); row += `<span class="lt-s">${escHtml(p)}</span>`; used += w; }
     if(i >= answers.length) return;
@@ -11027,12 +11027,12 @@ function txRow(parts, answers, W = TX_W){
     if(need <= avail){ row += txLine(need); used += need + 3; return; }
     if(avail < 30){ flush(); }
     const rest = need - (W - used - 3); row += txLine(20); flush();
-    for(let k = 0; k < Math.ceil(rest / W); k++) out += `<div class="ab-lrow tx-row">${txLine(W)}</div>`;
+    for(let k = 0; k < Math.ceil(rest / W); k++) out += `<div class="ab-lrow tx-row lr-${txLin()}">${txLine(W)}</div>`;
   });
   flush(); return out;
 }
 const txFrame = (f, s) => {
-  if(!f.includes('…')) return `<div class="ab-lrow tx-row">${txLine(hwMM(s))}<span class="lt-s ab-hint">${escHtml(f)}</span></div>`;
+  if(!f.includes('…')) return `<div class="ab-lrow tx-row lr-${txLin()}">${txLine(hwMM(s))}<span class="lt-s ab-hint">${escHtml(f)}</span></div>`;
   const parts = f.split('…').map(p => p.trim()), ans = txSlots(f, s) || parts.slice(1).map((_, i, a) => i === a.length - 1 ? s : '');
   return txRow(parts, ans);
 };
@@ -11432,7 +11432,7 @@ const TX_CSS = `.ab-lt.tx{display:flex;flex-direction:column;flex:1 1 auto}.tx-t
 .tx-mail{margin:0 0 1.5mm;font-size:12.5pt}.tx-plan{border:.3mm dashed #888;border-radius:2mm;padding:2mm 4mm 0;margin:0 0 3mm}.tx-plan>b{display:block;margin-bottom:1mm}
 .tx-check{border:.3mm solid #999;border-radius:2mm;padding:2mm 4mm;margin:3mm 0 0;display:flex;flex-wrap:wrap;gap:1mm 6mm;font-size:12pt;break-inside:avoid}.tx-check b{flex-basis:100%}
 .tx-form{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:4mm;align-items:end;margin:1mm 0 3mm}.tx-fl{padding-bottom:2mm;font-size:12.5pt}.tx-form .ab-wline{margin:0}.tx-fv{border-bottom:1.6px solid #222;min-height:11mm;display:flex;align-items:flex-end;padding:0 0 1mm 2mm;color:#555;font-style:italic}
-.tx-form .tx-fl{align-self:start;padding:calc(var(--lp) - 7.5mm) 0 0}.tx-form .tx-fv{min-height:calc(var(--lp) - 1mm)}.tx-cols{columns:2;column-gap:8mm}.tx-cols li{break-inside:avoid}.tx-gaps p{line-height:2.2}.tx-gaps .lt-gap{height:1.5em;vertical-align:-.25em}.tx-row{flex-wrap:wrap;row-gap:0}.ab-lt .tx-row .lt-s{white-space:normal}.tx-fc>.ab-wline{margin:0}.tx-fill{align-self:stretch;flex:1 1 auto;background-position:0 0}.ab-measure .tx-fill{height:auto!important;flex:1 1 auto!important}
+.tx-form .tx-fl{align-self:start;padding:calc(var(--lp) - 7.5mm) 0 0}.tx-form .tx-fv{min-height:calc(var(--lp) - 1mm)}.ab-lrow.lr-haus,.ab-lrow.lr-zwei{align-items:flex-start;background-repeat:repeat-y;background-position:0 0}.ab-lrow.lr-haus{row-gap:3mm;margin-bottom:3mm;background-image:linear-gradient(to bottom,#333 0,#333 .3mm,transparent .3mm,transparent 4.9mm,#333 4.9mm,#333 5.2mm,transparent 5.2mm,transparent 10.5mm,#333 10.5mm,#333 10.8mm,transparent 10.8mm,transparent 15.7mm,#333 15.7mm,#333 16mm,#fff 16mm,#fff 19mm),linear-gradient(to right,#333 0,#333 1.1px,transparent 1.1px),linear-gradient(to left,#333 0,#333 1.1px,transparent 1.1px);background-size:100% 19mm,100% 100%,100% 100%;background-repeat:repeat-y,no-repeat,no-repeat}.ab-lrow.lr-zwei{row-gap:0;background-image:linear-gradient(to bottom,transparent 8.5mm,#999 8.5mm,#999 8.75mm,transparent 8.75mm,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 16mm}.ab-lrow.lr-haus>.ab-wline,.ab-lrow.lr-zwei>.ab-wline{border:0;background:none;margin:0}.ab-lrow.lr-haus>.lt-s,.ab-lrow.lr-zwei>.lt-s{height:16mm;box-sizing:border-box;line-height:1;align-self:flex-start}.ab-lrow.lr-haus>.lt-s{padding-top:calc(10.5mm - .91em)}.ab-lrow.lr-haus>.lt-s:first-child,.ab-lrow.lr-zwei>.lt-s:first-child{padding-left:2mm}.ab-lrow.lr-zwei>.lt-s{padding-top:calc(13.75mm - .91em)}.tx-cols{columns:2;column-gap:8mm}.tx-cols li{break-inside:avoid}.tx-gaps p{line-height:2.2}.tx-gaps .lt-gap{height:1.5em;vertical-align:-.25em}.tx-row{flex-wrap:wrap;row-gap:0}.ab-lt .tx-row .lt-s{white-space:normal}.tx-fc>.ab-wline{margin:0}.tx-fill{align-self:stretch;flex:1 1 auto;background-position:0 0}.ab-measure .tx-fill{height:auto!important;flex:1 1 auto!important}
 .tx-fill.lin-eins{background-image:linear-gradient(to bottom,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 15mm;background-repeat:repeat-y}
 .tx-fill.lin-zwei{background-image:linear-gradient(to bottom,transparent 8.5mm,#999 8.5mm,#999 8.75mm,transparent 8.75mm,transparent 13.75mm,#444 13.75mm,#444 14mm,transparent 14mm);background-size:100% 16mm;background-repeat:repeat-y}
 .tx-fill.lin-haus{background-image:linear-gradient(to bottom,#333 0,#333 .3mm,transparent .3mm,transparent 4.9mm,#333 4.9mm,#333 5.2mm,transparent 5.2mm,transparent 10.5mm,#333 10.5mm,#333 10.8mm,transparent 10.8mm,transparent 15.7mm,#333 15.7mm,#333 16mm,#fff 16mm,#fff 19mm),linear-gradient(to right,#333 0,#333 1.1px,transparent 1.1px),linear-gradient(to left,#333 0,#333 1.1px,transparent 1.1px);background-size:100% 19mm,100% 100%,100% 100%;background-repeat:repeat-y,no-repeat,no-repeat}`;
@@ -11759,7 +11759,7 @@ SHEET_SETS.B = B_SHEETS; SHEET_INFO.B = {...V_INFO, ...O_INFO};
 const abCircles = n => `<span class="ab-sylc">${'<i></i>'.repeat(n)}</span>`;
 const P_SHEETS = {
   P1: {name:'Silben zählen', cols:3, gens:[() => { const w = fresh(pWords()), n = sylOf(w).length; return T_(['zaehle', 'male'], 'Male für jede Silbe einen Kreis an.', `${iconP(w, 20)}${abCircles(4)}`, `${w}: ${sylOf(w).join('-')} (${n})`, n); }]},
-  P2: {name:'Silben verbinden (Lehrkraft spricht)', cols:1, gens:[() => { const pool = pWords().filter(w => sylOf(w).length >= 2), w = fresh(pool), ds = others(pool.filter(x => x[0] !== w[0]), [w], 2); return T_(['kreise'], 'Hör zu. Welches Wort ist das? Kreise das Bild ein.', `<div class="ab-pics">${shuffle([w, ...ds]).map(x => iconP(x, 22)).join('')}</div>`, `${sylOf(w).join(' – ')} (${w})`); }]},
+  P2: {name:'Silben verbinden (Lehrkraft spricht)', cols:1, gens:[() => { const pool = pWords().filter(w => sylOf(w).length >= 2), w = fresh(pool), ds = others(pool.filter(x => x[0] !== w[0]), [w], 2); return T_(['kreise'], 'Hör zu: Deine Lehrkraft spricht ein Wort in Silben (zum Beispiel: Ba – na – ne). Welches Wort ist das? Kreise das Bild ein.', `<div class="ab-pics">${shuffle([w, ...ds]).map(x => iconP(x, 22)).join('')}</div>`, `${sylOf(w).join(' – ')} (${w})`); }]},
   P3: {name:'Reime finden', match:true, gen:() => { const ps = freshN(RHYME.map(p => p.join('|')), 4).map(x => x.split('|')); const sw = ps.map(p => Math.random() < .5 ? p : [p[1], p[0]]); return {left: sw.map(p => iconP(p[0], 17)), right: shuffle(sw.map(p => p[1])).map(w => iconP(w, 17)), a: sw.map(p => p.join(' – ')).join('; ')}; }},
   P4: {name:'Anlaute hören', cols:1, gens:[() => { const groups = Object.entries(INITIAL).filter(([L]) => !/[AEIOUÄÖÜ]/.test(L)).map(([L, ws]) => [L, ws.filter(w => wClear(w) && !wHidden().has(w))]).filter(([, ws]) => ws.length >= 3); const [L, ws] = groups[rnd(0, groups.length - 1)], [a, ...same] = shuffle(ws); const right = same.slice(0, 2), wrong = shuffle(groups.filter(([K]) => K !== L).map(([, w]) => pick(w))).slice(0, 2);
     return T_(['kreise'], 'Was fängt genauso an wie das erste Bild? Kreise ein.', `<div class="ab-pics">${iconP(a, 22)}<span class="ab-sep"></span>${shuffle([...right, ...wrong]).map(x => iconP(x, 20)).join('')}</div>`, `${a}: ${right.join(', ')} (${L})`); }]}
@@ -13278,7 +13278,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '1.0.0-beta.1 · 30.11.2026';
+const APP_VERSION = '1.0.0-beta.2 · 01.12.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';

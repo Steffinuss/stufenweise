@@ -5,6 +5,13 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+## 1.0.0-beta.2 – 01.12.2026
+
+Fehlerbehebungen aus Stefans Durchsicht (01.12.2026):
+- **Hören P2 „Silben verbinden“:** Der Auftrag sagt jetzt, was zu tun ist: „Deine Lehrkraft spricht ein Wort in Silben (zum Beispiel: Ba – na – ne). Welches Wort ist das? Kreise das Bild ein.“
+- **Texte schreiben, Schritt 2:** Kein Satzanfang beginnt mehr mit einer Lücke (vorher „… spielen …“ – man musste die Geschichte schon kennen). Betroffen: Der Ball im Baum, Unfall in der Werkstatt, Anruf für den Vater.
+- **Lineatur Haus und zwei Linien:** Vorgegebene Wörter vor und zwischen den Schreiblinien stehen jetzt in der Lineatur, auf der Grundlinie (vorher stand der Text daneben und die Lineatur nur unter der Lücke). Gilt für alle Blätter mit Satzanfängen (Texte schreiben, L11 u. a.); bei einer einzelnen Linie bleibt es wie bisher.
+
 ## 1.0.0-beta.1 – 30.11.2026
 
 Freigegeben von Stefan am 30.11.2026, 13:14 („Freigeben“). Erste Beta: Abschlussrunde (Backlog Y und Z) und die Rückmeldungen vom 29.11. abends. Bis Weihnachten 2026 Beta-Phase mit Cut: nur Fehlerbehebungen, Optimierungen und neue Inhalte in bestehenden Formaten (1.0.0-beta.2 …); 1.0.0 im Januar 2027.
