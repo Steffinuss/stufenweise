@@ -8,6 +8,6 @@ Stand: 03.12.2026 – **Startassistent: Geräte-Rolle** (Ausnahme vom Cut, Stefa
 Entscheidungen (Auswahl 03.12.2026):
 - Beim ersten Start eines Geräts fragt Stufenweise einmal „Wofür ist dieses Gerät?“: **Tafel** (nur Unterricht, keine Namen, nichts gespeichert), **Lehrergerät** (alles wie bisher, PIN freiwillig), **Schülergerät** (Üben, Testen, Materialkiste; kein Unterricht).
 - Auch Geräte, die schon benutzt werden, sehen den Assistenten einmal nach dem Update. Wer dort „Tafel“ wählt, erfährt: Gespeicherte Kinder werden nur ausgeblendet, nicht gelöscht.
-- **Schülergerät: PIN ist Pflicht.** Ohne PIN legt der Assistent gleich eine fest; sie lässt sich ändern, aber nicht entfernen. Lernstand, Arbeitsblätter, Einstellungen und Testen nur mit PIN.
+- **Schülergerät: PIN ist Pflicht.** Ohne PIN legt der Assistent gleich eine fest; sie lässt sich ändern, aber nicht entfernen. Lernstand, Arbeitsblätter, Einstellungen und Testen nur mit PIN. Menü für Kinder nur „Vollbild“ und „Lehrkraft“ (Stefan 21:39).
 - **Tafel: nur Unterricht.** Erreichbar bleiben nur die Einstellungen (Rolle ändern).
 - Rolle ändern: Einstellungen → Allgemein → „Dieses Gerät“. Die Rolle gehört zum Gerät und wird bei Sicherung und QR-Umzug nicht übertragen.

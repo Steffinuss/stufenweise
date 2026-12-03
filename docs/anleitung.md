@@ -22,7 +22,7 @@ Das Stufen-Zeichen links oben führt immer zur Startseite. Darunter liegen die �
 Beim ersten Start fragt Stufenweise einmal, wofür das Gerät da ist:
 - **Tafel:** Stufenweise startet immer im Unterricht. Namen, Üben, Testen und Materialkiste sind ausgeblendet, es wird nichts gespeichert.
 - **Lehrergerät:** alle Funktionen wie bisher. Eine PIN ist freiwillig.
-- **Schülergerät:** Auf der Startseite gibt es nur Üben, Testen und Materialkiste. Hier ist die **PIN Pflicht**: Gibt es noch keine, legst du sie gleich im Assistenten fest (zweimal eingeben). Lernstand, Arbeitsblätter, Einstellungen und Testen gehen nur mit der PIN; die PIN lässt sich ändern, aber nicht entfernen.
+- **Schülergerät:** Auf der Startseite gibt es nur Üben, Testen und Materialkiste. Hier ist die **PIN Pflicht**: Gibt es noch keine, legst du sie gleich im Assistenten fest (zweimal eingeben). Lernstand, Arbeitsblätter, Einstellungen und Testen gehen nur mit der PIN; die PIN lässt sich ändern, aber nicht entfernen. Im Menü **⋯** sehen Kinder nur **Vollbild** und **Lehrkraft**. Tippst du auf **Lehrkraft** und gibst die PIN ein, erscheinen Lernstand, Material drucken, Rückmeldung, Anleitung und Einstellungen für 20 Minuten (oder bis „Sperren“ in den Einstellungen).
 
 Ändern kannst du die Rolle unter **Einstellungen → Allgemein → Dieses Gerät → Rolle ändern**. Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht.
 

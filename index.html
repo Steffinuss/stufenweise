@@ -610,6 +610,7 @@ body.rail-off .rail-show{display:block}
 .ctx-tile.lehrer{background:#fdf1e1;border-color:#f0c48a}
 .role-note{max-width:640px;margin:18px auto 0;text-align:center}
 .role-pin{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}.role-pin input{font-size:28px;width:190px;text-align:center;letter-spacing:.3em}.role-pin input::placeholder{letter-spacing:0;font-size:18px}.role-pin .row{gap:10px;justify-content:center;flex-wrap:wrap}
+#more-menu .role-hide{display:none!important}
 body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-stats{display:none!important}
 .ctx-tile:hover{transform:translateY(-3px)}
 .ct-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(980px,100%)}
@@ -1137,6 +1138,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
       <button id="btn-help" class="icon-btn" aria-label="Anleitung"></button>
       <button id="btn-full" class="icon-btn" aria-label="Vollbild"></button>
       <button id="btn-settings" class="icon-btn" aria-label="Einstellungen"></button>
+      <button id="btn-teacher" class="icon-btn" aria-label="Lehrkraft" hidden></button>
       </div></div>
     </div>
   </div>
@@ -1934,7 +1936,7 @@ function testLock(){
   document.body.classList.toggle('testing', on);
   for(const el of document.querySelectorAll('aside.rail, #btn-rail-show, .top-tools')) el.inert = on;
 }
-function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
+function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); roleMenuSync(); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
 /* Passt die Einstellungsleiste nicht neben die Knöpfe oben rechts, rückt sie in eine eigene Zeile (sonst verschwinden z. B. die 10er-Reihe oder „Kalender“) */
 function fitTop(){
   const tb = document.querySelector('.topbar'), t = tb?.querySelector('.toolbar'); if(!t) return;
@@ -8773,6 +8775,13 @@ function roleClick(e){
   return false;
 }
 document.addEventListener('keydown', e => { if(e.key === 'Enter' && /^role-pin[12]$/.test(e.target.id || '')){ e.preventDefault(); if(e.target.id === 'role-pin1') $('#role-pin2').focus(); else rolePinSave(); } });
+/* Schülergerät (Stefan 03.12.2026, 21:39: „Überleg was der Schüler wirklich braucht“): Im Menü bleibt für Kinder nur „Vollbild“.
+   Lernstand, Material drucken, Rückmeldung, Anleitung und Einstellungen erscheinen erst, wenn die Lehrkraft mit „Lehrkraft“ die PIN eingibt (20 Minuten). */
+function roleMenuSync(){
+  const kid = settings.role === 'schueler' && !teacherOn();
+  for(const id of ['btn-stats', 'btn-sheet', 'btn-fb', 'btn-help', 'btn-settings']) $('#' + id)?.classList.toggle('role-hide', kid);
+  const b = $('#btn-teacher'); if(b) b.hidden = !kid;
+}
 function roleChange(){
   dlgSet.close(); leaveMode(); app.mode = 'home'; app.wz = null; app.ctx = null; app.roleWz = {step:'pick'}; render();
 }
@@ -13114,7 +13123,7 @@ document.addEventListener('click', e => {
   if(st){ if(!teacherOn()) return; const p = data.profiles.find(x => x.id === st.dataset.psymSet); if(!p) return; p.sym = st.dataset.v || null; saveData(); renderProfiles(); render(); return; }
   if(!e.target.closest('.psym')) document.querySelectorAll('.psym-grid').forEach(x => x.hidden = true);
 });
-$('#btn-more').addEventListener('click', e => { e.stopPropagation(); const m = $('#more-menu'), open = m.hidden; m.hidden = !open; $('#btn-more').setAttribute('aria-expanded', open); });
+$('#btn-more').addEventListener('click', e => { e.stopPropagation(); roleMenuSync(); const m = $('#more-menu'), open = m.hidden; m.hidden = !open; $('#btn-more').setAttribute('aria-expanded', open); });
 document.addEventListener('click', e => { const m = $('#more-menu'); if(!m.hidden && !e.target.closest('#btn-more') && (!e.target.closest('#more-menu') || e.target.closest('button'))){ m.hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } }, true);
 $('#btn-rail').addEventListener('click', () => { settings.railOff = true; saveSettings(); render(); requestAnimationFrame(hbFit); });
 $('#btn-rail-show').addEventListener('click', () => { settings.railOff = false; saveSettings(); render(); requestAnimationFrame(hbFit); });
@@ -13473,6 +13482,8 @@ setInterval(() => { if(document.visibilityState === 'visible') checkUpdate(false
 $('#btn-help').addEventListener('click', () => dlgHelp.showModal());
 $('#btn-profile').addEventListener('click', () => { renderProfiles(); $('#dlg-profile').showModal(); });
 $('#btn-stats').innerHTML = icon('chart') + '<span>Lernstand</span>';
+$('#btn-teacher').innerHTML = icon('lock') + '<span>Lehrkraft</span>';
+$('#btn-teacher').addEventListener('click', () => requireTeacher(() => { roleMenuSync(); $('#more-menu').hidden = false; $('#btn-more').setAttribute('aria-expanded', 'true'); toast('Lehrkraft-Bereich offen (20 Minuten).'); }));
 $('#btn-stats').addEventListener('click', () => requireTeacher(openStats));
 $('#btn-sheet').innerHTML = icon('print') + '<span>Material drucken</span>';   /* Stefan, 26.11.2026: statt „Arbeitsblätter“ (Blätter, Legeblätter, Hefte) */
 $('#btn-sheet').addEventListener('click', () => requireTeacher(() => openSheets()));
@@ -13495,7 +13506,7 @@ $('#dlg-pin').addEventListener('keydown', e => { if(/^[0-9]$/.test(e.key)) pinKe
 $('#pin-save').addEventListener('click', () => { const v = $('#pin-new').value.trim(); if(!/^[0-9]{4}$/.test(v)){ toast('Bitte genau 4 Ziffern eingeben.'); return; } settings.pin = pinHash(v); saveSettings(); app.teacherUntil = Date.now() + 20*60e3; $('#pin-new').value = ''; pinSettingsHtml(); toast('PIN gespeichert.'); });
 $('#role-change').addEventListener('click', roleChange);
 $('#pin-del').addEventListener('click', () => { settings.pin = ''; saveSettings(); pinSettingsHtml(); toast('PIN entfernt.'); });
-$('#pin-lock').addEventListener('click', () => { app.teacherUntil = 0; dlgSet.close(); renderProfiles(); toast('Lehrkraft-Bereich gesperrt.'); });
+$('#pin-lock').addEventListener('click', () => { app.teacherUntil = 0; dlgSet.close(); renderProfiles(); roleMenuSync(); toast('Lehrkraft-Bereich gesperrt.'); });
 $('#data-export').addEventListener('click', exportData);
 document.addEventListener('click', e => { if(e.target.closest('[data-legal]')){ e.preventDefault(); openLegal(); } });
 document.addEventListener('click', e => { if(e.target.closest('#privacy-ok')){ settings.privacyAck = Date.now(); saveSettings(); renderProfiles(); setTimeout(() => $('#pname')?.focus(), 50); } });
