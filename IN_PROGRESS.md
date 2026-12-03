@@ -13,3 +13,5 @@ Entscheidungen (Auswahl 03.12.2026):
 - Rolle ändern: Einstellungen → Allgemein → „Dieses Gerät“. Die Rolle gehört zum Gerät und wird bei Sicherung und QR-Umzug nicht übertragen.
 
 Dazu **Projektseite** `projekt/index.html` (Stefan 21:41: „jetzt bau noch die Projektseite“): Adresse `/projekt/`, ohne Foto (Initialen), Kontakt nur über GitHub-Meldungen und Post (Impressum). Link auf dem ersten Bildschirm, nicht auf Schüler-/Tafelgeräten.
+
+Dazu **Entwurf „Unterstützen“** `unterstuetzen.html` (Stefan 22:46: „Seite schon mal vorbereiten … später bauen wir den Link ein, wenn die Rahmenbedingungen geklärt sind“). Offen: Sponsors-Link (Stefan hat GitHub Sponsors zur Prüfung eingereicht), Satz „[bitte prüfen]“ zur Finanzierung, Dienstrecht (Nebentätigkeit/Zuwendungen) mit der Schulleitung klären, Impressum „keine Einnahmen“ anpassen, sobald Geld fließt. Erst danach verlinken (Projektseite: Fußzeile und „Mitmachen“; nie aus der App).
