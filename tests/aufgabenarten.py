@@ -67,7 +67,8 @@ async def main():
             const ws = [...d.querySelectorAll('.page:not(.sol) .ab-task .ab-lt b')].map(x => x.textContent); bad += ws.length - new Set(ws).size; } app.sheet.onlyGi = null; return bad; }""")
         check('L10: kein Wort zweimal auf einer Seite (Stefan 29.11.: zweimal „Zahnbürste“)', dup == 0, str(dup))
         h = await b('L:L11', {'n': 12})
-        check('L11: Mehrzahl und Vergangenheit auf der Lineatur statt im Kasten', h.count('class="ab-lrow"') >= 3 and 'Mehrzahl' in h)
+        # lineRow setzt „ab-lrow lr-…“ (Lineatur-Klasse), daher nach dem Anfang der Klasse suchen
+        check('L11: Mehrzahl und Vergangenheit auf der Lineatur statt im Kasten', len(re.findall(r'class="ab-lrow[ "]', h)) >= 3 and 'Mehrzahl' in h)
         for zr in (20, 100, 1000):
             fs = await pg.evaluate(f"() => {{ const out = []; for(let i = 0; i < 12; i++){{ const g = malGen({zr}); for(const m of g.body.matchAll(/font-size=\"([0-9.]+)\"[^>]*>([^<]+)</g)) out.push([+m[1], m[2].length]); }} return out; }}")
             check(f'Rechne und male bis {zr}: Schrift wird in kleinen Feldern kleiner', fs and min(x[0] for x in fs) >= 4.5 and all(x[0] <= 8.5 for x in fs), str(sorted(fs)[:3]))
