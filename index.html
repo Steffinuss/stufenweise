@@ -606,6 +606,11 @@ body.rail-off .rail-show{display:block}
 .ctx-tile svg{width:min(190px,100%);height:auto}
 .ctx-tile b{font-size:34px;line-height:1.1}.ctx-tile span{font-size:18px;color:var(--muted);font-weight:700}
 .ctx-tile.practice{background:#eaf5ee;border-color:#9fd3ae}.ctx-tile.kiste{background:#f4ecfa;border-color:#c9aee3}.ctx-tile.class{background:#e8effa;border-color:#8fb3ea}.ctx-tile.test{background:#fdf1e1;border-color:#f0c48a}
+.ctx-tiles.three{grid-template-columns:repeat(3,minmax(0,240px))}
+.ctx-tile.lehrer{background:#fdf1e1;border-color:#f0c48a}
+.role-note{max-width:640px;margin:18px auto 0;text-align:center}
+.role-pin{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}.role-pin input{font-size:28px;width:190px;text-align:center;letter-spacing:.3em}.role-pin input::placeholder{letter-spacing:0;font-size:18px}.role-pin .row{gap:10px;justify-content:center;flex-wrap:wrap}
+body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-stats{display:none!important}
 .ctx-tile:hover{transform:translateY(-3px)}
 .ct-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(980px,100%)}
 /* Materialkiste: Taschenrechner */
@@ -1153,8 +1158,12 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   <div class="dlg-head"><h2 id="set-title">Einstellungen</h2><button data-close class="icon-btn">Fertig</button></div>
   <div class="set-tabs" role="tablist" aria-label="Bereiche der Einstellungen"><button role="tab" data-stab="general" aria-selected="true">Allgemein</button><button role="tab" data-stab="math" aria-selected="false">Mathe</button><button role="tab" data-stab="german" aria-selected="false">Deutsch</button><button role="tab" data-stab="kids" aria-selected="false">Kinder &amp; Daten</button></div>
   <div class="set-panel" data-stab-panel="general" role="tabpanel">
+  <fieldset><legend>Dieses Gerät</legend>
+    <p class="note" id="role-state"></p>
+    <div class="row" style="justify-content:flex-start"><button type="button" id="role-change" class="icon-btn">Rolle ändern</button></div>
+  </fieldset>
   <fieldset><legend>Start</legend>
-    <label class="row">Beim Start <select data-key="startCtx"><option value="ask">fragen: Üben oder Unterricht</option><option value="practice">immer Üben</option><option value="class">immer Unterricht (Tafel)</option></select></label>
+    <label class="row" id="startctx-row">Beim Start <select data-key="startCtx"><option value="ask">fragen: Üben oder Unterricht</option><option value="practice">immer Üben</option><option value="class">immer Unterricht (Tafel)</option></select></label>
     <label class="row">Name beim Start <select data-key="askWho"><option value="ask">jedes Mal neu wählen</option><option value="keep">letztes Kind bleibt ausgewählt</option></select></label>
     <label class="row">Themenwelt für Gast und Unterricht <select data-key="world"><option value="GS">Grundstufe (GS)</option><option value="HS">Hauptstufe (HS)</option><option value="BSS">Berufsschulstufe (BSS)</option></select></label>
   </fieldset>
@@ -1319,7 +1328,7 @@ const FREE_COLORS = ['#c9414a','#346bc3','#27834b','#bd7618','#8054ad','#b0477c'
 const FREE_COLOR_NAMES = ['Rot','Blau','Grün','Orange','Lila','Pink'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', subMode:'self', zones:true, help:true, speech:false, anhoeren:'off', wHide:[], labels:true, ten:'any', hundred:'any', lock:false, timesRows:[2,5,10], wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', clockMin:'5', kbd:'qwertz', roundLen:'10', startCtx:'ask', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
+const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', subMode:'self', zones:true, help:true, speech:false, anhoeren:'off', wHide:[], labels:true, ten:'any', hundred:'any', lock:false, timesRows:[2,5,10], wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', clockMin:'5', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
 const STORE = 'stufenweise.settings';
 /* Übernahme aus dem alten Arbeitstitel: vorhandene Daten einmalig in die neuen Schlüssel kopieren */
 try { for(const [n, o] of [['stufenweise.settings', 'zahlenraum-werkstatt.v2'], ['stufenweise.data', 'zahlenraum-werkstatt.data']]){ if(localStorage.getItem(n) == null && localStorage.getItem(o) != null){ localStorage.setItem(n, localStorage.getItem(o)); localStorage.removeItem(o); } } } catch {}
@@ -1925,7 +1934,7 @@ function testLock(){
   document.body.classList.toggle('testing', on);
   for(const el of document.querySelectorAll('aside.rail, #btn-rail-show, .top-tools')) el.inert = on;
 }
-function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
+function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
 /* Passt die Einstellungsleiste nicht neben die Knöpfe oben rechts, rückt sie in eine eigene Zeile (sonst verschwinden z. B. die 10er-Reihe oder „Kalender“) */
 function fitTop(){
   const tb = document.querySelector('.topbar'), t = tb?.querySelector('.toolbar'); if(!t) return;
@@ -8702,10 +8711,70 @@ function renderTestHome(p, W){
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
 function renderCtx(){
+  if(!settings.role || app.roleWz) return renderRoleWz();
+  if(settings.role === 'tafel') return setCtx('class');
   const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Schritt für Schritt lernen</span></div></header>`;
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body"><h2>Was machen wir?</h2>
-    <div class="ctx-tiles"><button class="ctx-tile practice" data-ctx="practice">${CTX_ILL.practice}<b>Üben</b><span>mit deinem Namen</span></button><button class="ctx-tile class" data-ctx="class">${CTX_ILL.class}<b>Unterricht</b><span>an der Tafel zeigen</span></button><button class="ctx-tile test" data-ctx-test>${CTX_ILL.test}<b>Testen</b><span>mit der Lehrkraft</span></button><button class="ctx-tile kiste" data-ctx-kiste>${CTX_ILL.kiste}<b>Material&shy;kiste</b><span>rechnen und legen</span></button></div></section>
+    <div class="ctx-tiles${settings.role === 'schueler' ? ' three' : ''}"><button class="ctx-tile practice" data-ctx="practice">${CTX_ILL.practice}<b>Üben</b><span>mit deinem Namen</span></button>${settings.role === 'schueler' ? '' : `<button class="ctx-tile class" data-ctx="class">${CTX_ILL.class}<b>Unterricht</b><span>an der Tafel zeigen</span></button>`}<button class="ctx-tile test" data-ctx-test>${CTX_ILL.test}<b>Testen</b><span>mit der Lehrkraft</span></button><button class="ctx-tile kiste" data-ctx-kiste>${CTX_ILL.kiste}<b>Material&shy;kiste</b><span>rechnen und legen</span></button></div></section>
     ${safariHome()}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
+}
+/* ---------- Startassistent: Wofür ist dieses Gerät? (Stefan 03.12.2026, Ausnahme vom Cut) ----------
+   Einmal je Gerät (auch auf Geräten, die schon benutzt werden). Tafel = nur Unterricht; Lehrergerät = alles wie bisher;
+   Schülergerät = Üben, Testen, Materialkiste, PIN Pflicht. Die Rolle (settings.role) gehört zum Gerät:
+   Sicherung und QR-Umzug nehmen sie nicht mit. Ändern: Einstellungen → Allgemein → Dieses Gerät. */
+const ROLE_INFO = {
+  tafel:{name:'Tafel', sub:'nur Unterricht, nichts wird gespeichert', cls:'class', ill:() => CTX_ILL.class,
+    long:'Tafel: Stufenweise startet im Unterricht. Namen, Üben, Testen und Materialkiste sind ausgeblendet; nichts wird gespeichert.'},
+  lehrer:{name:'Lehrer&shy;gerät', sub:'alle Funktionen', cls:'lehrer', ill:() => CTX_ILL.test,
+    long:'Lehrergerät: alle Funktionen. Eine PIN ist freiwillig.'},
+  schueler:{name:'Schüler&shy;gerät', sub:'Üben, Testen, Materialkiste', cls:'practice', ill:() => CTX_ILL.practice,
+    long:'Schülergerät: Auf der Startseite gibt es Üben, Testen und Materialkiste. Lernstand, Arbeitsblätter, Einstellungen und Testen nur mit der PIN.'}
+};
+function startCtxOf(){
+  const r = settings.role, c = settings.startCtx;
+  if(!r) return null; if(r === 'tafel') return 'class';
+  return c === 'practice' ? 'practice' : c === 'class' && r === 'lehrer' ? 'class' : null;
+}
+function renderRoleWz(){
+  const W = app.roleWz ||= {step:'pick'}, n = data.profiles.length;
+  const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Schritt für Schritt lernen</span></div></header>`;
+  const body = W.step === 'pin'
+    ? `<h2>PIN für die Lehrkraft</h2><p class="home-sub">Auf einem Schülergerät schützt eine PIN Lernstand, Arbeitsblätter, Einstellungen und Testen. Bitte 4 Ziffern wählen und gut merken.</p>
+      <div class="role-pin"><input id="role-pin1" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="PIN" autocomplete="off" aria-label="PIN, 4 Ziffern"><input id="role-pin2" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="noch einmal" autocomplete="off" aria-label="PIN noch einmal">
+      <div class="row"><button class="icon-btn primary" data-role-pin>PIN festlegen</button></div><button class="linkish wz-back" data-role-back>← andere Rolle wählen</button></div>`
+    : `<h2>Wofür ist dieses Gerät?</h2><p class="home-sub">Das fragt Stufenweise nur einmal. Ändern lässt es sich später unter Einstellungen → Dieses Gerät.</p>
+      <div class="ctx-tiles three">${Object.entries(ROLE_INFO).map(([k, r]) => `<button class="ctx-tile ${r.cls}" data-role="${k}"${settings.role === k ? ' aria-pressed="true"' : ''}>${r.ill()}<b>${r.name}</b><span>${r.sub}</span></button>`).join('')}</div>
+      ${n ? `<p class="note role-note">Auf diesem Gerät ${n === 1 ? 'ist ein Kind' : `sind ${n} Kinder`} gespeichert. Als Tafel ${n === 1 ? 'wird es' : 'werden sie'} nur ausgeblendet, nicht gelöscht.</p>` : ''}
+      ${settings.role ? '<button class="linkish wz-back" data-role-cancel>← Abbrechen (Rolle bleibt)</button>' : ''}`;
+  $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body">${body}</section><button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
+  if(W.step === 'pin') setTimeout(() => $('#role-pin1')?.focus(), 50);
+}
+function setRole(k){
+  settings.role = k; saveSettings(); app.roleWz = null;
+  toast(`Dieses Gerät ist jetzt: ${ROLE_INFO[k].name.replace('&shy;', '')}.`);
+  setCtx(startCtxOf());
+}
+function pickRole(k){
+  if(!ROLE_INFO[k]) return;
+  if(k === 'schueler' && !settings.pin){ app.roleWz = {step:'pin'}; renderRoleWz(); return; }
+  setRole(k);
+}
+function rolePinSave(){
+  const a = $('#role-pin1')?.value.trim() || '', b = $('#role-pin2')?.value.trim() || '';
+  if(!/^[0-9]{4}$/.test(a)){ toast('Bitte genau 4 Ziffern eingeben.'); return; }
+  if(a !== b){ toast('Die beiden Eingaben sind verschieden. Bitte noch einmal.'); $('#role-pin2').value = ''; $('#role-pin2').focus(); return; }
+  settings.pin = pinHash(a); app.teacherUntil = Date.now() + 20*60e3; setRole('schueler');
+}
+function roleClick(e){
+  const rl = e.target.closest('[data-role]'); if(rl){ pickRole(rl.dataset.role); return true; }
+  if(e.target.closest('[data-role-pin]')){ rolePinSave(); return true; }
+  if(e.target.closest('[data-role-back]')){ app.roleWz = {step:'pick'}; renderRoleWz(); return true; }
+  if(e.target.closest('[data-role-cancel]')){ app.roleWz = null; setCtx(startCtxOf()); return true; }
+  return false;
+}
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && /^role-pin[12]$/.test(e.target.id || '')){ e.preventDefault(); if(e.target.id === 'role-pin1') $('#role-pin2').focus(); else rolePinSave(); } });
+function roleChange(){
+  dlgSet.close(); leaveMode(); app.mode = 'home'; app.wz = null; app.ctx = null; app.roleWz = {step:'pick'}; render();
 }
 function renderClassHome(){
   const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Unterricht an der Tafel</span></div></header>`;
@@ -8713,10 +8782,11 @@ function renderClassHome(){
     <div class="ct-tiles">${CLASS_TOOLS.map(t => `<button class="ct-tile" data-ctool="${t.k}">${CT_ILL[t.k]}<b>${t.label}</b><span>${t.sub}</span></button>`).join('')}</div>
     <div class="ct-world seg" role="group" aria-label="Themenwelt">${Object.entries(WORLDS).map(([k, v]) => `<button data-ctworld="${k}" aria-pressed="${world() === k}" title="${v}">${k}</button>`).join('')}</div>
     <p class="home-sub ct-note">Themenwelt für Wörter und Texte. Im Unterricht wird nichts gespeichert: keine Namen, keine Ergebnisse.</p>
-    <button class="linkish wz-back" data-ctx-reset>← Zum Üben mit Namen</button></section>
+    ${settings.role === 'tafel' ? '' : '<button class="linkish wz-back" data-ctx-reset>← Zum Üben mit Namen</button>'}</section>
     <button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
 function setCtx(c){
+  if(settings.role === 'tafel') c = 'class'; else if(settings.role === 'schueler' && c === 'class') c = null;
   app.ctx = c; app.round = {key:null, res:[]}; app.wz = null;
   if(c === 'class'){ settings.subject = 'M'; }
   leaveMode(); app.mode = 'home'; renderProfiles(); render();
@@ -8728,7 +8798,7 @@ function setTool(k){
   render();
 }
 function classRailHtml(){
-  return `<span class="rail-h">Unterricht</span>` + CLASS_TOOLS.map(t => `<button data-ctool="${t.k}" aria-pressed="${app.mode === t.k}"><b aria-hidden="true" class="ct-sym">${CT_ILL[t.k]}</b>${t.rail || t.label}</button>`).join('') + `<button data-ctx-reset class="rail-guide">${icon('user')}<span>Üben</span></button>`;
+  return `<span class="rail-h">Unterricht</span>` + CLASS_TOOLS.map(t => `<button data-ctool="${t.k}" aria-pressed="${app.mode === t.k}"><b aria-hidden="true" class="ct-sym">${CT_ILL[t.k]}</b>${t.rail || t.label}</button>`).join('') + (settings.role === 'tafel' ? '' : `<button data-ctx-reset class="rail-guide">${icon('user')}<span>Üben</span></button>`);
 }
 
 /* =====================================================================
@@ -9605,6 +9675,7 @@ document.addEventListener('click', e => {
 });
 
 function homeClick(e){
+  if(roleClick(e)) return;
   const cx = e.target.closest('[data-ctx]'); if(cx){ setCtx(cx.dataset.ctx); return; }
   if(e.target.closest('[data-ctx-kiste]')){ setCtx('practice'); app.wz = {kiste:true, step: data.profiles.length ? 'who' : 'tools'}; render(); return; }
   if(e.target.closest('[data-ctx-test]')){ requireTeacher(() => { setCtx('practice'); app.wz = {test:true, step:'who'}; render(); }); return; }
@@ -9645,7 +9716,10 @@ function pinKey(k){
 function pinSettingsHtml(){
   backupStateUpdate();
   $('#pin-state').textContent = settings.pin ? 'Eine PIN ist festgelegt. Lernstand, Tests, Arbeitsblätter, Einstellungen und das Anlegen von Kindern sind geschützt. Nach der Eingabe bleibt der Bereich 20 Minuten offen.' : 'Noch keine PIN. Ohne PIN können auch Kinder Lernstand und Einstellungen öffnen.';
-  $('#pin-del').hidden = !settings.pin; $('#pin-lock').hidden = !settings.pin;
+  $('#pin-del').hidden = !settings.pin || settings.role === 'schueler';
+  if(settings.pin && settings.role === 'schueler') $('#pin-state').textContent += ' Auf einem Schülergerät lässt sich die PIN ändern, aber nicht entfernen.';
+  $('#role-state').textContent = ROLE_INFO[settings.role]?.long || 'Noch nicht festgelegt.';
+  $('#startctx-row').hidden = settings.role === 'tafel' || settings.role === 'schueler'; $('#pin-lock').hidden = !settings.pin;
   $('#pin-save').textContent = settings.pin ? 'PIN ändern' : 'PIN festlegen';
 }
 
@@ -9659,7 +9733,7 @@ async function saveFile(filename, text){
 /* ---------- Datensicherung ---------- */
 function exportData(){
   data.lastBackup = Date.now(); saveData(); backupStateUpdate();
-  const payload = {app:'stufenweise', version:2, exported: new Date().toISOString(), data, settings: {...settings, pin: undefined}};
+  const payload = {app:'stufenweise', version:2, exported: new Date().toISOString(), data, settings: {...settings, pin: undefined, role: undefined}};
   const json = JSON.stringify(payload);
   const name = `stufenweise-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
   saveFile(name, json);
@@ -9680,7 +9754,7 @@ function applyImport(mode){
   const src = pendingImport?.data; if(!src) return;
   if(mode === 'replace'){ const dev = data.device; for(const k of Object.keys(data)) delete data[k]; Object.assign(data, {profiles:[], current:null, log:{}}, structuredClone(src)); data.device = dev; data.schema = Math.max(data.schema || 1, DATA_SCHEMA); for(const p of data.profiles) p.updated ??= p.created || Date.now(); profSig.clear(); touchProfiles(); }
   else mergeData(src);
-  if(pendingImport.settings){ const keep = settings.pin; Object.assign(settings, pendingImport.settings); settings.pin = keep; saveSettings(); }
+  if(pendingImport.settings){ const keep = settings.pin, role = settings.role; Object.assign(settings, pendingImport.settings); settings.pin = keep; settings.role = role; saveSettings(); }   /* PIN und Geräte-Rolle bleiben beim Gerät */
   pendingImport = null; $('#import-ask').hidden = true; saveData({empty: mode === 'replace'}); renderProfiles(); render();
   toast(mode === 'replace' ? 'Sicherung geladen.' : 'Sicherung zusammengeführt.');
 }
@@ -10018,7 +10092,7 @@ function qrPayload(ids, withSettings, keep){
   const cut = l => keep == null ? l : keep > 0 ? l.slice(-keep) : [];
   return {app:'stufenweise', kind:'move', v:2, from:data.device, at:Date.now(),
     data:{schema:data.schema, profiles:data.profiles.filter(p => ids.includes(p.id)), log:pick(data.log, l => colPack(cut(l), 'ts')), matrix:pick(data.matrix), mhist:pick(data.mhist, h => colPack(h, 'date')), skips:pick(data.skips, l => colPack(l.slice(-50), 'ts'))},
-    settings: withSettings ? {...settings, pin:undefined, startCtx:undefined} : undefined};
+    settings: withSettings ? {...settings, pin:undefined, startCtx:undefined, role:undefined} : undefined};
 }
 async function qrBuild(ids, withSettings){
   const M = qrMode(); let keep = null, z;
@@ -10126,7 +10200,7 @@ async function qrDone(){
 function qrTake(){
   const obj = QRX.rxObj; if(!obj) return;
   mergeData(obj.data);
-  if(obj.settings){ const keep = {pin:settings.pin, startCtx:settings.startCtx}; Object.assign(settings, obj.settings, keep); saveSettings(); }
+  if(obj.settings){ const keep = {pin:settings.pin, startCtx:settings.startCtx, role:settings.role}; Object.assign(settings, obj.settings, keep); saveSettings(); }
   QRX.rxObj = null; saveData(); renderProfiles(); render(); $('#dlg-qr').close();
   toast('Übernommen.');
 }
@@ -13419,6 +13493,7 @@ $('#btn-home').addEventListener('click', goHome);
 $('#dlg-pin').addEventListener('click', e => { const k = e.target.closest('[data-pin]'); if(k) return pinKey(k.dataset.pin); if(e.target.closest('[data-close]') || e.target === $('#dlg-pin')) $('#dlg-pin').close(); });
 $('#dlg-pin').addEventListener('keydown', e => { if(/^[0-9]$/.test(e.key)) pinKey(e.key); if(e.key === 'Backspace') pinKey('del'); });
 $('#pin-save').addEventListener('click', () => { const v = $('#pin-new').value.trim(); if(!/^[0-9]{4}$/.test(v)){ toast('Bitte genau 4 Ziffern eingeben.'); return; } settings.pin = pinHash(v); saveSettings(); app.teacherUntil = Date.now() + 20*60e3; $('#pin-new').value = ''; pinSettingsHtml(); toast('PIN gespeichert.'); });
+$('#role-change').addEventListener('click', roleChange);
 $('#pin-del').addEventListener('click', () => { settings.pin = ''; saveSettings(); pinSettingsHtml(); toast('PIN entfernt.'); });
 $('#pin-lock').addEventListener('click', () => { app.teacherUntil = 0; dlgSet.close(); renderProfiles(); toast('Lehrkraft-Bereich gesperrt.'); });
 $('#data-export').addEventListener('click', exportData);
@@ -13521,7 +13596,7 @@ picObs.observe($('#prompt'), {childList:true});
 /* Offline-Baustein: Die App startet auch ohne Internet (zuletzt geladene Fassung). Kinderdaten bleiben wie bisher nur im Browser. */
 try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); }catch{}
 app.mode = 'home';
-app.ctx = settings.startCtx === 'class' ? 'class' : settings.startCtx === 'practice' ? 'practice' : null;
+app.ctx = startCtxOf();
 render();
 </script>
 </body>

@@ -3,4 +3,11 @@
 Was gerade begonnen ist. Erledigtes wandert nach `CHANGELOG.md`, Geplantes steht in `BACKLOG.md`.
 Arbeitsweise mit zwei Zweigen: `docs/entwicklung.md`.
 
-Stand: 30.11.2026 – **nichts in Arbeit.** Die Abschlussrunde (Backlog Y und Z) ist gebaut, getestet und in der Testversion; freigegeben als **1.0.0-beta.1** am 30.11.2026. Jetzt gilt der Cut bis Weihnachten (`BACKLOG.md`).
+Stand: 03.12.2026 – **Startassistent: Geräte-Rolle** (Ausnahme vom Cut, Stefan 03.12.2026, OK 21:31).
+
+Entscheidungen (Auswahl 03.12.2026):
+- Beim ersten Start eines Geräts fragt Stufenweise einmal „Wofür ist dieses Gerät?“: **Tafel** (nur Unterricht, keine Namen, nichts gespeichert), **Lehrergerät** (alles wie bisher, PIN freiwillig), **Schülergerät** (Üben, Testen, Materialkiste; kein Unterricht).
+- Auch Geräte, die schon benutzt werden, sehen den Assistenten einmal nach dem Update. Wer dort „Tafel“ wählt, erfährt: Gespeicherte Kinder werden nur ausgeblendet, nicht gelöscht.
+- **Schülergerät: PIN ist Pflicht.** Ohne PIN legt der Assistent gleich eine fest; sie lässt sich ändern, aber nicht entfernen. Lernstand, Arbeitsblätter, Einstellungen und Testen nur mit PIN.
+- **Tafel: nur Unterricht.** Erreichbar bleiben nur die Einstellungen (Rolle ändern).
+- Rolle ändern: Einstellungen → Allgemein → „Dieses Gerät“. Die Rolle gehört zum Gerät und wird bei Sicherung und QR-Umzug nicht übertragen.

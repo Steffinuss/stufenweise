@@ -10,6 +10,8 @@ Stand: 30.11.2026 – **Backlog leer.** Alle Punkte A–Z sind gebaut und getest
 
 Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weihnachten 2026: keine neuen Funktionen** – das ist zugleich die Beta-Phase (Z7). Erlaubt sind Fehlerbehebungen, Optimierungen am Bestehenden (Layout, Bedienung, Geschwindigkeit) und **neue Inhalte in bestehenden Formaten** (Texte, Wörter, Geschichten). Neue Blattarten, Stufen oder Funktionen kommen auf den **Ideen-Parkplatz** (unten) und werden nicht gebaut. Nach Weihnachten: Beta-Rückmeldungen einarbeiten, 1.0.0 im Januar, dann den Parkplatz gemeinsam sichten. Claude erinnert Stefan freundlich an den Cut, wenn ein neuer Funktionswunsch kommt, und notiert ihn nur – außer Stefan schreibt ausdrücklich „Cut aufheben“.
 
+**Ausnahme vom Cut (Stefan, 03.12.2026, 21:28/21:31: „diese Funktion mit dem Startassistenten noch einbauen … Vor dem Cut“, OK):** Startassistent mit Geräte-Rolle – in Arbeit, siehe `IN_PROGRESS.md`. Sonst gilt der Cut weiter.
+
 ### Ideen-Parkplatz (nach Weihnachten sichten)
 
 Bewusst nicht gebaut oder zurückgestellt (Einzelheiten im Archiv):

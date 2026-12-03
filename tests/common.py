@@ -25,15 +25,41 @@ def _chrome():
     return shutil.which('google-chrome') or shutil.which('chromium')
 
 
-async def launch(p, **kw):
+# Startassistent (03.12.2026): Ohne festgelegte Geräte-Rolle fragt die App zuerst „Wofür ist dieses Gerät?“.
+# launch() setzt deshalb in jedem neuen Fenster die Rolle „lehrer“ (alles wie bisher), solange keine Rolle gespeichert ist.
+# Tests des Assistenten selbst rufen launch(p, rolle=None) auf.
+def rolle_js(rolle):
+    return ("try{const k='stufenweise.settings',s=JSON.parse(localStorage.getItem(k)||'{}');"
+            "if(s.role===undefined){s.role='%s';localStorage.setItem(k,JSON.stringify(s))}}catch(e){}" % rolle)
+
+
+def _mit_rolle(browser, rolle):
+    if not rolle:
+        return browser
+    js, nc, np_ = rolle_js(rolle), browser.new_context, browser.new_page
+
+    async def new_context(*a, **k):
+        ctx = await nc(*a, **k)
+        await ctx.add_init_script(js)
+        return ctx
+
+    async def new_page(*a, **k):
+        pg = await np_(*a, **k)
+        await pg.add_init_script(js)
+        return pg
+    browser.new_context, browser.new_page = new_context, new_page
+    return browser
+
+
+async def launch(p, rolle='lehrer', **kw):
     """Startet Chrome über Playwright: erst ein vorhandenes Chrome, sonst den Browser von Playwright."""
     exe = _chrome()
     if exe:
         try:
-            return await p.chromium.launch(executable_path=exe, **kw)
+            return _mit_rolle(await p.chromium.launch(executable_path=exe, **kw), rolle)
         except Exception:
             pass
-    return await p.chromium.launch(**kw)
+    return _mit_rolle(await p.chromium.launch(**kw), rolle)
 
 
 # Konzentrationsmodus (seit Backlog H Standard „an“) für Tests ausschalten, die die volle Oberfläche

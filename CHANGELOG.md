@@ -5,6 +5,8 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht (Zweig `entwicklung`, Testversion)
 
+- **Startassistent „Wofür ist dieses Gerät?“** (Stefan 03.12.2026, Ausnahme vom Cut): Beim ersten Start fragt Stufenweise einmal je Gerät nach der Rolle – auch auf Geräten, die schon benutzt werden. **Tafel**: startet immer im Unterricht, kein Weg zum Üben, keine Namen, kein Drucken, nichts gespeichert. **Lehrergerät**: alles wie bisher. **Schülergerät**: Startseite nur mit Üben, Testen und Materialkiste; die PIN ist Pflicht (der Assistent legt sie fest, falls es noch keine gibt) und lässt sich nicht entfernen. Ändern unter Einstellungen → Allgemein → Dieses Gerät. Die Rolle gehört zum Gerät und geht nicht mit Sicherung oder QR-Umzug. Test `startassistent.py`; die übrigen Tests starten mit der Rolle „Lehrergerät“ (`common.launch`).
+
 ## 1.0.0-beta.3 – 01.12.2026
 
 - **Lineatur Haus und zwei Linien:** Vorgegebene Wörter vor und zwischen den Schreiblinien stehen jetzt in der Lineatur und nutzen sie wie Handschrift (Stefan: „Großbuchstaben gehen bis oben, g p q in den Keller“): Schriftgröße so, dass die x-Höhe der Stufenfibel (0,50 em, gemessen) das Mittelband füllt – im Haus 10,6 mm, bei zwei Linien 10 mm –, Grundlinie auf der Grundlinie; Großbuchstaben und Oberlängen ragen nach oben, Unterlängen in den Keller. Die Platzrechnung nimmt dafür die größere Druckschrift (Haus 6,2 mm, zwei Linien 5,9 mm je Zeichen). Gilt für alle Blätter mit Satzanfängen (Texte schreiben, L11 u. a.); bei einer einzelnen Linie bleibt es wie bisher. Der Schreibplan (Stichworte) steht immer auf einer einfachen Linie; „Satzanfänge abwechseln“ Schritt 1 ohne doppelten Text.

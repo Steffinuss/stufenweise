@@ -17,6 +17,15 @@ Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) 
 
 Das Stufen-Zeichen links oben führt immer zur Startseite. Darunter liegen die Übungsbereiche.
 
+## Beim ersten Start: Wofür ist dieses Gerät?
+
+Beim ersten Start fragt Stufenweise einmal, wofür das Gerät da ist:
+- **Tafel:** Stufenweise startet immer im Unterricht. Namen, Üben, Testen und Materialkiste sind ausgeblendet, es wird nichts gespeichert.
+- **Lehrergerät:** alle Funktionen wie bisher. Eine PIN ist freiwillig.
+- **Schülergerät:** Auf der Startseite gibt es nur Üben, Testen und Materialkiste. Hier ist die **PIN Pflicht**: Gibt es noch keine, legst du sie gleich im Assistenten fest (zweimal eingeben). Lernstand, Arbeitsblätter, Einstellungen und Testen gehen nur mit der PIN; die PIN lässt sich ändern, aber nicht entfernen.
+
+Ändern kannst du die Rolle unter **Einstellungen → Allgemein → Dieses Gerät → Rolle ändern**. Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht.
+
 ## Schritt 1: Lehrkraft-PIN festlegen
 
 Leg die PIN fest, bevor Kinder mit dem iPad arbeiten. Danach sind Lernstand, Tests, Arbeitsblätter und Einstellungen geschützt.
@@ -270,7 +279,7 @@ Die Werkzeuge:
 - **Blitzlesen:** **Nächstes Wort** zeigt ein Wort für 0,5, 1 oder 2 Sekunden, dann steht dort „?“. Oben eigene Wörter eintragen (mit Komma getrennt) oder leer lassen (Wörter aus der App). **Aufdecken** zeigt das Wort mit Bild.
 - **Satz-Baukasten:** **Neuer Satz** zeigt einen Satz aus dem Alltag als gemischte Wortkarten (Länge: kurz, mittel, lang). Mit **Eigener Satz** tippst du einen eigenen Satz in ein kleines Feld (die Klasse sieht nur Punkte) und drückst Enter. Die Kinder tippen die Karten der Reihe nach an oder ziehen sie an eine Stelle im Satz. Gelegte Karten lassen sich verschieben; antippen oder nach unten ziehen legt eine Karte zurück. Ein grüner Strich zeigt, dass der Satz stimmt. Vertauschte Teile bei „und“ („die Teller und die Tassen“) und andere sinnvolle Umstellungen im Satz („Morgen fahren wir früh …“) gelten auch als richtig. Die Karte mit dem Großbuchstaben bleibt vorne, die Karte mit dem Punkt hinten.
 
-In den Einstellungen unter **Allgemein → Beim Start** kannst du festlegen, dass ein Gerät immer direkt mit Üben oder immer mit Unterricht startet, zum Beispiel der Rechner an der Tafel.
+Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (siehe „Beim ersten Start“): Dann startet er immer im Unterricht, und es gibt keinen Weg zum Üben. Auf einem Lehrergerät kannst du unter **Allgemein → Beim Start** festlegen, dass es immer direkt mit Üben oder mit Unterricht startet.
 
 ## Schritt 6: Arbeitsblätter drucken
 
