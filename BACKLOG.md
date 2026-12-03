@@ -4,13 +4,13 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 30.11.2026 – **Backlog leer.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z, in der Testversion). **1.0.0-beta.1 freigegeben am 30.11.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 03.12.2026 – **Backlog leer.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
 Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weihnachten 2026: keine neuen Funktionen** – das ist zugleich die Beta-Phase (Z7). Erlaubt sind Fehlerbehebungen, Optimierungen am Bestehenden (Layout, Bedienung, Geschwindigkeit) und **neue Inhalte in bestehenden Formaten** (Texte, Wörter, Geschichten). Neue Blattarten, Stufen oder Funktionen kommen auf den **Ideen-Parkplatz** (unten) und werden nicht gebaut. Nach Weihnachten: Beta-Rückmeldungen einarbeiten, 1.0.0 im Januar, dann den Parkplatz gemeinsam sichten. Claude erinnert Stefan freundlich an den Cut, wenn ein neuer Funktionswunsch kommt, und notiert ihn nur – außer Stefan schreibt ausdrücklich „Cut aufheben“.
 
-**Ausnahme vom Cut (Stefan, 03.12.2026, 21:28/21:31: „diese Funktion mit dem Startassistenten noch einbauen … Vor dem Cut“, OK):** Startassistent mit Geräte-Rolle und (21:41) die Projektseite „Was ist Stufenweise?“ – in Arbeit, siehe `IN_PROGRESS.md`. Sonst gilt der Cut weiter.
+**Ausnahme vom Cut (Stefan, 03.12.2026, 21:28/21:31: „diese Funktion mit dem Startassistenten noch einbauen … Vor dem Cut“, OK):** Startassistent mit Geräte-Rolle und (21:41) die Projektseite „Was ist Stufenweise?“ – freigegeben als 1.0.0-beta.4 (`CHANGELOG.md`). Sonst gilt der Cut weiter.
 
 ### Ideen-Parkplatz (nach Weihnachten sichten)
 

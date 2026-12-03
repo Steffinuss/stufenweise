@@ -3,7 +3,11 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
-## Unveröffentlicht (Zweig `entwicklung`, Testversion)
+## 1.0.0-beta.4 – 03.12.2026
+
+Freigegeben von Stefan am 03.12.2026, 23:00 („Freigeben“). Drei Ausnahmen vom Cut: Startassistent mit Geräte-Rolle, Projektseite und der Entwurf „Unterstützen“.
+
+Fehlerbehebung bei der Freigabe: Der Test „Sätze untersuchen“ prüfte die Lineatur mit einer veralteten Klasse und schlug deshalb fehl (Fehler im Test, nicht in der App). Der vollständige Testlauf ist grün (76 Tests).
 
 - **Entwurf Seite „Unterstützen“** (`unterstuetzen.html`, erreichbar als `stufenweise.app/unterstuetzen`; Stefan 03.12.2026): Was Stufenweise kostet (KI-Abo, Domain, Hosting – ohne Beträge), wer die Kosten trägt (Stefan privat; künftige Deckung offen, etwa durch Sponsoring oder eine Kooperation mit einem Träger oder Verein), Wege zu helfen (GitHub Sponsors – Link folgt nach Prüfung; Stiftungen/Fördervereine/Schulträger; ohne Geld), Zusagen (keine Werbung, keine Datenweitergabe, kein Einfluss auf Inhalte, Sponsoren nur auf dieser Seite), Lizenzen. Verlinkt von der Projektseite (Fußzeile und „Mitmachen“), nicht aus der App.
 
