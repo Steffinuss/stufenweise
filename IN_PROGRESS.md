@@ -11,3 +11,5 @@ Entscheidungen (Auswahl 03.12.2026):
 - **Schülergerät: PIN ist Pflicht.** Ohne PIN legt der Assistent gleich eine fest; sie lässt sich ändern, aber nicht entfernen. Lernstand, Arbeitsblätter, Einstellungen und Testen nur mit PIN. Menü für Kinder nur „Vollbild“ und „Lehrkraft“ (Stefan 21:39).
 - **Tafel: nur Unterricht.** Erreichbar bleiben nur die Einstellungen (Rolle ändern).
 - Rolle ändern: Einstellungen → Allgemein → „Dieses Gerät“. Die Rolle gehört zum Gerät und wird bei Sicherung und QR-Umzug nicht übertragen.
+
+Dazu **Projektseite** `projekt/index.html` (Stefan 21:41: „jetzt bau noch die Projektseite“): Adresse `/projekt/`, ohne Foto (Initialen), Kontakt nur über GitHub-Meldungen und Post (Impressum). Link auf dem ersten Bildschirm, nicht auf Schüler-/Tafelgeräten.

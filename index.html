@@ -611,6 +611,7 @@ body.rail-off .rail-show{display:block}
 .role-note{max-width:640px;margin:18px auto 0;text-align:center}
 .role-pin{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:12px}.role-pin input{font-size:28px;width:190px;text-align:center;letter-spacing:.3em}.role-pin input::placeholder{letter-spacing:0;font-size:18px}.role-pin .row{gap:10px;justify-content:center;flex-wrap:wrap}
 #more-menu .role-hide{display:none!important}
+.home-links{text-align:center}.home-links a,.home-links .linkish{font-size:inherit;color:inherit;font-weight:700}
 body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-stats{display:none!important}
 .ctx-tile:hover{transform:translateY(-3px)}
 .ct-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(980px,100%)}
@@ -8718,7 +8719,13 @@ function renderCtx(){
   const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Schritt für Schritt lernen</span></div></header>`;
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body"><h2>Was machen wir?</h2>
     <div class="ctx-tiles${settings.role === 'schueler' ? ' three' : ''}"><button class="ctx-tile practice" data-ctx="practice">${CTX_ILL.practice}<b>Üben</b><span>mit deinem Namen</span></button>${settings.role === 'schueler' ? '' : `<button class="ctx-tile class" data-ctx="class">${CTX_ILL.class}<b>Unterricht</b><span>an der Tafel zeigen</span></button>`}<button class="ctx-tile test" data-ctx-test>${CTX_ILL.test}<b>Testen</b><span>mit der Lehrkraft</span></button><button class="ctx-tile kiste" data-ctx-kiste>${CTX_ILL.kiste}<b>Material&shy;kiste</b><span>rechnen und legen</span></button></div></section>
-    ${safariHome()}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
+    ${safariHome()}${homeLinks()}</div>`;
+}
+/* Projektseite (Stefan 03.12.2026): dezenter Link „Was ist Stufenweise?“ auf dem ersten Bildschirm, nicht auf Schüler- und Tafelgeräten.
+   Eigene statische Seite projekt/index.html; „← Zur App“ führt zurück (auch in der installierten App ohne Zurück-Knopf). */
+function homeLinks(){
+  const pj = !['schueler', 'tafel'].includes(settings.role);
+  return `<p class="home-legal home-links">${pj ? '<a href="projekt/">Was ist Stufenweise?</a><span aria-hidden="true"> · </span>' : ''}<button class="linkish" data-legal>Impressum und Datenschutz</button></p>`;
 }
 /* ---------- Startassistent: Wofür ist dieses Gerät? (Stefan 03.12.2026, Ausnahme vom Cut) ----------
    Einmal je Gerät (auch auf Geräten, die schon benutzt werden). Tafel = nur Unterricht; Lehrergerät = alles wie bisher;
@@ -8748,7 +8755,7 @@ function renderRoleWz(){
       <div class="ctx-tiles three">${Object.entries(ROLE_INFO).map(([k, r]) => `<button class="ctx-tile ${r.cls}" data-role="${k}"${settings.role === k ? ' aria-pressed="true"' : ''}>${r.ill()}<b>${r.name}</b><span>${r.sub}</span></button>`).join('')}</div>
       ${n ? `<p class="note role-note">Auf diesem Gerät ${n === 1 ? 'ist ein Kind' : `sind ${n} Kinder`} gespeichert. Als Tafel ${n === 1 ? 'wird es' : 'werden sie'} nur ausgeblendet, nicht gelöscht.</p>` : ''}
       ${settings.role ? '<button class="linkish wz-back" data-role-cancel>← Abbrechen (Rolle bleibt)</button>' : ''}`;
-  $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body">${body}</section><button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
+  $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body">${body}</section>${homeLinks()}</div>`;
   if(W.step === 'pin') setTimeout(() => $('#role-pin1')?.focus(), 50);
 }
 function setRole(k){

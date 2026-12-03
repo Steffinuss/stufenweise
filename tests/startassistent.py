@@ -30,6 +30,13 @@ async def main():
         check('Lehrergerät: gespeichert, vier Kacheln mit Unterricht', r == ['lehrer', 4, True], str(r))
         await pg.reload(); await pg.wait_for_timeout(300)
         check('Lehrergerät: nach Neuladen kein Assistent', await pg.locator('[data-role]').count() == 0 and await pg.locator('[data-ctx=practice]').count() == 1)
+        # Projektseite: dezenter Link unten auf dem ersten Bildschirm, Seite mit „Zur App“
+        check('Link „Was ist Stufenweise?“ auf dem Lehrergerät', await pg.locator('.home-links a[href="projekt/"]').count() == 1)
+        pj = await ctx.new_page(); pjerr = []; pj.on('pageerror', lambda e: pjerr.append(str(e)))
+        await pj.goto(URL.replace('index.html', '') + 'projekt/'); await pj.wait_for_timeout(300)
+        r = await pj.evaluate("[document.title, !!document.querySelector('a.btn[href=\"../\"]'), ['app','idee','offen','wer','mitmachen'].every(id => document.getElementById(id)), document.documentElement.scrollWidth <= innerWidth]")
+        check('Projektseite: Titel, Zur App, alle Abschnitte, keine Überbreite', r[0].startswith('Was ist Stufenweise') and all(r[1:]), str(r))
+        check('Projektseite ohne Fehler', not pjerr, '; '.join(pjerr[:3])); await pj.close()
         # Rolle ändern über die Einstellungen, Abbrechen
         await pg.click('#btn-more'); await pg.click('#btn-settings'); await pg.wait_for_timeout(150)
         st = await pg.inner_text('#role-state')
@@ -67,6 +74,7 @@ async def main():
         await pg.fill('#role-pin2', '1234'); await pg.click('[data-role-pin]'); await pg.wait_for_timeout(250)
         r = await pg.evaluate("[settings.role, settings.pin === pinHash('1234'), document.querySelectorAll('.ctx-tile').length, !!document.querySelector('[data-ctx=class]')]")
         check('Schülergerät: PIN gesetzt, drei Kacheln ohne Unterricht', r == ['schueler', True, 3, False], str(r))
+        check('Schülergerät: kein Link zur Projektseite', await pg.locator('.home-links a').count() == 0 and await pg.locator('.home-links [data-legal]').count() == 1)
         await pg.evaluate("app.teacherUntil = 0"); await pg.click('#btn-more'); await pg.wait_for_timeout(100)
         vis = await pg.evaluate("[...document.querySelectorAll('#more-menu button')].filter(b => b.offsetParent).map(b => b.id)")
         check('Schülergerät: Menü nur Vollbild und Lehrkraft', vis == ['btn-full', 'btn-teacher'], str(vis))

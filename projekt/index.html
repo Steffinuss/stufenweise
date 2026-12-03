@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was ist Stufenweise? – Ein offenes Projekt zum Mitmachen</title>
+<meta name="description" content="Stufenweise ist eine kostenlose Open-Source-Lern-App für Schüler*innen mit Förderschwerpunkt geistige Entwicklung. Lernen in Stufen statt in Klassen – hier steht, was die App kann und wie du mitmachen kannst.">
+<meta name="theme-color" content="#f2ede3"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- Projektseite (Stefan 03.12.2026). Eigene, statische Seite neben der App: kein Skript, nichts aus dem Internet.
+     Farben, Schrift, Logo und Bilder stammen aus der App (index.html: :root, LOGO_SVG, CTX_ILL). Bildschirmfotos: docs/bilder
+     (erzeugt mit tests/anleitung_bilder.py). Andere Lern-Apps werden hier nicht genannt. -->
+<style>
+@font-face{font-family:"Stufenfibel";font-weight:400 600;src:url(../fonts/Stufenfibel-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:"Stufenfibel";font-weight:700 900;src:url(../fonts/Stufenfibel-Bold.woff) format("woff");font-display:swap}
+:root{--ink:#2b2930;--muted:#6b6672;--bg:#f2ede3;--paper:#fffdf8;--line:#e4dccb;--soft:#e9e2d3;--focus:#e8890c;--h:#c9414a;--z:#346bc3;--e:#27834b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Stufenfibel",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:18px;line-height:1.55}
+a{color:var(--z)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,3vw,32px);background:rgba(242,237,227,.94);backdrop-filter:blur(6px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand svg{width:40px;height:40px}.brand b{font-size:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:14px;background:#fff;color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 1px 3px rgba(43,41,48,.12);border:0;font-size:17px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:hover{transform:translateY(-1px)}
+main{max-width:1180px;margin:0 auto 40px;padding:0 clamp(10px,2.5vw,28px)}
+.card{background:var(--paper);border-radius:26px;padding:clamp(22px,4vw,52px);margin:0 0 22px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:0 0 14px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;margin:0 0 6px}
+h3{font-size:22px;line-height:1.25;margin:0 0 6px}
+.kicker{display:inline-block;font-weight:700;color:var(--muted);font-size:16px;letter-spacing:.02em;margin-bottom:6px}
+.lead{font-size:clamp(19px,2vw,22px);color:#3d3a43;max-width:38em;margin:0 0 22px}
+.sub{color:var(--muted);max-width:44em;margin:0 0 26px}
+/* Kopf: Text links, Treppe rechts – wie die Treppe auf der Startseite der App */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;padding:0;list-style:none;color:var(--muted);font-weight:700;font-size:16px}
+.facts li::before{content:"✓ ";color:var(--e)}
+.stair{display:flex;align-items:flex-end;gap:10px;margin:0;padding:0;list-style:none}
+.stair li{flex:1;min-width:0}
+.stair a{overflow-wrap:anywhere;hyphens:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;height:calc(var(--n) * 46px + 70px);padding:12px 10px;border-radius:16px;background:var(--c);color:#fff;text-decoration:none;font-weight:700;font-size:15px;line-height:1.2;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.stair a span{font-size:13px;opacity:.85}
+.stair a:hover{filter:brightness(1.08)}
+.stair .flag a{background:var(--paper);color:var(--ink);border:3px dashed var(--focus);box-shadow:none}
+.stair .flag svg{width:30px;height:30px}
+/* Kacheln wie „Was machen wir?“ */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tile{border-radius:22px;border:3px solid transparent;padding:18px 18px 20px}
+.tile svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto 8px}
+.tile p{margin:0;color:#3d3a43;font-size:16px}
+.t-practice{background:#eaf5ee;border-color:#9fd3ae}.t-class{background:#e8effa;border-color:#8fb3ea}.t-test{background:#fdf1e1;border-color:#f0c48a}.t-kiste{background:#f4ecfa;border-color:#c9aee3}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin:26px 0 0;padding:0;list-style:none}
+.more li{padding-left:28px;position:relative;font-size:16px}
+.more li::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:3px;background:var(--z)}
+.more li:nth-child(3n+2)::before{background:var(--h)}.more li:nth-child(3n)::before{background:var(--e)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:30px 0 0}
+figure{margin:0}
+figure img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block;background:var(--bg)}
+figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+/* Idee */
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 34px}
+.ideas div{border-left:6px solid var(--c);padding:2px 0 2px 18px}
+.ideas p{margin:0}
+.weg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:30px 0 0;border-radius:18px;overflow:hidden}
+.weg div{padding:16px 18px;color:#fff}
+.weg b{display:block;font-size:20px}
+.weg span{font-size:15px;opacity:.95}
+.note{font-size:15px;color:var(--muted);margin:22px 0 0}
+/* Offen und sicher */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.trio div{background:var(--bg);border-radius:20px;padding:20px}
+.trio .big{font-size:30px;font-weight:900;line-height:1;display:block;margin-bottom:10px}
+.trio p{margin:0;font-size:16px}
+/* Person */
+.person{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.ini{width:96px;height:96px;border-radius:24px;background:var(--z);color:#fff;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.person p{margin:0 0 12px;max-width:42em}
+/* Mitmachen */
+.join{border:3px dashed var(--focus)}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.path{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:22px;padding:22px}
+.path .num{width:46px;height:46px;border-radius:12px;background:var(--c);color:#fff;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center}
+.path p{margin:0;font-size:16px}
+.path ul{margin:0;padding-left:20px;font-size:16px}
+.path .btn{margin-top:auto;align-self:flex-start}
+footer{max-width:1180px;margin:0 auto;padding:6px clamp(14px,3vw,32px) 40px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+footer a{color:inherit;font-weight:700}
+@media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.paths,.trio{grid-template-columns:1fr}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){body{font-size:17px}.tiles,.ideas,.shots,.more{grid-template-columns:1fr}.weg{grid-template-columns:1fr}.person{grid-template-columns:1fr}.stair{gap:6px}.stair a{height:calc(var(--n) * 26px + 74px);font-size:12px;padding:10px 6px}.stair a span{font-size:11px}.top .btn{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style></head>
+<body>
+<header class="top"><a class="brand" href="./" aria-label="Was ist Stufenweise? – nach oben"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="26" width="10" height="9.5" rx="1.6" fill="#27834b"/><rect x="15" y="26" width="10" height="9.5" rx="1.6" fill="#346bc3"/><rect x="15" y="15.5" width="10" height="9.5" rx="1.6" fill="#346bc3"/><rect x="26" y="26" width="10" height="9.5" rx="1.6" fill="#c9414a"/><rect x="26" y="15.5" width="10" height="9.5" rx="1.6" fill="#c9414a"/><rect x="26" y="5" width="10" height="9.5" rx="1.6" fill="#c9414a"/><path d="M2.5 37.8h35" stroke="#2b2930" stroke-width="2.2" stroke-linecap="round"/></svg><b>Stufenweise</b></a><a class="btn primary" href="../">← Zur App</a></header>
+<main>
+<section class="card" aria-labelledby="t-start">
+  <div class="hero">
+    <div>
+      <span class="kicker">Ein offenes Projekt für SBBZ mit Förderschwerpunkt geistige Entwicklung</span>
+      <h1 id="t-start">Lernen in Stufen statt in&nbsp;Klassen.</h1>
+      <p class="lead">Stufenweise ist eine kostenlose Lern-App für Schüler*innen mit Förderschwerpunkt geistige Entwicklung. Sie findet heraus, was ein Kind sicher kann, und zeigt, was als Nächstes dran ist: in Mathe und Deutsch, altersgerecht und nach dem Bildungsplan GENT Baden-Württemberg 2022.</p>
+      <div class="row"><a class="btn primary" href="../">Stufenweise öffnen</a><a class="btn" href="#mitmachen">Mitmachen</a></div>
+      <ul class="facts"><li>kostenlos</li><li>ohne Anmeldung</li><li>Daten bleiben auf dem Gerät</li><li>läuft offline</li><li>Open Source</li></ul>
+    </div>
+    <nav aria-label="Inhalt dieser Seite"><ol class="stair">
+      <li style="--n:0;--c:var(--e)"><a href="#app">Stufe 1<span>Was die App kann</span></a></li>
+      <li style="--n:1;--c:var(--z)"><a href="#idee">Stufe 2<span>Die Idee</span></a></li>
+      <li style="--n:2;--c:var(--h)"><a href="#offen">Stufe 3<span>Offen und sicher</span></a></li>
+      <li style="--n:3;--c:#8054ad"><a href="#wer">Stufe 4<span>Wer dahinter steht</span></a></li>
+      <li class="flag" style="--n:4"><a href="#mitmachen"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 36V5" stroke="#2b2930" stroke-width="3" stroke-linecap="round"/><path d="M11 6h20l-5 7 5 7H11z" fill="#e8890c"/></svg>Mitmachen<span>Testen, gestalten, entwickeln</span></a></li>
+    </ol></nav>
+  </div>
+</section>
+
+<section class="card" id="app" aria-labelledby="t-app">
+  <span class="kicker">Stufe 1</span>
+  <h2 id="t-app">Was Stufenweise kann</h2>
+  <p class="sub">Auf der Startseite der App wählst du, was ihr gerade macht. Jede Kachel ist ein eigener Bereich.</p>
+  <div class="tiles">
+    <div class="tile t-test"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="40" y="8" width="80" height="96" rx="8" fill="#fff" stroke="#2b2930" stroke-width="4"/><rect x="62" y="2" width="36" height="14" rx="4" fill="#2b2930"/><path d="M54 38l6 6 11-12M54 62l6 6 11-12" fill="none" stroke="#1f7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 40h26M80 64h26M80 88h26" stroke="#2b2930" stroke-width="4" stroke-linecap="round"/><rect x="54" y="80" width="16" height="16" rx="3" fill="none" stroke="#e8890c" stroke-width="4"/></svg><h3>Testen</h3><p>Kurze, adaptive Tests in Mathe, Lesen, Hören und Schreiben, dazu ein Basis-Test für Kinder vor dem Zählen. Daraus entstehen Lernstand und Förderzone.</p></div>
+    <div class="tile t-practice"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="38" y="30" width="84" height="64" rx="9" fill="#2b2930"/><rect x="45" y="37" width="70" height="50" rx="4" fill="#fdfbf6"/><rect x="54" y="68" width="12" height="12" rx="2" fill="#27834b"/><rect x="68" y="58" width="12" height="22" rx="2" fill="#346bc3"/><rect x="82" y="48" width="12" height="32" rx="2" fill="#c9414a"/><path d="M98 52l5 5 9-11" fill="none" stroke="#1f7a45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="44" r="11" fill="#e8b45c"/><path d="M8 94c0-18 7-30 16-30s16 12 16 30z" fill="#e8890c"/><path d="M34 76l10 0" stroke="#e8890c" stroke-width="7" stroke-linecap="round"/></svg><h3>Üben</h3><p>Jedes Kind übt mit seinem Namen genau das, was für es dran ist: „Heute für dich“. Schritt für Schritt vom Material über das Bild zum Rechnen im Kopf.</p></div>
+    <div class="tile t-class"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="22" y="6" width="116" height="62" rx="6" fill="#fff" stroke="#2b2930" stroke-width="4"/><path d="M34 48h92" stroke="#2b2930" stroke-width="2.5"/><path d="M40 44v8M58 44v8M76 44v8M94 44v8M112 44v8" stroke="#2b2930" stroke-width="2"/><path d="M40 44Q58 14 76 44" fill="none" stroke="#346bc3" stroke-width="3.5"/><path d="M76 44Q85 30 94 44" fill="none" stroke="#27834b" stroke-width="3.5"/><path d="M80 68v10" stroke="#2b2930" stroke-width="4"/><circle cx="36" cy="88" r="8" fill="#e8b45c"/><path d="M24 108c0-10 5-14 12-14s12 4 12 14z" fill="#346bc3"/><circle cx="80" cy="88" r="8" fill="#c98a5a"/><path d="M68 108c0-10 5-14 12-14s12 4 12 14z" fill="#27834b"/><circle cx="124" cy="88" r="8" fill="#8a6436"/><path d="M112 108c0-10 5-14 12-14s12 4 12 14z" fill="#c9414a"/></svg><h3>Unterricht</h3><p>Werkzeuge für die interaktive Tafel: Zwanzigerfeld, Zahlenstrahl, Hundertertafel, Uhr, Anlauttabelle, Blitzlesen, Satz-Baukasten. Ohne Namen, nichts wird gespeichert.</p></div>
+    <div class="tile t-kiste"><svg viewBox="0 0 160 110" aria-hidden="true"><rect x="44" y="10" width="11" height="58" rx="2" fill="#346bc3" transform="rotate(-12 50 40)"/><rect x="60" y="14" width="11" height="54" rx="2" fill="#346bc3" transform="rotate(-4 66 40)"/><rect x="80" y="30" width="34" height="34" rx="3" fill="#c9414a" transform="rotate(8 97 47)"/><path d="M80 37h34M80 44h34M80 51h34M87 30v34M94 30v34M101 30v34M108 30v34" stroke="#fff" stroke-opacity=".5" stroke-width="1" transform="rotate(8 97 47)"/><circle cx="122" cy="38" r="11" fill="#d5b75a" stroke="#9c8433" stroke-width="3"/><rect x="30" y="40" width="10" height="10" rx="2" fill="#27834b"/><rect x="34" y="28" width="10" height="10" rx="2" fill="#27834b"/><rect x="16" y="52" width="128" height="50" rx="7" fill="#d79a5a" stroke="#2b2930" stroke-width="4"/><path d="M16 66h128" stroke="#2b2930" stroke-width="3"/><rect x="66" y="74" width="28" height="12" rx="4" fill="#2b2930"/></svg><h3>Materialkiste</h3><p>Hilfen auf Abruf: Rechenhilfe, Taschenrechner, Frei legen, Bildwörterbuch und mehr. Nichts wird bewertet; die Lehrkraft sieht, was genutzt wird.</p></div>
+  </div>
+  <ul class="more" aria-label="Außerdem">
+    <li><b>Arbeitsblätter</b> zur Förderzone und Legeblätter für echtes Material</li>
+    <li><b>Arbeitshefte</b> mit 24 Seiten, passend zum Kind</li>
+    <li><b>ILEB-Formulierungen</b> und Elterninfo in einfacher Sprache</li>
+    <li><b>Themenwelten</b> für Grundstufe, Hauptstufe und Berufsschulstufe</li>
+    <li><b>Konzentrationsmodus:</b> beim Üben nur die Aufgabe</li>
+    <li><b>Geräte-Rollen</b> für Tafel, Lehrer- und Schülergerät</li>
+  </ul>
+  <div class="shots">
+    <figure><img src="../docs/bilder/12_ueben.png" width="1400" height="972" loading="lazy" alt="Übungsaufgabe in Stufenweise: Lege das Wechselgeld. Preis 4 Euro, bezahlt mit 5 Euro."><figcaption>Üben im Konzentrationsmodus: eine Aufgabe aus dem Alltag, ohne Ablenkung.</figcaption></figure>
+    <figure><img src="../docs/bilder/09_foerderzone.png" width="1400" height="972" loading="lazy" alt="Förderzone eines Testkinds mit Begründung, Bezug zum Bildungsplan und einem Weg am echten Material."><figcaption>Die Förderzone: begründet, mit Bezug zum Bildungsplan und einem Weg am echten Material.</figcaption></figure>
+  </div>
+</section>
+
+<section class="card" id="idee" aria-labelledby="t-idee">
+  <span class="kicker">Stufe 2</span>
+  <h2 id="t-idee">Die pädagogische Idee</h2>
+  <p class="sub">Stufenweise richtet den Blick auf den Lernstand und darauf, was als Nächstes dran ist. Das schafft Klarheit und Sicherheit.</p>
+  <div class="ideas">
+    <div style="--c:var(--e)"><h3>Stufen statt Klassenstufen</h3><p>Viele Lern-Apps ordnen nach Klassen. Jugendliche arbeiten dann an Aufgaben „für die 1. Klasse“, obwohl sie längst Teenager sind. Stufenweise kennt keine Klassen, nur Stufen.</p></div>
+    <div style="--c:var(--z)"><h3>Klarheit statt Auswahlflut</h3><p>Nach dem Test sieht jedes Kind nur, was für es dran ist. Die Aufgaben liegen knapp über dem, was es sicher kann: Erfolg ohne Unterforderung.</p></div>
+    <div style="--c:var(--h)"><h3>Altersgerecht und sachlich</h3><p>Keine kindliche Spielwelt, keine Punkte und Belohnungen. Aufgaben aus der Lebenswelt Jugendlicher: Geld, Einkaufen, Uhr, Kalender, Maße, Nachrichten und Formulare.</p></div>
+    <div style="--c:#8054ad"><h3>Ein Lernort unter vielen</h3><p>Kinder brauchen echtes Material. Stufenweise übernimmt nur den Teil, den ein Gerät gut kann, und zeigt zu jeder Förderzone den Weg vom Handeln über das Bild zur Zahl.</p></div>
+  </div>
+  <div class="weg" aria-label="Vom Handeln über das Bild zur Zahl">
+    <div style="background:var(--e)"><b>Handeln</b><span>Plättchen legen, bündeln, auffüllen</span></div>
+    <div style="background:var(--z)"><b>Bild</b><span>im Zwanzigerfeld legen und sehen</span></div>
+    <div style="background:var(--h)"><b>Zahl</b><span>rechnen in der App und im Heft</span></div>
+  </div>
+  <p class="note">Die Einstufungen sind begründete Vorschläge nach Fachliteratur und Bildungsplan, aber nicht normiert. Sie ersetzen weder die eigene Beobachtung noch eine sonderpädagogische Diagnostik.</p>
+</section>
+
+<section class="card" id="offen" aria-labelledby="t-offen">
+  <span class="kicker">Stufe 3</span>
+  <h2 id="t-offen">Offen, kostenlos und datensparsam</h2>
+  <p class="sub">Stufenweise ist ein gemeinsames Projekt, kein Produkt.</p>
+  <div class="trio">
+    <div><span class="big" style="color:var(--e)">0 €</span><h3>Kostenlos für alle Schulen</h3><p>Keine Werbung, keine Einnahmen, kein Konto. Einfach im Browser öffnen, am besten auf dem iPad, und auf Wunsch auf den Home-Bildschirm legen.</p></div>
+    <div><span class="big" style="color:var(--z)">Gerät</span><h3>Alle Daten bleiben auf dem Gerät</h3><p>Namen und Ergebnisse liegen nur im Browser des Geräts. Kein Server, kein Tracking, nichts wird nachgeladen. Nach dem ersten Öffnen läuft die App auch ohne Internet. <a href="../impressum.html">Datenschutz</a></p></div>
+    <div><span class="big" style="color:var(--h)">Offen</span><h3>Open Source</h3><p>Der Programmcode steht unter der EUPL-1.2, Texte, Aufgaben und Arbeitsblätter unter CC BY-SA 4.0. Alles liegt offen auf <a href="https://github.com/Steffinuss/stufenweise">GitHub</a> und darf geprüft, angepasst und weitergegeben werden.</p></div>
+  </div>
+</section>
+
+<section class="card" id="wer" aria-labelledby="t-wer">
+  <span class="kicker">Stufe 4</span>
+  <h2 id="t-wer">Wer dahinter steht</h2>
+  <div class="person">
+    <div class="ini" aria-hidden="true">SH</div>
+    <div>
+      <p><b>Stefan Hackl</b> ist Sonderpädagoge in Ulm und unterrichtet Jugendliche mit Förderschwerpunkt geistige Entwicklung. Stufenweise ist aus dem eigenen Unterricht entstanden: aus dem Wunsch nach einer App, die Jugendliche ernst nimmt und Lehrkräften Arbeit abnimmt, statt neue zu machen.</p>
+      <p>Konzept, fachliche Entscheidungen und Prüfung liegen bei ihm; programmiert wurde mit Unterstützung der KI Claude (Anthropic). Stufenweise ist ein privates, nicht kommerzielles Projekt und kein Angebot einer Schule oder Behörde.</p>
+    </div>
+  </div>
+</section>
+
+<section class="card join" id="mitmachen" aria-labelledby="t-mit">
+  <span class="kicker">⚑ Oben angekommen</span>
+  <h2 id="t-mit">Mitmachen</h2>
+  <p class="sub">Stufenweise wird besser, je mehr Menschen aus der Praxis mitdenken. Drei Wege, wie du dabei sein kannst:</p>
+  <div class="paths">
+    <div class="path" style="--c:var(--e)"><span class="num">1</span><h3>Testen im Unterricht</h3><p>Für Lehrkräfte und Schulen, die Stufenweise mit ihrer Klasse ausprobieren und sagen, was klappt und was nicht.</p>
+      <ul><li>App öffnen, Gerät einrichten, loslegen</li><li>Rückmeldung über den Knopf „Rückmeldung“ in der App</li><li>Neues erscheint vorher in der <a href="https://test.stufenweise.app">Testversion</a></li></ul>
+      <a class="btn primary" href="../">Stufenweise öffnen</a></div>
+    <div class="path" style="--c:var(--z)"><span class="num">2</span><h3>Pädagogisch mitgestalten</h3><p>Für Sonderpädagog*innen und Fachleute, die Inhalte und Konzepte weiterentwickeln möchten.</p>
+      <ul><li>Texte, Wortlisten und Aufgaben beitragen</li><li>Stufen und Förderzonen gegen den Bildungsplan prüfen</li><li>neue Fächer mitdenken, zum Beispiel Sachunterricht (<a href="https://github.com/Steffinuss/stufenweise/blob/main/docs/neues-fach.md">so geht ein neues Fach</a>)</li></ul>
+      <a class="btn" href="https://github.com/Steffinuss/stufenweise/issues/new">Idee einreichen</a></div>
+    <div class="path" style="--c:var(--h)"><span class="num">3</span><h3>Technisch mitentwickeln</h3><p>Für Programmierer*innen und Open-Source-Interessierte.</p>
+      <ul><li>eine einzige HTML-Datei, kein Build-Schritt, kein Server</li><li>automatische Tests im echten Browser (Playwright)</li><li>Arbeitsweise in <a href="https://github.com/Steffinuss/stufenweise/blob/main/docs/entwicklung.md">docs/entwicklung.md</a></li></ul>
+      <a class="btn" href="https://github.com/Steffinuss/stufenweise">Zum Code auf GitHub</a></div>
+  </div>
+  <p class="note">Rückmeldungen und Beiträge laufen über <a href="https://github.com/Steffinuss/stufenweise/issues">Meldungen auf GitHub</a> (kostenloses Konto, öffentlich sichtbar – bitte keine Namen von Kindern) oder per Post an die Anschrift im <a href="../impressum.html">Impressum</a>. Eigene Texte und Aufgaben werden nur mit Einverständnis übernommen, dann unter derselben freien Lizenz; wer möchte, wird in der App namentlich genannt.</p>
+</section>
+</main>
+<footer><span>© 2026 Stefan Hackl · Stufenweise, CC BY-SA 4.0 · Code EUPL-1.2</span><span><a href="../">Zur App</a> · <a href="../impressum.html">Impressum und Datenschutz</a> · <a href="https://github.com/Steffinuss/stufenweise">GitHub</a></span></footer>
+</body></html>
