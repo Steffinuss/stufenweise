@@ -36,6 +36,10 @@ async def main():
         await pj.goto(URL.replace('index.html', '') + 'projekt/'); await pj.wait_for_timeout(300)
         r = await pj.evaluate("[document.title, !!document.querySelector('a.btn[href=\"../\"]'), ['app','idee','offen','wer','mitmachen'].every(id => document.getElementById(id)), document.documentElement.scrollWidth <= innerWidth]")
         check('Projektseite: Titel, Zur App, alle Abschnitte, keine Überbreite', r[0].startswith('Was ist Stufenweise') and all(r[1:]), str(r))
+        check('Projektseite verlinkt „Unterstützen“', await pj.locator('a[href="../unterstuetzen.html"]').count() == 2)
+        await pj.goto(URL.replace('index.html', '') + 'unterstuetzen.html'); await pj.wait_for_timeout(200)
+        r = await pj.evaluate("[document.title, document.body.innerText.includes('bitte prüfen'), !!document.querySelector('a.btn[href=\"./\"]')]")
+        check('Unterstützen: Titel, ohne Markierung, Zur App', r == ['Stufenweise unterstützen', False, True], str(r))
         check('Projektseite ohne Fehler', not pjerr, '; '.join(pjerr[:3])); await pj.close()
         # Rolle ändern über die Einstellungen, Abbrechen
         await pg.click('#btn-more'); await pg.click('#btn-settings'); await pg.wait_for_timeout(150)
