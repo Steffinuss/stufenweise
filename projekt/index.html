@@ -63,6 +63,11 @@ figcaption{font-size:15px;color:var(--muted);margin-top:8px}
 .weg div{padding:16px 18px;color:#fff}
 .weg b{display:block;font-size:20px}
 .weg span{font-size:15px;opacity:.95}
+.welten-h{margin:30px 0 12px}
+.welten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.welten div{background:var(--bg);border-radius:20px;padding:18px 20px;border-top:6px solid var(--c)}
+.welten b{display:inline-block;background:var(--c);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px}
+.welten h4{font-size:20px;margin:8px 0 4px}.welten p{margin:0;font-size:16px}
 .note{font-size:15px;color:var(--muted);margin:22px 0 0}
 /* Offen und sicher */
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -83,7 +88,7 @@ figcaption{font-size:15px;color:var(--muted);margin-top:8px}
 .path .btn{margin-top:auto;align-self:flex-start}
 footer{max-width:1180px;margin:0 auto;padding:6px clamp(14px,3vw,32px) 40px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
 footer a{color:inherit;font-weight:700}
-@media (max-width:980px){.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.paths,.trio{grid-template-columns:1fr}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.welten{grid-template-columns:1fr}.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.paths,.trio{grid-template-columns:1fr}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){body{font-size:17px}.tiles,.ideas,.shots,.more{grid-template-columns:1fr}.weg{grid-template-columns:1fr}.person{grid-template-columns:1fr}.stair{gap:6px}.stair a{height:calc(var(--n) * 26px + 74px);font-size:12px;padding:10px 6px}.stair a span{font-size:11px}.top .btn{padding:10px 14px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
 </style></head>
@@ -93,11 +98,11 @@ footer a{color:inherit;font-weight:700}
 <section class="card" aria-labelledby="t-start">
   <div class="hero">
     <div>
-      <span class="kicker">Ein offenes Projekt für SBBZ mit Förderschwerpunkt geistige Entwicklung</span>
+      <span class="kicker">Ein offenes Projekt für SBBZ mit Förderschwerpunkt geistige Entwicklung – von der Grundstufe bis zur Berufsschulstufe</span>
       <h1 id="t-start">Lernen in Stufen statt in&nbsp;Klassen.</h1>
-      <p class="lead">Stufenweise ist eine kostenlose Lern-App für Schüler*innen mit Förderschwerpunkt geistige Entwicklung. Sie findet heraus, was ein Kind sicher kann, und zeigt, was als Nächstes dran ist: in Mathe und Deutsch, altersgerecht und nach dem Bildungsplan GENT Baden-Württemberg 2022.</p>
+      <p class="lead">Stufenweise ist eine kostenlose Lern-App für Schüler*innen mit Förderschwerpunkt geistige Entwicklung, vom ersten Schuljahr bis zur Berufsschulstufe. Sie findet heraus, was ein Kind sicher kann, und zeigt, was als Nächstes dran ist: in Mathe und Deutsch, altersgerecht und nach dem Bildungsplan GENT Baden-Württemberg 2022.</p>
       <div class="row"><a class="btn primary" href="../">Stufenweise öffnen</a><a class="btn" href="#mitmachen">Mitmachen</a></div>
-      <ul class="facts"><li>kostenlos</li><li>ohne Anmeldung</li><li>Daten bleiben auf dem Gerät</li><li>läuft offline</li><li>Open Source</li></ul>
+      <ul class="facts"><li>kostenlos</li><li>ohne Anmeldung</li><li>Daten bleiben auf dem Gerät</li><li>läuft offline</li><li>Open Source</li><li>für GS, HS und BSS</li></ul>
     </div>
     <nav aria-label="Inhalt dieser Seite"><ol class="stair">
       <li style="--n:0;--c:var(--e)"><a href="#app">Stufe 1<span>Was die App kann</span></a></li>
@@ -138,10 +143,17 @@ footer a{color:inherit;font-weight:700}
   <h2 id="t-idee">Die pädagogische Idee</h2>
   <p class="sub">Stufenweise richtet den Blick auf den Lernstand und darauf, was als Nächstes dran ist. Das schafft Klarheit und Sicherheit.</p>
   <div class="ideas">
-    <div style="--c:var(--e)"><h3>Stufen statt Klassenstufen</h3><p>Viele Lern-Apps ordnen nach Klassen. Jugendliche arbeiten dann an Aufgaben „für die 1. Klasse“, obwohl sie längst Teenager sind. Stufenweise kennt keine Klassen, nur Stufen.</p></div>
+    <div style="--c:var(--e)"><h3>Stufen statt Klassenstufen</h3><p>Viele Lern-Apps ordnen nach Klassen. Wer mit zwölf oder sechzehn noch Grundlagen lernt, landet dort bei Aufgaben „für die 1. Klasse“. Stufenweise kennt keine Klassen, nur Stufen – und die passen zu jedem Alter.</p></div>
     <div style="--c:var(--z)"><h3>Klarheit statt Auswahlflut</h3><p>Nach dem Test sieht jedes Kind nur, was für es dran ist. Die Aufgaben liegen knapp über dem, was es sicher kann: Erfolg ohne Unterforderung.</p></div>
-    <div style="--c:var(--h)"><h3>Altersgerecht und sachlich</h3><p>Keine kindliche Spielwelt, keine Punkte und Belohnungen. Aufgaben aus der Lebenswelt Jugendlicher: Geld, Einkaufen, Uhr, Kalender, Maße, Nachrichten und Formulare.</p></div>
+    <div style="--c:var(--h)"><h3>Altersgerecht und sachlich</h3><p>Keine Punkte, keine Belohnungen, keine Kindchenwelt. Dieselbe Stufe sieht in der Grundstufe anders aus als in der Berufsschulstufe: Texte, Pläne und Sachaufgaben passen zum Alter der Schüler*innen.</p></div>
     <div style="--c:#8054ad"><h3>Ein Lernort unter vielen</h3><p>Kinder brauchen echtes Material. Stufenweise übernimmt nur den Teil, den ein Gerät gut kann, und zeigt zu jeder Förderzone den Weg vom Handeln über das Bild zur Zahl.</p></div>
+  </div>
+  <h3 class="welten-h">Eine App für alle Schulstufen</h3>
+  <p class="sub" style="margin-bottom:16px">Alle Stufen und Tests gibt es in jeder Schulstufe. Die Themenwelt passt Texte, Pläne und Sachaufgaben an; für Schüler*innen, die noch nicht lesen, gibt es einen Bildmodus.</p>
+  <div class="welten">
+    <div style="--c:var(--e)"><b>GS</b><h4>Grundstufe</h4><p>Texte und Sachaufgaben aus Schule, Familie und Freizeit.</p></div>
+    <div style="--c:var(--z)"><b>HS</b><h4>Hauptstufe</h4><p>Alltag im Blick: Einkaufen, Ausflüge, Kiosk und Nachrichten schreiben.</p></div>
+    <div style="--c:var(--h)"><b>BSS</b><h4>Berufsschulstufe</h4><p>Lebenspraktisch und erwachsen: Praktikum, Wohnen, Formulare, Lebenslauf und Bewerbung.</p></div>
   </div>
   <div class="weg" aria-label="Vom Handeln über das Bild zur Zahl">
     <div style="background:var(--e)"><b>Handeln</b><span>Plättchen legen, bündeln, auffüllen</span></div>
@@ -168,7 +180,7 @@ footer a{color:inherit;font-weight:700}
   <div class="person">
     <div class="ini" aria-hidden="true">SH</div>
     <div>
-      <p><b>Stefan Hackl</b> ist Sonderpädagoge in Ulm und unterrichtet Jugendliche mit Förderschwerpunkt geistige Entwicklung. Stufenweise ist aus dem eigenen Unterricht entstanden: aus dem Wunsch nach einer App, die Jugendliche ernst nimmt und Lehrkräften Arbeit abnimmt, statt neue zu machen.</p>
+      <p><b>Stefan Hackl</b> ist Sonderpädagoge in Ulm und unterrichtet Schüler*innen mit Förderschwerpunkt geistige Entwicklung. Stufenweise ist aus dem eigenen Unterricht entstanden: aus dem Wunsch nach einer App, die Kinder und Jugendliche in jedem Alter ernst nimmt und Lehrkräften Arbeit abnimmt, statt neue zu machen.</p>
       <p>Konzept, fachliche Entscheidungen und Prüfung liegen bei ihm; programmiert wurde mit Unterstützung der KI Claude (Anthropic). Stufenweise ist ein privates, nicht kommerzielles Projekt und kein Angebot einer Schule oder Behörde.</p>
     </div>
   </div>
