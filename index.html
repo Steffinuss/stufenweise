@@ -40,7 +40,7 @@ button:disabled{opacity:.35;cursor:default;box-shadow:none}
 select,input{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 input:focus{border-color:var(--ink);outline:none}
 
-.shell{display:grid;grid-template-columns:auto minmax(0,1fr);height:100vh;height:100dvh}
+.shell{display:grid;grid-template-columns:auto minmax(0,1fr);height:100vh;height:calc(100dvh / var(--uiz, 1))}
 .rail{display:flex;flex-direction:column;gap:10px;padding:10px 4px 10px 8px;width:104px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 main{padding:12px 18px 12px 10px;height:100%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -335,6 +335,7 @@ body.screening .toolbar{visibility:hidden}
   .rail{flex-direction:row;width:auto;padding:8px 8px 0;overflow-x:auto;overflow-y:hidden}
   .brand{display:none}
   #modes{flex-direction:row}
+  .rail-sj{writing-mode:vertical-rl;transform:rotate(180deg);padding:2px 0;font-size:9px}   /* Fächer-Fläche in der waagerechten Leiste (AG2) */
   #modes button{min-width:82px;min-height:54px}
   main{padding:8px}
 }
@@ -567,6 +568,11 @@ body.pic-mode .hint{min-height:48px;line-height:1.3;display:flex;align-items:cen
 .more-menu .icon-btn{justify-content:flex-start;gap:10px;min-height:46px;box-shadow:none;background:transparent;width:100%}
 .more-menu .icon-btn:hover{background:#f4efe6}
 .more-menu .icon-btn::after{content:attr(aria-label);font-weight:700;font-size:16px}
+.ui-size{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;font-weight:700;font-size:16px}.ui-size span{flex:1}
+.ui-size button{width:46px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+.ui-size button:disabled{opacity:.35}.ui-size b{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.ui-size.role-hide{display:none}
+@media print{html{zoom:1 !important}}
 .more-menu .icon-btn .lbl,.more-menu .icon-btn span{display:none!important}
 .headline:has(#equation:empty):not(:has(#btn-say:not([hidden]))){display:none}
 .workspace{padding-top:10px}
@@ -627,7 +633,15 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .trc-keys .op{background:#ffe2b8}.trc-keys .clr{background:#f6d3cf;font-size:26px}.trc-keys .bk{background:#e6e1d8;font-size:26px}
 .trc-keys .eq{grid-column:1/-1;background:#27834b;color:#fff}.trc-keys .eq:hover{background:#1f6b3d}
 .kiste-tiles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.kiste-tiles .ct-tile{min-height:0;padding:8px 4px}.kiste-tiles .ct-tile svg{width:72px;height:48px}.kiste-tiles .ct-tile b{font-size:17px}.kiste-tiles .ct-tile span{font-size:13px}
-.kiste-h{font-size:15px;color:var(--muted);margin:2px 0 -4px;align-self:flex-start;width:min(980px,100%);margin-inline:auto;text-transform:uppercase;letter-spacing:.06em}
+/* Fächer-Flächen (AG2): Mathe hellblau, Deutsch hellrot – sehr hell, damit die Kacheln weiß bleiben */
+:root{--sj-M:#e9eff9;--sj-D:#f9eceb;--sj-Mi:#2f5d9e;--sj-Di:#a5383f}
+.sj-groups{display:flex;flex-direction:column;gap:10px;width:min(1000px,100%);margin-inline:auto}
+.sj-grp{border-radius:22px;padding:6px 10px 10px}.sj-grp .ct-tiles{width:100%}
+.sj-M{background:var(--sj-M)}.sj-D{background:var(--sj-D)}
+.sj-h{margin:0 0 6px 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:left}
+.sj-M .sj-h,.sj-M .rail-sj{color:var(--sj-Mi)}.sj-D .sj-h,.sj-D .rail-sj{color:var(--sj-Di)}
+.rail-grp{display:flex;flex-direction:inherit;gap:4px;border-radius:12px;padding:3px}
+.rail-sj{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:center;padding-top:2px}
 .trc-side{flex:1 1 320px;min-width:260px;max-width:680px;display:flex;flex-direction:column;gap:10px}
 .trc-note{margin:0;font-size:20px;font-weight:700;color:var(--muted)}
 .trc-mat{background:#fff;border-radius:16px;padding:12px}.trc-mat svg{width:100%;height:auto;max-height:460px}
@@ -639,8 +653,8 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .ct-wbox{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ct-wbox>span{font-size:14px;color:var(--muted);font-weight:700}
 .ct-sym svg{width:34px;height:24px;display:block}
 /* Unterricht an der großen Tafel: alles etwas größer */
-@media (min-width:1500px){ body.class-mode{zoom:1.25} body.class-mode .shell{height:calc(100dvh / 1.25)} }
-@media (min-width:2200px){ body.class-mode{zoom:1.6} body.class-mode .shell{height:calc(100dvh / 1.6)} }
+@media (min-width:1500px){ body.class-mode{zoom:1.25} body.class-mode .shell{height:calc(100dvh / var(--uiz, 1) / 1.25)} }
+@media (min-width:2200px){ body.class-mode{zoom:1.6} body.class-mode .shell{height:calc(100dvh / var(--uiz, 1) / 1.6)} }
 body.class-mode #controls button{min-height:58px}
 /* Zahlenstrahl */
 .nl-tool{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px}
@@ -1053,7 +1067,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   .subj{grid-template-columns:auto auto;grid-auto-flow:row}.subj button{min-width:0;min-height:30px;padding:3px 4px;font-size:11.5px}.rail .brand{width:64px;min-width:0}
   .bz-boxes{gap:8px}.bz-box{min-width:0;padding:6px;min-height:150px}.bz-bl{flex-direction:column;gap:2px;font-size:15px}.bz-bl svg{width:40px;height:40px}.bz-small svg{width:40px;height:40px}
   /* Seite darf scrollen: Aufgabenfläche mindestens 380 px hoch, statt Inhalte übereinanderzulegen */
-  .shell{height:auto;min-height:100vh;min-height:100dvh}
+  .shell{height:auto;min-height:100vh;min-height:calc(100dvh / var(--uiz, 1))}
   main{height:auto}
   .workspace{flex:1 0 auto}
   .stage{flex:1 0 auto;min-height:380px}
@@ -1140,6 +1154,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
       <button id="btn-fb" class="icon-btn fb-btn" aria-label="Rückmeldung geben"></button>
       <button id="btn-help" class="icon-btn" aria-label="Anleitung"></button>
       <button id="btn-full" class="icon-btn" aria-label="Vollbild"></button>
+      <div id="ui-size" class="ui-size" role="group" aria-label="Anzeigegröße"><span>Anzeigegröße</span><button type="button" id="ui-minus" aria-label="Kleiner">A−</button><b id="ui-val" aria-live="polite"></b><button type="button" id="ui-plus" aria-label="Größer">A+</button></div>
       <button id="btn-settings" class="icon-btn" aria-label="Einstellungen"></button>
       <button id="btn-teacher" class="icon-btn" aria-label="Lehrkraft" hidden></button>
       </div></div>
@@ -1166,6 +1181,8 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   <fieldset><legend>Dieses Gerät</legend>
     <p class="note" id="role-state"></p>
     <div class="row" style="justify-content:flex-start"><button type="button" id="role-change" class="icon-btn">Rolle ändern</button></div>
+    <label class="row">Anzeigegröße <select data-key="uiSize"><option value="">passend zum Gerät (90 %, Tafel 100 %)</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option><option value="110">110 %</option><option value="125">125 %</option></select></label>
+    <p class="note">Gilt nur für dieses Gerät. Schneller geht es mit A− und A+ im Menü ⋯. Arbeitsblätter und Ausdrucke bleiben gleich.</p>
   </fieldset>
   <fieldset><legend>Start</legend>
     <label class="row" id="startctx-row">Beim Start <select data-key="startCtx"><option value="ask">fragen: Üben oder Unterricht</option><option value="practice">immer Üben</option><option value="class">immer Unterricht (Tafel)</option></select></label>
@@ -1333,7 +1350,7 @@ const FREE_COLORS = ['#c9414a','#346bc3','#27834b','#bd7618','#8054ad','#b0477c'
 const FREE_COLOR_NAMES = ['Rot','Blau','Grün','Orange','Lila','Pink'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', subMode:'self', zones:true, help:true, speech:false, anhoeren:'off', wHide:[], labels:true, ten:'any', hundred:'any', lock:false, timesRows:[2,5,10], wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', clockMin:'5', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
+const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', subMode:'self', zones:true, help:true, speech:false, anhoeren:'off', wHide:[], labels:true, ten:'any', hundred:'any', lock:false, timesRows:[2,5,10], wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', clockMin:'5', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', uiSize:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
 const STORE = 'stufenweise.settings';
 /* Übernahme aus dem alten Arbeitstitel: vorhandene Daten einmalig in die neuen Schlüssel kopieren */
 try { for(const [n, o] of [['stufenweise.settings', 'zahlenraum-werkstatt.v2'], ['stufenweise.data', 'zahlenraum-werkstatt.data']]){ if(localStorage.getItem(n) == null && localStorage.getItem(o) != null){ localStorage.setItem(n, localStorage.getItem(o)); localStorage.removeItem(o); } } } catch {}
@@ -8707,12 +8724,17 @@ const CLASS_TOOLS = [
   {k:'free', label:'Frei legen', sub:'Würfel und Geld'},
   {k:'blitz', label:'Blitzblick', sub:'Mengen kurz zeigen'},
   {k:'tclock', label:'Uhr', sub:'Zeiger stellen'},
-  {k:'tword', label:'Wörter', sub:'groß zeigen, Silben'},
-  /* Deutsch im Unterricht (Backlog I, D4) */
-  {k:'abc', label:'Anlauttabelle', rail:'Anlaut&shy;tabelle', sub:'Buchstaben mit Bildern'},
-  {k:'tblitz', label:'Blitzlesen', rail:'Blitz&shy;lesen', sub:'Wörter kurz zeigen'},
-  {k:'tsatz', label:'Satz-Baukasten', rail:'Satz&shy;baukasten', sub:'Wortkarten ordnen'}
+  /* Deutsch im Unterricht (Backlog I, D4); subj:'D' → eigene Fläche „Deutsch“ (Backlog AG2) */
+  {k:'tword', label:'Wörter', sub:'groß zeigen, Silben', subj:'D'},
+  {k:'abc', label:'Anlauttabelle', rail:'Anlaut&shy;tabelle', sub:'Buchstaben mit Bildern', subj:'D'},
+  {k:'tblitz', label:'Blitzlesen', rail:'Blitz&shy;lesen', sub:'Wörter kurz zeigen', subj:'D'},
+  {k:'tsatz', label:'Satz-Baukasten', rail:'Satz&shy;baukasten', sub:'Wortkarten ordnen', subj:'D'}
 ];
+/* Mathe und Deutsch getrennt (Backlog AG2, Stefan 04.12.2026): je Fach eine helle Farbfläche mit kleiner Überschrift –
+   in den Übersichten von Unterricht und Materialkiste und in der linken Leiste */
+const SUBJ_GRP = [['M', 'Mathe'], ['D', 'Deutsch']];
+const subjTiles = (tools, tile, cls = '') => `<div class="sj-groups">${SUBJ_GRP.map(([sj, n]) => { const l = tools.filter(t => (t.subj || 'M') === sj); return l.length ? `<section class="sj-grp sj-${sj}" aria-label="${n}"><h3 class="sj-h">${n}</h3><div class="ct-tiles${cls}">${l.map(tile).join('')}</div></section>` : ''; }).join('')}</div>`;
+const subjRail = (tools, btn) => SUBJ_GRP.map(([sj, n]) => { const l = tools.filter(t => (t.subj || 'M') === sj); return l.length ? `<div class="rail-grp sj-${sj}" role="group" aria-label="${n}"><span class="rail-sj">${n}</span>${l.map(btn).join('')}</div>` : ''; }).join('');
 const TOOL_MODES = ['tfield', 'nline', 'hboard', 'tclock', 'tword', 'tcalc', 'abc', 'dict', 'tblitz', 'tsatz'];
 const CT_ILL = {
   tfield:`<svg viewBox="0 0 80 56" aria-hidden="true"><rect x="3" y="12" width="74" height="32" rx="4" fill="#fff" stroke="#2b2930" stroke-width="2.5"/><path d="M3 28h74M40 12v32" stroke="#2b2930" stroke-width="1.8"/>${Array.from({length:12}, (_, i) => `<circle cx="${6.7 + (i % 10)*7.4}" cy="${20 + Math.floor(i/10)*16}" r="3.1" fill="${i < 7 ? '#2f5ea8' : '#e8890c'}"/>`).join('')}</svg>`,
@@ -8808,7 +8830,7 @@ function renderRoleWz(){
   if(W.step === 'pin') setTimeout(() => $('#role-pin1')?.focus(), 50);
 }
 function setRole(k){
-  settings.role = k; saveSettings(); app.roleWz = null;
+  settings.role = k; saveSettings(); app.roleWz = null; applyUiSize();
   toast(`Dieses Gerät ist jetzt: ${ROLE_INFO[k].name.replace('&shy;', '')}.`);
   setCtx(startCtxOf());
 }
@@ -8835,9 +8857,27 @@ document.addEventListener('keydown', e => { if(e.key === 'Enter' && /^role-pin[1
    Lernstand, Material drucken, Rückmeldung, Anleitung und Einstellungen erscheinen erst, wenn die Lehrkraft mit „Lehrkraft“ die PIN eingibt (20 Minuten). */
 function roleMenuSync(){
   const kid = settings.role === 'schueler' && !teacherOn();
-  for(const id of ['btn-stats', 'btn-sheet', 'btn-fb', 'btn-help', 'btn-settings']) $('#' + id)?.classList.toggle('role-hide', kid);
+  for(const id of ['btn-stats', 'btn-sheet', 'btn-fb', 'btn-help', 'btn-settings', 'ui-size']) $('#' + id)?.classList.toggle('role-hide', kid);
   const b = $('#btn-teacher'); if(b) b.hidden = !kid;
 }
+/* Anzeigegröße je Gerät (Backlog AG1, Ausnahme vom Cut, Stefan 04.12.2026). Vorgabe 90 %, Tafel und Handy 100 %.
+   iPad/iPhone/Android: Breite im Viewport (die Seite ordnet sich neu an wie Cmd +/− am Mac, auch als App vom Home-Bildschirm).
+   Computer: CSS-zoom auf <html>; --uiz gleicht 100dvh aus. Gehört zum Gerät: nicht in Sicherung und QR-Umzug. */
+const UI_SIZES = [80, 90, 100, 110, 125];
+const uiMobile = () => /iPad|iPhone|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const uiPhone = () => uiMobile() && Math.min(screen.width, screen.height) < 600;
+function uiSizeOf(){ const v = +settings.uiSize; return UI_SIZES.includes(v) ? v : settings.role === 'tafel' || uiPhone() ? 100 : 90; }
+function applyUiSize(){
+  const z = uiSizeOf(), s = z / 100, root = document.documentElement, meta = document.querySelector('meta[name="viewport"]');
+  if(uiMobile()){
+    root.style.zoom = ''; root.style.removeProperty('--uiz');
+    const dw = (matchMedia('(orientation: landscape)').matches ? Math.max : Math.min)(screen.width, screen.height);
+    if(meta) meta.content = s === 1 ? 'width=device-width,initial-scale=1' : `width=${Math.round(dw / s)},initial-scale=${s}`;
+  } else { root.style.zoom = s === 1 ? '' : String(s); if(s === 1) root.style.removeProperty('--uiz'); else root.style.setProperty('--uiz', String(s)); }
+  root.dataset.ui = z;
+  const v = $('#ui-val'); if(v){ v.textContent = z + ' %'; $('#ui-minus').disabled = z <= UI_SIZES[0]; $('#ui-plus').disabled = z >= UI_SIZES.at(-1); }
+}
+function uiStep(d){ const i = UI_SIZES.indexOf(uiSizeOf()), z = UI_SIZES[Math.max(0, Math.min(UI_SIZES.length - 1, (i < 0 ? 1 : i) + d))]; settings.uiSize = String(z); saveSettings(); applyUiSize(); if(dlgSet.open) syncSettingsForm(); }
 function roleChange(){
   dlgSet.close(); leaveMode(); app.mode = 'home'; app.wz = null; app.ctx = null; app.roleWz = {step:'pick'}; render();
 }
@@ -8846,7 +8886,7 @@ function renderClassHome(){
   const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Unterricht an der Tafel</span></div></header>`,
     wbox = `<div class="ct-wbox"><span>Themenwelt für Blitzlesen und Satz-Baukasten</span><div class="ct-world seg" role="group" aria-label="Themenwelt">${Object.entries(WORLDS).map(([k, v]) => `<button data-ctworld="${k}" aria-pressed="${world() === k}" title="${v}">${k}</button>`).join('')}</div></div>`;
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${wbox}</div><section class="wz-body"><h2>Was zeigen wir?</h2>
-    <div class="ct-tiles">${CLASS_TOOLS.map(t => `<button class="ct-tile" data-ctool="${t.k}">${CT_ILL[t.k]}<b>${t.label}</b><span>${t.sub}</span></button>`).join('')}</div>
+    ${subjTiles(CLASS_TOOLS, t => `<button class="ct-tile" data-ctool="${t.k}">${CT_ILL[t.k]}<b>${t.label}</b><span>${t.sub}</span></button>`)}
     <p class="home-sub ct-note">Die Themenwelt oben gilt auch für Gast, neue Kinder und Arbeitsblätter ohne Kind. Im Unterricht wird nichts gespeichert: keine Namen, keine Ergebnisse.</p>
     ${settings.role === 'tafel' ? '' : '<button class="linkish wz-back" data-ctx-reset>← Zum Üben mit Namen</button>'}</section>
     <button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
@@ -8864,7 +8904,7 @@ function setTool(k){
   render();
 }
 function classRailHtml(){
-  return `<span class="rail-h">Unterricht</span>` + CLASS_TOOLS.map(t => `<button data-ctool="${t.k}" aria-pressed="${app.mode === t.k}"><b aria-hidden="true" class="ct-sym">${CT_ILL[t.k]}</b>${t.rail || t.label}</button>`).join('') + (settings.role === 'tafel' ? '' : `<button data-ctx-reset class="rail-guide">${icon('user')}<span>Üben</span></button>`);
+  return `<span class="rail-h">Unterricht</span>` + subjRail(CLASS_TOOLS, t => `<button data-ctool="${t.k}" aria-pressed="${app.mode === t.k}"><b aria-hidden="true" class="ct-sym">${CT_ILL[t.k]}</b>${t.rail || t.label}</button>`) + (settings.role === 'tafel' ? '' : `<button data-ctx-reset class="rail-guide">${icon('user')}<span>Üben</span></button>`);
 }
 
 /* =====================================================================
@@ -8908,12 +8948,12 @@ function renderKisteHome(p, W){
   const body = step === 'who'
     ? `<h2>Wer bist du?</h2><div class="home-names">${data.profiles.map(q => `<button data-home-pick="${q.id}" class="${q.sym && ICON[q.sym] ? 'has-sym' : ''}">${q.sym && ICON[q.sym] ? `<i class="kid-sym">${iconSvg(q.sym, 64)}</i>` : `<b>${escHtml(q.name.slice(0, 1).toUpperCase())}</b>`}${escHtml(q.name)}</button>`).join('')}<button data-home-pick="" class="guest"><b>?</b>Gast</button></div>`
     : `<h2>${p ? `Hallo ${escHtml(p.name)}! ` : ''}Was brauchst du?</h2><p class="home-sub">Hier rechnest, legst und schreibst du mit Hilfe. Nichts wird bewertet.</p>
-      ${[['M', 'Mathe'], ['D', 'Deutsch']].map(([sj, n]) => `<h3 class="kiste-h">${n}</h3><div class="ct-tiles kiste-tiles">${KISTE_TOOLS.filter(t => (t.subj || 'M') === sj).map(t => `<button class="ct-tile" data-kiste="${t.k}">${KISTE_ILL(t.k)}<b>${t.label}</b><span>${t.sub}</span></button>`).join('')}</div>`).join('')}`;
+      ${subjTiles(KISTE_TOOLS, t => `<button class="ct-tile" data-kiste="${t.k}">${KISTE_ILL(t.k)}<b>${t.label}</b><span>${t.sub}</span></button>`, ' kiste-tiles')}`;
   const switchBtn = step === 'tools' && needWho ? `<button class="linkish home-switch" data-home-pick-again>${p ? `Nicht ${escHtml(p.name)}? Namen wechseln` : 'Namen wählen'}</button>` : '';
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
 function kisteRailHtml(){
-  return `<span class="rail-h">Material&shy;kiste</span>` + KISTE_TOOLS.map(t => `<button data-kiste="${t.k}" aria-pressed="${kisteOn(t.k)}"><b aria-hidden="true" class="ct-sym">${KISTE_ILL(t.k)}</b>${t.rail || t.label}</button>`).join('')
+  return `<span class="rail-h">Material&shy;kiste</span>` + subjRail(KISTE_TOOLS, t => `<button data-kiste="${t.k}" aria-pressed="${kisteOn(t.k)}"><b aria-hidden="true" class="ct-sym">${KISTE_ILL(t.k)}</b>${t.rail || t.label}</button>`)
     + `<button data-kiste-end class="rail-guide">${icon('close')}<span>Kiste zu</span></button>`;
 }
 /* Nur zählen, wie oft ein Werkzeug geöffnet wird – keine Aufgaben, keine Ergebnisse. Gast: nichts. */
@@ -9822,7 +9862,7 @@ async function saveFile(filename, text){
 /* ---------- Datensicherung ---------- */
 function exportData(){
   data.lastBackup = Date.now(); saveData(); backupStateUpdate();
-  const payload = {app:'stufenweise', version:2, exported: new Date().toISOString(), data, settings: {...settings, pin: undefined, role: undefined}};
+  const payload = {app:'stufenweise', version:2, exported: new Date().toISOString(), data, settings: {...settings, pin: undefined, role: undefined, uiSize: undefined}};
   const json = JSON.stringify(payload);
   const name = `stufenweise-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
   saveFile(name, json);
@@ -9843,7 +9883,7 @@ function applyImport(mode){
   const src = pendingImport?.data; if(!src) return;
   if(mode === 'replace'){ const dev = data.device; for(const k of Object.keys(data)) delete data[k]; Object.assign(data, {profiles:[], current:null, log:{}}, structuredClone(src)); data.device = dev; data.schema = Math.max(data.schema || 1, DATA_SCHEMA); for(const p of data.profiles) p.updated ??= p.created || Date.now(); profSig.clear(); touchProfiles(); }
   else mergeData(src);
-  if(pendingImport.settings){ const keep = settings.pin, role = settings.role; Object.assign(settings, pendingImport.settings); settings.pin = keep; settings.role = role; saveSettings(); }   /* PIN und Geräte-Rolle bleiben beim Gerät */
+  if(pendingImport.settings){ const keep = settings.pin, role = settings.role, ui = settings.uiSize; Object.assign(settings, pendingImport.settings); settings.pin = keep; settings.role = role; settings.uiSize = ui; saveSettings(); applyUiSize(); }   /* PIN und Geräte-Rolle bleiben beim Gerät */
   pendingImport = null; $('#import-ask').hidden = true; saveData({empty: mode === 'replace'}); renderProfiles(); render();
   toast(mode === 'replace' ? 'Sicherung geladen.' : 'Sicherung zusammengeführt.');
 }
@@ -10181,7 +10221,7 @@ function qrPayload(ids, withSettings, keep){
   const cut = l => keep == null ? l : keep > 0 ? l.slice(-keep) : [];
   return {app:'stufenweise', kind:'move', v:2, from:data.device, at:Date.now(),
     data:{schema:data.schema, profiles:data.profiles.filter(p => ids.includes(p.id)), log:pick(data.log, l => colPack(cut(l), 'ts')), matrix:pick(data.matrix), mhist:pick(data.mhist, h => colPack(h, 'date')), skips:pick(data.skips, l => colPack(l.slice(-50), 'ts'))},
-    settings: withSettings ? {...settings, pin:undefined, startCtx:undefined, role:undefined} : undefined};
+    settings: withSettings ? {...settings, pin:undefined, startCtx:undefined, role:undefined, uiSize:undefined} : undefined};
 }
 async function qrBuild(ids, withSettings){
   const M = qrMode(); let keep = null, z;
@@ -10289,7 +10329,7 @@ async function qrDone(){
 function qrTake(){
   const obj = QRX.rxObj; if(!obj) return;
   mergeData(obj.data);
-  if(obj.settings){ const keep = {pin:settings.pin, startCtx:settings.startCtx, role:settings.role}; Object.assign(settings, obj.settings, keep); saveSettings(); }
+  if(obj.settings){ const keep = {pin:settings.pin, startCtx:settings.startCtx, role:settings.role, uiSize:settings.uiSize}; Object.assign(settings, obj.settings, keep); saveSettings(); applyUiSize(); }
   QRX.rxObj = null; saveData(); renderProfiles(); render(); $('#dlg-qr').close();
   toast('Übernommen.');
 }
@@ -13256,7 +13296,7 @@ document.addEventListener('click', e => {
   if(!e.target.closest('.psym')) document.querySelectorAll('.psym-grid').forEach(x => x.hidden = true);
 });
 $('#btn-more').addEventListener('click', e => { e.stopPropagation(); roleMenuSync(); const m = $('#more-menu'), open = m.hidden; m.hidden = !open; $('#btn-more').setAttribute('aria-expanded', open); });
-document.addEventListener('click', e => { const m = $('#more-menu'); if(!m.hidden && !e.target.closest('#btn-more') && (!e.target.closest('#more-menu') || e.target.closest('button'))){ m.hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } }, true);
+document.addEventListener('click', e => { const m = $('#more-menu'); if(!m.hidden && !e.target.closest('#btn-more') && (!e.target.closest('#more-menu') || (e.target.closest('button') && !e.target.closest('#ui-size')))){ m.hidden = true; $('#btn-more').setAttribute('aria-expanded', 'false'); } }, true);
 $('#btn-rail').addEventListener('click', () => { settings.railOff = true; saveSettings(); render(); requestAnimationFrame(hbFit); });
 $('#btn-rail-show').addEventListener('click', () => { settings.railOff = false; saveSettings(); render(); requestAnimationFrame(hbFit); });
 $('#modes').addEventListener('click', e => {
@@ -13475,6 +13515,7 @@ dlgSet.addEventListener('change', e => {
   saveSettings();
   if(el.dataset.key === 'allowResults') for(const t of Object.values(app.tasks)) t.reveal = false;
   if(['exchangeMode','subMode'].includes(el.dataset.key)) app.sel.clear();
+  if(el.dataset.key === 'uiSize') applyUiSize();
   render();
 });
 let holdTimer = null;
@@ -13712,6 +13753,7 @@ $('#help-content').innerHTML = [
   ['next','Schwerer oder leichter','Wenn du 5 Aufgaben hintereinander richtig hast, schlägt Stufenweise die nächste Stufe vor. Nach 3 Fehlern gibt es eine leichtere Stufe. Du entscheidest selbst.'],
   ['h','Für die Lehrkraft'],
   ['settings','Dieses Gerät','Beim ersten Start fragt Stufenweise einmal: Tafel (nur Unterricht, nichts wird gespeichert), Lehrergerät (alle Funktionen) oder Schülergerät (Üben, Testen, Materialkiste; PIN Pflicht, im Menü ⋯ sehen Kinder nur „Vollbild“ und „Lehrkraft“). Ändern: Einstellungen → Allgemein → Dieses Gerät → „Rolle ändern“. Die Rolle gehört zum Gerät und kommt nicht mit in Sicherung oder QR-Umzug.'],
+  ['settings','Anzeigegröße','Im Menü ⋯ mit A− und A+ (80 bis 125 %) oder unter Einstellungen → Allgemein → Dieses Gerät. Vorgabe 90 %, Tafel und Handy 100 %. Gilt nur für dieses Gerät, auch in der App vom Home-Bildschirm. Arbeitsblätter und Ausdrucke bleiben gleich.'],
   ['lock','Lehrkraft-PIN','In den Einstellungen eine 4-stellige PIN festlegen. Dann sind Lernstand, Tests, Arbeitsblätter, Berichte, Einstellungen und das Anlegen von Kindern geschützt. Nach der Eingabe bleibt der Bereich 20 Minuten offen.'],
   ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind; der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz; Kinder, die sie noch nicht lesen können, brauchen beim ersten Mal eine kurze Erklärung.'],
   ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung), Förderzone mit Begründung und Beobachtungen, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und die letzte Startrunde, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
@@ -13739,6 +13781,10 @@ if(curProfile()?.rec != null) applyRec(curProfile().rec);
 picObs.observe($('#prompt'), {childList:true});
 /* Offline-Baustein: Die App startet auch ohne Internet (zuletzt geladene Fassung). Kinderdaten bleiben wie bisher nur im Browser. */
 try{ if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); }catch{}
+$('#ui-minus').addEventListener('click', () => uiStep(-1));
+$('#ui-plus').addEventListener('click', () => uiStep(1));
+matchMedia('(orientation: landscape)').addEventListener?.('change', applyUiSize);
+applyUiSize();
 app.mode = 'home';
 app.ctx = startCtxOf();
 render();

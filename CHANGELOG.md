@@ -13,7 +13,9 @@ Themenwelten GS/HS/BSS (Stefan, 04.12.2026; Grundlage: Bestandsaufnahme vom 04.1
 - **Glaubwürdige Mengen (TW9, Stefans Hinweis):** im Test „Ergänzen“ „In ein Tütchen passen 10 Muttern“ und „In eine große Kiste passen 1000 Schrauben“ statt Karton bzw. Regal.
 - **Beschriftungen (TW1, TW2):** keine Versprechen mehr, die die Themenwelt nicht hält („Wörter“, „Bilder“); Anleitung nennt „Allgemein → Start“. Die Beschriftung im Protokoll passt zur gezogenen Sachaufgabe.
 - **Neue Inhalte (TW6–TW8):** 6 Kurztexte und 2 anspruchsvolle Texte (L12) für die Berufsschulstufe, je 3 mittlere Texte (L7, Stufe 2) für GS und BSS, die Fortsetzungsgeschichte „Das Beet der Klasse 3“ (GS, 6 Teile) und 7 Schreibanlässe für die Grundstufe (jetzt mindestens 4 je Stufe W7–W11). Alle auf der Prüfseite „Neue Texte zum Durchsehen“.
-- Tests: neu `tests/themenwelt.py`; `tafel_rueckmeldung`, `grosse_aufgaben` (längste Namen aus allen Welten) und `texte_schreiben` angepasst.
+- **Anzeigegröße je Gerät (Ausnahme vom Cut, Stefan 04.12., AG1):** im Menü ⋯ **A− / A+** (80–125 %) und unter Einstellungen → Allgemein → Dieses Gerät → „Anzeigegröße“. Vorgabe **90 %**, Tafel und Handy 100 %. Am iPad (auch als App vom Home-Bildschirm) ordnet sich die Seite neu an wie mit Cmd +/− am Mac. Gehört zum Gerät, nicht in Sicherung und QR-Umzug; Arbeitsblätter und Ausdrucke bleiben gleich.
+- **Mathe und Deutsch getrennt (Ausnahme vom Cut, AG2):** Unterricht und Materialkiste zeigen ihre Werkzeuge in zwei hellen Farbflächen „Mathe“ und „Deutsch“, in der Übersicht und in der Leiste links. „Wörter“ steht im Unterricht jetzt bei Deutsch.
+- Tests: neu `tests/themenwelt.py`; neu `tests/anzeigegroesse.py`; `lineatur` und `vorschau_zoom` rechnen mit der Anzeigegröße; `tafel_rueckmeldung`, `grosse_aufgaben` (längste Namen aus allen Welten) und `texte_schreiben` angepasst.
 
 ## 1.0.0-beta.5 – 04.12.2026
 

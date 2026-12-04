@@ -107,6 +107,7 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `satz_ziehen.py` | Sätze legen mit Ziehen (Satz-Baukasten, Schüttelsätze) |
 | `tafel_rueckmeldung.py` | Rückmeldungen aus dem Einsatz an der Tafel (vertauschte Satzteile, Zifferntastatur am Smartboard); Blitzlesen und Satz-Baukasten je Themenwelt (TW3) |
 | `themenwelt.py` | Themenwelten (TW1–TW9, 04.12.2026): Blatt ohne Kind nach der Einstellung, Sachaufgaben- und Geld-Blatt je Welt, Protokoll-Beschriftungen, glaubwürdige Mengen |
+| `anzeigegroesse.py` | Anzeigegröße je Gerät (AG1: Vorgabe 90 %, Tafel 100 %, A−/A+, Einstellung, zoom am Computer, Viewport am iPad) und Flächen Mathe/Deutsch in Unterricht und Materialkiste (AG2) |
 | `frei_stift.py` | Stift beim „Frei legen“ an der Tafel |
 | `zwanzigerfeld_zahl.py` | Unterricht → Zwanzigerfeld: Zahl vorgeben, Zufallszahl, verdecken |
 | `plusminus_ueben.py` | Üben Plus und Minus (Backlog A): Zufallsaufgabe, Darstellung nacheinander |

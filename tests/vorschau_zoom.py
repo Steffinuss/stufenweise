@@ -28,7 +28,8 @@ async def main():
         cx, cy = box['x'] + box['width']*.6, box['y'] + 300
         await pg.mouse.move(cx, cy)
         # Inhalt unter dem Zeiger vorher
-        def pt(x, y): return f"() => {{ const d = document.querySelector('#sh-frame').contentDocument, w = d.defaultView, z = new DOMMatrix(w.getComputedStyle(d.body).transform).a; return [(w.scrollX + {x})/z, (w.scrollY + {y})/z]; }}"
+        # Anzeigegröße (AG1): Seitenpixel → Pixel im Vorschau-Rahmen (zoom auf <html>)
+        def pt(x, y): return f"() => {{ const d = document.querySelector('#sh-frame').contentDocument, w = d.defaultView, z = new DOMMatrix(w.getComputedStyle(d.body).transform).a, u = parseFloat(document.documentElement.style.zoom) || 1; return [(w.scrollX + {x}/u)/z, (w.scrollY + {y}/u)/z]; }}"
         p0 = await pg.evaluate(pt(cx - box['x'], cy - box['y']))
         await pg.keyboard.down('Control')
         for _ in range(4): await pg.mouse.wheel(0, -40); await pg.wait_for_timeout(60)

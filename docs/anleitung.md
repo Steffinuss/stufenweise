@@ -37,6 +37,8 @@ Auf dem Schülergerät sehen Kinder im Menü **⋯** nur **Vollbild** und **Lehr
 
 Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht. Tipp für das Kollegium: Wer ein Gerät zum ersten Mal mit dieser Version öffnet, wird einmal gefragt – am besten wählt die Lehrkraft, nicht das Kind.
 
+**Anzeigegröße:** Ist dir alles zu groß oder zu klein, stell die Größe im Menü **⋯** mit **A−** und **A+** ein (80, 90, 100, 110 oder 125 %) oder unter **Einstellungen → Allgemein → Dieses Gerät → Anzeigegröße**. Vorgabe ist 90 %, auf dem Tafel-Gerät und auf Handys 100 %. Das gilt auch in der App vom Home-Bildschirm des iPads; am Computer geht zusätzlich wie gewohnt Cmd + / Cmd − (Windows: Strg + / Strg −). Die Größe gehört zum Gerät (nicht in Sicherung oder QR-Umzug). Arbeitsblätter und Ausdrucke bleiben gleich. Auf dem Schülergerät sehen Kinder A− und A+ nicht.
+
 ## Schritt 1: Lehrkraft-PIN festlegen
 
 Leg die PIN fest, bevor Kinder mit dem iPad arbeiten (auf einem Schülergerät hast du sie schon im Startassistenten festgelegt). Danach sind Lernstand, Tests, Arbeitsblätter und Einstellungen geschützt.
@@ -277,7 +279,7 @@ Beim Zahlenstrahl mit **Zahl suchen** bleibt die Übung an, wenn du den Zahlenra
 
 Beim Start fragt Stufenweise mit zwei Bildkacheln: **Üben** (mit Namen, Tests und Lernstand) oder **Unterricht** (an der Tafel zeigen). Im Unterricht gibt es keine Namen, keine Tests und keine Runden, und es wird nichts gespeichert. Auf großen Bildschirmen wie einer interaktiven Tafel ist alles etwas größer. Unten links in der Leiste führt **Üben** zurück; auf der Startseite tippst du dafür auf die erste Stufe „Üben“.
 
-Die Werkzeuge:
+Die Werkzeuge stehen in zwei Farbflächen: **Mathe** (hellblau) und **Deutsch** (hellrot), auf der Startseite und in der Leiste links; ebenso in der Materialkiste.
 
 - **Zahlen:** eine Zahl mit Material, am Zahlenstrahl oder in der Hundertertafel zeigen.
 - **Zwanzigerfeld:** wie mit Wendeplättchen, als Zehnerfeld (bis 10) oder Zwanzigerfeld (bis 20). Das Zehnerfeld hat wie alle Felder in der App eine Reihe mit 10 Plätzen, das Zwanzigerfeld zwei. Gelegt wird wie üblich zeilenweise: erst die obere Reihe ganz, dann die untere. Mit **● Legen** (blau) die erste Zahl legen, mit **● Legen** (orange) die zweite – entweder ins Feld tippen (alle Plätze bis dorthin werden gefüllt) oder mit +1, +5, +10. **✕ Wegstreichen** streicht von hinten weg (Minus): ins Feld tippen oder −1, −5. Oben steht die passende Rechnung, zum Beispiel „8 + 5 = 13“ oder „13 − 5 = 8“. **Zahl vorgeben:** Oben eine Zahl eingeben und **Legen** tippen (oder Enter): Das Feld wird neu mit dieser Anzahl gefüllt, ganz ohne Rechnung – zum Beispiel 14, damit die Kinder die Menge erkennen und benennen. **Zufallszahl** lost eine Zahl aus. **Zahl verdecken** zeigt statt der Zahl ein „?“ (bei einer Rechnung statt des Ergebnisses „= ?“); antippen deckt auf, die aufgedeckte Zahl noch einmal antippen deckt wieder zu. Einen gelegten Punkt antippen nimmt ihn und alle danach wieder weg, **Zurück** nimmt den letzten Schritt zurück.
