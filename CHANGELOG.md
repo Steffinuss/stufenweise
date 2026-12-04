@@ -3,7 +3,9 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
-## Unveröffentlicht (Zweig `entwicklung`, Testversion)
+## 1.0.0-beta.7 – 04.12.2026
+
+Freigegeben von Stefan am 04.12.2026, 18:30 („Bitte freigeben“). Nur die beiden statischen Seiten neben der App geändert; auf Stefans Wunsch ohne vollen Testlauf (gezielt `smoke`, `startassistent` grün).
 
 - **Projektseite und „Unterstützen“ etwas kleiner (Stefan 04.12., 18:25):** Beide Seiten zeigen alles in 90 % der bisherigen Größe, passend zur Standardgröße der App seit beta.6 (Ausdruck unverändert).
 
