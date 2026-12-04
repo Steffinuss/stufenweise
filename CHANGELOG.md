@@ -18,6 +18,7 @@ Themenwelten GS/HS/BSS (Stefan, 04.12.2026; Grundlage: Bestandsaufnahme vom 04.1
 - **Fehler behoben:** In der Schritt-Treppe oben (Üben, Testen, Materialkiste) stand ein Block höher als vorgesehen, wenn seine Beschriftung in drei Zeilen umbrach (iPad: „Was brauchst du?“). Jetzt stehen alle Blöcke auf einer Linie.
 - **Fehler behoben:** Auf dem Startbildschirm stand links unter „Stufenweise“ eine leere graue Leiste und daneben ein grauer Punkt (leere Auswahlkästen); beide sind weg.
 - **Fehler behoben:** Auf dem Handy waren die drei Fach-Kacheln „Basis“, „Mathe“, „Deutsch“ beim Üben links und rechts abgeschnitten; jetzt passen sie nebeneinander.
+- **Fehler behoben (Stefan 04.12.):** Im Test stehen manchmal zwei Rechnungen in einer Aufgabe. Trug ein Kind nur eine ein und tippte dann auf „Weiß ich nicht“, ging die richtige Teilantwort verloren. Die Aufgabe zählt weiter als nicht gelöst (die Regeln des Tests bleiben gleich), aber im Lernstand steht jetzt z. B. „teilweise gelöst (1 von 2): 30 + 4 = 34 richtig“. Test: `test_fortschritt`.
 - Tests: neu `tests/themenwelt.py`; neu `tests/anzeigegroesse.py`; `lineatur` und `vorschau_zoom` rechnen mit der Anzeigegröße; `tafel_rueckmeldung`, `grosse_aufgaben` (längste Namen aus allen Welten) und `texte_schreiben` angepasst.
 
 ## 1.0.0-beta.5 – 04.12.2026

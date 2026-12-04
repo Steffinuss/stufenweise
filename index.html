@@ -7346,10 +7346,22 @@ function diagDemoRun(){
     d.resp = {...steps[i]}; renderDiag(); d.timer = setTimeout(tick, 1100); };
   d.timer = setTimeout(tick, it.type === 'glance' ? it.ms : 1300);
 }
+/* „Weiß ich nicht“ bei mehreren Rechnungen in einer Aufgabe: Die Aufgabe bleibt nicht gelöst, aber schon eingetragene Teile stehen im Protokoll (Stefan 04.12.2026) */
+function skipPart(it, vals){
+  if(it.type !== 'input' || !it.fields || it.fields.length < 2) return null;
+  const done = it.fields.map((_, i) => i).filter(i => (vals[i] ?? '') !== '');
+  if(!done.length) return null;
+  const labs = it.fieldLabels || [], name = (i, v) => labs[i] ? (labs[i].includes('?') ? labs[i].replace('?', v) : `${labs[i]} = ${v}`) : `Teil ${i + 1}: ${v}`;
+  const right = done.filter(i => Number(vals[i]) === it.fields[i]), wrong = done.filter(i => Number(vals[i]) !== it.fields[i]);
+  const obs = ['„Weiß ich nicht“'];
+  if(right.length) obs.push(`teilweise gelöst (${right.length} von ${it.fields.length}): ${right.map(i => name(i, vals[i])).join(', ')} richtig`);
+  for(const i of wrong) obs.push(`${vals[i]} statt ${it.fields[i]}`);
+  return {ok:false, given: it.fields.map((_, i) => (vals[i] ?? '') === '' ? '–' : vals[i]).join(' / '), obs, part: right.length};
+}
 function diagAnswer(skip){
   const d = app.diag, it = d.items[d.idx];
   let res;
-  if(skip) res = {ok:false, given:'–', obs:['„Weiß ich nicht“']};
+  if(skip) res = skipPart(it, readFields()) || {ok:false, given:'–', obs:['„Weiß ich nicht“']};
   else { res = evalItem(it, d.resp || {}, readFields()); if(!res) return focusEmpty(); }
   d.answers.push({label: it.label, ok: res.ok, kern: !!it.kern, ...(DIAG_CHOICE(it) ? {ch: true} : {}), given: res.given, obs: res.obs || [], ms: Math.round(performance.now() - d.t0), ...(it.blk ? {blk: it.blk} : {}), ...(it.unkFrom ? {unk: it.unkFrom} : {})});
   logAttempt({mode:'diag', task: it.label, ok: res.ok, tries:1, cell: d.key, ...(it.unkFrom ? {unk: it.unkFrom.join('|')} : {})});
