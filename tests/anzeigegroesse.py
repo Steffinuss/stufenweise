@@ -1,5 +1,5 @@
 """Anzeigegröße je Gerät und Fächer-Trennung (Backlog AG1/AG2, Ausnahme vom Cut, Stefan 04.12.2026)
-AG1: Vorgabe 90 % (Tafel 100 %), A−/A+ im Menü ⋯ (Menü bleibt offen), Einstellung „Anzeigegröße“,
+AG1: Stufen 80–120 %, „100 %“ = Faktor 0,9 auf allen Geräten (Stefan 16:36), A−/A+ im Menü ⋯ (Menü bleibt offen), Einstellung „Anzeigegröße“,
      Computer = zoom auf <html> und Shell füllt den Bildschirm, iPad = Breite im Viewport, nicht in der Sicherung.
 AG2: Übersichten und Leisten von Unterricht und Materialkiste mit Flächen „Mathe“ und „Deutsch“."""
 import asyncio, json
@@ -23,16 +23,16 @@ async def main():
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(600)
         s = await pg.evaluate(ST)
-        chk('Computer: Vorgabe 90 % über zoom', s['ui'] == 90 and s['z'] == '0.9', str(s))
+        chk('Computer: Standard „100 %“ = zoom 0,9', s['ui'] == 100 and s['z'] == '0.9' and s['val'] == '100 %', str(s))
         chk('Computer: Shell füllt den Bildschirm', abs(s['bottom'] - s['inner']) <= 1, str(s))
         # Menü ⋯: A+ und A− (Menü bleibt offen)
         await pg.click('#btn-more'); await pg.wait_for_timeout(150)
         await pg.click('#ui-plus'); await pg.wait_for_timeout(150)
         s = await pg.evaluate(ST); offen = await pg.evaluate("!document.querySelector('#more-menu').hidden")
-        chk('A+ → 100 %, Menü bleibt offen', s['ui'] == 100 and s['z'] == '' and s['val'] == '100 %' and offen, str(s))
-        for _ in range(2): await pg.click('#ui-minus'); await pg.wait_for_timeout(80)
+        chk('A+ → 110 %, Menü bleibt offen', s['ui'] == 110 and s['z'] == '0.99' and s['val'] == '110 %' and offen, str(s))
+        for _ in range(3): await pg.click('#ui-minus'); await pg.wait_for_timeout(80)
         s = await pg.evaluate(ST); dis = await pg.evaluate("document.querySelector('#ui-minus').disabled")
-        chk('A− bis 80 %, dann gesperrt', s['ui'] == 80 and s['z'] == '0.8' and dis and abs(s['bottom'] - s['inner']) <= 1, str(s))
+        chk('A− bis 80 %, dann gesperrt', s['ui'] == 80 and s['z'] == '0.72' and dis and abs(s['bottom'] - s['inner']) <= 1, str(s))
         st = await pg.evaluate("JSON.parse(localStorage.getItem('stufenweise.settings')).uiSize")
         chk('gespeichert je Gerät', st == '80', str(st))
         # Einstellung
@@ -40,10 +40,10 @@ async def main():
         v = await pg.evaluate("document.querySelector('#dlg-settings [data-key=uiSize]').value")
         await pg.select_option('#dlg-settings [data-key=uiSize]', '110'); await pg.wait_for_timeout(200)
         s = await pg.evaluate(ST)
-        chk('Einstellung zeigt und setzt die Größe', v == '80' and s['ui'] == 110 and s['z'] == '1.1', f'{v} {s}')
+        chk('Einstellung zeigt und setzt die Größe', v == '80' and s['ui'] == 110 and s['z'] == '0.99', f'{v} {s}')
         await pg.select_option('#dlg-settings [data-key=uiSize]', ''); await pg.wait_for_timeout(200)
         s = await pg.evaluate(ST)
-        chk('„passend zum Gerät“ = 90 %', s['ui'] == 90, str(s))
+        chk('Standard wieder 100 %', s['ui'] == 100 and s['z'] == '0.9', str(s))
         await pg.evaluate("dlgSet.close()")
         # Sicherung ohne Anzeigegröße
         r = await pg.evaluate("""(()=>{ settings.uiSize = '125'; const p = {...settings, pin: undefined, role: undefined, uiSize: undefined};
@@ -57,6 +57,9 @@ async def main():
         await pg.click('[data-ctool="tfield"]'); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[...document.querySelectorAll('#modes .rail-grp')].map(s => s.className.match(/sj-[MD]/)[0] + ':' + s.querySelectorAll('[data-ctool]').length)")
         chk('Unterricht: Leiste mit zwei Flächen', r == ['sj-M:7', 'sj-D:4'], str(r))
+        await pg.evaluate("goHome(); setCtx('class')"); await pg.wait_for_timeout(300)
+        top = await pg.evaluate("[...document.querySelectorAll('#stage .sj-M .ct-tile')].map(b => Math.round(b.getBoundingClientRect().top))")
+        chk('Unterricht: alle Mathe-Werkzeuge in einer Reihe (1180 px)', len(set(top)) == 1 and len(top) == 7, str(top))
         await pg.evaluate("goHome(); setCtx('practice'); kisteHome()"); await pg.wait_for_timeout(300)
         g = await pg.evaluate("[...document.querySelectorAll('#stage .sj-grp')].map(s => s.className.match(/sj-[MD]/)[0] + ':' + s.querySelectorAll('[data-kiste]').length)")
         chk('Materialkiste: Flächen Mathe und Deutsch', g == ['sj-M:7', 'sj-D:3'], str(g))
@@ -71,7 +74,7 @@ async def main():
         await ctx.add_init_script(rolle_js('tafel').replace("if(s.role===undefined)", "if(true)"))
         pg = await ctx.new_page(); await pg.goto(URL); await pg.wait_for_timeout(600)
         s = await pg.evaluate(ST)
-        chk('Tafel: Vorgabe 100 %', s['ui'] == 100 and s['z'] == '', str(s))
+        chk('Tafel: auch „100 %“ = 0,9', s['ui'] == 100 and s['z'] == '0.9', str(s))
         await ctx.close()
 
         # iPad (Querformat): Breite im Viewport statt zoom
@@ -79,10 +82,10 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(800)
         s = await pg.evaluate(ST)
-        chk('iPad: Viewport-Breite 1311 statt zoom', s['ui'] == 90 and s['z'] == '' and 'width=1311' in s['meta'] and abs(s['cw'] - 1311) <= 2, str(s))
+        chk('iPad: Viewport-Breite 1311 statt zoom', s['ui'] == 100 and s['z'] == '' and 'width=1311' in s['meta'] and abs(s['cw'] - 1311) <= 2, str(s))
         await pg.evaluate("uiStep(1)"); await pg.wait_for_timeout(300)
         s = await pg.evaluate(ST)
-        chk('iPad: 100 % = device-width', s['meta'].startswith('width=device-width') and abs(s['cw'] - 1180) <= 2, str(s))
+        chk('iPad: 110 % = Breite 1192', 'width=1192' in s['meta'] and abs(s['cw'] - 1192) <= 2, str(s))
         chk('iPad: keine Fehler', not errs, str(errs))
         await ctx.close()
         await b.close()

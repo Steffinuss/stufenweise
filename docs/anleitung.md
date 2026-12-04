@@ -37,7 +37,7 @@ Auf dem Schülergerät sehen Kinder im Menü **⋯** nur **Vollbild** und **Lehr
 
 Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht. Tipp für das Kollegium: Wer ein Gerät zum ersten Mal mit dieser Version öffnet, wird einmal gefragt – am besten wählt die Lehrkraft, nicht das Kind.
 
-**Anzeigegröße:** Ist dir alles zu groß oder zu klein, stell die Größe im Menü **⋯** mit **A−** und **A+** ein (80, 90, 100, 110 oder 125 %) oder unter **Einstellungen → Allgemein → Dieses Gerät → Anzeigegröße**. Vorgabe ist 90 %, auf dem Tafel-Gerät und auf Handys 100 %. Das gilt auch in der App vom Home-Bildschirm des iPads; am Computer geht zusätzlich wie gewohnt Cmd + / Cmd − (Windows: Strg + / Strg −). Die Größe gehört zum Gerät (nicht in Sicherung oder QR-Umzug). Arbeitsblätter und Ausdrucke bleiben gleich. Auf dem Schülergerät sehen Kinder A− und A+ nicht.
+**Anzeigegröße:** Ist dir alles zu groß oder zu klein, stell die Größe im Menü **⋯** mit **A−** und **A+** ein (80, 90, 100, 110 oder 120 %) oder unter **Einstellungen → Allgemein → Dieses Gerät → Anzeigegröße**. Standard ist 100 % auf allen Geräten (etwas kleiner als bis zur Version 1.0.0-beta.5). Das gilt auch in der App vom Home-Bildschirm des iPads; am Computer geht zusätzlich wie gewohnt Cmd + / Cmd − (Windows: Strg + / Strg −). Die Größe gehört zum Gerät (nicht in Sicherung oder QR-Umzug). Arbeitsblätter und Ausdrucke bleiben gleich. Auf dem Schülergerät sehen Kinder A− und A+ nicht.
 
 ## Schritt 1: Lehrkraft-PIN festlegen
 
