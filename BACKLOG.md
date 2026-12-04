@@ -16,6 +16,8 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 
 **Ausnahme vom Cut (Stefan, 04.12.2026, 16:09: „Ich würde gerne folgende Funktionen trotz Cut noch einbauen“):** Anzeigegröße/Zoom (AG1) und Trennung Mathe/Deutsch in Unterricht und Materialkiste (AG2). Sonst gilt der Cut weiter.
 
+**Ausnahme vom Cut (Stefan, 04.12.2026, ca. 17:40, Auswahlfrage „Jetzt beheben (Ausnahme)“):** Im Mathe-Test (Stellenwert „Tausche so, dass …“ und Rechnen mit Material) wird getauscht wie beim Üben: Teile antippen, dann ein Tausch-Knopf mit Bild; mit der Einstellung „Umtauschen: Mit Tausch-Knöpfen“ zwei feste Knöpfe mit Bild. Gebaut in `entwicklung`. Sonst gilt der Cut weiter.
+
 ## Arbeitspaket Anzeigegröße und Fächer-Trennung (Stefan, 04.12.2026, Ausnahme vom Cut)
 
 Entscheidungen per Auswahlfragen am 04.12., ca. 16:15. Bau in `entwicklung` erst nach Stefans OK; Testversion zeigen; Freigabe zusammen mit den Themenwelten als 1.0.0-beta.6 erst nach „freigeben“.
@@ -60,6 +62,7 @@ Bewusst nicht gebaut oder zurückgestellt (Einzelheiten im Archiv):
 - Uhr U1/U4: durch Raten je Stufe etwa 11 % „erreicht“ (Q1 greift dort nicht).
 - Im Lese- und Schreib-Test nur eindeutige Bilder (`CLEAR`)?
 - Weitere Schreibanlässe und Texte (neue Inhalte in bestehenden Formaten sind auch während des Cuts erlaubt).
+- **Uhr: Digitaluhr** (Stefan 04.12., Notiz im Arbeitsheft „Uhr: volle Stunden“, Aufgabe „Verbinde Uhr und Uhrzeit“: „evtl. Digitaluhr 6:00, 10:00, 2:00 – Punkte können dann weg“). Wie genau, ist noch offen (z. B. statt „6 Uhr“ ein Kasten „6:00“, Verbindungspunkte entfallen).
 - Themenwelten (Stefan 04.12., Vorschläge 8–10 der Bestandsaufnahme): **Welt im Blatt-Dialog anzeigen/wählen** (wie im Heft „für einen Bereich“); **Startassistent bzw. erstes Kind fragt nach der Schulstufe** (statt still „HS“); **Bilder je Welt** (Heft-Deckblatt, Aufgabenbilder).
 
 **Fragen an Stefan (ohne Antwort, kein Bau nötig):** L11 „Sätze untersuchen“ und W7–W11 gegen den BP GENT prüfen; sollen die 11 übrigen Empfehlungen der Prüfung vom 22.11. auf den Parkplatz?; Smartboard-Browser; kurze `CLAUDE.md` im Repository.

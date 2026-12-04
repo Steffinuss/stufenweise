@@ -289,6 +289,7 @@ body.screening .toolbar{visibility:hidden}
 .dg-build>svg{flex:1;width:100%;max-height:260px}
 .dg-build-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .dg-build-btns button{font-weight:700}
+.dg-build-trade{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .dg-lbl{font-size:13px;color:var(--muted);font-weight:700}
 .check .dg-in{width:90px;font-size:26px;font-weight:700;text-align:center;padding:2px}
 .screen-sum .levels .pt{color:var(--warn);font-weight:700}
@@ -7440,11 +7441,13 @@ function evalItem(it, r, vals){
 }
 
 /* ---------- Darstellung einer Aufgabe (Test und Lese-Werkstatt) ---------- */
-function materialSvg(z, e){
+/* sel (Mathe-Test „Lege …“ mit Tauschen): Teile antippbar wie beim Üben; gewählte Teile orange umrandet (Stefan 04.12.2026) */
+function materialSvg(z, e, sel){
   const U = 12; let s = '', x = 10;
-  for(let r = 0; r < z; r++){ for(let i = 0; i < 10; i++) s += `<rect x="${x}" y="${10 + i*U}" width="${U}" height="${U}" rx="2" fill="${PLACE.z}" stroke="#0005" stroke-width=".7"/>`; x += U + 6 + (r === 4 ? 6 : 0); }
+  const tap = (k, x0, y0, w, h, inner) => sel ? `<g data-bsel="${k}" style="cursor:pointer"><rect x="${x0 - 3}" y="${y0 - 3}" width="${w + 6}" height="${h + 6}" rx="4" fill="${sel.has(k) ? '#e8890c33' : 'transparent'}" stroke="${sel.has(k) ? '#e8890c' : 'none'}" stroke-width="2.5"/>${inner}</g>` : inner;
+  for(let r = 0; r < z; r++){ let c = ''; for(let i = 0; i < 10; i++) c += `<rect x="${x}" y="${10 + i*U}" width="${U}" height="${U}" rx="2" fill="${PLACE.z}" stroke="#0005" stroke-width=".7"/>`; s += tap('z' + r, x, 10, U, 10*U, c); x += U + 6 + (r === 4 ? 6 : 0); }
   x += 18; const per = e > 10 ? 10 : 5;
-  for(let i = 0; i < e; i++) s += `<rect x="${x + (i % per)*(U + 3) + ((i % per) >= 5 ? 5 : 0)}" y="${10 + Math.floor(i/per)*(U + 3)}" width="${U}" height="${U}" rx="2" fill="${PLACE.e}" stroke="#0005" stroke-width=".7"/>`;
+  for(let i = 0; i < e; i++){ const ex = x + (i % per)*(U + 3) + ((i % per) >= 5 ? 5 : 0), ey = 10 + Math.floor(i/per)*(U + 3); s += tap('e' + i, ex, ey, U, U, `<rect x="${ex}" y="${ey}" width="${U}" height="${U}" rx="2" fill="${PLACE.e}" stroke="#0005" stroke-width=".7"/>`); }
   const W = x + per*(U + 3) + 20;
   if(!z && !e) s = `<rect x="4" y="4" width="252" height="${10*U + 14}" rx="12" fill="none" stroke="#cfc6b4" stroke-width="2" stroke-dasharray="6 5"/><text x="130" y="${5*U + 16}" text-anchor="middle" font-size="16" fill="#a39e97">Noch nichts gelegt</text>`;
   return `<svg viewBox="0 0 ${Math.max(W, 260)} ${10*U + 22}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zehnerstangen und Einer">${s}</svg>`;
@@ -7520,9 +7523,13 @@ function itemStage(it, r, opt = {}){
       return `<div class="money"><div class="mtable">${laid.length ? moneyRowSvg(laid, true) : '<p class="board-empty" style="inset:40% 0 auto">Tippe oder ziehe Scheine und Münzen hierher. Zum Zurücklegen tippst du sie an oder ziehst sie weg.</p>'}</div><div class="mtray">${it.denoms.map(c => { const [w, h] = itemSize(c); return `<button class="mden" data-dgden="${c}" aria-label="${denomLabel(c)}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${isNote(c) ? 74 : 40}" aria-hidden="true">${moneySvg(c, 0, 0)}</svg></button>`; }).join('')}<button class="mden dg-undo" data-dgundo aria-label="Letztes zurücklegen" ${r.items.length ? '' : 'disabled'}>${icon('undo')}<span>zurück</span></button></div></div>`;
     }
     case 'build': {
-      r.mat ||= [...it.start]; const [Z, E] = r.mat;
-      return `<div class="dg-build">${materialSvg(Z, E)}<div class="dg-build-btns"><button data-bld="z+">+ Zehner</button><button data-bld="z-" ${Z ? '' : 'disabled'}>− Zehner</button><button data-bld="e+">+ Einer</button><button data-bld="e-" ${E ? '' : 'disabled'}>− Einer</button>
-        ${it.allowTrade ? `<button data-bld="down" ${Z ? '' : 'disabled'}>1 Zehner → 10 Einer</button><button data-bld="up" ${E >= 10 ? '' : 'disabled'}>10 Einer → 1 Zehner</button>` : ''}</div></div>`;
+      r.mat ||= [...it.start]; const [Z, E] = r.mat, sel = it.allowTrade && settings.exchangeMode === 'select' ? (r.bsel ||= new Set()) : null;
+      /* Tauschen wie beim Üben (Stefan 04.12.2026): Teile antippen und ein Tausch-Knopf mit Bild – oder, je nach Einstellung „Umtauschen“, feste Tausch-Knöpfe mit Bild */
+      const tb = (mv, k, ok, lab) => toolBtn({label: lab || exchangeText(mv).replace(/ (getauscht|gebündelt|entbündelt)$/, ''), cls:'trade', disabled:!ok, primary: !!sel && ok, html: tradePicture(mv, colorA())}).replace('<button', `<button data-bld="${k}"`);
+      const mv = sel ? bldMove(r) : null;
+      const trade = !it.allowTrade ? '' : sel ? `<div class="dg-build-trade">${tb(mv, 'trade', !!mv, mv ? exchangeVerb() + ': ' + exchangeText(mv).replace(/ (getauscht|gebündelt|entbündelt)$/, '') : `Teile antippen, dann ${exchangeVerb().toLowerCase()}`)}</div>`
+        : `<div class="dg-build-trade">${tb({from:'z', to:'e', up:false, groups:1}, 'down', Z >= 1)}${tb({from:'e', to:'z', up:true, groups:1}, 'up', E >= 10)}</div>`;
+      return `<div class="dg-build">${materialSvg(Z, E, sel)}${trade}<div class="dg-build-btns"><button data-bld="z+">+ Zehner</button><button data-bld="z-" ${Z ? '' : 'disabled'}>− Zehner</button><button data-bld="e+">+ Einer</button><button data-bld="e-" ${E ? '' : 'disabled'}>− Einer</button></div></div>`;
     }
     case 'choice': {
       const st = i => opt.feedback && opt.feedback.choice === i ? (opt.feedback.ok ? ' fb-ok' : ' fb-no') : '';
@@ -7532,6 +7539,13 @@ function itemStage(it, r, opt = {}){
     case 'pairs': r.sel ||= []; return `<div class="dg-pairs">${it.pairs.map((p, i) => `<div class="dg-pair"><button data-dgp="${i},0" aria-pressed="${r.sel[i] === 0}">${p[0]}</button><span class="oder">oder</span><button data-dgp="${i},1" aria-pressed="${r.sel[i] === 1}">${p[1]}</button></div>`).join('')}</div>`;
     default: return `<div class="it-wrap">${head}</div>`;
   }
+}
+/* Lege-Aufgabe im Test: Welcher Tausch passt zu den angetippten Teilen? (wie moveFor beim Üben) */
+function bldMove(r){
+  const ks = [...(r.bsel || [])], zs = ks.filter(k => k[0] === 'z').length, es = ks.length - zs;
+  if(zs === 1 && !es) return {from:'z', to:'e', up:false, groups:1};
+  if(!zs && es && es % 10 === 0) return {from:'e', to:'z', up:true, groups: es/10};
+  return null;
 }
 /* Klick auf die Bühne: gibt true zurück, wenn neu gezeichnet werden soll */
 function itemClick(e, it, r){
@@ -7548,8 +7562,11 @@ function itemClick(e, it, r){
   const dn = e.target.closest('[data-dgden]'); if(dn){ if((r.items ||= []).length < 40) r.items.push(+dn.dataset.dgden); return true; }
   if(e.target.closest('[data-dgundo]')){ (r.items ||= []).pop(); return true; }
   const rm = e.target.closest('[data-dgrm]'); if(rm){ const i = (r.items ||= []).lastIndexOf(+rm.dataset.dgrm); if(i >= 0) r.items.splice(i, 1); return true; }
+  const bs = it.type === 'build' && e.target.closest('[data-bsel]');
+  if(bs){ r.bsel ||= new Set(); const k = bs.dataset.bsel; if(r.bsel.has(k)) r.bsel.delete(k); else r.bsel.add(k); return true; }
   const b = e.target.closest('[data-bld]');
-  if(b){ r.mat ||= [...it.start]; const [Z, E] = r.mat, k = b.dataset.bld;
+  if(b){ r.mat ||= [...it.start]; const [Z, E] = r.mat, k = b.dataset.bld, mv = k === 'trade' ? bldMove(r) : null; r.bsel = new Set();
+    if(mv && mv.up){ r.mat = [Z + mv.groups, E - 10*mv.groups]; r.trades = (r.trades || 0) + 1; } else if(mv){ r.mat = [Z - 1, E + 10]; r.trades = (r.trades || 0) + 1; }
     if(k === 'z+' && Z < 10) r.mat = [Z + 1, E]; if(k === 'z-' && Z) r.mat = [Z - 1, E]; if(k === 'e+' && E < 30) r.mat = [Z, E + 1]; if(k === 'e-' && E) r.mat = [Z, E - 1];
     if(k === 'down' && Z){ r.mat = [Z - 1, E + 10]; r.trades = (r.trades || 0) + 1; } if(k === 'up' && E >= 10){ r.mat = [Z + 1, E - 10]; r.trades = (r.trades || 0) + 1; }
     return true; }
