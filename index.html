@@ -981,7 +981,10 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .wz-blk svg{width:56px;height:38px;display:block}
 .wz-blk .wz-ini{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--e);font-size:22px;color:var(--ink)}
 .wz-blk .wz-q{font-size:32px;line-height:38px;color:#b9ad97;font-weight:800}
-.wz-lbl{line-height:1.15;text-align:center;min-height:3.45em}   /* Platz für drei Zeilen: sonst steht ein Block mit umbrochener Beschriftung höher (Stefan 04.12., iPad „Was brauchst du?“) */
+/* Beschriftung in einem festen Kasten unter dem Block (Platz für drei Zeilen): Sie bestimmt die Höhe nicht mit,
+   deshalb stehen alle Blöcke auf einer Linie – auch in Safari auf dem iPad, wo drei Zeilen minimal höher sind (Stefan 04.12., „Was brauchst du?“) */
+.wz-stair button{position:relative;padding-bottom:calc(3.45em + 6px)}
+.wz-lbl{position:absolute;left:0;right:0;bottom:2px;height:3.45em;line-height:1.15;text-align:center}
 .wz-stair li.done .wz-blk{background:#e6f4ea;border-color:var(--e)}
 .wz-stair li.now .wz-blk{background:#fdf0dc;border-color:var(--focus)}.wz-stair li.now .wz-q{color:var(--focus)}.wz-stair li.now button{color:var(--ink)}
 .wz-stair li.next .wz-blk svg{opacity:.45}
