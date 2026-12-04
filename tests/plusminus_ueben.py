@@ -61,6 +61,17 @@ async def main():
         await pg.evaluate("goHome()"); await pg.click('[data-mode="sub"]'); await pg.wait_for_timeout(200)
         st = await pg.evaluate("[app.mode, !!app.calc, task().ready, task().a === 13 && task().b === 6]")
         if st != ['sub', False, True, False]: errs.append(f'zurück zum Üben: {st}')
+        # Zahlenstrahl: Das Ergebnis steht nicht als Zahl unter dem Landepunkt, solange es gesucht ist – auch nicht mit Lupe (Stefan 04.12.2026)
+        await pg.evaluate("app.mode='add'; app.range=1000; render()"); await pg.wait_for_timeout(150)
+        nums = "[...document.querySelectorAll('#stage .nl-svg text')].map(t=>t.textContent.trim())"
+        for lz in ['null', '{L:988,H:998}', '{L:900,H:1000}']:
+            await pg.evaluate(f"(()=>{{const t=task(); t.view='line'; t.a=818; t.b=176; t.check=null; t.reveal=false; t.lz={lz}; renderWork();}})()"); await pg.wait_for_timeout(100)
+            tx = await pg.evaluate(nums)
+            if '994' in tx: errs.append(f'Zahlenstrahl {lz}: Ergebnis 994 ablesbar')
+            if lz == 'null' and ('918' in tx or '988' in tx): errs.append(f'Zahlenstrahl: Zwischenstände sichtbar {tx}')
+            if '?' not in tx: errs.append(f'Zahlenstrahl {lz}: kein „?“')
+        await pg.evaluate("(()=>{const t=task(); t.check='ok'; t.lz={L:988,H:998}; renderWork();})()"); await pg.wait_for_timeout(100)
+        if '994' not in await pg.evaluate(nums): errs.append('Zahlenstrahl: nach dem Lösen fehlt 994')
         # Mathe-Kacheln: keine Rechenhilfe mehr
         await pg.evaluate("app.mode='home'; app.wz={step:'area', subj:'M'}; render()")
         if await pg.locator('.wz-tile[data-wz-calc]').count(): errs.append('Kachel Rechenhilfe noch bei Mathe')
