@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, gebaut, in der Testversion** (`IN_PROGRESS.md`, `CHANGELOG.md` „Unveröffentlicht“). **Arbeitspaket „Anzeigegröße und Fächer-Trennung“ (AG1, AG2, Ausnahme vom Cut 16:09): OK 16:16, gebaut, in der Testversion.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, gebaut, in der Testversion** (`IN_PROGRESS.md`, `CHANGELOG.md` „Unveröffentlicht“). **Arbeitspaket „Anzeigegröße und Fächer-Trennung“ (AG1, AG2, Ausnahme vom Cut 16:09): OK 16:16, gebaut, in der Testversion. AG3 Fachfarben überall (Ausnahme, Auswahl 16:45): wartet auf OK.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -27,6 +27,13 @@ Entscheidungen per Auswahlfragen am 04.12., ca. 16:15. Bau in `entwicklung` erst
   - Technik: auf iPad/Tablet über die Breite im Viewport (echtes Neu-Anordnen wie Cmd +/− am Mac, auch in der App vom Home-Bildschirm); am Computer über CSS-`zoom`. Cmd +/− am Mac bleibt zusätzlich. Ziehen/Schieben (Basis, Zahlenstrahl, Frei legen) mit verkleinerter Anzeige prüfen; am iPad/Mac-Safari prüft Stefan in der Testversion.
   - Drucken, PDF und Arbeitsblätter bleiben unverändert (eigene Dokumente).
 - **AG2 Mathe und Deutsch getrennt** (Stefan: „bei ‚Unterricht‘ und ‚Materialkiste‘ eine Trennung von Mathe und Deutsch … dezent separiert“): **farbige Fläche je Fach** (Mathe leicht blau, Deutsch leicht rot, sehr hell) mit kleiner Überschrift – in der Übersicht „Unterricht“, in der Übersicht „Materialkiste“ (dort statt der bisherigen Überschriften) und in der linken Leiste beider Bereiche. „Wörter“ steht im Unterricht bei Deutsch (bisher zwischen Uhr und Anlauttabelle).
+- **AG3 Fachfarben in der ganzen App** (Stefan 16:36: „schön, dass es farbig hinterlegt ist, könnte aber in der gesamten Menüstruktur der App so sein“; Auswahlfrage „Überall jetzt (Ausnahme)“). Gleiche hellen Farben wie AG2: **Mathe hellblau, Deutsch hellrot, Basis hellgrün** (neu). Weiße Kacheln/Knöpfe auf der Fläche, gedrückter Knopf bleibt dunkel. Vorschlag (wartet auf OK):
+  - **Üben:** Fachwahl in der Leiste (Basis/Mathe/Deutsch) je in Fachfarbe; die Bereiche darunter auf der Fläche des gewählten Fachs. Startseite „Was möchtest du üben?“: Fach-Kacheln in Fachfarbe.
+  - **Testen:** Auswahl „Welcher Test?“ je Fach als Fläche.
+  - **Material drucken:** Fach-Knöpfe in Fachfarbe, „Bereich“ und „Blatt“ auf der Fläche des gewählten Fachs; Heft-Assistent: Fach-Auswahl ebenso.
+  - **Lernstand:** Abschnitte je Fach (Kompetenzmatrix, Förderzone …) mit farbiger Überschrift-Fläche.
+  - **Nicht:** Ausdrucke und PDF (Arbeitsblätter, Hefte, ILEB, Elterninfo, Berichte) bleiben unverändert; Lernlandkarte und Übungsflächen selbst bleiben, wie sie sind.
+
 
 ## Arbeitspaket Themenwelten GS/HS/BSS (Stefan, 04.12.2026)
 
