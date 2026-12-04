@@ -54,6 +54,7 @@ main{padding:12px 18px 12px 10px;height:100%;min-height:0;min-width:0;display:fl
 .seg button[aria-pressed=true]{background:var(--dark);color:#fff}
 .seg button[aria-pressed=true]:hover:not(:disabled),.chip-toggle[aria-pressed=true]:hover,.w-keys button[aria-pressed=true]:hover,.dg-choice button[aria-pressed=true]:hover{background:var(--dark);color:#fff}
 #modes{flex-direction:column;gap:4px;padding:5px}
+.seg:empty{display:none}   /* Startbildschirm: keine leere graue Leiste unter dem Logo und kein grauer Punkt daneben (leere #modes/#ranges, Stefan 04.12.) */
 #modes button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:13px;line-height:1.15;min-height:62px;padding:6px 2px;white-space:normal;text-align:center}
 #modes b{font-size:23px;line-height:1;font-weight:700}
 .top-tools{display:flex;gap:6px}
