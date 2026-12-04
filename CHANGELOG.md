@@ -3,6 +3,18 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
+## Unveröffentlicht (Zweig `entwicklung`, Testversion)
+
+Themenwelten GS/HS/BSS (Stefan, 04.12.2026; Grundlage: Bestandsaufnahme vom 04.12., Backlog TW1–TW9). Die Themenwelt ändert weiter nur Texte und Sachkontexte, nie Stufen, Zahlenräume oder Aufgabenarten.
+
+- **Unterricht an der Tafel (Ausnahme vom Cut, TW3):** Die Auswahl GS/HS/BSS wirkt jetzt auf **Blitzlesen** (Grundstock für alle, Tiere nicht in der BSS, dazu je Welt 12 eigene Wörter mit Bild) und den **Satz-Baukasten** (Grundstock, vier Sätze nicht in der GS, dazu je Welt und Länge 7 eigene Sätze). Die Auswahl steht oben rechts und ist ohne Scrollen sichtbar.
+- **Arbeitsblatt ohne Kind (TW4):** nimmt immer die Einstellung „Themenwelt für Gast und Unterricht“, nicht mehr die Welt des zuletzt gewählten Kindes – auch die Text-Liste und die Lineatur im Blatt-Dialog.
+- **Sachaufgaben-Blatt und Geld-Blatt je Welt (TW5):** eigene Situationen für GS, HS und BSS (z. B. Jugendhaus, Kinoplätze, Lager, Kantine, Waschgang) und eigene Dinge zum Einkaufen. Jede Situation hat glaubwürdige Ober- und Untergrenzen (kein „Der Tisch ist 4 cm lang“); beim Vergleichen stehen immer zwei verschiedene Namen.
+- **Glaubwürdige Mengen (TW9, Stefans Hinweis):** im Test „Ergänzen“ „In ein Tütchen passen 10 Muttern“ und „In eine große Kiste passen 1000 Schrauben“ statt Karton bzw. Regal.
+- **Beschriftungen (TW1, TW2):** keine Versprechen mehr, die die Themenwelt nicht hält („Wörter“, „Bilder“); Anleitung nennt „Allgemein → Start“. Die Beschriftung im Protokoll passt zur gezogenen Sachaufgabe.
+- **Neue Inhalte (TW6–TW8):** 6 Kurztexte und 2 anspruchsvolle Texte (L12) für die Berufsschulstufe, je 3 mittlere Texte (L7, Stufe 2) für GS und BSS, die Fortsetzungsgeschichte „Das Beet der Klasse 3“ (GS, 6 Teile) und 7 Schreibanlässe für die Grundstufe (jetzt mindestens 4 je Stufe W7–W11). Alle auf der Prüfseite „Neue Texte zum Durchsehen“.
+- Tests: neu `tests/themenwelt.py`; `tafel_rueckmeldung`, `grosse_aufgaben` (längste Namen aus allen Welten) und `texte_schreiben` angepasst.
+
 ## 1.0.0-beta.5 – 04.12.2026
 
 Auf Stefans Anweisung vom 03.12.2026, 23:45 („mach es in main“) nachts gebaut und veröffentlicht. Fehlerbehebung und Anleitung, keine neue Funktion. Der vollständige Testlauf ist grün (76 Tests).

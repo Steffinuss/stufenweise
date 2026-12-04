@@ -113,7 +113,7 @@ async def main():
 
         # Geschichten je Themenwelt, neue Texte
         st = await pg.evaluate("[heftStoryKeys('none', {welt:'GS'}), heftStoryKeys('none', {welt:'HS'}), heftStoryKeys('none', {welt:'BSS'})]")
-        check('Fortsetzungsgeschichten je Themenwelt', st[0] == ['meerschwein'] and 'kiosk' in st[1] and 'meerschwein' not in st[1] and 'kiosk' not in st[2], st)
+        check('Fortsetzungsgeschichten je Themenwelt', st[0] == ['meerschwein', 'garten'] and 'kiosk' in st[1] and 'meerschwein' not in st[1] and 'kiosk' not in st[2], st)
         c = await pg.evaluate("Object.fromEntries(['GS', 'HS'].map(w => [w, [TEXTS, LONG, LONG2].map(L => L.filter(x => !x.w || x.w.includes(w)).length)]))")
         check('mehr Texte für Grund- und Hauptstufe', c['GS'][0] >= 20 and c['GS'][1] >= 10 and c['GS'][2] >= 2 and c['HS'][2] >= 2, c)
         bad = await pg.evaluate("""() => Object.entries(STORIES).flatMap(([k, s]) => s.parts.flatMap((pt, i) => [...pt.q.filter(q => q.length !== 4 || new Set(q.slice(1)).size !== 3).map(q => `${k} ${i}: ${q[0]}`), ...(pt.rf.length === 3 && pt.p.length === 3 && pt.schreib ? [] : [`${k} ${i}: Aufbau`])]))""")
