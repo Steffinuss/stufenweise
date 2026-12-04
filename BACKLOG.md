@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, gebaut, in der Testversion** (`IN_PROGRESS.md`, `CHANGELOG.md` „Unveröffentlicht“). **Arbeitspaket „Anzeigegröße und Fächer-Trennung“ (AG1, AG2, Ausnahme vom Cut 16:09): OK 16:16, gebaut, in der Testversion. AG3 Fachfarben überall: OK 16:47, nach ersten Bildschirmfotos von Stefan verworfen (16:56: „zu bunt … bau das nicht weiter“); AG2 jetzt nur Überschriften ohne Farbe.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 04.12.2026, 18:01 – **1.0.0-beta.6 freigegeben** mit den Arbeitspaketen **Themenwelten TW1–TW9** (OK 08:29) und **Anzeigegröße/Fächer-Überschriften AG1/AG2** (Ausnahme vom Cut, OK 16:16), dem **Tauschen im Mathe-Test wie beim Üben** (Ausnahme, ca. 17:40) und der Fehlerrunde vom 04.12. abends (`CHANGELOG.md`). **AG3 Fachfarben überall: verworfen** (Stefan 16:56: „zu bunt“). Alle Punkte A–Z sind gebaut und getestet. **1.0.0-beta.1 freigegeben am 30.11.2026, beta.4 am 03.12. (Startassistent, Projektseite, „Unterstützen“), beta.5 und beta.6 am 04.12.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -16,9 +16,9 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 
 **Ausnahme vom Cut (Stefan, 04.12.2026, 16:09: „Ich würde gerne folgende Funktionen trotz Cut noch einbauen“):** Anzeigegröße/Zoom (AG1) und Trennung Mathe/Deutsch in Unterricht und Materialkiste (AG2). Sonst gilt der Cut weiter.
 
-**Ausnahme vom Cut (Stefan, 04.12.2026, ca. 17:40, Auswahlfrage „Jetzt beheben (Ausnahme)“):** Im Mathe-Test (Stellenwert „Tausche so, dass …“ und Rechnen mit Material) wird getauscht wie beim Üben: Teile antippen, dann ein Tausch-Knopf mit Bild; mit der Einstellung „Umtauschen: Mit Tausch-Knöpfen“ zwei feste Knöpfe mit Bild. Gebaut in `entwicklung`. Sonst gilt der Cut weiter.
+**Ausnahme vom Cut (Stefan, 04.12.2026, ca. 17:40, Auswahlfrage „Jetzt beheben (Ausnahme)“):** Im Mathe-Test (Stellenwert „Tausche so, dass …“ und Rechnen mit Material) wird getauscht wie beim Üben: Teile antippen, dann ein Tausch-Knopf mit Bild; mit der Einstellung „Umtauschen: Mit Tausch-Knöpfen“ zwei feste Knöpfe mit Bild. Erledigt in 1.0.0-beta.6. Sonst gilt der Cut weiter.
 
-## Arbeitspaket Anzeigegröße und Fächer-Trennung (Stefan, 04.12.2026, Ausnahme vom Cut)
+## Arbeitspaket Anzeigegröße und Fächer-Trennung (Stefan, 04.12.2026, Ausnahme vom Cut) – AG1/AG2 erledigt in 1.0.0-beta.6, AG3 verworfen
 
 Entscheidungen per Auswahlfragen am 04.12., ca. 16:15. Bau in `entwicklung` erst nach Stefans OK; Testversion zeigen; Freigabe zusammen mit den Themenwelten als 1.0.0-beta.6 erst nach „freigeben“.
 
@@ -37,7 +37,7 @@ Entscheidungen per Auswahlfragen am 04.12., ca. 16:15. Bau in `entwicklung` erst
   - **Nicht:** Ausdrucke und PDF (Arbeitsblätter, Hefte, ILEB, Elterninfo, Berichte) bleiben unverändert; Lernlandkarte und Übungsflächen selbst bleiben, wie sie sind.
 
 
-## Arbeitspaket Themenwelten GS/HS/BSS (Stefan, 04.12.2026)
+## Arbeitspaket Themenwelten GS/HS/BSS (Stefan, 04.12.2026) – erledigt in 1.0.0-beta.6
 
 Grundlage: Bestandsaufnahme vom 04.12. (Projekt-Dokument `claude/themenwelten-bestandsaufnahme.md`, Vorschläge 1–10). Entscheidungen per Auswahlfragen am 04.12., ca. 08:10–08:20. Bau in `entwicklung`, Testversion zeigen, Freigabe als 1.0.0-beta.6 erst nach „freigeben“ (vorher voller Lauf `lang`). Grundsatz bleibt: Die Themenwelt ändert nur Texte und Sachkontexte, nie Stufen, Zahlenräume, Aufgabenarten oder Bilder.
 
