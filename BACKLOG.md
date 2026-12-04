@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, gebaut, in der Testversion** (`IN_PROGRESS.md`, `CHANGELOG.md` „Unveröffentlicht“). Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, gebaut, in der Testversion** (`IN_PROGRESS.md`, `CHANGELOG.md` „Unveröffentlicht“). **Arbeitspaket „Anzeigegröße und Fächer-Trennung“ (AG1, AG2, Ausnahme vom Cut 16:09): wartet auf Stefans OK.** Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -13,6 +13,19 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 **Ausnahme vom Cut (Stefan, 03.12.2026, 21:28/21:31: „diese Funktion mit dem Startassistenten noch einbauen … Vor dem Cut“, OK):** Startassistent mit Geräte-Rolle und (21:41) die Projektseite „Was ist Stufenweise?“ – freigegeben als 1.0.0-beta.4 (`CHANGELOG.md`). Sonst gilt der Cut weiter.
 
 **Ausnahme vom Cut (Stefan, 04.12.2026, Auswahlfrage zu Vorschlag 3/7: „Echte Wirkung (Ausnahme)“):** Die Themenwelt wirkt im Unterricht auf Blitzlesen und Satz-Baukasten (TW3). Sonst gilt der Cut weiter.
+
+**Ausnahme vom Cut (Stefan, 04.12.2026, 16:09: „Ich würde gerne folgende Funktionen trotz Cut noch einbauen“):** Anzeigegröße/Zoom (AG1) und Trennung Mathe/Deutsch in Unterricht und Materialkiste (AG2). Sonst gilt der Cut weiter.
+
+## Arbeitspaket Anzeigegröße und Fächer-Trennung (Stefan, 04.12.2026, Ausnahme vom Cut)
+
+Entscheidungen per Auswahlfragen am 04.12., ca. 16:15. Bau in `entwicklung` erst nach Stefans OK; Testversion zeigen; Freigabe zusammen mit den Themenwelten als 1.0.0-beta.6 erst nach „freigeben“.
+
+- **AG1 Anzeigegröße je Gerät** (Stefan: „Wenn ich am Mac bin kann ich mit Cmd-Plus/Cmd-Minus … skalieren … Überleg, wie das auch am iPad geht. Ich denke die Standardgröße könnte einen Ticken kleiner sein.“):
+  - Einstellung **Einstellungen → Allgemein → Dieses Gerät → „Anzeigegröße“** in Stufen (80, 90, 100, 110, 125 %), dazu **A− / A+ im Menü ⋯** (auf dem Schülergerät für Kinder ausgeblendet, `roleMenuSync`). Gilt je Gerät wie die Rolle: nicht in Sicherung und QR-Umzug.
+  - **Vorgabe 90 % auf Lehrer- und Schülergeräten, Tafel 100 %** (dort bleibt auch die automatische Vergrößerung auf großen Bildschirmen).
+  - Technik: auf iPad/Tablet über die Breite im Viewport (echtes Neu-Anordnen wie Cmd +/− am Mac, auch in der App vom Home-Bildschirm); am Computer über CSS-`zoom`. Cmd +/− am Mac bleibt zusätzlich. Ziehen/Schieben (Basis, Zahlenstrahl, Frei legen) mit verkleinerter Anzeige prüfen; am iPad/Mac-Safari prüft Stefan in der Testversion.
+  - Drucken, PDF und Arbeitsblätter bleiben unverändert (eigene Dokumente).
+- **AG2 Mathe und Deutsch getrennt** (Stefan: „bei ‚Unterricht‘ und ‚Materialkiste‘ eine Trennung von Mathe und Deutsch … dezent separiert“): **farbige Fläche je Fach** (Mathe leicht blau, Deutsch leicht rot, sehr hell) mit kleiner Überschrift – in der Übersicht „Unterricht“, in der Übersicht „Materialkiste“ (dort statt der bisherigen Überschriften) und in der linken Leiste beider Bereiche. „Wörter“ steht im Unterricht bei Deutsch (bisher zwischen Uhr und Anlauttabelle).
 
 ## Arbeitspaket Themenwelten GS/HS/BSS (Stefan, 04.12.2026)
 
