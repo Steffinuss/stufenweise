@@ -1,7 +1,7 @@
 """Anzeigegröße je Gerät und Fächer-Trennung (Backlog AG1/AG2, Ausnahme vom Cut, Stefan 04.12.2026)
 AG1: Stufen 80–120 %, „100 %“ = Faktor 0,9 auf allen Geräten (Stefan 16:36), A−/A+ im Menü ⋯ (Menü bleibt offen), Einstellung „Anzeigegröße“,
      Computer = zoom auf <html> und Shell füllt den Bildschirm, iPad = Breite im Viewport, nicht in der Sicherung.
-AG2: Übersichten und Leisten von Unterricht und Materialkiste mit Flächen „Mathe“ und „Deutsch“."""
+AG2: Übersichten und Leisten von Unterricht und Materialkiste mit Überschriften „Mathe“ und „Deutsch“ (ohne Farbe, Stefan 16:56)."""
 import asyncio, json
 from common import URL, launch, rolle_js
 from playwright.async_api import async_playwright
@@ -53,19 +53,19 @@ async def main():
         # Fächer-Trennung (AG2)
         await pg.evaluate("settings.uiSize = ''; applyUiSize(); setCtx('class')"); await pg.wait_for_timeout(300)
         g = await pg.evaluate("""[...document.querySelectorAll('#stage .sj-grp')].map(s => [s.className.match(/sj-[MD]/)[0], [...s.querySelectorAll('[data-ctool]')].map(b => b.dataset.ctool)])""")
-        chk('Unterricht: Flächen Mathe und Deutsch, Wörter bei Deutsch', len(g) == 2 and g[0][0] == 'sj-M' and g[1][0] == 'sj-D' and 'tword' in g[1][1] and 'tword' not in g[0][1] and 'tclock' in g[0][1], str(g))
+        chk('Unterricht: Überschriften Mathe und Deutsch, Wörter bei Deutsch', len(g) == 2 and g[0][0] == 'sj-M' and g[1][0] == 'sj-D' and 'tword' in g[1][1] and 'tword' not in g[0][1] and 'tclock' in g[0][1], str(g))
         await pg.click('[data-ctool="tfield"]'); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[...document.querySelectorAll('#modes .rail-grp')].map(s => s.className.match(/sj-[MD]/)[0] + ':' + s.querySelectorAll('[data-ctool]').length)")
-        chk('Unterricht: Leiste mit zwei Flächen', r == ['sj-M:7', 'sj-D:4'], str(r))
+        chk('Unterricht: Leiste mit zwei Gruppen', r == ['sj-M:7', 'sj-D:4'], str(r))
         await pg.evaluate("goHome(); setCtx('class')"); await pg.wait_for_timeout(300)
         top = await pg.evaluate("[...document.querySelectorAll('#stage .sj-M .ct-tile')].map(b => Math.round(b.getBoundingClientRect().top))")
         chk('Unterricht: alle Mathe-Werkzeuge in einer Reihe (1180 px)', len(set(top)) == 1 and len(top) == 7, str(top))
         await pg.evaluate("goHome(); setCtx('practice'); kisteHome()"); await pg.wait_for_timeout(300)
         g = await pg.evaluate("[...document.querySelectorAll('#stage .sj-grp')].map(s => s.className.match(/sj-[MD]/)[0] + ':' + s.querySelectorAll('[data-kiste]').length)")
-        chk('Materialkiste: Flächen Mathe und Deutsch', g == ['sj-M:7', 'sj-D:3'], str(g))
+        chk('Materialkiste: Überschriften Mathe und Deutsch', g == ['sj-M:7', 'sj-D:3'], str(g))
         await pg.click('[data-kiste="tfield"]'); await pg.wait_for_timeout(300)
         r = await pg.evaluate("[...document.querySelectorAll('#modes .rail-grp')].map(s => s.className.match(/sj-[MD]/)[0] + ':' + s.querySelectorAll('[data-kiste]').length)")
-        chk('Materialkiste: Leiste mit zwei Flächen', r == ['sj-M:7', 'sj-D:3'], str(r))
+        chk('Materialkiste: Leiste mit zwei Gruppen', r == ['sj-M:7', 'sj-D:3'], str(r))
         chk('keine Fehler', not errs, str(errs))
         await pg.close()
 

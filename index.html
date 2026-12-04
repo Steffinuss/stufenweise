@@ -335,7 +335,7 @@ body.screening .toolbar{visibility:hidden}
   .rail{flex-direction:row;width:auto;padding:8px 8px 0;overflow-x:auto;overflow-y:hidden}
   .brand{display:none}
   #modes{flex-direction:row}
-  .rail-sj{writing-mode:vertical-rl;transform:rotate(180deg);padding:2px 0;font-size:9px}   /* Fächer-Fläche in der waagerechten Leiste (AG2) */
+  .rail-sj{writing-mode:vertical-rl;transform:rotate(180deg);padding:2px 0;font-size:9px}   /* Fächer-Überschrift in der waagerechten Leiste (AG2) */
   #modes button{min-width:82px;min-height:54px}
   main{padding:8px}
 }
@@ -633,8 +633,7 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .trc-keys .op{background:#ffe2b8}.trc-keys .clr{background:#f6d3cf;font-size:26px}.trc-keys .bk{background:#e6e1d8;font-size:26px}
 .trc-keys .eq{grid-column:1/-1;background:#27834b;color:#fff}.trc-keys .eq:hover{background:#1f6b3d}
 .kiste-tiles{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.kiste-tiles .ct-tile{min-height:0;padding:8px 4px}.kiste-tiles .ct-tile svg{width:72px;height:48px}.kiste-tiles .ct-tile b{font-size:17px}.kiste-tiles .ct-tile span{font-size:13px}
-/* Fächer-Flächen (AG2): Mathe hellblau, Deutsch hellrot – sehr hell, damit die Kacheln weiß bleiben */
-:root{--sj-M:#e9eff9;--sj-D:#f9eceb;--sj-Mi:#2f5d9e;--sj-Di:#a5383f}
+/* Fächer-Trennung (AG2): Überschriften „Mathe“ und „Deutsch“ ohne Farbe (Stefan 04.12., 16:56: „zu bunt … reicht eine Überschrift“) */
 .sj-groups{display:flex;flex-direction:column;gap:10px;width:min(1180px,100%);margin-inline:auto}
 .sj-grp{border-radius:22px;padding:6px 10px 10px}
 /* Mathe in einer Reihe (7 Werkzeuge), Deutsch mit gleich breiten Kacheln; schmal: wie bisher automatisch */
@@ -642,11 +641,9 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .sj-grp .ct-tile{padding:12px 4px;min-height:0}.sj-grp .ct-tile b{hyphens:manual;overflow-wrap:normal;line-height:1.15}
 @container (max-width:760px){.sj-grp .ct-tiles{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 .sj-groups{container-type:inline-size}
-.sj-M{background:var(--sj-M)}.sj-D{background:var(--sj-D)}
-.sj-h{margin:0 0 6px 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:left}
-.sj-M .sj-h,.sj-M .rail-sj{color:var(--sj-Mi)}.sj-D .sj-h,.sj-D .rail-sj{color:var(--sj-Di)}
-.rail-grp{display:flex;flex-direction:inherit;gap:4px;border-radius:12px;padding:3px}
-.rail-sj{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;text-align:center;padding-top:2px}
+.sj-h{margin:0 0 6px 4px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:left;color:var(--muted)}
+.rail-grp{display:flex;flex-direction:inherit;gap:4px;padding:3px 0}
+.rail-sj{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding-top:4px;color:var(--muted)}
 .trc-side{flex:1 1 320px;min-width:260px;max-width:680px;display:flex;flex-direction:column;gap:10px}
 .trc-note{margin:0;font-size:20px;font-weight:700;color:var(--muted)}
 .trc-mat{background:#fff;border-radius:16px;padding:12px}.trc-mat svg{width:100%;height:auto;max-height:460px}
@@ -1099,6 +1096,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   .home-subj{gap:10px;width:100%;justify-content:center}
   .home-subj button{width:auto;flex:1;max-width:170px;min-height:96px;font-size:18px}
   .home-subj svg{width:96px}
+  .home.wz .home-subj button,.home.wz .home-cards+.home-sub+.home-subj button{width:auto;min-width:0;flex:1 1 0;max-width:170px;min-height:96px;padding:8px 4px;font-size:18px}.home.wz .home-subj svg,.home.wz .home-cards+.home-sub+.home-subj svg{width:min(96px,100%)}   /* Fehler: Basis, Mathe und Deutsch passen nebeneinander aufs Handy (vorher abgeschnitten) */
   .home-cards{gap:8px}
   .wz-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .wz-tile{padding:8px 2px;min-height:0;font-size:13px;overflow-wrap:anywhere;hyphens:auto}
@@ -8730,7 +8728,7 @@ const CLASS_TOOLS = [
   {k:'free', label:'Frei legen', sub:'Würfel und Geld'},
   {k:'blitz', label:'Blitzblick', sub:'Mengen kurz zeigen'},
   {k:'tclock', label:'Uhr', sub:'Zeiger stellen'},
-  /* Deutsch im Unterricht (Backlog I, D4); subj:'D' → eigene Fläche „Deutsch“ (Backlog AG2) */
+  /* Deutsch im Unterricht (Backlog I, D4); subj:'D' → eigene Gruppe „Deutsch“ (Backlog AG2) */
   {k:'tword', label:'Wörter', sub:'groß zeigen, Silben', subj:'D'},
   {k:'abc', label:'Anlauttabelle', rail:'Anlaut&shy;tabelle', sub:'Buchstaben mit Bildern', subj:'D'},
   {k:'tblitz', label:'Blitzlesen', rail:'Blitz&shy;lesen', sub:'Wörter kurz zeigen', subj:'D'},
