@@ -636,6 +636,7 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .ct-tile svg{width:96px;height:68px}.ct-tile b{font-size:21px}.ct-tile span{font-size:14px;color:var(--muted);font-weight:600}
 .ct-tile:hover{transform:translateY(-2px)}
 .ct-note{font-size:15px}
+.ct-wbox{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ct-wbox>span{font-size:14px;color:var(--muted);font-weight:700}
 .ct-sym svg{width:34px;height:24px;display:block}
 /* Unterricht an der großen Tafel: alles etwas größer */
 @media (min-width:1500px){ body.class-mode{zoom:1.25} body.class-mode .shell{height:calc(100dvh / 1.25)} }
@@ -1063,6 +1064,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   .home{padding:12px 8px;gap:10px;justify-content:flex-start}
   .home h2{font-size:24px}
   .wz-top{justify-content:center;gap:8px}
+  .ct-wbox{align-items:center;text-align:center}
   .wz-logo svg{width:36px;height:36px}
   .wz-brand b{font-size:22px}
   .wz-brand span{font-size:13px}
@@ -3742,15 +3744,17 @@ addEventListener('storage', e => { try {
 } catch {} });
 /* Im Unterricht an der Tafel erscheinen keine Kindernamen (auch nicht bei den Arbeitsblättern) */
 const kids = () => app.ctx === 'class' ? [] : data.profiles;
-/* Themenwelten: Stufen und Tests bleiben gleich, nur Wörter, Texte und Sachaufgaben passen sich der Schulstufe an */
+/* Themenwelten: Stufen, Tests, Wortübungen und Bilder bleiben gleich; Texte, Pläne, Sachaufgaben und an der Tafel Blitzlesen und Satz-Baukasten passen sich der Schulstufe an */
 const WORLDS = {GS:'Grundstufe', HS:'Hauptstufe', BSS:'Berufsschulstufe'};
-app.sheetKid = null; app.sheetWorld = null;   /* sheetWorld: Themenwelt eines Hefts „für einen Bereich“ (Backlog U1), gilt beim Bauen statt der des Kindes */
-function world(){ if(WORLDS[app.sheetWorld]) return app.sheetWorld; const p = app.sheetKid || curProfile(); return WORLDS[p?.world] ? p.world : WORLDS[settings.world] ? settings.world : 'HS'; }
+app.sheetKid = null; app.sheetNoKid = false; app.sheetWorld = null;   /* sheetWorld: Themenwelt eines Hefts „für einen Bereich“ (Backlog U1), gilt beim Bauen statt der des Kindes */
+/* app.sheetNoKid (Backlog TW4): Arbeitsblatt ohne Kind → immer die Einstellung „Themenwelt für Gast und Unterricht“, nicht die Welt des zuletzt gewählten Kindes */
+function world(){ if(WORLDS[app.sheetWorld]) return app.sheetWorld; const p = app.sheetKid || (app.sheetNoKid ? null : curProfile()); return WORLDS[p?.world] ? p.world : WORLDS[settings.world] ? settings.world : 'HS'; }
 const inWorld = x => !x?.w || x.w.includes(world());
 const forWorld = list => { const f = list.filter(inWorld); return f.length ? f : list; };
 const W3 = (gs, hs, bss = hs) => ({GS:gs, HS:hs, BSS:bss})[world()];
 /* Sachaufgaben: aus mehreren Alltagssituationen eine passende zur Themenwelt ziehen. Einträge: [Welten oder '', Text] */
-const sachPick = list => { const f = list.filter(([w]) => !w || w.includes(world())); return pick(f.length ? f : list)[1]; };
+/* sachPick.last: der gezogene Eintrag; ein drittes Feld trägt die Einheit bzw. Beschriftung fürs Protokoll (Backlog TW2) */
+const sachPick = list => { const f = list.filter(([w]) => !w || w.includes(world())), e = pick(f.length ? f : list); sachPick.last = e; return e[1]; };
 /* Bildmodus: möglichst wenig Schrift für Kinder, die (noch) nicht lesen */
 const picMode = () => !!curProfile()?.pic;
 const KID_SYMS = ['Fisch', 'Ball', 'Sonne', 'Baum', 'Auto', 'Blume', 'Mond', 'Apfel', 'Hut', 'Zug', 'Uhr', 'Bus', 'Banane', 'Haus', 'Maus', 'Rad', 'Tomate', 'Pizza', 'Hase', 'Igel', 'Ente', 'Wal', 'Katze', 'Hund', 'Biene', 'Schnecke', 'Rakete', 'Tulpe', 'Palme', 'Pilz', 'Ananas', 'Lama', 'Glocke', 'Schlüssel'];
@@ -4828,7 +4832,7 @@ const PTESTS = {B:[['B1', 'Teil 1: Gleiches, Sortieren, Zuordnen'], ['B2', 'Teil
   M:[['M1', 'Teil 1: Zahlen und Rechnen'], ['M2', 'Teil 2: Uhr, Größen, Hundertertafel']], D:[['L', 'Lese-Test'], ['W', 'Schreib-Test']]};
 function renderProfiles(){
   const locked = !teacherOn();
-  $('#profile-body').innerHTML = `<div class="plist">${[...data.profiles, {id:null, name:'Gast'}].map(p => `<div class="prow"><button class="pick ${p.id === data.current ? 'primary' : ''}" data-pid="${p.id ?? ''}">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 26) + ' ' : ''}${escHtml(p.name)}${p.screening ? ' <small>✓ Screening</small>' : ''}</button>${p.id && !locked ? `<span class="popts"><select data-pworld="${p.id}" aria-label="Themenwelt für ${escHtml(p.name)}" title="Themenwelt: Wörter, Texte und Sachaufgaben">${Object.entries(WORLDS).map(([k, v]) => `<option value="${k}" ${(p.world || settings.world || 'HS') === k ? 'selected' : ''}>${k} · ${v}</option>`).join('')}</select><span class="psym"><button type="button" class="psym-btn" data-psym-open="${p.id}" aria-expanded="false" aria-label="Erkennungsbild für ${escHtml(p.name)} wählen" title="Erkennungsbild: So findet das Kind seinen Namen auch ohne Lesen">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 30) : '<small>Bild</small>'}</button><span class="psym-grid" hidden><button type="button" data-psym-set="${p.id}" data-v="" aria-label="kein Bild" class="${p.sym ? '' : 'on'}">✕</button>${KID_SYMS.filter(k => ICON[k]).map(k => `<button type="button" data-psym-set="${p.id}" data-v="${k}" aria-label="${k}" title="${k}" class="${p.sym === k ? 'on' : ''}">${iconSvg(k, 34)}</button>`).join('')}</span></span><label class="ppic" title="Bildmodus: Anweisungen als Bilder, Rückmeldung als Zeichen – für Kinder, die (noch) nicht lesen"><input type="checkbox" data-ppic="${p.id}" ${p.pic ? 'checked' : ''}> ohne Lesen</label>${SUBJ_IDS.filter(sj => SUBJECTS[sj].optional).map(sj => `<label class="ppic" title="${escHtml(SUBJECTS[sj].long || SUBJECTS[sj].name)}: für dieses Kind anzeigen (Üben und Tests)"><input type="checkbox" data-subjon="${sj}" data-subjon-pid="${p.id}" ${p.subjOn?.[sj] ? 'checked' : ''}> ${escHtml(SUBJECTS[sj].name)}</label>`).join('')}</span><button class="icon-btn pdel" data-del="${p.id}" aria-label="${escHtml(p.name)} löschen">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` +
+  $('#profile-body').innerHTML = `<div class="plist">${[...data.profiles, {id:null, name:'Gast'}].map(p => `<div class="prow"><button class="pick ${p.id === data.current ? 'primary' : ''}" data-pid="${p.id ?? ''}">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 26) + ' ' : ''}${escHtml(p.name)}${p.screening ? ' <small>✓ Screening</small>' : ''}</button>${p.id && !locked ? `<span class="popts"><select data-pworld="${p.id}" aria-label="Themenwelt für ${escHtml(p.name)}" title="Themenwelt: Texte, Pläne und Sachaufgaben">${Object.entries(WORLDS).map(([k, v]) => `<option value="${k}" ${(p.world || settings.world || 'HS') === k ? 'selected' : ''}>${k} · ${v}</option>`).join('')}</select><span class="psym"><button type="button" class="psym-btn" data-psym-open="${p.id}" aria-expanded="false" aria-label="Erkennungsbild für ${escHtml(p.name)} wählen" title="Erkennungsbild: So findet das Kind seinen Namen auch ohne Lesen">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 30) : '<small>Bild</small>'}</button><span class="psym-grid" hidden><button type="button" data-psym-set="${p.id}" data-v="" aria-label="kein Bild" class="${p.sym ? '' : 'on'}">✕</button>${KID_SYMS.filter(k => ICON[k]).map(k => `<button type="button" data-psym-set="${p.id}" data-v="${k}" aria-label="${k}" title="${k}" class="${p.sym === k ? 'on' : ''}">${iconSvg(k, 34)}</button>`).join('')}</span></span><label class="ppic" title="Bildmodus: Anweisungen als Bilder, Rückmeldung als Zeichen – für Kinder, die (noch) nicht lesen"><input type="checkbox" data-ppic="${p.id}" ${p.pic ? 'checked' : ''}> ohne Lesen</label>${SUBJ_IDS.filter(sj => SUBJECTS[sj].optional).map(sj => `<label class="ppic" title="${escHtml(SUBJECTS[sj].long || SUBJECTS[sj].name)}: für dieses Kind anzeigen (Üben und Tests)"><input type="checkbox" data-subjon="${sj}" data-subjon-pid="${p.id}" ${p.subjOn?.[sj] ? 'checked' : ''}> ${escHtml(SUBJECTS[sj].name)}</label>`).join('')}</span><button class="icon-btn pdel" data-del="${p.id}" aria-label="${escHtml(p.name)} löschen">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` +
     (locked ? `<p class="note">Kinder anlegen, löschen und Tests starten kann nur die Lehrkraft. <button class="linkish" id="p-unlock">Lehrkraft-PIN eingeben</button></p>` : !settings.privacyAck ? PRIVACY_BOX : `<form id="padd" class="row" style="margin-top:12px"><input id="pname" maxlength="20" placeholder="Vorname oder Kürzel" style="flex:1"><button class="primary" type="submit">Hinzufügen</button></form>`) +
     `
     <p class="note" style="margin-top:12px">Namen und Ergebnisse bleiben nur auf diesem Gerät gespeichert. Am besten Vornamen oder Kürzel verwenden.</p>`;
@@ -5135,7 +5139,7 @@ const MATH = {
     1000: [() => { const h = rnd(2, 8)*100, z = rnd(1, 9)*10, e = rnd(1, 9), a = rnd(3, 7)*100, b = rnd(2, 8)*10; return {kern:true, type:'input', text:`${h} + ${z} + ${e} = ?     ${a} + ${b} = ?`, prompt:'Rechne.', fieldLabels:[`${h} + ${z} + ${e}`, `${a} + ${b}`], fields:[h + z + e, a + b], label:`${h} + ${z} + ${e} und ${a} + ${b}`}; }, () => { const h = rnd(2, 4), z = rnd(2, 6), e = rnd(1, 7); return {type:'input', svg: hzeSvg(h, z, e), prompt:'Welche Zahl ist das? Eine Platte ist 100, eine Stange ist 10, ein Würfel ist 1.', fields:[h*100 + z*10 + e], label:`${h} H ${z} Z ${e} E`}; }, () => { const t = rnd(2, 6)*100 + pick([20, 40, 50, 70, 80]); return {type:'money', target:t*100, denoms:[20000, 10000, 5000, 2000, 1000], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }]
   })[zr],
   IV: zr => ({
-    10: [() => { const n = rnd(3, 8); return {kern:true, type:'input', text:`In einen Karton passen 10 Muttern. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[10 - n], label:`${n} → 10 ergänzen`}; },
+    10: [() => { const n = rnd(3, 8); return {kern:true, type:'input', text:`In ein Tütchen passen 10 Muttern. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[10 - n], label:`${n} → 10 ergänzen`}; },
          () => { const b = rnd(7, 10), a = b - rnd(2, 5); return {type:'input', text:`${a} + ? = ${b}`, prompt:'Welche Zahl fehlt?', fields:[b - a], label:`${a} + _ = ${b}`}; },
          () => { const a = rnd(6, 10), b = rnd(2, a - 2); return umkehrItem(a, b); }],
     20: [() => { const n = rnd(11, 17); return {kern:true, type:'input', text:`In eine Box passen 20 Muttern. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[20 - n], label:`${n} → 20 ergänzen`}; },
@@ -5144,7 +5148,7 @@ const MATH = {
     100: [() => { const n = rnd(3, 8)*10 + rnd(1, 9); return {kern:true, type:'input', text:`In einen Karton passen 100 Schrauben. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[100 - n], label:`${n} → 100 ergänzen`}; },
          () => { const z = rnd(3, 8)*10, a = z - rnd(2, 8); return {type:'input', text:`${a} + ? = ${z}`, prompt:'Welche Zahl fehlt?', fields:[z - a], label:`${a} + _ = ${z}`}; },
          () => { const a = rnd(4, 8)*10 + rnd(1, 9), b = rnd(1, 3)*10; return umkehrItem(a, b); }],
-    1000: [() => { const n = rnd(2, 8)*100 + rnd(1, 9)*10; return {kern:true, type:'input', text:`In ein Regal passen 1000 Schrauben. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[1000 - n], label:`${n} → 1000 ergänzen`}; },
+    1000: [() => { const n = rnd(2, 8)*100 + rnd(1, 9)*10; return {kern:true, type:'input', text:`In eine große Kiste passen 1000 Schrauben. ${n} sind schon drin. Wie viele fehlen?`, prompt:'Wie viele fehlen?', fields:[1000 - n], label:`${n} → 1000 ergänzen`}; },
          () => { const h = rnd(3, 9)*100, a = h - rnd(2, 8)*10; return {type:'input', text:`${a} + ? = ${h}`, prompt:'Welche Zahl fehlt?', fields:[h - a], label:`${a} + _ = ${h}`}; },
          () => { const a = rnd(4, 9)*100 + rnd(1, 9)*10, b = rnd(1, 3)*100; return umkehrItem(a, b); }]
   })[zr],
@@ -6606,10 +6610,10 @@ const R_ITEMS = {
        () => { const a = rnd(7, 9), b = rnd(4, 8); return sach(sachPick([['', `Selin hat ${a} Sticker. Sie bekommt ${b} Sticker dazu. Wie viele hat sie jetzt?`], ['GS', `Im Korb sind ${a} Eier. Oma bringt ${b} Eier dazu. Wie viele Eier sind es jetzt?`], ['HS', `Im Team sind ${a} Spieler. ${b} neue Spieler kommen dazu. Wie viele sind es jetzt?`], ['BSS', `Im Lager stehen ${a} Kisten. Ein Lastwagen bringt ${b} Kisten. Wie viele Kisten sind es jetzt?`]]), a + b, `Sachaufgabe ${a} + ${b} (über 10)`); }],
   R4: [() => { const a = rnd(2, 6)*10, b = rnd(1, 3)*10, c = rnd(3, 8)*10 + rnd(1, 4), d = rnd(1, 4) ; return calc2(`${a} + ${b}`, a + b, `${c + d} − ${d}`, c, `${a} + ${b} und ${c + d} − ${d}`, {kern:true}); },
        () => { const a = rnd(2, 6)*10 + rnd(1, 4), b = rnd(1, 3)*10 + rnd(1, 4), c = rnd(5, 9)*10 + rnd(5, 9), d = rnd(1, 4)*10 + rnd(1, 4); return calc2(`${a} + ${b}`, a + b, `${c} − ${d}`, c - d, `${a} + ${b} und ${c} − ${d}`); },
-       () => { const a = rnd(3, 6)*10, b = rnd(1, 3)*10 + 5; return sach(sachPick([['GS', `Auf dem Schulhof spielen ${a} Kinder. Dann kommen noch ${b} Kinder dazu. Wie viele Kinder sind jetzt auf dem Schulhof?`], ['HS BSS', `Eine Hose kostet ${a} €. Ein T-Shirt kostet ${b} €. Wie viel kostet beides zusammen?`], ['HS', `Im Kino sind ${a} Plätze besetzt. ${b} Leute kommen noch. Wie viele Plätze sind dann besetzt?`], ['BSS', `Du arbeitest ${a} Minuten. Dann arbeitest du noch ${b} Minuten. Wie viele Minuten arbeitest du zusammen?`]]), a + b, `Sachaufgabe ${a} + ${b}${world() === 'GS' ? '' : ' €'}`); }],
+       () => { const a = rnd(3, 6)*10, b = rnd(1, 3)*10 + 5; return sach(sachPick([['GS', `Auf dem Schulhof spielen ${a} Kinder. Dann kommen noch ${b} Kinder dazu. Wie viele Kinder sind jetzt auf dem Schulhof?`], ['HS BSS', `Eine Hose kostet ${a} €. Ein T-Shirt kostet ${b} €. Wie viel kostet beides zusammen?`, ' €'], ['HS', `Im Kino sind ${a} Plätze besetzt. ${b} Leute kommen noch. Wie viele Plätze sind dann besetzt?`], ['BSS', `Du arbeitest ${a} Minuten. Dann arbeitest du noch ${b} Minuten. Wie viele Minuten arbeitest du zusammen?`, ' Minuten']]), a + b, `Sachaufgabe ${a} + ${b}${sachPick.last[2] || ''}`); }],
   R5: [() => { const a = rnd(2, 6)*10 + rnd(5, 9), b = rnd(10 - a % 10 + 1, 9), c = rnd(3, 8)*10 + rnd(1, 4), d = rnd(c % 10 + 1, 9); return calc2(`${a} + ${b}`, a + b, `${c} − ${d}`, c - d, `${a} + ${b} und ${c} − ${d} (Zehnerübergang)`, {kern:true}); },
        () => { const a = rnd(2, 4)*10 + rnd(5, 9), b = rnd(1, 3)*10 + rnd(10 - a % 10 + 1, 9), c = rnd(6, 9)*10 + rnd(1, 4), d = rnd(1, 3)*10 + rnd(c % 10 + 1, 9); return calc2(`${a} + ${b}`, a + b, `${c} − ${d}`, c - d, `${a} + ${b} und ${c} − ${d}`); },
-       () => { const p = rnd(3, 6)*10 + rnd(1, 4); return sach(sachPick([['GS', `Die Klasse hat 100 Sticker. ${p} Sticker sind schon verteilt. Wie viele sind noch übrig?`], ['GS', `Ein Buch hat 100 Seiten. Lena hat schon ${p} Seiten gelesen. Wie viele Seiten fehlen noch?`], ['HS BSS', `Du bezahlst ${p} € mit einem 100-€-Schein. Wie viel Rückgeld bekommst du?`], ['BSS', `Im Paket sind 100 Schrauben. Du brauchst ${p} Schrauben. Wie viele bleiben übrig?`]]), 100 - p, `${world() === 'GS' ? 'Rest' : 'Rückgeld'} 100 − ${p}`); }],
+       () => { const p = rnd(3, 6)*10 + rnd(1, 4); return sach(sachPick([['GS', `Die Klasse hat 100 Sticker. ${p} Sticker sind schon verteilt. Wie viele sind noch übrig?`], ['GS', `Ein Buch hat 100 Seiten. Lena hat schon ${p} Seiten gelesen. Wie viele Seiten fehlen noch?`], ['HS BSS', `Du bezahlst ${p} € mit einem 100-€-Schein. Wie viel Rückgeld bekommst du?`, 'Rückgeld'], ['BSS', `Im Paket sind 100 Schrauben. Du brauchst ${p} Schrauben. Wie viele bleiben übrig?`]]), 100 - p, `${sachPick.last[2] || 'Rest'} 100 − ${p}`); }],
   R6: [() => { const a = rnd(2, 5)*100 + rnd(1, 4)*10, b = rnd(1, 3)*100 + rnd(1, 4)*10, c = rnd(5, 9)*100 + rnd(5, 9)*10, d = rnd(1, 4)*100 + rnd(1, 4)*10; return calc2(`${a} + ${b}`, a + b, `${c} − ${d}`, c - d, `${a} + ${b} und ${c} − ${d}`, {kern:true}); },
        () => { const a = rnd(2, 6)*100 + rnd(5, 9)*10, b = rnd(3, 6)*10, c = rnd(4, 8)*100 + rnd(1, 3)*10, d = rnd(4, 8)*10; return calc2(`${a} + ${b}`, a + b, `${c} − ${d}`, c - d, `${a} + ${b} und ${c} − ${d} (Hunderterübergang)`); },
        () => { const a = rnd(2, 4)*100 + 50, b = rnd(1, 3)*100 + rnd(1, 9)*10; return sach(sachPick([['', `Paul kauft ein Fahrrad für ${a} € und einen Fahrradanhänger für ${b} €. Wie viel bezahlt er zusammen?`], ['GS', `In der Bücherei gibt es ${a} Bücher für Kinder und ${b} Bücher für Erwachsene. Wie viele Bücher sind es zusammen?`], ['HS', `Beim Schulfest verdient die Klasse ${a} €, beim Flohmarkt ${b} €. Wie viel Geld ist es zusammen?`], ['BSS', `Die Miete kostet ${a} €. Heizung und Wasser kosten zusammen ${b} €. Wie viel musst du zusammen bezahlen?`]]), a + b, `Sachaufgabe ${a} + ${b} €`); }],
@@ -8793,11 +8797,12 @@ function roleChange(){
   dlgSet.close(); leaveMode(); app.mode = 'home'; app.wz = null; app.ctx = null; app.roleWz = {step:'pick'}; render();
 }
 function renderClassHome(){
-  const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Unterricht an der Tafel</span></div></header>`;
-  $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}</div><section class="wz-body"><h2>Was zeigen wir?</h2>
+  /* Themenwelt oben rechts (TW3): wirkt jetzt auf Blitzlesen und Satz-Baukasten und soll ohne Scrollen sichtbar sein */
+  const hero = `<header class="wz-hero"><span class="wz-logo">${LOGO_SVG}</span><div class="wz-brand"><b>Stufenweise</b><span>Unterricht an der Tafel</span></div></header>`,
+    wbox = `<div class="ct-wbox"><span>Themenwelt für Blitzlesen und Satz-Baukasten</span><div class="ct-world seg" role="group" aria-label="Themenwelt">${Object.entries(WORLDS).map(([k, v]) => `<button data-ctworld="${k}" aria-pressed="${world() === k}" title="${v}">${k}</button>`).join('')}</div></div>`;
+  $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${wbox}</div><section class="wz-body"><h2>Was zeigen wir?</h2>
     <div class="ct-tiles">${CLASS_TOOLS.map(t => `<button class="ct-tile" data-ctool="${t.k}">${CT_ILL[t.k]}<b>${t.label}</b><span>${t.sub}</span></button>`).join('')}</div>
-    <div class="ct-world seg" role="group" aria-label="Themenwelt">${Object.entries(WORLDS).map(([k, v]) => `<button data-ctworld="${k}" aria-pressed="${world() === k}" title="${v}">${k}</button>`).join('')}</div>
-    <p class="home-sub ct-note">Themenwelt für Wörter und Texte. Im Unterricht wird nichts gespeichert: keine Namen, keine Ergebnisse.</p>
+    <p class="home-sub ct-note">Die Themenwelt oben gilt auch für Gast, neue Kinder und Arbeitsblätter ohne Kind. Im Unterricht wird nichts gespeichert: keine Namen, keine Ergebnisse.</p>
     ${settings.role === 'tafel' ? '' : '<button class="linkish wz-back" data-ctx-reset>← Zum Üben mit Namen</button>'}</section>
     <button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
@@ -9308,7 +9313,13 @@ function abcClick(e){
 /* ---------- Blitzlesen (Unterricht, Backlog I D4): ein Wort kurz zeigen, dann abdecken ---------- */
 app.tb = {list:'', words:[], ms:1000, syl:true, cur:'', phase:'idle', timer:null};
 function tbSetWords(t){ const T = app.tb; T.list = String(t || '').trim(); T.words = T.list.split(/[\n,;]+/).map(w => w.trim()).filter(Boolean); T.phase = 'idle'; T.cur = ''; }
-function tbNext(){ const T = app.tb, pool = T.words.length ? T.words : L4_POOL; let w; do w = pick(pool); while(pool.length > 1 && w === T.cur); T.cur = w; tbShow(); }
+/* Blitzlesen nach Themenwelt (Backlog TW3, Ausnahme vom Cut 04.12.2026): Grundstock L4_POOL für alle, Tiere nicht in der BSS, dazu eigene Wörter je Welt (alle mit Bild fürs Aufdecken) */
+const TB_NOT_BSS = ['Hase', 'Igel', 'Esel', 'Rabe', 'Lama', 'Kamel', 'Wal', 'Ente', 'Maus'];
+const TB_WORLD = {GS:['Ball', 'Puppe', 'Hund', 'Katze', 'Fisch', 'Sonne', 'Blume', 'Tulpe', 'Rakete', 'Buch', 'Stift', 'Lineal'],
+  HS:['Handy', 'Kamera', 'Pizza', 'Jacke', 'Mütze', 'Ampel', 'Brille', 'Koffer', 'Schal', 'Socke', 'Paket', 'Lampe'],
+  BSS:['Hammer', 'Säge', 'Zange', 'Leiter', 'Besen', 'Eimer', 'Pfanne', 'Teller', 'Löffel', 'Kasse', 'Ordner', 'Kissen']};
+const tbPool = () => { const w = world(); return [...L4_POOL.filter(x => w !== 'BSS' || !TB_NOT_BSS.includes(x)), ...TB_WORLD[w].filter(x => ICON[x])]; };
+function tbNext(){ const T = app.tb, pool = T.words.length ? T.words : tbPool(); let w; do w = pick(pool); while(pool.length > 1 && w === T.cur); T.cur = w; tbShow(); }
 function tbShow(){ const T = app.tb; clearTimeout(T.timer); T.phase = 'show'; renderTblitz(); T.timer = setTimeout(() => { if(app.mode === 'tblitz' && T.phase === 'show'){ T.phase = 'hidden'; renderTblitz(); } }, T.ms); }
 function renderTblitz(){
   const T = app.tb; $('#equation').innerHTML = ''; $('#prompt').textContent = ''; setHint('');
@@ -9480,14 +9491,31 @@ const SATZ_BANK = {
     'Mia fährt am Nachmittag mit dem Fahrrad zum Sport.',
     'Bevor wir essen, waschen wir uns die Hände.'],
 };
+/* Satz-Baukasten an der Tafel nach Themenwelt (Backlog TW3, Ausnahme vom Cut 04.12.2026): SATZ_BANK bleibt der Grundstock (auch fürs Üben),
+   SATZ_ONLY nimmt Sätze aus Welten heraus, SATZ_W bringt je Welt und Länge eigene Sätze dazu. */
+const SATZ_ONLY = {'Der Kaffee ist heiß.':['HS', 'BSS'], 'Tom holt die Zange aus der Kiste in der Werkstatt.':['HS', 'BSS'], 'Tom bohrt in der Werkstatt ein Loch in das Brett.':['HS', 'BSS'], 'Nach der Arbeit trinkt Lea eine Tasse Tee.':['HS', 'BSS']};
+const SATZ_W = {
+  GS: {
+    kurz: ['Der Igel ist klein.', 'Wir basteln eine Laterne.', 'Mia hat Geburtstag.', 'Die Klasse singt.', 'Ben füttert die Katze.', 'Ich packe den Ranzen.', 'Lea baut einen Turm.'],
+    mittel: ['Wir gehen in der Pause auf den Hof.', 'Mia bringt einen Kuchen mit.', 'Der Igel schläft im Laub.', 'Ben malt einen Baum mit Blättern.', 'Lea zählt die Murmeln in der Dose.', 'Die Kinder spielen Fangen im Hof.', 'Frau Sommer liest eine Geschichte vor.'],
+    lang: ['Am Montag bringt Lea ihr Kuscheltier mit in die Schule.', 'Nach der Pause rechnen wir mit den Plättchen.', 'Im Herbst sammeln wir bunte Blätter im Park.', 'Ben füttert die Meerschweinchen mit Gurke und Salat.', 'Zum Geburtstag lädt Mia fünf Kinder ein.', 'Im Morgenkreis erzählt jedes Kind vom Wochenende.', 'Wir basteln für das Fest eine Laterne aus Papier.']},
+  HS: {
+    kurz: ['Das Kino ist voll.', 'Ali hat ein Handy.', 'Wir treffen uns heute.', 'Mia hört Musik.', 'Ben spielt Basketball.', 'Der Akku ist leer.', 'Lea schreibt eine Nachricht.'],
+    mittel: ['Wir gehen am Freitag ins Kino.', 'Ali lädt sein Handy auf.', 'Mia kauft eine Karte für den Bus.', 'Ben trainiert zweimal in der Woche.', 'Im Jugendhaus spielen wir Billard.', 'Lea macht ein Foto von der Klasse.', 'Der Kiosk hat bis acht Uhr offen.'],
+    lang: ['Nach der Schule treffe ich meine Freunde im Park.', 'Am Samstag gehen wir zusammen in das Schwimmbad.', 'Ali schreibt seiner Mutter eine Nachricht vom Training.', 'Für das Praktikum braucht Mia feste Schuhe.', 'Im Jugendhaus kochen wir am Mittwoch Spaghetti.', 'Ben spart sein Taschengeld für neue Kopfhörer.', 'Lea fragt im Laden nach einem Praktikum.']},
+  BSS: {
+    kurz: ['Ich habe Frühschicht.', 'Der Chef ist nett.', 'Tom bezahlt die Miete.', 'Die Maschine läuft.', 'Lea kocht Mittagessen.', 'Ich trage Arbeitsschuhe.', 'Wir putzen die Küche.'],
+    mittel: ['Die Arbeit beginnt um sieben Uhr.', 'Lea sortiert die Schrauben in Kisten.', 'Ich bezahle die Miete am Monatsanfang.', 'Wir waschen die Wäsche im Keller.', 'Ben schreibt einen Einkaufszettel.', 'Mia trägt bei der Arbeit Handschuhe.', 'Tom kommt pünktlich zur Arbeit.'],
+    lang: ['In der Pause essen wir in der Kantine zu Mittag.', 'Tom fährt jeden Morgen mit dem Bus zur Arbeit.', 'In der Trainingswohnung kochen wir am Abend zusammen.', 'Lea räumt im Supermarkt die Nudeln in das Regal.', 'Wenn ich krank bin, rufe ich in der Firma an.', 'Am Freitag bekommt Ben seinen Lohn für die Woche.', 'Vor der Arbeit zieht Mia die Arbeitskleidung an.']}};
+const tsBank = len => { const w = world(); return [...SATZ_BANK[len].filter(t => !SATZ_ONLY[t] || SATZ_ONLY[t].includes(w)), ...(SATZ_W[w]?.[len] || [])]; };
 app.ts = {text:'', words:[], tiles:[], order:[], len:'kurz', own:false, last:''};
 function tsSet(t){ const T = app.ts; T.text = String(t || '').trim() || T.text; T.words = T.text.split(/\s+/).filter(Boolean); T.tiles = shuffle(T.words.map((_, i) => i)); if(T.words.length > 1 && T.tiles.every((v, i) => v === i)) T.tiles.reverse(); T.order = []; }
 /* Erst kommen alle Sätze einer Länge einmal dran (gemischt), dann wieder von vorn – ohne den letzten Satz gleich zu wiederholen. */
 function tsGen(){
-  const T = app.ts, len = SATZ_BANK[T.len] ? T.len : 'kurz', bank = SATZ_BANK[len];
+  const T = app.ts, len = SATZ_BANK[T.len] ? T.len : 'kurz', bank = tsBank(len), qk = len + '|' + world();   /* je Länge und Themenwelt eine eigene Reihe */
   T.queue ||= {};
-  if(!T.queue[len]?.length){ const q = shuffle(bank.slice()); if(q.length > 1 && q[q.length - 1] === T.last) q.unshift(q.pop()); T.queue[len] = q; }
-  const t = T.queue[len].pop(); T.last = t; tsSet(t);
+  if(!T.queue[qk]?.length){ const q = shuffle(bank.slice()); if(q.length > 1 && q[q.length - 1] === T.last) q.unshift(q.pop()); T.queue[qk] = q; }
+  const t = T.queue[qk].pop(); T.last = t; tsSet(t);
 }
 function renderTsatz(){
   const T = app.ts; if(!T.words.length) tsGen();
@@ -10473,36 +10501,59 @@ function pkErk(op, zr){
    Üblicher Ablauf (Stefan): Frage – Rechnung (Kästchenfeld) – Antwort (Zeile mit Lineatur). Immer dasselbe Satzmuster, wechselnde Dinge.
    Stufe 1: Frage steht da, Rechnung als Vorlage mit Rechenzeichen, Antwortsatz mit Lücke · Stufe 2: Frage steht da, Rechnung und Antwort selbst
    Stufe 3: Frage selbst schreiben, Rechnung und Antwort selbst. */
+/* Sachaufgaben-Blatt nach Themenwelt (Backlog TW5, Stefan 04.12.2026): sxW(Welten, f) kennzeichnet eine Situation; ohne Kennzeichen gilt sie für alle.
+   mx im Ergebnis: größte glaubwürdige Zahl dieser Situation (sonst SX_MAX nach Einheit); mn: kleinste glaubwürdige Zahl der beiden Angaben (kein „Der Tisch ist 4 cm lang“). */
+const sxW = (w, f) => (f.w = w.split(' '), f);
+const SX_GELD = {   /* Einkaufen: Dinge je Preisstufe (bis 8 €, bis 40 €, bis 150 €, darüber) */
+  GS:  [['ein Heft', 'ein Stift', 'ein Eis', 'eine Brezel'], ['ein Ball', 'ein Buch', 'eine Mütze', 'ein Malkasten'], ['ein Spiel', 'eine Jacke', 'ein Rucksack'], ['ein Fahrrad', 'ein Schreibtisch']],
+  HS:  [['ein Brötchen', 'eine Limo', 'ein Heft', 'eine Zeitung'], ['eine Kinokarte', 'ein T-Shirt', 'eine Mütze', 'ein Buch'], ['ein Kopfhörer', 'eine Jacke', 'ein Rucksack'], ['ein Fahrrad', 'ein Handy']],
+  BSS: [['ein Kaffee', 'ein Brot', 'eine Seife', 'eine Butter'], ['eine Pfanne', 'eine Hose', 'ein Topf', 'ein Kissen'], ['eine Jacke', 'ein Bügeleisen', 'ein Regal'], ['ein Herd', 'ein Bett', 'ein Sofa', 'ein Kühlschrank']]};
+const SX_RUECK = {GS:['Das Eis', 'Das Malbuch', 'Der Ball', 'Das Spiel'], HS:['Die Limo', 'Die Pizza', 'Das T-Shirt', 'Die Jeans'], BSS:['Der Kaffee', 'Das Mittagessen', 'Die Hose', 'Die Arbeitsjacke']};
 const SX = {
   plus: [
-    (a, b) => ({s:[`Im Bus sitzen ${a} Kinder.`, `${b} Kinder steigen ein.`], q:'Wie viele Kinder sind jetzt im Bus?', an: B => `Jetzt sind ${B} Kinder im Bus.`, u:'Kinder'}),
-    (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} bekommt ${b} Murmeln geschenkt.`], q:`Wie viele Murmeln hat ${x} jetzt?`, an: B => `${x} hat jetzt ${B} Murmeln.`, u:'Murmeln'}),
-    (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Mia legt ${b} Äpfel dazu.`], q:'Wie viele Äpfel sind jetzt in der Kiste?', an: B => `Jetzt sind ${B} Äpfel in der Kiste.`, u:'Äpfel'}),
+    sxW('GS', (a, b) => ({s:[`Im Bus sitzen ${a} Kinder.`, `${b} Kinder steigen ein.`], q:'Wie viele Kinder sind jetzt im Bus?', an: B => `Jetzt sind ${B} Kinder im Bus.`, u:'Kinder'})),
+    sxW('GS', (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} bekommt ${b} Murmeln geschenkt.`], q:`Wie viele Murmeln hat ${x} jetzt?`, an: B => `${x} hat jetzt ${B} Murmeln.`, u:'Murmeln'})),
+    sxW('GS', (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Mia legt ${b} Äpfel dazu.`], q:'Wie viele Äpfel sind jetzt in der Kiste?', an: B => `Jetzt sind ${B} Äpfel in der Kiste.`, u:'Äpfel'})),
     (a, b, x) => ({s:[`${x} hat ${a} €.`, `${x} bekommt ${b} € dazu.`], q:`Wie viel Geld hat ${x} jetzt?`, an: B => `${x} hat jetzt ${B} €.`, u:'€'}),
-    (a, b) => ({s:[`Im Regal stehen ${a} Bücher.`, `Lea stellt ${b} Bücher dazu.`], q:'Wie viele Bücher stehen jetzt im Regal?', an: B => `Jetzt stehen ${B} Bücher im Regal.`, u:'Bücher'}),
-    (a, b) => ({s:[`Im Stadion sind ${a} Zuschauer.`, `${b} Zuschauer kommen noch dazu.`], q:'Wie viele Zuschauer sind jetzt im Stadion?', an: B => `Jetzt sind ${B} Zuschauer im Stadion.`, u:'Zuschauer'})],
+    sxW('GS', (a, b) => ({s:[`Im Regal stehen ${a} Bücher.`, `Lea stellt ${b} Bücher dazu.`], q:'Wie viele Bücher stehen jetzt im Regal?', an: B => `Jetzt stehen ${B} Bücher im Regal.`, u:'Bücher'})),
+    sxW('HS BSS', (a, b) => ({s:[`Im Stadion sind ${a} Zuschauer.`, `${b} Zuschauer kommen noch dazu.`], q:'Wie viele Zuschauer sind jetzt im Stadion?', an: B => `Jetzt sind ${B} Zuschauer im Stadion.`, u:'Zuschauer', mn:50})),
+    sxW('HS', (a, b) => ({s:[`Im Jugendhaus sind ${a} Jugendliche.`, `${b} Jugendliche kommen dazu.`], q:'Wie viele Jugendliche sind jetzt im Jugendhaus?', an: B => `Jetzt sind ${B} Jugendliche im Jugendhaus.`, u:'Jugendliche', mx:60})),
+    sxW('HS', (a, b, x) => ({s:[`Auf dem Handy sind ${a} Fotos.`, `${x} macht ${b} Fotos dazu.`], q:'Wie viele Fotos sind jetzt auf dem Handy?', an: B => `Jetzt sind ${B} Fotos auf dem Handy.`, u:'Fotos'})),
+    sxW('BSS', (a, b) => ({s:[`Im Lager stehen ${a} Kartons.`, `Der Lieferwagen bringt ${b} Kartons.`], q:'Wie viele Kartons stehen jetzt im Lager?', an: B => `Jetzt stehen ${B} Kartons im Lager.`, u:'Kartons'})),
+    sxW('BSS', (a, b) => ({s:[`In der Kantine essen ${a} Leute.`, `${b} Leute kommen dazu.`], q:'Wie viele Leute essen jetzt in der Kantine?', an: B => `Jetzt essen ${B} Leute in der Kantine.`, u:'Leute', mx:200}))],
   minus: [
-    (a, b) => ({s:[`Im Bus sitzen ${a} Kinder.`, `${b} Kinder steigen aus.`], q:'Wie viele Kinder sind noch im Bus?', an: B => `Es sind noch ${B} Kinder im Bus.`, u:'Kinder'}),
-    (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} verliert ${b} Murmeln.`], q:`Wie viele Murmeln hat ${x} noch?`, an: B => `${x} hat noch ${B} Murmeln.`, u:'Murmeln'}),
-    (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Tom nimmt ${b} Äpfel heraus.`], q:'Wie viele Äpfel sind noch in der Kiste?', an: B => `Es sind noch ${B} Äpfel in der Kiste.`, u:'Äpfel'}),
-    (a, b, x) => ({s:[`${x} hat ${a} €.`, `${x} kauft ein Buch für ${b} €.`], q:`Wie viel Geld hat ${x} noch?`, an: B => `${x} hat noch ${B} €.`, u:'€'}),
-    (a, b) => ({s:[`Auf dem Teller liegen ${a} Kekse.`, `Die Kinder essen ${b} Kekse.`], q:'Wie viele Kekse liegen noch auf dem Teller?', an: B => `Es liegen noch ${B} Kekse auf dem Teller.`, u:'Kekse'}),
-    (a, b) => ({s:[`Im Lager sind ${a} Flaschen.`, `Der Händler verkauft ${b} Flaschen.`], q:'Wie viele Flaschen sind noch im Lager?', an: B => `Es sind noch ${B} Flaschen im Lager.`, u:'Flaschen'})],
+    sxW('GS', (a, b) => ({s:[`Im Bus sitzen ${a} Kinder.`, `${b} Kinder steigen aus.`], q:'Wie viele Kinder sind noch im Bus?', an: B => `Es sind noch ${B} Kinder im Bus.`, u:'Kinder'})),
+    sxW('GS', (a, b, x) => ({s:[`${x} hat ${a} Murmeln.`, `${x} verliert ${b} Murmeln.`], q:`Wie viele Murmeln hat ${x} noch?`, an: B => `${x} hat noch ${B} Murmeln.`, u:'Murmeln'})),
+    sxW('GS', (a, b) => ({s:[`In der Kiste sind ${a} Äpfel.`, `Tom nimmt ${b} Äpfel heraus.`], q:'Wie viele Äpfel sind noch in der Kiste?', an: B => `Es sind noch ${B} Äpfel in der Kiste.`, u:'Äpfel'})),
+    (a, b, x) => ({s:[`${x} hat ${a} €.`, `${x} kauft ${b <= 5 ? W3('ein Eis', 'eine Limo', 'einen Kaffee') : b <= 40 ? W3('ein Buch', 'ein T-Shirt', 'eine Hose') : b <= 150 ? W3('ein Spiel', 'einen Kopfhörer', 'eine Jacke') : W3('ein Fahrrad', 'ein Handy', 'ein Sofa')} für ${b} €.`], q:`Wie viel Geld hat ${x} noch?`, an: B => `${x} hat noch ${B} €.`, u:'€'}),
+    sxW('GS', (a, b) => ({s:[`Auf dem Teller liegen ${a} Kekse.`, `Die Kinder essen ${b} Kekse.`], q:'Wie viele Kekse liegen noch auf dem Teller?', an: B => `Es liegen noch ${B} Kekse auf dem Teller.`, u:'Kekse'})),
+    sxW('HS BSS', (a, b) => ({s:[`Im Lager sind ${a} Flaschen.`, `Der Händler verkauft ${b} Flaschen.`], q:'Wie viele Flaschen sind noch im Lager?', an: B => `Es sind noch ${B} Flaschen im Lager.`, u:'Flaschen'})),
+    sxW('HS', (a, b) => ({s:[`Im Kino sind ${a} Plätze frei.`, `${b} Karten werden verkauft.`], q:'Wie viele Plätze sind noch frei?', an: B => `Es sind noch ${B} Plätze frei.`, u:'Plätze', mx:300})),
+    sxW('HS', (a, b, x) => ({s:[`Auf dem Handy sind ${a} Fotos.`, `${x} löscht ${b} Fotos.`], q:'Wie viele Fotos sind noch auf dem Handy?', an: B => `Es sind noch ${B} Fotos auf dem Handy.`, u:'Fotos'})),
+    sxW('BSS', (a, b, x) => ({s:[`In der Werkstatt liegen ${a} Schrauben.`, `${x} braucht ${b} Schrauben.`], q:'Wie viele Schrauben liegen noch in der Werkstatt?', an: B => `Es liegen noch ${B} Schrauben in der Werkstatt.`, u:'Schrauben'}))],
   /* Unterschied: b − a (Stefan: „Auch das Unterschiede bestimmen mit dem Geld sind quasi Sachaufgaben.“) */
   vergleich: [
     (a, b, x, y) => ({s:[`${x} hat ${a} €.`, `${y} hat ${b} €.`], q:`Wie viel mehr hat ${y}?`, an: B => `${y} hat ${B} € mehr.`, u:'€'}),
-    (a, b) => ({s:[`Der Tisch ist ${a} cm lang.`, `Das Regal ist ${b} cm lang.`], q:'Wie viel länger ist das Regal?', an: B => `Das Regal ist ${B} cm länger.`, u:'cm'}),
-    (a, b, x, y) => ({s:[`${x} ist ${a} Jahre alt.`, `${y} ist ${b} Jahre alt.`], q:`Wie viel älter ist ${y}?`, an: B => `${y} ist ${B} Jahre älter.`, u:'Jahre'}),
-    (a, b, x, y) => ({s:[`${x} läuft ${a} m.`, `${y} läuft ${b} m.`], q:`Wie viel weiter läuft ${y}?`, an: B => `${y} läuft ${B} m weiter.`, u:'m'})],
+    (a, b) => ({s:[`Der Tisch ist ${a} cm lang.`, `Das Regal ist ${b} cm lang.`], q:'Wie viel länger ist das Regal?', an: B => `Das Regal ist ${B} cm länger.`, u:'cm', mn:30}),
+    sxW('GS', (a, b, x, y) => ({s:[`${x} ist ${a} Jahre alt.`, `${y} ist ${b} Jahre alt.`], q:`Wie viel älter ist ${y}?`, an: B => `${y} ist ${B} Jahre älter.`, u:'Jahre'})),
+    (a, b, x, y) => ({s:[`${x} läuft ${a} m.`, `${y} läuft ${b} m.`], q:`Wie viel weiter läuft ${y}?`, an: B => `${y} läuft ${B} m weiter.`, u:'m', mn:10}),
+    sxW('HS', (a, b) => ({s:[`Die Bahn braucht ${a} Minuten.`, `Der Bus braucht ${b} Minuten.`], q:'Wie viele Minuten länger braucht der Bus?', an: B => `Der Bus braucht ${B} Minuten länger.`, u:'Minuten', mn:5, mx:120})),
+    sxW('BSS', (a, b, x, y) => ({s:[`${x} packt ${a} Pakete.`, `${y} packt ${b} Pakete.`], q:`Wie viele Pakete packt ${y} mehr?`, an: B => `${y} packt ${B} Pakete mehr.`, u:'Pakete', mx:300})),
+    sxW('BSS', (a, b, x, y) => ({s:[`${x} arbeitet heute ${a} Minuten.`, `${y} arbeitet heute ${b} Minuten.`], q:`Wie viele Minuten arbeitet ${y} länger?`, an: B => `${y} arbeitet ${B} Minuten länger.`, u:'Minuten', mn:30, mx:480}))],
   /* Ergänzen: Platz bis zur vollen Zahl */
   ergaenzen: [
-    (a, b) => ({s:[`In den Bus passen ${b} Kinder.`, `${a} Kinder sitzen schon im Bus.`], q:'Wie viele Kinder passen noch hinein?', an: B => `Es passen noch ${B} Kinder hinein.`, u:'Kinder'}),
-    (a, b) => ({s:[`In eine Packung passen ${b} Eier.`, `${a} Eier sind schon drin.`], q:'Wie viele Eier fehlen noch?', an: B => `Es fehlen noch ${B} Eier.`, u:'Eier'}),
-    (a, b, x) => ({s:[`Das Spiel kostet ${b} €.`, `${x} hat schon ${a} €.`], q:`Wie viel Geld fehlt ${x} noch?`, an: B => `${x} fehlen noch ${B} €.`, u:'€'})],
-  /* Einkaufen: zusammen bezahlen oder Rückgeld */
+    sxW('GS', (a, b) => ({s:[`In den Bus passen ${b} Kinder.`, `${a} Kinder sitzen schon im Bus.`], q:'Wie viele Kinder passen noch hinein?', an: B => `Es passen noch ${B} Kinder hinein.`, u:'Kinder'})),
+    sxW('GS', (a, b) => ({s:[`In eine Packung passen ${b} Eier.`, `${a} Eier sind schon drin.`], q:'Wie viele Eier fehlen noch?', an: B => `Es fehlen noch ${B} Eier.`, u:'Eier'})),
+    sxW('GS', (a, b, x) => ({s:[`Das Spiel kostet ${b} €.`, `${x} hat schon ${a} €.`], q:`Wie viel Geld fehlt ${x} noch?`, an: B => `${x} fehlen noch ${B} €.`, u:'€'})),
+    sxW('HS', (a, b) => ({s:[`In den Raum passen ${b} Stühle.`, `${a} Stühle stehen schon.`], q:'Wie viele Stühle passen noch hinein?', an: B => `Es passen noch ${B} Stühle hinein.`, u:'Stühle', mx:100})),
+    sxW('HS', (a, b, x) => ({s:[`Der Kopfhörer kostet ${b} €.`, `${x} hat schon ${a} €.`], q:`Wie viel Geld fehlt ${x} noch?`, an: B => `${x} fehlen noch ${B} €.`, u:'€', mn:10})),
+    sxW('BSS', (a, b) => ({s:[`In eine Kiste passen ${b} Flaschen.`, `${a} Flaschen sind schon drin.`], q:'Wie viele Flaschen fehlen noch?', an: B => `Es fehlen noch ${B} Flaschen.`, u:'Flaschen', mx:30})),
+    sxW('BSS', (a, b) => ({s:[`Der Waschgang dauert ${b} Minuten.`, `${a} Minuten sind schon vorbei.`], q:'Wie viele Minuten dauert es noch?', an: B => `Es dauert noch ${B} Minuten.`, u:'Minuten', mn:20, mx:120})),
+    sxW('BSS', (a, b, x) => ({s:[`Die Arbeitsschuhe kosten ${b} €.`, `${x} hat schon ${a} €.`], q:`Wie viel Geld fehlt ${x} noch?`, an: B => `${x} fehlen noch ${B} €.`, u:'€', mn:15}))],
+  /* Einkaufen: zusammen bezahlen oder Rückgeld (Dinge je Themenwelt) */
   geld: [
-    (a, b) => { const it = v => pick(v <= 8 ? ['ein Heft', 'ein Stift', 'ein Eis', 'ein Brot'] : v <= 40 ? ['ein Ball', 'ein Buch', 'eine Mütze', 'ein T-Shirt'] : ['ein Spiel', 'eine Jacke', 'ein Rucksack']); let p = it(a), q = it(b); for(let t = 0; q === p && t < 9; t++) q = it(b); return {s:[`${cap(p)} kostet ${a} €.`, `${cap(q)} kostet ${b} €.`], q:'Wie viel kostet beides zusammen?', an: B => `Beides zusammen kostet ${B} €.`, u:'€', op:'+'}; },
-    (a, b, x) => ({s:[`${x} bezahlt mit ${a} €.`, `${b <= 5 ? 'Das Eis' : b <= 15 ? 'Die Pizza' : b <= 40 ? 'Das Buch' : 'Der Pulli'} kostet ${b} €.`], q:`Wie viel Geld bekommt ${x} zurück?`, an: B => `${x} bekommt ${B} € zurück.`, u:'€', op:'−'})]};
+    (a, b) => { const L = SX_GELD[world()] || SX_GELD.HS, it = v => pick(L[v <= 8 ? 0 : v <= 40 ? 1 : v <= 150 ? 2 : 3]); let p = it(a), q = it(b); for(let t = 0; q === p && t < 9; t++) q = it(b); return {s:[`${cap(p)} kostet ${a} €.`, `${cap(q)} kostet ${b} €.`], q:'Wie viel kostet beides zusammen?', an: B => `Beides zusammen kostet ${B} €.`, u:'€', op:'+'}; },
+    (a, b, x) => { const L = SX_RUECK[world()] || SX_RUECK.HS; return {s:[`${x} bezahlt mit ${a} €.`, `${L[b <= 5 ? 0 : b <= 15 ? 1 : b <= 40 ? 2 : 3]} kostet ${b} €.`], q:`Wie viel Geld bekommt ${x} zurück?`, an: B => `${x} bekommt ${B} € zurück.`, u:'€', op:'−'}; }]};
 const SX_OP = {plus:'+', minus:'−', vergleich:'−', ergaenzen:'−'};
 /* größte glaubwürdige Zahl je Einheit (Stefan 29.11.: „Ben ist 228 Jahre alt“ geht nicht) */
 const SX_MAX = {Kinder:60, Äpfel:100, Bücher:300, Kekse:50, Murmeln:200, Jahre:90, cm:400, Eier:30};
@@ -10524,11 +10575,13 @@ function sxNums(kind, op, zr){
 }
 /* Rechenweg Ziffer für Ziffer in die Kästchen (je Zeichen ein Kästchen), nur im Beispiel sichtbar (Stefan 29.11.2026) */
 const karoRW = t => `<span class="ab-rw sx-kw" hidden>${[...t.replace(/ /g, '')].map(ch => `<i>${ch}</i>`).join('')}</span>`;
+/* Situationen der Themenwelt (TW5); gibt es keine, alle */
+const sxList = kind => { const w = world(), f = SX[kind].filter(g => !g.w || g.w.includes(w)); return f.length ? f : SX[kind]; };
 function sxGen(kind, zr){
   if(kind === 'mix') kind = pick(SX_KINDS.filter(k => k !== 'geld' || zr >= 20));
-  const st = Math.min(3, pSt()), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']);
-  let f = pick(SX[kind]); const op0 = SX_OP[kind] || f(1, 1, nm, nm2).op || '+', n = sxNums(kind, op0, zr);
-  if(SX_OP[kind]){ const big = Math.max(n.a, n.b, pkRes(n.calc)), ok = SX[kind].filter(g => big <= (SX_MAX[g(1, 1, nm, nm2).u] ?? Infinity)); if(ok.length) f = pick(ok); }
+  const st = Math.min(3, pSt()), nm = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina']), nm2 = pick(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara', 'Jonas', 'Nina'].filter(x => x !== nm));   /* zwei verschiedene Namen (vorher „Mia hat 6 €. Mia hat 8 €.“ möglich) */
+  let f = pick(sxList(kind)); const op0 = SX_OP[kind] || f(1, 1, nm, nm2).op || '+', n = sxNums(kind, op0, zr);
+  if(SX_OP[kind]){ const big = Math.max(n.a, n.b, pkRes(n.calc)), lo = Math.min(n.a, n.b), ok = sxList(kind).filter(g => { const o = g(1, 1, nm, nm2); return big <= (o.mx ?? SX_MAX[o.u] ?? Infinity) && lo >= (o.mn ?? 0); }); if(ok.length) f = pick(ok); }
   const o = f(n.a, n.b, nm, nm2), c = n.calc, r = pkRes(c);
   const L = t => `<span class="sx-l">${t}</span>`;
   const RW = t => `<span class="ab-rw" hidden>${t}</span>`;   /* im Beispiel der Einstiegsseite sichtbar (Stefan 29.11.: „beim Beispiel in die leeren Kästen schreiben“) */
@@ -10727,8 +10780,13 @@ const SR_CSS = `.sr-color .sr-t,.ab-col th.sr-t{background:#fcebd4}.sr-color .sr
 .sr-c{font-size:10pt;color:#c9414a}.ab-col .ab-carry td{height:7.5mm}.sr-cb{display:inline-block;width:4.5mm;height:4.5mm;border:1px dashed #999;border-radius:.8mm;vertical-align:middle}.sr-q{display:inline-block;width:7mm;height:8mm;border:1.6px solid #222;border-radius:1mm;background:#fff;vertical-align:middle}.sr-steps{margin:0;padding-left:5mm;font-size:12pt;max-width:95mm}.sr-steps li{margin:0 0 1.5mm}`;
 /* ---------- Backlog X7: weitere Aufgabenarten (Stefan 29.11.2026, „Bau X weiter“) ---------- */
 /* Geld: Geld einkreisen, „Reicht das Geld?“, Preise vergleichen (nur Euro) */
-const GELD_DINGE = [[1, 9, ['Das Heft', 'Das Eis', 'Das Brot', 'Die Zeitung']], [10, 30, ['Der Ball', 'Das Buch', 'Die Mütze', 'Das T-Shirt']], [31, 1000, ['Das Spiel', 'Die Jacke', 'Der Rucksack', 'Das Fahrrad']]];
-const geldDing = v => pick((GELD_DINGE.find(([lo, hi]) => v >= lo && v <= hi) || GELD_DINGE[1])[2]);
+/* Dinge je Themenwelt (Backlog TW5); Namen höchstens etwa so lang wie „Der Kopfhörer“ („Was ist teurer?“ steht in halber Kartenbreite) */
+const GELD_W = {
+  GS:  [['Das Heft', 'Das Eis', 'Der Stift', 'Die Brezel'], ['Der Ball', 'Das Buch', 'Die Mütze', 'Die Knete'], ['Das Spiel', 'Die Jacke', 'Der Rucksack', 'Das Fahrrad']],
+  HS:  [['Das Brötchen', 'Die Limo', 'Das Heft', 'Die Zeitung'], ['Die Kinokarte', 'Das T-Shirt', 'Die Mütze', 'Das Buch'], ['Der Kopfhörer', 'Die Jacke', 'Der Rucksack', 'Das Fahrrad']],
+  BSS: [['Der Kaffee', 'Das Brot', 'Die Seife', 'Die Butter'], ['Die Pfanne', 'Die Hose', 'Der Topf', 'Das Kissen'], ['Der Herd', 'Das Bett', 'Das Sofa', 'Die Jacke']]};
+const GELD_STUFEN = [[1, 9], [10, 30], [31, 1000]];
+const geldDing = v => { const L = GELD_W[world()] || GELD_W.HS, i = GELD_STUFEN.findIndex(([lo, hi]) => v >= lo && v <= hi); return pick(L[i < 0 ? 1 : i]); };
 const kostet = d => `${d} kostet`;
 const geldNotes = T => T >= 100 ? [5000, 2000, 1000, 500, 200, 100] : T >= 20 ? [1000, 500, 200, 100] : [500, 200, 100];
 function geldKreis(zr){
@@ -11641,9 +11699,9 @@ function buildSheet(limit){
     try { for(let p = 0; p < 10; p++){ S0.htp = String(p); doc = buildSheet(); pages += doc.html.match(/<div class="page( hf-p)?">[^]*?(?=<div class="page( hf-p)? sol">|<\/body>)/)[0]; } } finally { S0.htp = 'all'; }
     app.sheetGen = null;
     return {title:'Tausenderbuch (10 Seiten)', n:10, html: doc.html.replace(/<title>[^<]*<\/title>/, '<title>Tausenderbuch</title>').replace(/<body>[^]*<\/body>/, `<body>${pages}</body>`)};
-  } app.sheetKid = S0.pid && S0.pid !== 'none' ? kids().find(p => p.id === S0.pid) || null : null;
+  } const k0 = app.sheetKid, n0 = app.sheetNoKid; app.sheetKid = S0.pid && S0.pid !== 'none' ? kids().find(p => p.id === S0.pid) || null : null; app.sheetNoKid = !app.sheetKid;
   const w0 = app.sheetWorld; if(!w0 && app.heftSwap != null && app.sheetMode === 'single' && heftWeg(app.heft) === 'bereich') app.sheetWorld = heftBer().welt;   /* Seite austauschen im Heft „für einen Bereich“ */
-  try { return buildSheet0(limit); } finally { app.sheetKid = null; app.sheetWorld = w0; }
+  try { return buildSheet0(limit); } finally { app.sheetKid = k0; app.sheetNoKid = n0; app.sheetWorld = w0; }
 }
 /* Arbeitsblatt-Sammlungen weiterer Fächer: SHEET_SETS[Kürzel] = {Schlüssel: Blatt}, SHEET_INFO[Kürzel] = {Schlüssel: Stufeninfo} */
 const SHEET_SETS = {}, SHEET_INFO = {};
@@ -12658,7 +12716,7 @@ function heftAssistHtml(kid){
     <label class="row">Bereich ${sel('hf-ber', B.bs.map(b => [b.id, b.name]), B.b.id)}</label>
     <label class="row">Stufen von ${sel('hf-von', B.b.keys.map(k => [k, lv(k)]), B.von)}</label>
     <label class="row">bis ${sel('hf-bis', B.b.keys.slice(B.b.keys.indexOf(B.von)).map(k => [k, lv(k)]), B.bis)}</label>
-    <label class="row">Themenwelt (Bilder und Texte) ${sel('hf-welt', Object.entries(WORLDS), B.welt)}</label>
+    <label class="row">Themenwelt (Texte) ${sel('hf-welt', Object.entries(WORLDS), B.welt)}</label>
     <span class="sh-lab">Umfang in Seiten</span>${seg('hfpages', HEFT_PAGES.map(n => [n, n]), P.N, 'Umfang in Seiten')}`
     : `<b>Heft-Assistent für ${escHtml(kid.name)}</b>
     <span class="sh-lab">Fach</span>${seg('hffach', opts.map(s => [s, s === 'mix' ? 'Gemischt' : SUBJECTS[s].name]), P.fach, 'Fach')}
@@ -12761,6 +12819,11 @@ const sheetNOk = (topic = app.sheet.topic) => { const d = sheetDefOf(topic); ret
 function renderSheets(keep){
   if(app.sheetMode === 'heft') return renderHeft();
   if(app.sheetMode === 'samml') return renderSamml();
+  /* Blatt-Dialog: Text-Listen und Lineatur nach dem gewählten Blatt-Kind bzw. ohne Kind nach der Einstellung (TW4), wie beim Bauen */
+  const S0 = app.sheet; app.sheetKid = S0.pid && S0.pid !== 'none' ? kids().find(p => p.id === S0.pid) || null : null; app.sheetNoKid = !app.sheetKid;
+  try { return renderSheets0(keep); } finally { app.sheetKid = null; app.sheetNoKid = false; }
+}
+function renderSheets0(keep){
   const S = app.sheet, isM = S.topic.startsWith('M:'), key = S.topic.split(':')[1], LD = S.topic.startsWith('K:') ? LEGE[key] : null, lkt = LD ? legeKt(LD, S) : null;
   const kid = kids().find(p => p.id === S.pid);
   const zones = kid ? TEST_IDS.flatMap(sj => zoneReport(kid.id, sj).zones).filter(z => zoneToSheet(z.key)) : [];

@@ -49,11 +49,23 @@ async def main():
         chk('Bildsatz: Anfang und Punkt bleiben („Gelb ist die Banane.“ zählt nicht)', r is True)
 
         # Tafel: erst alle Sätze einer Länge, dann wieder von vorn
-        r = await pg.evaluate("""(()=>{ const T = app.ts, seen = []; T.len = 'lang'; T.queue = {}; const n = SATZ_BANK.lang.length;
+        r = await pg.evaluate("""(()=>{ const T = app.ts, seen = []; T.len = 'lang'; T.queue = {}; const n = tsBank('lang').length;
           for(let k = 0; k < n; k++){ tsGen(); seen.push(T.words.join(' ')); } const all = new Set(seen).size === n;
-          tsGen(); const next = T.words.join(' '); return [all, next !== seen[n - 1], SATZ_BANK.kurz.length, SATZ_BANK.mittel.length, n]; })()""")
+          tsGen(); const next = T.words.join(' '); return [all, next !== seen[n - 1], SATZ_BANK.kurz.length, SATZ_BANK.mittel.length, SATZ_BANK.lang.length]; })()""")
         chk('Tafel: jeder Satz einmal, bevor einer wiederkommt', r[0] is True and r[1] is True, str(r))
         chk('mehr Sätze (40/40/25)', r[2:] == [40, 40, 25], str(r[2:]))
+        # Themenwelt an der Tafel (TW3): Blitzlesen und Satz-Baukasten je Welt, Grundstock bleibt
+        r = await pg.evaluate("""(()=>{ const w0 = settings.world, res = {};
+          for(const w of ['GS', 'HS', 'BSS']){ settings.world = w; const tb = tbPool(), ts = ['kurz', 'mittel', 'lang'].map(l => tsBank(l));
+            res[w] = {tb: tb.length, eig: TB_WORLD[w].every(x => tb.includes(x)), fremd: Object.entries(TB_WORLD).some(([k, l]) => k !== w && l.some(x => tb.includes(x))),
+              ts: ts.map(b => b.length), tsEig: ['kurz', 'mittel', 'lang'].every((l, i) => SATZ_W[w][l].every(x => ts[i].includes(x))),
+              tsFremd: Object.keys(SATZ_W).some(k => k !== w && ['kurz', 'mittel', 'lang'].some((l, i) => SATZ_W[k][l].some(x => ts[i].includes(x)))),
+              igel: tb.includes('Igel'), kaffee: ts[0].includes('Der Kaffee ist heiß.'), bilder: TB_WORLD[w].every(x => ICON[x]),
+              punkt: ts.flat().every(t => /^[A-ZÄÖÜ].*\\.$/.test(t)) }; }
+          settings.world = w0; return res; })()""")
+        ok = all(v['eig'] and not v['fremd'] and v['tsEig'] and not v['tsFremd'] and v['bilder'] and v['punkt'] for v in r.values())
+        chk('Tafel: Blitzlesen und Satz-Baukasten je Themenwelt', ok, str(r))
+        chk('Tafel: Tiere nicht in der BSS, Kaffee nicht in der GS', r['GS']['igel'] and not r['BSS']['igel'] and not r['GS']['kaffee'] and r['HS']['kaffee'], str(r))
         # Satz-Baukasten an der Tafel
         r = await pg.evaluate("""(()=>{ tsSet('Mia stellt die Tassen und die Teller in den Schrank.'); const T = app.ts;
           const want = 'Mia stellt die Teller und die Tassen in den Schrank.'.split(' '), used = new Set();

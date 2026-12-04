@@ -31,6 +31,7 @@ Bei kleinen Änderungen reicht oft ein Teil der Tests (`sh tests/run_all.sh nur 
 | Basis | `basis_grundlagen basis_ueben basis_test basis_blaetter basis_eine_art` |
 | Test und Auswertung (Einstufung, Förderzone, Raten) | `test_fortschritt test_nie_haengen test_passt raten basis_test durchsicht_0_21` |
 | Unterricht an der Tafel | `zwanzigerfeld:1180x820 zwanzigerfeld:390x844 zwanzigerfeld_zahl frei_stift satz_ziehen tafel_rueckmeldung` |
+| Themenwelten GS/HS/BSS (Blätter, Sachaufgaben, Tafel) | `themenwelt tafel_rueckmeldung grosse_aufgaben` |
 | Materialkiste | `materialkiste` |
 | Arbeitsblätter (Layout, Optionen, Lineatur, Schwarz-Weiß, keine doppelten Aufgaben) | `blatt_layout keine_doppelten blatt_rueckmeldungen blatt_auswahl arbeitsblatt_optionen grosse_aufgaben hundertertafel_blaetter lineatur druck_seiten legeblaetter tausenderbuch_nachspuren` (lang: `arbeitsblaetter`) |
 | Arbeitshefte, Heft-Assistent, Blattsammlung | `heft_stringent heft_assistent heft_gross heft_zone_optionen heft_scroll arbeitsheft lineatur plaene_sinnvoll` (lang: `heft_seiten_passen heft_seiten_gross`) |
@@ -104,7 +105,8 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `druck_seiten.py` | Druck = Vorschau: jedes Blatt im Heft und als Arbeitsblatt genau eine A4-Seite |
 | `deutsch_optimierung.py` | Deutsch (Backlog I): eindeutige Bilder, „Kenne ich nicht“, Anhören, Silben, Hören P1–P4, Materialkiste und Unterricht Deutsch |
 | `satz_ziehen.py` | Sätze legen mit Ziehen (Satz-Baukasten, Schüttelsätze) |
-| `tafel_rueckmeldung.py` | Rückmeldungen aus dem Einsatz an der Tafel (vertauschte Satzteile, Zifferntastatur am Smartboard) |
+| `tafel_rueckmeldung.py` | Rückmeldungen aus dem Einsatz an der Tafel (vertauschte Satzteile, Zifferntastatur am Smartboard); Blitzlesen und Satz-Baukasten je Themenwelt (TW3) |
+| `themenwelt.py` | Themenwelten (TW1–TW9, 04.12.2026): Blatt ohne Kind nach der Einstellung, Sachaufgaben- und Geld-Blatt je Welt, Protokoll-Beschriftungen, glaubwürdige Mengen |
 | `frei_stift.py` | Stift beim „Frei legen“ an der Tafel |
 | `zwanzigerfeld_zahl.py` | Unterricht → Zwanzigerfeld: Zahl vorgeben, Zufallszahl, verdecken |
 | `plusminus_ueben.py` | Üben Plus und Minus (Backlog A): Zufallsaufgabe, Darstellung nacheinander |

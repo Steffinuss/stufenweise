@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW8) wartet auf Stefans OK** (unten). Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 04.12.2026 – **Arbeitspaket „Themenwelten“ (TW1–TW9): OK von Stefan 04.12., 08:29, in Arbeit** (`IN_PROGRESS.md`). Alle Punkte A–Z sind gebaut und getestet (zuletzt die Abschlussrunde Y/Z). **1.0.0-beta.1 freigegeben am 30.11.2026, 1.0.0-beta.4 am 03.12.2026** (Ausnahmen vom Cut: Startassistent, Projektseite, „Unterstützen“), **1.0.0-beta.5 am 04.12.2026** (Fehlerbehebung Geld-Blatt, Anleitung zum Startassistenten); jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -26,6 +26,7 @@ Grundlage: Bestandsaufnahme vom 04.12. (Projekt-Dokument `claude/themenwelten-be
 - **TW6 Lesetexte auffüllen** (Vorschlag 6): 6 neue BSS-Texte L7, 2 neue BSS-Texte L12, je 3 neue Texte für GS und BSS in L7 Stufe 2 (`TEXTS_MID`). Auf die Prüfseite „Neue Texte zum Durchsehen“.
 - **TW7 Zweite GS-Fortsetzungsgeschichte** (Vorschlag 6): eine neue Geschichte mit 6 Teilen im Aufbau von „Meerschweinchen“ (Text, Fragen, richtig/falsch, Schreibauftrag).
 - **TW8 GS-Schreibanlässe** (Vorschlag 6): in W7–W11 je Stufe mindestens 4 Anlässe für GS (heute 3/3/3/2/2 → 7 neue).
+- **TW9 Glaubwürdige Mengen** (Stefan 04.12., 08:29: „In ein Regal passen 1000 Schrauben … nicht ganz sinnvoll“): Sachtexte mit Mengen im Test, Üben und auf Blättern durchsehen und unglaubwürdige Angaben ändern.
 
 ### Ideen-Parkplatz (nach Weihnachten sichten)
 
