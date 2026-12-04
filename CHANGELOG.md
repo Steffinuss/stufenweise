@@ -3,6 +3,13 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
+## 1.0.0-beta.5 – 04.12.2026
+
+Auf Stefans Anweisung vom 03.12.2026, 23:45 („mach es in main“) nachts gebaut und veröffentlicht. Fehlerbehebung und Anleitung, keine neue Funktion. Der vollständige Testlauf ist grün (76 Tests).
+
+- **Arbeitsblatt Geld, „Was ist teurer?“:** Bei „Große Aufgaben“ aus lief die Aufgabe in etwa 3 % der Blätter ein paar Millimeter über den Rand der Aufgabenkarte – immer dann, wenn zufällig die beiden längsten Namen zusammenkamen („Der Rucksack“ und „Das Fahrrad“). Nachgewiesen mit 300 Zufallsblättern „Geld bis 1000“ (10 zu breit, auch nach dem Laden der Schrift, also kein Fehler im Test); betroffen war auch „bis 100“. Jetzt etwas weniger Abstand zwischen den beiden Kästchen (7 statt 12 mm) und weniger Innenrand (3,5 statt 5 mm); reicht der Platz trotzdem nicht, rutscht das zweite Kästchen unter das erste. Danach 400 + 400 Blätter ohne Überbreite. Der Test `grosse_aufgaben` prüft diesen Fall jetzt gezielt mit den längsten Namen (vorher fiel er nur zufällig auf, zuletzt im ersten vollen Lauf zu beta.4).
+- **Anleitung:** Der Abschnitt „Beim ersten Start: Wofür ist dieses Gerät?“ in `docs/anleitung.md` hat jetzt drei Bilder: die Auswahl Tafel/Lehrergerät/Schülergerät, das Festlegen der PIN beim Schülergerät und „Einstellungen → Allgemein → Dieses Gerät → Rolle ändern“. Der Text ist etwas genauer (Abbrechen beim Ändern, Hinweis fürs Kollegium). Die übrigen Anleitungsbilder sind mit dem aktuellen Stand neu aufgenommen. Die Anleitung in der App (Menü ⋯ → Anleitung) hat unter „Für die Lehrkraft“ einen kurzen Eintrag „Dieses Gerät“.
+
 ## 1.0.0-beta.4 – 03.12.2026
 
 Freigegeben von Stefan am 03.12.2026, 23:00 („Freigeben“). Drei Ausnahmen vom Cut: Startassistent mit Geräte-Rolle, Projektseite und der Entwurf „Unterstützen“.

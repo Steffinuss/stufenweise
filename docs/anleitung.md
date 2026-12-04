@@ -13,22 +13,33 @@ Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) 
    - **Rückmeldung geben:** Fehler, Ideen und Lob melden.
    - **Anleitung:** Hilfe zu allen Bereichen und „Über Stufenweise“ mit Lizenz und Danke.
    - **Vollbild:** blendet die Leisten des Browsers aus.
-   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Start, Bedienung, Ergebnisse), **Mathe** (Material, Zehnerübergang, Uhr), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (geführte Oberfläche, PIN, Datensicherung, Geräteumzug).
+   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung, Ergebnisse), **Mathe** (Material, Zehnerübergang, Uhr), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (geführte Oberfläche, PIN, Datensicherung, Geräteumzug).
 
 Das Stufen-Zeichen links oben führt immer zur Startseite. Darunter liegen die Übungsbereiche.
 
 ## Beim ersten Start: Wofür ist dieses Gerät?
 
-Beim ersten Start fragt Stufenweise einmal, wofür das Gerät da ist:
-- **Tafel:** Stufenweise startet immer im Unterricht. Namen, Üben, Testen und Materialkiste sind ausgeblendet, es wird nichts gespeichert.
-- **Lehrergerät:** alle Funktionen wie bisher. Eine PIN ist freiwillig.
-- **Schülergerät:** Auf der Startseite gibt es nur Üben, Testen und Materialkiste. Hier ist die **PIN Pflicht**: Gibt es noch keine, legst du sie gleich im Assistenten fest (zweimal eingeben). Lernstand, Arbeitsblätter, Einstellungen und Testen gehen nur mit der PIN; die PIN lässt sich ändern, aber nicht entfernen. Im Menü **⋯** sehen Kinder nur **Vollbild** und **Lehrkraft**. Tippst du auf **Lehrkraft** und gibst die PIN ein, erscheinen Lernstand, Material drucken, Rückmeldung, Anleitung und Einstellungen für 20 Minuten (oder bis „Sperren“ in den Einstellungen).
+Beim ersten Start fragt Stufenweise einmal, wofür das Gerät da ist. Das gilt auch für Geräte, auf denen Stufenweise schon benutzt wird.
 
-Ändern kannst du die Rolle unter **Einstellungen → Allgemein → Dieses Gerät → Rolle ändern**. Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht.
+![Startassistent „Wofür ist dieses Gerät?“ mit den drei Rollen Tafel, Lehrergerät und Schülergerät](bilder/17_geraet.png)
+
+- **Tafel:** Stufenweise startet immer im Unterricht. Namen, Üben, Testen und Materialkiste sind ausgeblendet, ebenso Drucken und Lernstand. Es wird nichts gespeichert.
+- **Lehrergerät:** alle Funktionen wie bisher. Eine PIN ist freiwillig.
+- **Schülergerät:** Auf der Startseite gibt es nur Üben, Testen und Materialkiste. Hier ist die **PIN Pflicht**: Gibt es noch keine, legst du sie gleich im Assistenten fest (zweimal dieselben vier Ziffern eingeben, dann **PIN festlegen**). Lernstand, Arbeitsblätter, Einstellungen und Testen gehen nur mit der PIN; die PIN lässt sich ändern, aber nicht entfernen.
+
+![PIN für die Lehrkraft festlegen beim Schülergerät](bilder/18_schueler_pin.png)
+
+Auf dem Schülergerät sehen Kinder im Menü **⋯** nur **Vollbild** und **Lehrkraft**. Tippst du auf **Lehrkraft** und gibst die PIN ein, erscheinen Lernstand, Material drucken, Rückmeldung, Anleitung und Einstellungen für 20 Minuten (oder bis „Sperren“ in den Einstellungen).
+
+**Rolle ändern:** **Einstellungen → Allgemein → Dieses Gerät → Rolle ändern**. Dort steht auch, welche Rolle das Gerät gerade hat. Danach erscheint die Auswahl von oben noch einmal; mit „Abbrechen“ bleibt alles, wie es ist.
+
+![Einstellungen, Registerkarte Allgemein, Bereich „Dieses Gerät“ mit dem Knopf Rolle ändern](bilder/19_geraet_aendern.png)
+
+Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht mit. Sind auf einem Gerät schon Kinder gespeichert und du wählst „Tafel“, werden sie nur ausgeblendet, nicht gelöscht. Tipp für das Kollegium: Wer ein Gerät zum ersten Mal mit dieser Version öffnet, wird einmal gefragt – am besten wählt die Lehrkraft, nicht das Kind.
 
 ## Schritt 1: Lehrkraft-PIN festlegen
 
-Leg die PIN fest, bevor Kinder mit dem iPad arbeiten. Danach sind Lernstand, Tests, Arbeitsblätter und Einstellungen geschützt.
+Leg die PIN fest, bevor Kinder mit dem iPad arbeiten (auf einem Schülergerät hast du sie schon im Startassistenten festgelegt). Danach sind Lernstand, Tests, Arbeitsblätter und Einstellungen geschützt.
 
 1. Oben auf **Einstellungen** (7) tippen und die Registerkarte **Kinder & Daten** wählen.
 2. Unter **Lehrkraft-PIN** vier Ziffern eingeben und **PIN festlegen** tippen.

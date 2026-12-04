@@ -102,6 +102,22 @@ async def main():
         for k in ['1', '2', '3', '4', '*', '3', '=']: await pg.click(f'[data-trk="{k}"]')
         await pg.mouse.move(5, 800)
         await shot('16_materialkiste', 400, hl='.rail [data-kiste="tcalc"]')
+        # Rolle ändern (beta.5): Einstellungen → Allgemein → Dieses Gerät
+        await pg.evaluate('goHome()'); await pg.wait_for_timeout(300)
+        await pg.click('#btn-more'); await pg.click('#btn-settings'); await pg.wait_for_timeout(300)
+        await pg.click('[data-stab="general"]'); await pg.wait_for_timeout(200)
+        await shot('19_geraet_aendern', hl='#role-change')
+        await pg.click('#dlg-settings [data-close]')
+        await b.close()
+        # Startassistent „Wofür ist dieses Gerät?“ (beta.5): neues Gerät ohne Rolle
+        b = await launch(p, rolle=None, args=['--no-sandbox'])
+        pg = await b.new_page(viewport={'width':1180,'height':820}, has_touch=True, device_scale_factor=1.5)
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(URL); await pg.wait_for_timeout(600)
+        await shot('17_geraet', hl='.ctx-tiles')
+        await pg.click('[data-role="schueler"]'); await pg.wait_for_timeout(300)
+        await pg.evaluate("for(const id of ['role-pin1','role-pin2']){const e=document.getElementById(id);e.value='1234';e.dispatchEvent(new Event('input',{bubbles:true}))}; document.activeElement?.blur()")   # Ziffernfelder sind readOnly
+        await shot('18_schueler_pin', hl='[data-role-pin]')
         json.dump(HL, open(OUT+'hl.json','w'))
         await b.close(); print('ERR', errs)
 asyncio.run(main())

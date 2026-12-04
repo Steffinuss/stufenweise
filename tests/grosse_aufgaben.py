@@ -37,6 +37,16 @@ async def main():
                     if r['o']: over.append(f'{t} bis {zr} groß={g}: {r["o"]} Aufgaben zu breit')
                     sizes.append(r['fs'])
                 if sizes[1] < sizes[0]*1.2: small.append(f'{t} bis {zr}: nicht größer ({sizes})')
+        # „Was ist teurer?“ (Geld) mit den beiden längsten Namen: früher in ~3 % der Blätter „groß=false“ zu breit (beta.5)
+        for zr in (20, 100, 1000):
+            for g in (False, True):
+                h = await pg.evaluate("""([zr,g])=>{app.sheet.topic='M:geld';app.sheet.gross=g;app.sheet.n=8;app.sheet.sol=false;app.sheet.zr=zr;
+                    return buildSheet().html.replace(/<span>☐ [^<]*<br><b>(\\d+) €<\\/b><\\/span><span>☐ [^<]*<br><b>(\\d+) €<\\/b><\\/span>/g,
+                      '<span>☐ Der Rucksack<br><b>$1 €</b></span><span>☐ Das Fahrrad<br><b>$2 €</b></span>')}""", [zr, g])
+                await pp.set_content(h); await pp.evaluate("document.fonts.ready"); await pp.wait_for_timeout(100)
+                r = await pp.evaluate("""()=>[...document.querySelectorAll('.gt-row')].filter(r=>{const t=r.closest('.ab-task').getBoundingClientRect();
+                    return [...r.children].some(s=>{const b=s.getBoundingClientRect();return b.right>t.right+1||b.left<t.left-1})}).length""")
+                if r: over.append(f'Was ist teurer (lange Namen) bis {zr} groß={g}: {r} zu breit')
         for x in over + small: print('PRÜFEN', x)
         print(len(topics), 'Themen geprüft')
         if over or small: errs.append(f'{len(over)} zu breit, {len(small)} nicht größer')
