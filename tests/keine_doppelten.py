@@ -44,6 +44,17 @@ async def main():
             await pg.evaluate("async pid => { await heftMake(pid); }", pid)
             res = await pg.evaluate("""(D) => { const f = eval(D); return app.heft.items.flatMap(i => f(`<div class="page">${i.html}</div>`).map(x => i.title + ': ' + x)); }""", DUPS)
             check(f'Heft {z["name"]}: keine Aufgabe doppelt auf einer Seite', not res, '; '.join(res[:4]))
+        # Seiten eines Kapitels wiederholen Aufgaben mit eigenem Schlüssel möglichst nicht (Stefan 04.12.2026: „Längen im Alltag“,
+        # „Das kann ich schon“ = „Gleiche Aufgaben wie S. 30!“); Beispiel zum Ankreuzen ist angekreuzt; „Tür: Wie hoch“
+        for _ in range(3):
+            r = await pg.evaluate("""async () => { const T = {topic:'G:G2'}, items = await heftPages('none', [{kind:'einstieg', t:T, ch:0}, {kind:'ueben', t:T, ch:0, o:{onlyGi:0}}, {kind:'kann', t:T, ch:0}]);
+              const ks = it => [...it.html.matchAll(/data-k="([^"]*)"/g)].map(m => m[1]), d = new DOMParser().parseFromString(items[0].html, 'text/html');
+              const all = items.map(ks), flat = all.flat();
+              return {ks: all, dup: flat.filter((k, i) => flat.indexOf(k) !== i), kx: d.querySelectorAll('.ab-bsp .ab-kx').length, sol: !!d.querySelector('.ab-bsp-sol'),
+                lang: items.some(it => /Tür: Wie lang|Weg nach Stuttgart/.test(it.html)), wrap: items.every(it => !/☐ \\d+ (cm|m|km)<\\/p>/.test(it.html))}; }""")
+            check('Heft Längen: keine Wiederholung über die Seiten', not r['dup'], str(r['dup']) + ' ' + str(r['ks']))
+            check('Heft Längen: Beispiel angekreuzt', r['kx'] == 1 and not r['sol'], str(r))
+            check('Heft Längen: Fragewort und Ort', not r['lang'])
         await br.close()
     print('FEHLER:', ERR) if ERR else print('alles ok')
 

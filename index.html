@@ -5300,6 +5300,17 @@ function wPreviewHtml(ws){
 }
 const wAllPics = () => [...new Set(Object.values(W_POOLS).flatMap(f => f()))].filter(wClear).sort((a, b) => a.localeCompare(b, 'de'));
 for(const w of CLEAR) if(ICON[w] && !/^(Sch|Ei|Au|Eu|St|Sp|Pf|Ch|Qu|V)/.test(w)) (INITIAL[w[0]] ??= []).push(w);   /* St/Sp klingen wie Scht/Schp, Pf ist ein Doppellaut */
+/* Längen im Alltag (Üben und Blatt G2): [Name im Blatt, Fragewort, Frage beim Üben, Zahl, Einheit]. Nur Dinge, bei denen genau eine Einheit passt.
+   Stefan 04.12.2026: Die Tür ist „hoch“, der Weg „weit“; mehr Dinge, damit sich Heftseiten nicht wiederholen. */
+const LEN_ALLTAG = [['Tür', 'hoch', 'Wie hoch ist eine Tür', 2, 'm'], ['Daumen', 'lang', 'Wie lang ist ein Daumen', 5, 'cm'], ['Klassenzimmer', 'lang', 'Wie lang ist ein Klassenzimmer', 8, 'm'],
+  ['Bus', 'lang', 'Wie lang ist ein Bus', 12, 'm'], ['Handy', 'lang', 'Wie lang ist ein Handy', 15, 'cm'], ['Bleistift', 'lang', 'Wie lang ist ein Bleistift', 18, 'cm'],
+  ['Weg von Ulm nach Stuttgart', 'weit', 'Wie weit ist der Weg von Ulm nach Stuttgart', 90, 'km'], ['Fußballfeld', 'lang', 'Wie lang ist ein Fußballfeld', 100, 'm'],
+  ['Schwimmbecken', 'lang', 'Wie lang ist ein Schwimmbecken', 25, 'm'], ['Auto', 'lang', 'Wie lang ist ein Auto', 4, 'm'], ['Bett', 'lang', 'Wie lang ist ein Bett', 2, 'm'],
+  ['Fahrrad', 'lang', 'Wie lang ist ein Fahrrad', 2, 'm'], ['Fingernagel', 'breit', 'Wie breit ist ein Fingernagel', 1, 'cm'], ['Zahnbürste', 'lang', 'Wie lang ist eine Zahnbürste', 19, 'cm'],
+  ['Banane', 'lang', 'Wie lang ist eine Banane', 20, 'cm'], ['Langes Lineal', 'lang', 'Wie lang ist ein langes Lineal', 30, 'cm'], ['Tisch', 'hoch', 'Wie hoch ist ein Tisch', 75, 'cm'],
+  ['Kugelschreiber', 'lang', 'Wie lang ist ein Kugelschreiber', 14, 'cm'], ['Turnhalle', 'lang', 'Wie lang ist eine Turnhalle', 30, 'm'], ['Lastwagen', 'lang', 'Wie lang ist ein Lastwagen', 16, 'm'],
+  ['Giraffe', 'hoch', 'Wie hoch ist eine Giraffe', 5, 'm'], ['Marathonlauf', 'weit', 'Wie weit ist ein Marathonlauf', 42, 'km'],
+  ['Eine Stunde zu Fuß', 'weit', 'Wie weit geht man in einer Stunde zu Fuß', 5, 'km'], ['Eine Stunde Auto auf der Autobahn', 'weit', 'Wie weit fährt man in einer Stunde Auto auf der Autobahn', 100, 'km']];
 /* Abwechslung: Wörter wiederholen sich nicht, solange es andere gibt */
 const FRESH = {used:new Set(), recent:[]};
 function fresh(pool){
@@ -6796,8 +6807,8 @@ const G_ITEMS = {
     () => { const [k, the] = pick(RULER_OBJ), st = rnd(1, 4), n = rulerLen(k, 3, 15 - st - 1); return mkChoice({layout:'row', svg: rulerSvg(n, st, k), prompt:`Wie lang ist ${the}? Achtung: ${the.startsWith('die') ? 'Sie' : 'Er'} fängt nicht bei 0 an.`, label:`Lineal nicht ab 0: ${st} bis ${st + n} cm`, tip:`Noch nicht. Ende minus Anfang: ${st + n} − ${st}. Oder zähle die Zentimeter-Schritte.`}, opt3(`${n} cm`, [`${st + n} cm`, `${n + 1} cm`, `${n - 1} cm`])); }
   ],
   G2: [
-    () => { const [thing, v, u] = pick([['ein Bus', 12, 'm'], ['ein Bleistift', 18, 'cm'], ['ein Fußballfeld', 100, 'm'], ['eine Tür', 2, 'm'], ['ein Handy', 15, 'cm'], ['der Weg von Ulm nach Stuttgart', 90, 'km'], ['ein Daumen', 5, 'cm'], ['ein Klassenzimmer', 8, 'm'], ['ein Fahrrad', 2, 'm']]);
-      return mkChoice({kern:true, layout:'col', prompt:`Wie lang ist ${thing} ungefähr?`, label:`Längen schätzen: ${thing}`, tip:'Noch nicht. Stell es dir vor: 1 cm ist so breit wie ein Fingernagel, 1 m ist ein großer Schritt.'}, [`${v} ${u}`, ...['cm', 'm', 'km'].filter(x => x !== u).map(x => `${v} ${x}`)]); },
+    () => { const [thing, , q, v, u] = fresh(LEN_ALLTAG);
+      return mkChoice({kern:true, layout:'col', prompt:`${q} ungefähr?`, label:`Längen schätzen: ${thing}`, tip:'Noch nicht. Stell es dir vor: 1 cm ist so breit wie ein Fingernagel, 1 m ist ein großer Schritt.'}, [`${v} ${u}`, ...['cm', 'm', 'km'].filter(x => x !== u).map(x => `${v} ${x}`)]); },
     () => { const m = rnd(1, 5); return mkChoice({layout:'col', text:'1 m = 100 cm', textCls:'rd-text', prompt:`Wie viele Zentimeter sind ${m} m?`, label:`umrechnen ${m} m in cm`, tip:'Noch nicht. 1 Meter hat 100 Zentimeter.'}, opt3(`${m*100} cm`, [`${m*10} cm`, `${m} cm`, `${m*1000} cm`])); },
     () => { const [a, b, big] = pick([['1 m', '90 cm', 0], ['50 cm', '1 m', 1], ['2 m', '150 cm', 0], ['120 cm', '1 m', 0], ['1 km', '900 m', 0], ['80 cm', '1 m', 1]]); return mkChoice({layout:'row', prompt:'Was ist länger?', label:`vergleichen ${a} / ${b}`, tip:'Noch nicht. Rechne beides in die gleiche Einheit um: 1 m = 100 cm.'}, big ? [b, a] : [a, b]); },
     () => { const c = rnd(1, 4)*50 + 100; return mkChoice({layout:'col', text:`Ein Regal ist ${c} cm breit.`, textCls:'rd-text', prompt:'Wie viel ist das in Metern?', label:`umrechnen ${c} cm in m`, tip:'Noch nicht. 100 cm sind 1 m. 50 cm sind ein halber Meter.'}, opt3(`${String(c/100).replace('.', ',')} m`, [`${c} m`, `${c/10} m`, `${Math.floor(c/100)} m`])); }
@@ -6848,7 +6859,7 @@ const G_INFO = {
 for(const [k, v] of Object.entries(G_INFO)){ v.offer = {text:`Größen: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, M 2.1.3 Größen (Geld, Längen, Gewichte) und Sachrechnen'; }
 const G_SHEETS = {
   G1: {name:'Länge messen (Lineal)', cols:1, gens:[() => { const [k] = pick(RULER_OBJ), st = Math.random() < .5 ? 0 : rnd(1, 3), n = rulerLen(k, 3, 11); return T_(['lies', 'schreibe'], `Wie lang ist das? Schreibe die Länge auf.`, `<span class="ab-ic ab-real" style="width:150mm">${rulerSvg(n, st, k)}</span><p class="ab-row big">${box(14)} cm</p>`, `${n} cm`); }]},
-  G2: {name:'Längen im Alltag', cols:2, gens:[() => { const [thing, v, u] = pick([['Bus', 12, 'm'], ['Bleistift', 18, 'cm'], ['Tür', 2, 'm'], ['Handy', 15, 'cm'], ['Weg nach Stuttgart', 90, 'km'], ['Klassenzimmer', 8, 'm'], ['Daumen', 5, 'cm']]); return T_(['kreuze'], `${thing}: Wie lang ungefähr?`, `<p class="ab-row">${['cm', 'm', 'km'].map(x => `☐ ${v} ${x}`).join('&nbsp;&nbsp;&nbsp;')}</p>`, `${v} ${u}`); }, () => { const m = rnd(1, 6); return T_('rechne', `${m} m = ? cm`, `<p class="ab-row big">${m} m = ${box(16)} cm</p>`, `${m*100} cm`); }]},
+  G2: {name:'Längen im Alltag', cols:2, gens:[() => { const [thing, adj, , v, u] = fresh(LEN_ALLTAG); return {...T_(['kreuze'], `${thing}: Wie ${adj} ungefähr?`, `<p class="ab-row len-opts">${['cm', 'm', 'km'].map(x => `<span>☐ ${v} ${x}</span>`).join('')}</p>`, `${v} ${u}`), k: thing}; }, () => { const m = rnd(1, 6); return T_('rechne', `${m} m = ? cm`, `<p class="ab-row big">${m} m = ${box(16)} cm</p>`, `${m*100} cm`); }]},
   G3: {name:'Gewichte (Waage)', cols:2, gens:[() => { const g = rnd(1, 19)*50, it = pick(SCALE_GOODS); return T_(['lies', 'schreibe'], 'Wie viel zeigt die Waage?', `<span class="ab-ic" style="width:55mm">${scaleSvg(g, it)}</span><p class="ab-row big">${box(16)} g</p>`, `${g} g`); }, () => { const k = pick([1, 2, 3, 5]); return T_('rechne', `${k} kg = ? g`, `<p class="ab-row big">${k} kg = ${box(16)} g</p>`, `${k*1000} g`); }]},
   G4: {name:'Einkaufen: lesen und rechnen', cols:1, max:3, gens:[() => { const d = GOODS_DOCS[fresh(Object.keys(GOODS_DOCS))](); return T_(['lies', 'rechne'], 'Lies genau. Rechne und schreibe die Antwort auf.', `<div class="ab-doc">${d.html}</div>${d.qs.map(([k, q]) => `<div class="ab-q"><b>${q}</b>${lineW()}</div>`).join('')}`, `${d.title}: ` + d.qs.map(q => q[2][0]).join(' · ')); }]}
 };
@@ -10943,14 +10954,14 @@ const U_TAG = [['steht', 'auf', 6, 7], ['geht', 'zur Schule', 7, 8], ['isst', 'z
 function uTag(lv){
   const who = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara']), xs = shuffle(U_TAG).slice(0, 2).sort((a, b) => a[2] - b[2]);
   const rows = xs.map(([v, w, h0, h1]) => { const h = rnd(h0, h1), m = lv === 2 ? pick([0, 30]) : 0;
-    return [`<div class="ut"><span class="ab-ic" style="width:26mm">${clockSvg(h, m, {size:200})}</span><p class="ab-sent">${who} ${v} um ${m === 30 ? `halb ${box(12)}` : `${box(12)} Uhr`} ${w}.</p></div>`, m === 30 ? `halb ${H12(h + 1)}` : `${H12(h)} Uhr`]; });
+    return [`<div class="ut"><span class="ab-ic" style="width:24mm">${clockSvg(h, m, {size:200})}</span><p class="ab-sent">${who} ${v} um ${m === 30 ? `halb ${box(12)}` : `${box(12)} Uhr`} ${w}.</p></div>`, m === 30 ? `halb ${H12(h + 1)}` : `${H12(h)} Uhr`]; });
   return {...T_(['lies', 'schreibe'], 'Tagesablauf: Schau auf die Uhr. Schreibe die Uhrzeit in den Satz.', rows.map(r => r[0]).join(''), rows.map(r => r[1]).join('; ')), k:`ut${who}${rows.map(r => r[1]).join()}`};
 }
-const X7_CSS = `.gt-row{gap:7mm;justify-content:center;text-align:center}.ab-row.gt-row{flex-wrap:wrap;row-gap:2mm}.gt-row span{border:1.2px solid #999;border-radius:2mm;padding:2mm 3.5mm}
+const X7_CSS = `.gt-row{gap:7mm;justify-content:center;text-align:center}.ab-row.gt-row,.ab-row.seq.gt-row{flex-wrap:wrap;row-gap:2mm}.gt-row span{border:1.2px solid #999;border-radius:2mm;padding:2mm 3.5mm}
 .zh{display:flex;flex-direction:column;align-items:center}.zh-roof{width:46mm;height:auto;display:block}.zh-t{border-collapse:collapse;width:44mm;margin-top:-.6mm}.zh-t td{border:1.6px solid #222;width:50%;height:11mm;text-align:center;font-size:16pt}
 .ab-svg.zs{width:62mm;height:auto;max-height:none}.u10s{font-size:13pt;color:#333}
-.um{display:flex;flex-direction:column;gap:2mm}.gross .um .ab-ic{width:19mm!important}.gross .um{gap:1mm}.um-r{display:flex;align-items:center;gap:3mm}.um-d{font-size:14pt}.um-gap{flex:1}.um-t{min-width:30mm;font-size:14pt}
-.ab-grid.gross>.ab-task:has(.um,.ut,.gt-row,.ab-sent){grid-column:1/-1}.ut{display:flex;align-items:center;gap:4mm;margin:1mm 0}.ut .ab-sent{text-align:left;font-size:15pt}`;
+.um{display:flex;flex-direction:column;gap:2mm}.gross .um .ab-ic,.gross .ut .ab-ic{width:19mm!important}.gross .um{gap:1mm}.um-r{display:flex;align-items:center;gap:3mm}.um-d{font-size:14pt}.um-gap{flex:1}.um-t{min-width:30mm;font-size:14pt}
+.ab-grid.gross>.ab-task:has(.um,.ut,.gt-row,.ab-sent){grid-column:1/-1}.ut{display:flex;align-items:center;gap:4mm;margin:1mm 0}.ut .ab-ic{flex:none}.ut .ab-sent{text-align:left;font-size:15pt}`;
 /* ---------- Backlog X6: Deutsch-Blöcke (Stefan 29.11.2026) ---------- */
 const initGroups = () => Object.entries(INITIAL).filter(([L]) => !/[AEIOUÄÖÜ]/.test(L)).map(([L, ws]) => [L, ws.filter(w => wClear(w) && !wHidden().has(w))]).filter(([, ws]) => ws.length >= 2);
 /* L3: Welche Bilder fangen mit … an? Kreise ein. */
@@ -12131,10 +12142,12 @@ function buildSheet0(limit){
       let GS = def.gensFor ? def.gensFor(S) : def.gens;   /* Backlog X3: Aufgabenarten je Einstellung */
       if(S.onlyGi != null && GS.length > 1) GS = [GS[S.onlyGi % GS.length]];   /* Heft: eine Art je Seite */
       const lvl = typeof S.stufe === 'number', want = fill ? (def.max || 30) : lvl ? Math.max(Math.min(S.n, def.max || S.n), Math.min(def.max || 30, S.n*3)) : Math.min(S.n, def.max || S.n), seen = new Set();
-      const K = g => String(g.k ?? g.a), KT = g => g.text + '|' + (sj === 'B' ? g.body : g.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')), seenT = new Set();   /* Basis: Bilder vergleichen (Backlog T) */
+      const avoid = new Set(S.avoidK || []), K = g => String(g.k ?? g.a), KT = g => g.text + '|' + (sj === 'B' ? g.body : g.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')), seenT = new Set();   /* Basis: Bilder vergleichen (Backlog T) */
       for(let i = 0; i < want; i++){
         const gen = () => GS[i % GS.length](sj === 'M' ? S.zr : null);
         let g, t = 0; do { g = gen(); t++; } while(seen.has(K(g)) && t < 12);
+        /* Heft: Aufgaben mit eigenem Schlüssel, die schon auf einer früheren Seite des Kapitels stehen, möglichst nicht wiederholen (Stefan 04.12.2026: „Gleiche Aufgaben wie S. 30!“) */
+        if(g.k != null && avoid.has(String(g.k))) for(t = 0; t < 40; t++){ const h = gen(); if(seen.has(K(h))) continue; g = h; if(!avoid.has(String(g.k))) break; }
         /* Blatt füllen: erst lauter verschiedene Ergebnisse; ist der Vorrat erschöpft, auch gleiche Ergebnisse mit anderer Aufgabe (z. B. 7 + 5 und 8 + 4).
            Bis 0.37 war dann Schluss: „Plus bis 20 mit Zehnerübergang“ hatte oft nur 4 bis 8 Aufgaben, die Heftseite blieb halb leer (Stefan, 26.11.2026). */
         /* Eigener Schlüssel k (z. B. das Wort bei L10): gleicher Schlüssel = gleiche Aufgabe, auch wenn die Antworten anders gemischt sind (Stefan 29.11.2026: zweimal „Zahnbürste“) */
@@ -12144,7 +12157,7 @@ function buildSheet0(limit){
              Blatt füllen: ist der Vorrat erschöpft, Schluss; feste Zahl oder Feinstufe im Heft: diese Aufgabe auslassen (es gibt genug andere). */
           if(seenT.has(KT(g))){ if(fill && i >= GS.length*2) break; continue; } }
         seen.add(K(g)); seenT.add(KT(g)); G.sols.push(g.a); G.ops.push(g.ops); G.d.push(sheetD(g)); G.gi.push(i % GS.length); G.cuts.push(g.cut ? [g.cutK, g.cut] : null);
-        G.tasks.push(`<div class="ab-task"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
+        G.tasks.push(`<div class="ab-task"${g.k != null ? ` data-k="${escHtml(String(g.k))}"` : ''}><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
       }
       /* Heft (Mathe-Feinstufen): Aufgaben passender Schwierigkeit zuerst; S.stufe 0 = die leichtesten, 1 = die schwersten je Aufgabenart */
       if(typeof S.stufe === 'number' && G.tasks.length > 2){
@@ -12442,7 +12455,8 @@ const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;fl
 .sx-gap{display:inline-block;min-width:16mm;border-bottom:1.6px solid #222;margin:0 1mm;padding:0 1mm;text-align:center;vertical-align:baseline;line-height:1.1}.sx-gap .ab-rw{display:inline;padding:0;font-size:14pt;line-height:1}
 .ab-lt{align-self:stretch;font-size:14pt;line-height:1.45;text-align:left}.ab-lt p{margin:0 0 2.5mm}.ab-lt .ab-box{vertical-align:middle;margin-left:1mm}.ab-lt .lt-w span{margin-right:4mm}.ab-lt .ab-lrow .lt-s{white-space:nowrap}.ab-lt .ab-lrow{margin:0 0 2.5mm}.lt-opts{display:flex;flex-direction:column;gap:2mm}.lt-bank{display:flex;gap:4mm;flex-wrap:wrap}.lt-bank span{border:.3mm solid #888;border-radius:1.5mm;padding:.5mm 2.5mm}.lt-gap{display:inline-block;width:38mm;border-bottom:1.6px solid #222;height:1em;vertical-align:baseline}
 .ab-lrow{display:flex;align-items:flex-end;gap:3mm;margin:2mm 0;align-self:stretch;width:100%}.ab-lrow .ab-wline{flex:1;margin:0}.ab-lrow .ab-sent{white-space:nowrap;margin:0}
-.ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}
+.ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}.ab-kx{position:relative;display:inline-block}.ab-kx::after{content:'X';position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;font-family:'Stufenfibel',sans-serif;font-weight:400;color:#666;font-size:1.25em;line-height:1}
+.len-opts{flex-wrap:wrap;gap:1mm 5mm}.len-opts span{white-space:nowrap}
 .ab-stufe{font-size:12pt;font-weight:600;color:#555;margin-left:2mm;white-space:nowrap}
 .hf-kis{margin-top:6mm;border:2px solid #222;border-radius:3mm;padding:3mm 5mm;break-inside:avoid}.hf-kis.kurz{display:flex;flex-wrap:wrap;align-items:center;gap:1mm 7mm;margin-top:3mm;padding:2mm 4mm}.hf-kis.kurz h2{width:100%;font-size:12pt}.hf-kis.kurz .hf-kis-row{padding:0;font-size:12pt;gap:2.5mm}.hf-kis h2{font-size:14pt;margin:0 0 1mm}.hf-kis-row{display:flex;align-items:center;gap:4mm;font-size:14pt;padding:1.5mm 0}.hf-kis-row .kb{width:8mm;height:8mm;border:2px solid #222;border-radius:1.5mm;flex:none}.hf-kis-row svg{width:8mm;height:8mm;flex:none}
 .hf-sub{font-size:14pt;margin:4mm 0 2mm;border-bottom:1.5px solid #999;padding-bottom:1mm}.hf-sub .ab-op{width:6mm;height:6mm;vertical-align:-1mm;margin-right:1.5mm}
@@ -12536,13 +12550,14 @@ function heftStufe(t, p){
 const HEFT_RESERVE = 6;   /* mm, die Kopf- und Fußzeile im Heft mehr brauchen als die Fußzeile eines einzelnen Blatts */
 async function heftPages(pid, specs, prog = () => {}){
   const keep = {...app.sheet}, H = app.heft, items = [], raw0 = sheetRaw, w0 = app.sheetWorld; sheetRaw = true;
+  const chK = {}; let curCh;   /* Schlüssel der Aufgaben je Kapitel: spätere Seiten wiederholen sie möglichst nicht (Stefan 04.12.2026) */
   app.sheetWorld = heftWeg(H) === 'bereich' ? heftBer(H).welt : null;   /* Heft „für einen Bereich“: gewählte Themenwelt (Backlog U1) */   /* Heftseiten ohne Blatt-Rahmen bauen, buildHeft rahmt sie */
   const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:820px;height:1200px;visibility:hidden;zoom:var(--uizi,1)';   /* Anzeigegröße (AG1) nicht mitmessen */ document.body.append(fr);
   const load = html => new Promise(r => { fr.onload = () => setTimeout(r, 30); fr.srcdoc = html; });
   /* Grundeinstellungen statt der Einstellungen des letzten Einzelblatts (Backlog N); große Aufgaben nur über das Häkchen im Heft-Assistenten */
   const G0 = !!H.gross;
   const set = (t, {label, ...o} = {}) => { for(const k of ['kt', 'bcase']) delete app.sheet[k];
-    return Object.assign(app.sheet, {...SHEET_BASE, recent: keep.recent, pid, topic:t.topic, zr:t.zr || SHEET_BASE.zr, ue:t.ue || 'egal', n:'fill', sol:true, taf:false, bw:!!H.bw, stufe:null, gross:G0, noTop:true, onlyGi:null, lin: LIN[H.lin] ? H.lin : 'auto'}, t.o || {}, o); };
+    return Object.assign(app.sheet, {...SHEET_BASE, recent: keep.recent, pid, topic:t.topic, zr:t.zr || SHEET_BASE.zr, ue:t.ue || 'egal', n:'fill', sol:true, taf:false, bw:!!H.bw, stufe:null, gross:G0, noTop:true, onlyGi:null, avoidK: curCh !== undefined ? [...(chK[curCh] || [])] : [], lin: LIN[H.lin] ? H.lin : 'auto'}, t.o || {}, o); };
   const parse = (html, title = app.sheetDoc.title) => { const d = new DOMParser().parseFromString(html, 'text/html'), pg = d.querySelector('.page'); pg.querySelector('.ab-meta')?.remove(); return {pg, title, bas: d.querySelector('.page.bastel'), sol: [...d.querySelectorAll('.page.sol ol > li')].map(li => li.textContent.trim())}; };
   /* Seiten gleichmäßig füllen (Stefan, 26.11.2026): ein Blatt einmal mit vielen Aufgaben bauen, dann hinten kürzen – nur ganze Reihen */
   const tasksOf = r => [...r.pg.querySelectorAll('.ab-grid > .ab-task')];
@@ -12589,7 +12604,8 @@ async function heftPages(pid, specs, prog = () => {}){
   try{
     for(const [n, s] of specs.entries()){
       prog(n + 1, specs.length);
-      const ch = s.ch, at = ch !== undefined ? {ch} : {};
+      const ch = s.ch, at = ch !== undefined ? {ch} : {}, i0 = items.length; curCh = s.kind === 'wdh' ? undefined : ch;
+      try{
       if(s.kind === 'story'){
         const S = STORIES[s.key], pt = S.parts[s.part], nr = s.part + 1;
         if(s.page === 'text'){ items.push({title:`Geschichte Teil ${nr}: ${pt.t}`, kind:'story', html: band(`Geschichte · Teil ${nr}`) + `<div class="ab-top"><h1>${escHtml(S.t)}</h1></div><h2 class="hf-sub">Teil ${nr}: ${escHtml(pt.t)}</h2>${pt.p.map(x => `<p class="hf-story">${escHtml(x)}</p>`).join('')}<div class="hf-draw">${abOp('male')} Male ein Bild zu diesem Teil.</div>${HEFT_LIC}`, cls:'hf-fillp', sol: []}); continue; }
@@ -12613,7 +12629,10 @@ async function heftPages(pid, specs, prog = () => {}){
               sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
             const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
             if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
-            if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
+            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
+            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(r.sol[0]).trim()) : [];
+            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
+            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
             else if(!fv && !rw.length && r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
         });
         items.push({title:`Einstieg: ${r.title}`, base: r.title, kind:'einstieg', html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
@@ -12656,10 +12675,11 @@ async function heftPages(pid, specs, prog = () => {}){
         if(s.label) r.pg.querySelector('h1')?.insertAdjacentHTML('beforeend', `<small class="ab-stufe">· ${escHtml(s.label)}</small>`);
         items.push({title: r.title + (s.label ? ` (${s.label})` : ''), base: r.title, ...(s.kind ? {kind: s.kind} : {}), ...(s.kind === 'ueben' ? {spec: {t: s.t, o: s.o || {}, label: s.label}} : {}), html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       }
+      } finally { if(ch !== undefined) for(const it of items.slice(i0)) for(const m of (it.html || '').matchAll(/data-k="([^"]*)"/g)) (chK[ch] ||= new Set()).add(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); }
     }
     /* Sicherheitsnetz (Stefan, 26.11.: Überlauf selbst beheben): passt eine Seite trotzdem nicht, darf sie bis 60 % verkleinert werden */
     for(const it of items) if(await tooLong(it.html, it.cls)){ it.cls = `${it.cls || ''} fitlow`.trim(); if(await tooLong(it.html, it.cls)) it.over = true; }
-  } finally { fr.remove(); Object.assign(app.sheet, keep); delete app.sheet.noTop; delete app.sheet.onlyGi; app.sheetDoc = null; sheetRaw = raw0; app.sheetWorld = w0; }
+  } finally { fr.remove(); Object.assign(app.sheet, keep); delete app.sheet.noTop; delete app.sheet.onlyGi; delete app.sheet.avoidK; app.sheetDoc = null; sheetRaw = raw0; app.sheetWorld = w0; }
   return items;
 }
 async function heftFromZones(pid, per = 1){
