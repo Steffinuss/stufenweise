@@ -3,6 +3,10 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
+## Unveröffentlicht (Zweig `entwicklung`, Testversion)
+
+- **Projektseite und „Unterstützen“ etwas kleiner (Stefan 04.12., 18:25):** Beide Seiten zeigen alles in 90 % der bisherigen Größe, passend zur Standardgröße der App seit beta.6 (Ausdruck unverändert).
+
 ## 1.0.0-beta.6 – 04.12.2026
 
 Freigegeben von Stefan am 04.12.2026, 18:01 („freigeben“). Enthält die Themenwelten, die Anzeigegröße, die Überschriften Mathe/Deutsch, das Tauschen im Mathe-Test wie beim Üben (Ausnahmen vom Cut) und alle Fehlerbehebungen vom 04.12. Anleitungsbilder neu aufgenommen (neue Standardgröße; Bild 19 zeigt „Anzeigegröße“). Der vollständige Testlauf ist grün (78 Tests).
