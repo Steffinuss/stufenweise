@@ -12273,7 +12273,7 @@ function buildSheet0(limit){
       for(let i = 0; i < nb; i++){ const g = def.gen(); G.sols.push(g.a); G.ops.push(['verbinde']); G.d.push(0); G.gi.push(0); G.tasks.push(`<div class="ab-task"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${abOp('verbinde')}</span><span>Verbinde, was zusammengehört.</span></div><div class="ab-body"><div class="ab-match">${g.left.map((l, j) => `<div class="l">${l}<span class="ab-dot"></span></div><div></div><div class="r"><span class="ab-dot"></span>${g.right[j]}</div>`).join('')}</div></div></div>`); }
     } else {
       let GS = def.gensFor ? def.gensFor(S) : def.gens;   /* Backlog X3: Aufgabenarten je Einstellung */
-      if(S.onlyGi != null && GS.length > 1) GS = [GS[S.onlyGi % GS.length]];   /* Heft: eine Art je Seite */
+      let giFix = null; if(S.onlyGi != null && GS.length > 1){ giFix = S.onlyGi % GS.length; GS = [GS[giFix]]; }   /* Heft: eine Art je Seite (data-gi behält die echte Art, H1) */
       const lvl = typeof S.stufe === 'number', want = fill ? (def.max || 30) : lvl ? Math.max(Math.min(S.n, def.max || S.n), Math.min(def.max || 30, S.n*3)) : Math.min(S.n, def.max || S.n), seen = new Set();
       const avoid = new Set(S.avoidK || []), K = g => String(g.k ?? g.a), KT = g => g.text + '|' + (sj === 'B' ? g.body : g.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')), seenT = new Set();   /* Basis: Bilder vergleichen (Backlog T) */
       for(let i = 0; i < want; i++){
@@ -12290,7 +12290,7 @@ function buildSheet0(limit){
              Blatt füllen: ist der Vorrat erschöpft, Schluss; feste Zahl oder Feinstufe im Heft: diese Aufgabe auslassen (es gibt genug andere). */
           if(seenT.has(KT(g))){ if(fill && i >= GS.length*2) break; continue; } }
         seen.add(K(g)); seenT.add(KT(g)); G.sols.push(g.a); G.ops.push(g.ops); G.d.push(sheetD(g)); G.gi.push(i % GS.length); G.cuts.push(g.cut ? [g.cutK, g.cut] : null);
-        G.tasks.push(`<div class="ab-task"${g.k != null ? ` data-k="${escHtml(String(g.k))}"` : ''}><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
+        G.tasks.push(`<div class="ab-task"${g.k != null ? ` data-k="${escHtml(String(g.k))}"` : ''} data-gi="${giFix ?? i % GS.length}"><div class="ab-ins"><span class="nr">§NR§</span><span class="ops">${g.ops.map(abOp).join('')}</span><span>${g.text}</span></div><div class="ab-body">${g.body}</div></div>`);
       }
       /* Heft (Mathe-Feinstufen): Aufgaben passender Schwierigkeit zuerst; S.stufe 0 = die leichtesten, 1 = die schwersten je Aufgabenart */
       if(typeof S.stufe === 'number' && G.tasks.length > 2){
@@ -12720,6 +12720,27 @@ async function heftPages(pid, specs, prog = () => {}){
     if(app.sheet.gross) return full(t, {...o, gross:false});   /* passt groß nicht einmal eine Aufgabe (z. B. lange Texte): diese Seite normal groß (Stefan 26.11.) */
     return r0;
   }
+  /* Beispiel ganz vorgemacht (grau): Einstieg und – seit der Prüfung vom 05.12.2026 (H1) – die erste Aufgabe jeder Aufgabenart,
+     die im Kapitel zum ersten Mal vorkommt. */
+  const bspFill = (t1, sol0) => { t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
+            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
+            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
+            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
+              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
+            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
+            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
+            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
+            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(sol0).trim()) : [];
+            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
+            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(sol0).replace(/ .*$/, ''))}</span>`;
+            else if(!fv && bx.length > 1 && sol0 != null && String(sol0).split(/\s*[;,]\s*/).length === bx.length){ const vs = String(sol0).split(/\s*[;,]\s*/); bx.forEach((b, i) => b.innerHTML = `<span class="ab-bsp-v">${escHtml(vs[i])}</span>`); }   /* mehrere Kästen: jede Lösung in ihren Kasten (H1) */
+            else if(!fv && !rw.length && sol0 && sol0 !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(sol0)}</b></div>`); };
+  const chArt = {};   /* Aufgabenarten je Kapitel, die schon vorgemacht sind */
+  const newArts = (r, sp, ch, only) => { if(ch === undefined || sp.t.topic.startsWith('B:')) return;
+    const seen = chArt[ch] ||= new Set(), tp = sp.t.topic + '|' + (sp.o?.paket || '');
+    [...r.pg.querySelectorAll('.ab-task')].slice(0, only || 999).forEach((t, i) => { if(t.dataset.gi == null) return; const id = tp + '#' + t.dataset.gi; if(seen.has(id)) return; seen.add(id); const so = String(r.sol[i] ?? '').trim();
+      if(so.length > 15 && t.textContent.includes(so)) return;   /* freie Antwort wie „Male ein Bild dazu“: kein Beispiel mit „Lösung: <derselbe Satz>“ */
+      if(!t.classList.contains('ab-bsp') && r.sol[i] != null) bspFill(t, r.sol[i]); }); };
   async function fixed(t, o, n, deco){   /* bis n Aufgaben, so viele ganze Reihen, wie auf die Seite passen.
        Große Aufgaben nur, wenn die Seite damit mindestens zu drei Vierteln voll wird; sonst normale Größe, wenn die voller ist. */
     let best = null, last = null;
@@ -12755,18 +12776,7 @@ async function heftPages(pid, specs, prog = () => {}){
           const top = r.pg.querySelector('.ab-top'), t1 = r.pg.querySelector('.ab-task');
           top.insertAdjacentHTML('beforebegin', band('Einstieg', ch));
           r.pg.querySelector('.ab-legend')?.insertAdjacentHTML('afterend', `<p class="hf-intro"><b>So geht es:</b> ${demo ? 'Die erste Aufgabe ist schon gemacht (grau). Mach die anderen Aufgaben genauso.' : 'Die erste Aufgabe ist ein Beispiel. Sie ist schon gelöst. Mach die anderen Aufgaben genauso.'}</p>`);
-          if(!demo && t1){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = r.sol[0] != null && !/[;,]/.test(String(r.sol[0])) && r.sol[0] !== '–', fl = t1.querySelector('[data-fill]');
-            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
-            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
-            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
-              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
-            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
-            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
-            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
-            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(r.sol[0]).trim()) : [];
-            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
-            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(r.sol[0]).replace(/ .*$/, ''))}</span>`;
-            else if(!fv && !rw.length && r.sol[0] && r.sol[0] !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(r.sol[0])}</b></div>`); }
+          if(!demo && t1){ bspFill(t1, r.sol[0]); newArts(r, s, ch, 1); }
         });
         items.push({title:`Einstieg: ${r.title}`, base: r.title, kind:'einstieg', html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       } else if(s.kind === 'kann'){
@@ -12805,6 +12815,7 @@ async function heftPages(pid, specs, prog = () => {}){
         items.push({title:`Wiederholung: Kapitel ${parts.map(p => p.ch + 1).join(' und ')}`, kind:'wdh', html: inner, sol});
       } else {
         const r = await full(s.t, s.o);
+        if(s.kind === 'ueben') newArts(r, s, ch);
         if(s.label) r.pg.querySelector('h1')?.insertAdjacentHTML('beforeend', `<small class="ab-stufe">· ${escHtml(s.label)}</small>`);
         items.push({title: r.title + (s.label ? ` (${s.label})` : ''), base: r.title, ...(s.kind ? {kind: s.kind} : {}), ...(s.kind === 'ueben' ? {spec: {t: s.t, o: s.o || {}, label: s.label}} : {}), html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       }
