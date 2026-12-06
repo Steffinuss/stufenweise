@@ -10650,6 +10650,10 @@ function abPair(op, zr, ue){
     if(op === '+'){ a = rnd(1, T - 1); b = rnd(1, T - a); } else { a = rnd(2, T); b = rnd(1, a - 1); }
     if(zr >= 1000 && t < 300 && (a % 10 === 0 && b % 10 === 0)) continue;
     const cross = op === '+' ? (a % 10) + (b % 10) >= 10 : (a % 10) < (b % 10);
+    /* „mit Übergang“: Ergebnisse auf einen vollen Zehner (2 + 8, 13 + 7) nur selten – sonst bestehen ganze Heftseiten
+       aus Ergänzungen auf 10 oder 20 statt aus echten Übergängen wie 8 + 5 (Prüfung 05.12.2026, H3) */
+    if(ue === 'mit' && op === '+' && cross && (a + b) % 10 === 0 && t < 300 && Math.random() < .97) continue;
+    if(ue === 'mit' && op === '−' && cross && b % 10 === 0 && t < 300) continue;
     if(zr === 10 || ue === 'egal' || (ue === 'mit') === cross) return [a, b];
   }
   return op === '+' ? [3, 4] : [7, 3];
