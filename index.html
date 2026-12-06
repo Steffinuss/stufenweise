@@ -309,7 +309,7 @@ body.screening .toolbar{visibility:hidden}
 .mx:disabled{opacity:1}
 .mx-legend{margin-top:2px}
 .zone{border-top:1px solid var(--line);padding-top:8px}
-.zone:first-of-type{border-top:0;padding-top:0}
+.zone:first-of-type{border-top:0;padding-top:0}.zone.z-later{opacity:.75}.z-prio{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:14px;font-weight:600;color:var(--muted)}.z-prio input{width:20px;height:20px;accent-color:var(--dark)}
 .zone p{margin:4px 0;font-size:15px;line-height:1.45}
 .zone .why{background:#f7f3ea;border-radius:10px;padding:8px 10px}
 .zone .analog{color:var(--muted)}
@@ -8519,6 +8519,7 @@ function zoneCells(pid, subj){
   return out;
 }
 function highestIn(m, keys){ let h = null; for(const k of keys) if(isOk(m[k]?.status)) h = k; return h; }
+const PRIO_MAX = 3;
 function zoneReport(pid, subj){
   const name = pid === 'guest' ? 'Das Kind' : (data.profiles.find(p => p.id === pid)?.name || 'Das Kind');
   const m = matrixOf(pid), out = {zones:[], ileb:null, subj};
@@ -8535,6 +8536,14 @@ function zoneReport(pid, subj){
     out.zones.push(z);
   }
   // Lernstand: höchste sichere Stufe je Zeile
+  /* Vorrangige Förderzonen (Stefan 06.12.2026, T3): höchstens PRIO_MAX. Die App schlägt die ersten vor
+     (Zahlbegriff und Rechnen zuerst); hat die Lehrkraft im Lernstand gewählt, gilt ihre Wahl, solange davon noch etwas offen ist.
+     Wirkt auf ILEB (Ziele, Maßnahmen), „Heute für dich“ (erste Zone) und den Heft-Assistenten. */
+  { const P = data.profiles.find(p => p.id === pid), own = P?.prio?.[subj], keys = out.zones.map(z => z.key);
+    let pr = Array.isArray(own) ? own.filter(k => keys.includes(k)) : [];
+    out.prioOwn = pr.length > 0; if(!pr.length) pr = keys.slice(0, PRIO_MAX);
+    out.zones.forEach(z => z.prio = pr.includes(z.key));
+    out.zones.sort((a, b) => (b.prio ? 1 : 0) - (a.prio ? 1 : 0)); }
   const kann = [];
   if(TESTS[subj]?.kann) kann.push(...TESTS[subj].kann(m));
   else if(subj === 'M'){
@@ -8549,13 +8558,14 @@ function zoneReport(pid, subj){
   else if(subj === 'L'){
     const l = highestIn(m, L_LEVELS.map(x => 'L|' + x)); if(l) kann.push(cellInfo(l).kann);
   }
+  const pz = out.zones.filter(z => z.prio), later = out.zones.filter(z => !z.prio);
   const teil = out.zones.filter(z => z.cell?.status === 'teilweise' && z.cell.mat !== 'erreicht').map(z => z.info.name);
   const mitMat = out.zones.filter(z => z.cell?.mat === 'erreicht').map(z => z.info.name);
   out.ileb = {
     lernstand: `${name} ${kann.length ? [...new Set(kann)].join('; ') : TESTS[subj]?.start || 'baut erste Grundlagen auf'}.${teil.length && !TESTS[subj]?.noTeil ? ` Teilweise gelingt: ${teil.join(', ')}.` : ''}${mitMat.length ? ` Mit Material gelingt: ${mitMat.join(', ')}.` : ''}`,
-    ziel: out.zones.map(z => `${name} ${TESTS[subj]?.ziel ? TESTS[subj].ziel(z) : z.info.ziel}.`).join(' '),
-    massnahmen: out.zones.map(z => { const w = matWay(z.key); return w ? `Am Material: ${w.hand.replace(/\.$/, '')}. Im Bild: ${w.bild.replace(/\.$/, '')}. In der App: ${z.info.offer.text}` : `${z.info.offer.text}; analog: ${z.info.analog}`; }).join('. ') + `. Re-Diagnose nach etwa 5 Übungseinheiten.`,
-    bp: [...new Set(out.zones.map(z => z.info.bp))].join('; ')
+    ziel: pz.map(z => `${name} ${TESTS[subj]?.ziel ? TESTS[subj].ziel(z) : z.info.ziel}.`).join(' ') + (later.length ? ` Weitere offene Stufen für später: ${later.map(z => z.info.name).join(', ')}.` : ''),
+    massnahmen: pz.map(z => { const w = matWay(z.key); return w ? `Am Material: ${w.hand.replace(/\.$/, '')}. Im Bild: ${w.bild.replace(/\.$/, '')}. In der App: ${z.info.offer.text}` : `${z.info.offer.text}; analog: ${z.info.analog}`; }).join('. ') + `. Re-Diagnose nach etwa 5 Übungseinheiten.`,
+    bp: [...new Set(pz.map(z => z.info.bp))].join('; ')
   };
   if(subj === 'M' || subj === 'L' || subj === 'W'){ const kl = kisteLine(pid, subj === 'M' ? 'M' : 'D'); if(kl) out.ileb.lernstand += ` ${name} nutzt Hilfen aus der Materialkiste (${kl}).`; }
   if(!out.zones.length){ out.ileb.ziel = `${name} festigt und überträgt das Gelernte auf neue Situationen.`; out.ileb.massnahmen = 'Anwendung im Alltag und in Projekten; nächster Zahlenraum oder anspruchsvollere Texte.'; }
@@ -8589,7 +8599,7 @@ function subjectHtml(pid, subj, rep){
     <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${TESTS[subj]?.buttons ? TESTS[subj].buttons() : `<button class="icon-btn" data-diag="new-${subj}">${icon('target')}<span style="display:inline">${TESTS[subj]?.title({}) || 'Test'}</span></button>`}${rep.zones.length ? `<button class="icon-btn ${since >= 25 ? 'primary' : ''}" data-diag="re-${subj}">${icon('redo')}<span style="display:inline">Re-Diagnose${since >= 25 ? ' empfohlen' : ''}</span></button>` : ''}</div>
     ${rep.zones.length && since ? `<p class="note">${since} Übungsaufgaben seit dem letzten Test.</p>` : ''}</fieldset>`;
   if(rep.zones.length){
-    h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.map((z, i) => `<div class="zone"><p><b>${escHtml(cellLabel(z.key))}</b></p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
+    h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? `<p class="note">${rep.prioOwn ? 'Vorrangig sind die Zonen, die du gewählt hast.' : `Vorrangig sind ${Math.min(PRIO_MAX, rep.zones.length)} Zonen (Vorschlag der App: Zahlen und Rechnen zuerst).`} Sie stehen im ILEB-Vorschlag, unter „Heute für dich“ und im Arbeitsheft; die anderen bleiben als „für später“ sichtbar. Ändern: Häkchen „vorrangig“.${rep.prioOwn ? ` <button class="linkish" data-prio-reset="${subj}">Vorschlag der App nehmen</button>` : ''}</p>` : ''}${rep.zones.map((z, i) => `<div class="zone${z.prio ? '' : ' z-later'}"><p><b>${escHtml(cellLabel(z.key))}</b>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? ` <label class="cb z-prio"><input type="checkbox" data-prio="${subj}|${z.key}" ${z.prio ? 'checked' : ''}> vorrangig</label>` : ''}</p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
   }
   if(rep.ileb) h += `<fieldset><legend>Formulierungsvorschlag ILEB – ${S}</legend><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>${rep.ileb.bp ? `<p class="note">Bezug: ${escHtml(rep.ileb.bp)}</p>` : ''}<button class="icon-btn ileb-copy" data-ileb="${subj}">${icon('check')}<span style="display:inline">ILEB-Text kopieren</span></button></fieldset>`;
   return h;
@@ -12559,7 +12569,7 @@ function buildLoesung(){
 /* Heft zur Förderzone: je Förderzone ein (oder zwei) passende Blätter, auf die Seite eingepasst */
 const zoneTaf = key => { const t = zoneToSheet(key); return !!(t && t.topic.startsWith('H:') && H_SHEETS[t.topic.slice(2)]?.taf); };
 const zoneBasis = key => !!zoneToSheet(key)?.topic.startsWith('B:');
-const heftZones = pid => TEST_IDS.flatMap(sj => zoneReport(pid, sj).zones).filter(z => { const t = zoneToSheet(z.key); return t && sheetTopics().some(([, o]) => o.some(([v]) => v === t.topic)); });
+const heftZones = pid => TEST_IDS.flatMap(sj => zoneReport(pid, sj).zones.filter(z => z.prio)).filter(z => { const t = zoneToSheet(z.key); return t && sheetTopics().some(([, o]) => o.some(([v]) => v === t.topic)); });
 /* Heftseiten bauen. specs: {t, ch, kind:'ueben'|'einstieg'|'kann'|'wdh', o:{Blatt-Optionen}, label, parts:[{t, ch, title}]}
    Ohne kind = ein volles Blatt wie bisher. Jedes Blatt wird neu gewürfelt, auf die Seite eingepasst; Lösungen kommen in it.sol. */
 const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;flex-direction:column}.hf-head{display:flex;align-items:center;gap:2.5mm;font-size:9.5pt;font-weight:700;color:#555;border-bottom:1px solid #bbb;padding-bottom:1.5mm;margin:-4mm 0 3mm;line-height:1.2}.hf-head .k{background:#222;color:#fff;border-radius:1.5mm;padding:.4mm 2.5mm}
@@ -13873,6 +13883,12 @@ $('#dlg-stats').addEventListener('click', async e => {
   if(e.target.closest('#stats-heft')){ $('#dlg-stats').close(); openHeftZone(statsId); return; }
   if(e.target.closest('#class-csv')){ saveFile(`stufenweise-klasse-${new Date().toISOString().slice(0, 10)}.csv`, classCsv()); return; }
   const op = e.target.closest('[data-open]'); if(op){ statsId = op.dataset.open; renderStats(); $('#stats-body').scrollTop = 0; return; }
+  const prr = e.target.closest('[data-prio-reset]'); if(prr){ const P = data.profiles.find(p => p.id === statsId); if(P?.prio) delete P.prio[prr.dataset.prioReset]; saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
+  const pv = e.target.closest('[data-prio]');
+  if(pv){ const [sj, ...kk] = pv.dataset.prio.split('|'), key = kk.join('|'), P = data.profiles.find(p => p.id === statsId); if(!P) return;
+    const cur = zoneReport(statsId, sj).zones.filter(z => z.prio).map(z => z.key), next = pv.checked ? [...new Set([...cur, key])] : cur.filter(k => k !== key);
+    P.prio ??= {}; if(next.length) P.prio[sj] = next; else delete P.prio[sj];
+    saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
   const mx = e.target.closest('[data-mx]');
   if(mx){ const key = mx.dataset.mx, m = matrixOf(statsId), c = m[key]; const nxt = !c ? 'erreicht' : c.quelle === 'abgeleitet' ? 'erreicht' : {erreicht:'teilweise', teilweise:'nicht', nicht:null}[c.status];
     if(nxt === null){ delete m[key]; (data.mhist[statsId] ??= []).push({date: Date.now(), key, status:'nicht', quelle:'lehrkraft', sum:'Einstufung entfernt'}); } else setCell(statsId, key, {status:nxt, quelle:'lehrkraft', sum:'von der Lehrkraft gesetzt'});

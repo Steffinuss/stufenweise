@@ -121,6 +121,8 @@ Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das
 
 **Die Förderzone:** Darunter steht für jeden Bereich die erste Stufe, die noch nicht sicher ist, mit Begründung und Bezug zum Bildungsplan. **Lernangebot starten** öffnet die passende Übung, **Arbeitsblatt** das passende Blatt.
 
+**Vorrangige Zonen:** Hat ein Kind mehrere Förderzonen, schlägt die App höchstens drei als **vorrangig** vor (Zahlen und Rechnen zuerst). Nur diese stehen im ILEB-Vorschlag (die anderen als „weitere offene Stufen für später“), unter „Heute für dich“ und im Arbeitsheft – so bekommt das Heft wenige Kapitel mit genug Übungsseiten. Mit dem Häkchen **vorrangig** wählst du selbst; solange du nichts änderst, gilt der Vorschlag der App. „Vorschlag der App nehmen“ stellt ihn wieder her.
+
 **Am Material:** Zu jeder Förderzone steht ein Weg in drei Schritten: erst **Handeln** mit echtem Material, dann **im Bild** auf einem Legeblatt, dann **Zahl und Schrift** in Stufenweise und im Heft. Dazu kommen eine Materialliste und der Knopf **Legeblatt drucken**. „Im Alltag“ nennt weitere Ideen ohne Gerät. Alle Wege stehen gesammelt in der Übersicht [Lernort Material](material.md).
 
 ![Förderzone und Lernangebote mit Begründung](bilder/09_foerderzone.png)
