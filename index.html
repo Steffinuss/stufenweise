@@ -740,7 +740,7 @@ body.class-mode #controls button{min-height:58px}
 .home-names button b{width:64px;height:64px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
 .home-names .guest b{background:#cfc6b4}
 .home-cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:260px;min-height:150px;padding:18px 20px;text-align:left;border:3px solid #f6d6a8;background:#fffaf2}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:260px;min-height:150px;padding:18px 20px;text-align:left;border:3px solid #f6d6a8;background:#fffaf2;position:relative}.home-card .hc-sym{position:absolute;top:12px;right:16px;font-size:30px;line-height:1;font-weight:700;color:#9a5a10}.home-card .hc-sym small{font-size:15px}.home-card .hc-sym svg{width:30px;height:30px}.home-card .hc-subj{padding-right:48px}
 .home-card .hc-subj{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#9a5a10}
 .home-card .hc-title{font-size:22px;font-weight:700;line-height:1.2;flex:1}
 .home-card .hc-go{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--dark)}
@@ -7640,7 +7640,7 @@ function renderDiag(){
   if(d.warm && d.done){
     const n = d.answers.filter(a => a.ok).length;
     $('#equation').textContent = ''; $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>${n === d.answers.length ? 'Alles richtig – stark!' : n ? 'Gut gemacht!' : 'Danke fürs Mitmachen!'}</h2><div class="intro-card"><ul class="warm-res">${d.answers.map(a => `<li class="${a.ok ? 'ok' : 'todo'}"><b>${a.ok ? '✓' : '↻'}</b>${escHtml(kidTitle(cellInfo(a.key).offer.text))} – ${a.ok ? 'klappt' : 'üben wir weiter'}</li>`).join('')}</ul></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>${n === d.answers.length ? 'Alles richtig – stark!' : n ? 'Gut gemacht!' : 'Danke fürs Mitmachen!'}</h2><div class="intro-card"><ul class="warm-res">${d.answers.map(a => `<li class="${a.ok ? 'ok' : 'todo'}"><b>${a.ok ? '✓' : '↻'}</b>${escHtml(kidOffer(a.key).title)} – ${a.ok ? 'klappt' : 'üben wir weiter'}</li>`).join('')}</ul></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'w-more', ic:'next', label:'Weiter üben', primary:true}) + toolBtn({id:'d-close', ic:'home', label:'Fertig'});
     setHint(''); return;
   }
@@ -8714,6 +8714,25 @@ function readStageClick(e){
    Startseite, Lehrkraft-PIN, Datensicherung
    ===================================================================== */
 const kidTitle = t => t.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+/* Kindgerechte Titel und ein Zeichen für „Heute für dich“, „Für dich“ und die Startrunde (Prüfung 05.12.2026, Ü4).
+   Ohne Eintrag: kidTitle(Angebotstext). */
+const KID_TITLES = {
+  N:{I:zr => zr === 1000 ? 'Zählen bis 1000 in Schritten' : `Zählen bis ${zr}`, II:zr => `Zahlen finden bis ${zr}`, III:zr => zr === 1000 ? 'Zahlen bis 1000 legen' : 'Auf einen Blick: Wie viele?', IV:zr => zr === 1000 ? 'Bis zum Hunderter ergänzen' : `Wie viele fehlen bis ${zr}?`, V:zr => `Minus am Zahlenstrahl bis ${zr}`},
+  'S|S1':'Zehner und Einer legen', 'S|S2':'Umtauschen: 10 Einer sind 1 Zehner', 'S|S3':'Zehner und Einer ohne Material', 'S|S4':'Hunderter, Zehner und Einer',
+  'R|R1':'Plus und Minus bis 10', 'R|R2':'Plus und Minus bis 20', 'R|R3':'Plus über die 10', 'R|R4':'Plus und Minus bis 100', 'R|R5':'Plus über den Zehner bis 100', 'R|R6':'Plus bis 1000', 'R|R7':'Einmaleins: 2er, 5er, 10er',
+  'Z|Z1':'Zehnerpartner am Feld', 'Z|Z2':'Zehnerpartner im Kopf', 'Z|Z3':'Über die 10 rechnen',
+  'L|L1':'Bilder und Zeichen lesen', 'L|L2':'Wörter auf Schildern lesen', 'L|L3':'Buchstaben und Laute', 'L|L4':'Wörter lesen', 'L|L5':'Genau lesen', 'L|L6':'Sätze lesen: Stimmt das?', 'L|L7':'Kurze Texte lesen', 'L|L8':'Pläne und Tabellen lesen', 'L|L9':'Längere Texte lesen', 'L|L10':'Schwierige Wörter verstehen', 'L|L11':'Sätze untersuchen', 'L|L12':'Schwierige Texte lesen',
+  'W|W1':'Wörter abschreiben', 'W|W2':'Anfangsbuchstaben schreiben', 'W|W3':'Kurze Wörter schreiben', 'W|W4':'Lange Wörter in Silben schreiben', 'W|W5':'Richtig schreiben', 'W|W6':'Sätze schreiben'
+};
+function kidOffer(key, info){
+  const p = String(key).split('|'), t = p[0] === 'M' ? KID_TITLES.N[p[2]]?.(+p[1]) : KID_TITLES[key];
+  const set = (info || cellInfo(key)).offer?.set || {}, l = String(set.lvl || '');
+  const WSYM = {W1:'<small>A→A</small>', W2:'<small>M…</small>', W3:'<small>Rad</small>', W4:'<small>To-ma</small>', W5:'<small>ss</small>', W6:'<small>Satz.</small>'};
+  const sym = set.mode !== 'read' ? MODES[set.mode]?.sym || '' : l[0] === 'U' ? '◷' : l[0] === 'G' ? '⚖' : l[0] === 'H' ? TAFEL_SYM : /^(Z|ME)/.test(l) ? MODES.add.sym : l === 'S3' ? MODES.number.sym
+    : (READ_RAIL.find(x => x[0] === l) || HEAR_RAIL.find(x => x[0] === l) || [0, WSYM[l] || ''])[1];
+  return {title: t || kidTitle((info || cellInfo(key)).offer.text), sym};
+}
+const kidCardHead = (key, info) => { const o = kidOffer(key, info); return `${o.sym ? `<b class="hc-sym" aria-hidden="true">${o.sym}</b>` : ''}<span class="hc-title">${escHtml(o.title)}</span>`; };
 /* Startseite als kleiner Assistent: Wer übt? → Fach → Übung (die Stufen oben zeigen, wo man gerade ist) */
 app.wz = null;
 const WZ_ILL = {
@@ -8767,7 +8786,7 @@ function renderHome(){
     if(p) for(const subj of TEST_IDS.filter(t => visSubjects().includes(subjOfTest(t))).sort((a, b) => SUBJ_IDS.indexOf(subjOfTest(a)) - SUBJ_IDS.indexOf(subjOfTest(b)))){
       let z = zoneReport(p.id, subj).zones[0];
       if(!z){ const f = frontierKeys(p.id, subjOfTest(subj)).find(k => TESTS[subj].homeKey ? TESTS[subj].homeKey(k) : keyInTest(k, subj)); if(f) z = {key:f, info:cellInfo(f)}; }
-      if(z) cards.push(`<button class="home-card" data-home-offer="${subj}"><span class="hc-subj">${TESTS[subj].name}</span><span class="hc-title">${escHtml(kidTitle(z.info.offer.text))}</span><span class="hc-go">${icon('next')} Los geht's</span></button>`);
+      if(z) cards.push(`<button class="home-card" data-home-offer="${subj}"><span class="hc-subj">${TESTS[subj].name}</span>${kidCardHead(z.key, z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>`);
     }
     body = `<h2>${p ? `${p.sym && ICON[p.sym] ? `<span class="hello-sym">${iconSvg(p.sym, 56)}</span> ` : ''}Hallo ${escHtml(p.name)}!` : 'Willkommen!'}</h2>
       ${p && needWho ? `<button class="linkish home-switch hs-top" data-home-pick-again>Nicht ${escHtml(p.name)}? Namen wechseln</button>` : ''}
@@ -8777,7 +8796,7 @@ function renderHome(){
   } else {
     const groups = homeAreas(W.subj), fy = p ? forYouFor(W.subj) : null;
     body = `<h2>${subjName(W.subj)}: Was möchtest du üben?</h2>
-      ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span><span class="hc-title">${escHtml(kidTitle(fy.z.info.offer.text))}</span><span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
+      ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span>${kidCardHead(fy.z.key, fy.z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
       ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${t.label}</span></button>`).join('')}</div>`).join('')}
       <button class="linkish wz-back" data-wz-step="subj">← anderes Fach</button>`;
   }
