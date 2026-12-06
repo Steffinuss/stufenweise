@@ -83,7 +83,9 @@ Neben jedem Namen stehen (mit Lehrkraft-PIN) diese Einstellungen (dazu das Häkc
 
 ## Schritt 3: Der Test
 
-Der Test passt sich an: Gelöste Aufgaben führen zu schwereren, nicht gelöste zu leichteren. Er dauert etwa 10–20 Minuten.
+Der Test passt sich an: Gelöste Aufgaben führen zu schwereren, nicht gelöste zu leichteren. Nach oben geht er in kleinen Schritten (erst eine Stufe, dann zwei, dann vier), damit ein Kind nach einem Erfolg nicht gleich weit überfordert wird; nach unten halbiert er. Er dauert etwa 10–20 Minuten.
+
+Im Mathe-Test kommen Rechnen und Zehnerpartner erst, wenn das Kind Zahlen bis 10 mindestens auf Stufe II kann. Teil 2 (Uhr, Größen, Hundertertafel) lässt sich erst starten, wenn „Zahlen bis 20, Stufe III“ erreicht ist – wie im Gesamttest.
 
 Jede Stufe hat zwei oder drei Aufgaben. Sie gilt als erreicht bei 2 von 2 oder 2 von 3 richtigen Antworten. Bei Stufen, in denen das Kind eine Antwort aus mehreren Bildern oder Wörtern antippt (z. B. Lesen, Hören, Uhr, Größen), lässt sich die richtige Antwort auch erraten. Dort gilt eine Stufe erst bei 3 von 3 als erreicht; 2 von 3 ist „teilweise“. Der Basis-Test hat eigene Regeln (siehe unten).
 
@@ -109,7 +111,7 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 ## Schritt 4: Lernstand ansehen
 
-**Rechnen mit Material:** Klappt im Mathe-Test eine Rechenstufe ohne Material nicht, kommen gleich danach Aufgaben derselben Art mit Material (Punktefeld, Zehnerstangen und Einer zum Legen, Hunderterplatten, Punktebild). Gelingt es damit, steht in der Matrix ½ᴹ („mit Material erreicht“) und im ILEB-Vorschlag „Mit Material gelingt: …“. Beim „Lege … €“ im Test lassen sich Scheine und Münzen tippen oder ziehen.
+**Rechnen mit Material:** Klappt im Mathe-Test eine Rechenstufe ohne Material nicht und ist die Stufe darunter erreicht (also genau an der Grenze, die Förderzone wird), kommen gleich danach Aufgaben derselben Art mit Material (Punktefeld, Zehnerstangen und Einer zum Legen, Hunderterplatten, Punktebild). Gelingt es damit, steht in der Matrix ½ᴹ („mit Material erreicht“) und im ILEB-Vorschlag „Mit Material gelingt: …“. Beim „Lege … €“ im Test lassen sich Scheine und Münzen tippen oder ziehen.
 
 Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
 

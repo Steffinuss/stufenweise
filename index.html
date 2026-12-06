@@ -7254,6 +7254,13 @@ function inferCells(pid, subj){
   else if(subj === 'L'){ line(L_LEVELS.map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
 }
 /* ---------- Adaptive Testpläne (Generatoren: liefern die nächste Zelle, lesen das Ergebnis aus d.res) ---------- */
+/* Material-Nachtest nur an der Stufe, die Förderzone wird: direkt über einer erreichten Rechenstufe (oder R1, R7).
+   Sonst sucht der Test ohnehin tiefer weiter – vorher kamen bis zu 12 falsche Aufgaben hintereinander (T1). */
+function matHere(d){
+  const l = d.key.slice(2), i = R_LEVELS.indexOf(l); if(i <= 0 || l === 'R7') return true;
+  const k = `R|${R_LEVELS[i - 1]}`, below = k in d.res ? d.res[k] : (matrixOf(d.pid)[k]?.quelle !== 'abgeleitet' ? matrixOf(d.pid)[k]?.status : null);
+  return isOk(below) || !!d.kurz || !!d.re;
+}
 function* tst(d, key){ if(!(key in d.res)) yield key; return d.res[key]; }
 function* mathPlan(d){
   const m = matrixOf(d.pid);
@@ -7282,8 +7289,10 @@ function* mathPlan(d){
     if(isOk(s)) yield* tst(d, `M|${ZR[highPass]}|V`);
     else if(highPass > 0){ const s2 = yield* tst(d, `M|${ZR[highPass - 1]}|IV`); if(isOk(s2)) yield* tst(d, `M|${ZR[highPass - 1]}|V`); }
   }
-  // 3b. Rechnen: Plus und Minus, Start passend zum sicheren Zahlenraum (binäre Suche), danach Einmaleins
-  {
+  // 3b. Rechnen: Plus und Minus, Start passend zum sicheren Zahlenraum (binäre Suche), danach Einmaleins.
+  //     Erst, wenn Zahlen bis 10 mindestens Niveau II erreicht sind; sonst ist Rechnen noch keine Förderzone (T2).
+  const okAny = k => isOk(d.res[k] ?? (m[k]?.quelle !== 'abgeleitet' ? m[k]?.status : null));
+  if(['M|10|II', 'M|10|III', 'M|20|II', 'M|20|III', 'M|100|III', 'M|1000|III'].some(okAny)){
     const startR = highPass === null ? 0 : [0, 1, 3, 5][highPass];
     yield* binary(d, R_LEVELS.slice(0, 6).map(l => `R|${l}`), startR);
     if(['R|R4', 'R|R5', 'R|R6'].some(k => isOk(d.res[k]))) yield* tst(d, 'R|R7');
@@ -7325,12 +7334,16 @@ function* mathRePlan(d){
   const rNow = k => d.res[k] ?? matrixOf(d.pid)[k]?.status;
   if(!['R|R3', 'R|R4', 'R|R5', 'R|R6'].some(k => isOk(rNow(k)))) yield* walkUp(d, ['Z|Z1', 'Z|Z2']);
 }
+/* Suche über eine Stufenleiter. Nach oben in kleinen Schritten (+1, +2, +4 …), solange noch nichts misslungen ist;
+   danach und nach unten halbieren. So springt ein Kind nach einem Erfolg nicht gleich weit über sein Können
+   (vorher R1 → R4, L4 → L9; Prüfung 05.12.2026, T1). */
 function* binary(d, keys, start){
-  let lo = -1, hi = keys.length, i = Math.max(0, Math.min(keys.length - 1, start));
+  let lo = -1, hi = keys.length, i = Math.max(0, Math.min(keys.length - 1, start)), step = 1;
   while(hi - lo > 1){
     const s = yield* tst(d, keys[i]);
     if(isOk(s)) lo = i; else hi = i;
-    i = Math.floor((lo + hi + 1)/2); if(i <= lo) i = lo + 1; if(i >= hi) i = hi - 1;
+    if(isOk(s) && hi === keys.length){ i = lo + step; step *= 2; } else i = Math.floor((lo + hi + 1)/2);
+    if(i <= lo) i = lo + 1; if(i >= hi) i = hi - 1;
   }
   return hi;
 }
@@ -7440,7 +7453,7 @@ function diagAnswer(skip){
   d.nItems++;
   let st = TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(d.answers);
   if(!st && d.idx + 1 >= d.items.length) st = d.answers.some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
-  if(st && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm){
+  if(st && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
     /* ohne Material nicht sicher → dieselbe Art mit Material (Stefan 24.11.) */
     d.matPrev = {st, answers: d.answers}; freshNew(); d.items = R_MAT[d.key.slice(2)].map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
     renderDiag(); return;
@@ -8899,7 +8912,9 @@ function testChoices(p){
     const re = ids.filter(t => zoneReport(p.id, t).zones.length).map(t => ({t, since: practiceSinceDiag(p.id, t)}));
     return {sj, hint: sj === 'B' && low && !ks.some(k => /^[VO]\|/.test(k)) ? 'Vorgeschlagen: Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 ist noch nicht erreicht.' : '',
       tests: tests.map(([t, l]) => { const tid = t.replace(/\d$/, ''), done = ks.some(k => PART_KEYS[t]?.(k) && m[k].quelle !== 'abgeleitet'), at = p['lastDiag' + tid];
-        return {t, l, st: done ? `gemacht${at ? ` · zuletzt ${new Date(at).toLocaleDateString('de-DE')}` : ''}` : 'noch nicht gemacht', done}; }), re};
+        /* Mathe Teil 2 (Uhr, Größen, Hundertertafel) erst, wenn der Zahlenraum bis 20 sicher ist – wie im Gesamttest (T2) */
+        const wait = t === 'M2' && !done && !['M|20|III', 'M|100|III', 'M|1000|III'].some(k => isOk(m[k]?.status));
+        return {t, l, st: wait ? 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)' : done ? `gemacht${at ? ` · zuletzt ${new Date(at).toLocaleDateString('de-DE')}` : ''}` : 'noch nicht gemacht', done, wait}; }), re};
   }).filter(Boolean);
 }
 function renderTestHome(p, W){
@@ -8911,7 +8926,7 @@ function renderTestHome(p, W){
   let body;
   if(step === 'none') body = `<h2>Noch keine Kinder angelegt</h2><p class="home-sub">Lege zuerst oben rechts unter „Wer übt?“ ein Kind an. Dann kannst du hier einen Test starten.</p>`;
   else if(step === 'who') body = `<h2>Wer macht den Test?</h2><div class="home-names">${data.profiles.map(q => `<button data-home-pick="${q.id}" class="${q.sym && ICON[q.sym] ? 'has-sym' : ''}">${q.sym && ICON[q.sym] ? `<i class="kid-sym">${iconSvg(q.sym, 64)}</i>` : `<b>${escHtml(q.name.slice(0, 1).toUpperCase())}</b>`}${escHtml(q.name)}</button>`).join('')}</div>`;
-  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.done ? ' done' : ''}" data-tstart="${x.t}">${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Wiederholung${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
+  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.done ? ' done' : ''}" data-tstart="${x.t}" ${x.wait ? 'disabled' : ''}>${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Wiederholung${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
     ${testChoices(p).some(c => c.sj === 'B') ? '' : '<p class="note">Basis (Grundlagen vor Zählen und Lesen) erscheint hier, wenn du es bei dem Kind unter „Wer übt?“ anhakst.</p>'}
     <p class="note tst-rules"><b>So testen alle gleich:</b> Aufgaben dürfen vorgelesen werden. Nicht erklären, nicht vormachen und kein eigenes Material geben – Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert.</p>`;
   const switchBtn = step === 'tst' ? `<button class="linkish home-switch" data-home-pick-again>Anderes Kind</button>` : '';
