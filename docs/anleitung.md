@@ -93,6 +93,8 @@ Während des Tests sind die Leiste links und das Menü oben gesperrt. So kann ni
 
 Jede Aufgabe passt auf den Bildschirm, auch auf kleinere iPads mit Safari-Leisten: Ist wenig Platz, wird die Aufgabe etwas kleiner. Nur sehr lange Lesetexte muss man schieben; dann steht unten „Weiter unten“.
 
+**So testen alle gleich:** Damit Ergebnisse von verschiedenen Lehrkräften vergleichbar sind, gelten bei jedem Test dieselben Regeln. Aufgaben dürfen vorgelesen werden – im Mathe-Test wird Lesen nicht geprüft. Nicht erklären, nicht vormachen und kein eigenes Material geben; Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert. Diese Regeln stehen auch auf der Seite „Welcher Test?“.
+
 Zuerst sieht das Kind eine ermutigende Begrüßung. Lies sie bei Bedarf vor und tippe dann auf **Los geht’s**.
 
 ![Begrüßung vor dem Mathe-Test](bilder/05_intro.png)
