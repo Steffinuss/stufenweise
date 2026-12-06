@@ -15,6 +15,8 @@ KID = """() => { const id = newId('p-'); data.profiles.push({id, name:'Omer', cr
   for(const k of ['M|10|I','M|10|II','M|20|I']) setCell(id, k, {status:'erreicht', quelle:'test', sum:''});
   for(const k of ['M|20|II','R|R3','Z|Z1','U|U1','G|G1','H|H3','L|L9']) setCell(id, k, {status:'teilweise', quelle:'test', sum:''});
   for(const k of ['L|L1','L|L2','L|L3','L|L4','L|L5','L|L6','L|L7','L|L8']) setCell(id, k, {status:'erreicht', quelle:'test', sum:''});
+  /* alle Förderzonen vorrangig (wie vor T3), damit das Heft viele Kapitel hat */
+  { const P = data.profiles.find(p => p.id === id); P.prio = {}; for(const sj of TEST_IDS) P.prio[sj] = zoneCells(id, sj); }
   saveData(); return id; }"""
 
 async def printed(br, html):

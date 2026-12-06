@@ -20,6 +20,8 @@ def check(name, ok, info=''):
 KID = """(z) => { const id = newId('p-'); data.profiles.push({id, name:z.name, created:1, updated:1, world:'HS'}); data.current = id;
   for(const k of z.ok) setCell(id, k, {status:'erreicht', quelle:'test', sum:''});
   for(const k of z.part) setCell(id, k, {status:'teilweise', quelle:'test', sum:''});
+  /* alle Förderzonen vorrangig (wie vor T3), damit das Heft viele Kapitel hat */
+  { const P = data.profiles.find(p => p.id === id); P.prio = {}; for(const sj of TEST_IDS) P.prio[sj] = zoneCells(id, sj); }
   saveData(); return id; }"""
 MIA = {'name': 'Mia', 'ok': ['M|10|I', 'M|10|II', 'M|20|I', 'R|R1', 'R|R2', 'L|L1', 'L|L2', 'W|W1', 'R|R5'],
        'part': ['M|20|II', 'R|R3', 'L|L3', 'W|W2', 'U|U1', 'H|H3']}
@@ -157,7 +159,14 @@ async def main():
             const big = i => { const ns = i.sol.map(x => Math.max(...(x.match(/\\d+/g) || [0]).map(Number))); return ns.reduce((s, x) => s + x, 0)/ns.length; };
             return {labels: it.map(i => i.title.match(/\\(([^)]*)\\)$/)?.[1]), first: big(it[0]), last: big(it.at(-1))}; }""")
         print(st)
-        check('Feinstufen: mit Bild zuerst, im Kopf zuletzt', st['labels'][0] == 'mit Bild' and st['labels'][-1] == 'im Kopf' and 'Bild selbst zeichnen' in st['labels'], str(st['labels']))
+        fl = [x for x in st['labels'] if x not in ('Entdecken', 'Anwenden')]   # Plus/Minus-Kapitel enden mit Päckchen und Sachaufgaben
+        check('Feinstufen: mit Bild zuerst, im Kopf zuletzt', fl[0] == 'mit Bild' and fl[-1] == 'im Kopf' and 'Bild selbst zeichnen' in fl, str(st['labels']))
+        # 5b. Vorrangige Förderzonen (T3, Stefan 06.12.2026): ohne Wahl der Lehrkraft höchstens 3 Kapitel je Fach aus der Förderzone
+        ola = await pg.evaluate(KID.replace("P.prio = {}; for(const sj of TEST_IDS) P.prio[sj] = zoneCells(id, sj);", ""), {'name': 'Ola', 'ok': ['M|10|I', 'M|10|II', 'M|10|III', 'M|20|I', 'M|20|II', 'R|R1', 'S|S1', 'U|U1', 'G|G1', 'H|H1'], 'part': ['M|20|III', 'R|R2', 'S|S2', 'U|U2', 'G|G2', 'H|H2']})
+        await pg.evaluate("app.heft.pid = arguments[0] ?? app.heft.pid; app.heft.fach = 'M'; app.heft.pages = 24; app.heft.vor = 'zone'; app.heft.off = {}; app.heft.adj = {}; saveHeft()".replace('arguments[0]', repr(ola)))
+        await pg.evaluate("async pid => { await heftMake(pid); }", ola)
+        nz = await pg.evaluate("pid => [zoneReport(pid, 'M').zones.length, zoneReport(pid, 'M').zones.filter(z => z.prio).length, app.heft.chapters.length]", ola)
+        check('Vorrangige Zonen: höchstens 3 Kapitel', nz[0] > 3 and nz[1] == 3 and nz[2] <= 3, str(nz))
         dd = await pg.evaluate("""() => { const keep = {...app.sheet}, m = st => { let s = 0, n = 0; for(let i = 0; i < 12; i++){ Object.assign(app.sheet, {topic:'M:plus', zr:100, ue:'egal', n:6, stufe:st}); buildSheet(); const G = app.sheetGen; G.d.slice(0, 6).forEach(d => { s += d; n++; }); } return s/n; };
             const r = [m(0), m(1)]; Object.assign(app.sheet, keep); return r; }""")
         check('Feinstufen: Stufe 0 wählt kleinere Zahlen als Stufe 1', dd[0] < dd[1] * 0.8, f'{dd[0]:.1f} / {dd[1]:.1f}')

@@ -1639,8 +1639,7 @@ async function flip(root, before){
 function setHint(text, tone=''){
   if(typeof fokusSync === 'function') queueMicrotask(fokusSync);
   const h = $('#hint'); h.className = 'hint' + (tone ? ' ' + tone : '');
-  /* Rechnen mit Feld oben: Rückmeldung direkt unter der Rechnung statt unten (Prüfung 05.12.2026, Ü1) */
-  h.closest('.workspace')?.classList.toggle('fb-top', !!text && !!tone && ['add', 'sub', 'number', 'times'].includes(app.mode));
+  h.closest('.workspace')?.classList.remove('fb-top');   /* nur Antwort-Rückmeldungen stehen oben (fbTop) */
   if(typeof picMode === 'function' && picMode() && !['diag', 'home', 'map'].includes(app.mode)){
     /* Bildmodus: ein großes Zeichen; der Satz steht klein darunter für Erwachsene */
     const sym = tone === 'ok' || tone === 'good' ? '<span class="pic-fb ok" aria-hidden="true">✓</span>' : tone === 'bad' ? '<span class="pic-fb bad" aria-hidden="true">↻</span>' : '';
@@ -2050,11 +2049,11 @@ function countCheck(){
   t.tries = (t.tries || 0) + 1; const v = Number(g.value);
   if(v === t.a){
     logAttempt({mode:'count', range:app.range, task:String(t.a), ok: t.tries === 1, tries:t.tries});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
+    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); fbTop(); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
   } else {
     const et = errorType(v, t.a); noteError('count', et); t.check = 'no';
     if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay([h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
-    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); }
+    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); } fbTop();
   }
 }
 
@@ -2511,6 +2510,8 @@ function tbJump(t, d){ const p = tbPos(t), q = p + d; if(q < (app.mode === 'sub'
 /* „Zeig mir den Weg“: Nach dem zweiten Fehlversuch zeigt die App den Rechenweg und das Ergebnis grau im Feld;
    das Kind tippt es selbst ein, so endet jede Aufgabe mit einem richtigen Schritt (zählt nicht als „gleich richtig“).
    Prüfung 05.12.2026, Ü2 (Stefan 06.12.: bauen). */
+/* Rechnen mit Feld oben: Rückmeldung zur Antwort direkt unter der Rechnung statt unten (Prüfung 05.12.2026, Ü1) */
+function fbTop(){ if(['add', 'sub', 'number', 'times'].includes(app.mode) && $('#hint').textContent) $('#hint').closest('.workspace')?.classList.add('fb-top'); }
 function wayText(mode, a, b){
   const res = mode === 'add' ? a + b : mode === 'sub' ? a - b : a*b, steps = [];
   if(mode === 'times') return a <= 10 ? `${Array(a).fill(b).join(' + ')} = ${res}` : `${a} · ${b} = ${res}`;   /* 6 · 5 = 5 + 5 + 5 + 5 + 5 + 5 */
@@ -2534,11 +2535,11 @@ function checkGuess(){
   if(Number(g.value) === res){
     const tr = transitions(app.mode, t.a, t.b);
     logAttempt({mode:app.mode, range:app.range, task:`${t.a} ${MODES[app.mode].sym} ${t.b}`, ok: t.tries === 1, tries:t.tries, ten:tr.ten, hundred:tr.hundred, view:t.view});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); celebrate($('#equation .res'));
+    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); fbTop(); celebrate($('#equation .res'));
     speak(`Richtig! ${t.a} ${app.mode === 'add' ? 'plus' : 'minus'} ${t.b} gleich ${res}.`);
   } else {
     const ctx = {mode:app.mode, a:t.a, b:t.b}, et = errorType(Number(g.value), res, ctx); noteError(app.mode, et);
-    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); }
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); } fbTop();
   }
 }
 
@@ -3614,11 +3615,11 @@ function timesCheck(){
   if(Number(g.value) === t.a*t.b){
     logAttempt({mode:'times', task:`${t.a} · ${t.b}`, row:t.b, ok: t.tries === 1, tries:t.tries, help: !!(t.help || t.bundle || t.pic), view: tmKopf() && !t.pic ? 'kopf' : 'bild'});
     tmTrack(t.tries === 1);
-    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); celebrate($('#equation .res'));
+    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); fbTop(); celebrate($('#equation .res'));
     speak(`Richtig! ${t.a} mal ${t.b} gleich ${t.a*t.b}.`);
   } else { const v = Number(g.value), res = t.a*t.b, ctx = {mode:'times', a:t.a, b:t.b}, et = errorType(v, res, ctx); noteError('times', et);
     const near = et === 'rechenart' ? errHint(et, ctx) : v === res - t.b || v === res + t.b ? `Fast! Das ist eine Reihe zu ${v < res ? 'wenig' : 'viel'}. Zähle die Reihen.` : et === 'dreher' ? ERR_HINT.dreher : 'Noch nicht. Zähle die Reihen noch einmal.';
-    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } }
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } fbTop(); }
 }
 function timesControl(btn){
   const t = app.times;
@@ -12955,7 +12956,10 @@ async function heftMake(pid){
       /* Aufgabenarten nacheinander: erst mehrere Seiten der einen Art, dann der anderen (Stefan 29.11.2026); Stufe läuft je Art von leicht nach schwer */
       const K = mat ? 1 : heftKinds(c.t), split = K > 1 && mU >= K;
       for(let i = 0; i < (mat ? p : mU); i++){
-        const k = split ? Math.floor(i*K/mU) : null, i0 = split ? Math.ceil(k*mU/K) : 0, n = split ? Math.ceil((k + 1)*mU/K) - i0 : mU;
+        /* Feinstufen (mit Bild → selbst zeichnen → im Kopf) nur über die normalen Übungsseiten verteilen: „Entdecken“/„Anwenden“ am Ende
+           ersetzen sonst gerade die „im Kopf“-Seiten (Prüfung 05.12.2026) */
+        const nSp = !mat && mU >= 4 ? (/^M:(plus|minus)$/.test(c.t.topic) ? 1 + (pkKinds(c.t.topic === 'M:plus' ? '+' : '−', c.t.zr || 20).includes('paeckchen') ? 1 : 0) : /^M:/.test(c.t.topic) && ZB_ANW[c.t.topic.slice(2)] ? 1 : 0) : 0;
+        const k = split ? Math.floor(i*K/mU) : null, i0 = split ? Math.ceil(k*mU/K) : 0, n = split ? Math.ceil((k + 1)*mU/K) - i0 : Math.max(1, mU - nSp);
         let o = {...heftStufe(c.t, n > 1 && !mat ? (i - i0)/(n - 1) : .5), ...(split ? {onlyGi: k} : {})};
         /* Seitenrhythmus (Backlog X5): Plus/Minus-Kapitel enden mit „Entdecken“ (Päckchen) und „Anwenden“ (Sachaufgaben) */
         const pm = /^M:(plus|minus)$/.test(c.t.topic) && !mat && mU >= 4, opx = c.t.topic === 'M:plus' ? '+' : '−';
