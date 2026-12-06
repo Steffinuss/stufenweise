@@ -746,7 +746,9 @@ body.class-mode #controls button{min-height:58px}
 .home-subj{display:flex;gap:16px}
 .home-subj button{width:180px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:22px;font-weight:700}
 .home-subj b{font-size:34px}
-.home-switch{margin-top:8px;font-size:15px;color:var(--muted)}
+.home-switch{margin-top:8px;font-size:15px;color:var(--muted)}.home-switch.hs-top{margin:-8px auto 0}
+/* Startseiten-Assistent: leere Hinweis- und Knopfleiste unten nicht mitzählen, damit alles auf den iPad-Bildschirm passt (Ü6) */
+.workspace:has(> #stage > .home.wz) > #hint:empty,.workspace:has(> #stage > .home.wz) > #controls:empty{display:none}
 button.brand{background:none;box-shadow:none;border:0;padding:4px 0 2px;min-height:0;cursor:pointer}
 /* PIN */
 .pin-dlg{width:min(340px,92vw)}
@@ -8732,6 +8734,7 @@ function renderHome(){
       if(z) cards.push(`<button class="home-card" data-home-offer="${subj}"><span class="hc-subj">${TESTS[subj].name}</span><span class="hc-title">${escHtml(kidTitle(z.info.offer.text))}</span><span class="hc-go">${icon('next')} Los geht's</span></button>`);
     }
     body = `<h2>${p ? `${p.sym && ICON[p.sym] ? `<span class="hello-sym">${iconSvg(p.sym, 56)}</span> ` : ''}Hallo ${escHtml(p.name)}!` : 'Willkommen!'}</h2>
+      ${p && needWho ? `<button class="linkish home-switch hs-top" data-home-pick-again>Nicht ${escHtml(p.name)}? Namen wechseln</button>` : ''}
       ${cards.length ? `<p class="home-sub">★ Heute für dich:</p><div class="home-cards">${cards.join('')}</div><p class="home-sub">Oder such dir ein Fach aus:</p>` : `<p class="home-sub">Was möchtest du üben?</p>`}
       <div class="home-subj">${visSubjects().map(sj => `<button data-home-subj="${sj}">${SUBJECTS[sj].ill()}<span>${subjName(sj)}</span></button>`).join('')}</div>
       ${p ? `<div class="home-row">${cards.length ? `<button class="home-map" data-home-warm>${icon('next')} Startrunde (3 Aufgaben)</button>` : ''}<button class="home-map" data-home-map>${icon('target')} Meine Lernlandkarte</button></div>` : ''}`;
@@ -8742,7 +8745,8 @@ function renderHome(){
       ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${t.label}</span></button>`).join('')}</div>`).join('')}
       <button class="linkish wz-back" data-wz-step="subj">← anderes Fach</button>`;
   }
-  const switchBtn = step !== 'who' && needWho ? `<button class="linkish home-switch" data-home-pick-again>${p ? `Nicht ${escHtml(p.name)}? Namen wechseln` : 'Namen wählen'}</button>` : '';
+  /* Namenswechsel steht auf der Fach-Seite gleich unter „Hallo …!“ (auf dem iPad sonst unter dem Rand; Prüfung 05.12.2026, Ü6) */
+  const switchBtn = step !== 'who' && needWho && !(step === 'subj' && p) ? `<button class="linkish home-switch" data-home-pick-again>${p ? `Nicht ${escHtml(p.name)}? Namen wechseln` : 'Namen wählen'}</button>` : '';
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
 /* „Für dich“ passend zum gewählten Fach (Deutsch: erst Lesen, dann Schreiben) */
