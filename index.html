@@ -1756,8 +1756,9 @@ function guideOf(subj){
     g.addZrs = addZrs;
     if(gm === 'plus'){
       if(!axHas('R') && [...allow].some(k => /^M\|\d+\|(IV|V)$/.test(k))){ modes.add('add'); modes.add('sub'); }
-      if([...allow].some(k => /^M\|(100\|(IV|V)|1000\|)/.test(k))) modes.add('times');
-      if([...allow].some(k => /^M\|1000\|/.test(k))) modes.add('written');
+      // Einmaleins und Schriftlich aus dem Zahlenraum nur ohne Rechentest; sonst entscheiden R6/R7 (Prüfung 05.12.2026, Ü5)
+      if(!axHas('R') && [...allow].some(k => /^M\|(100\|(IV|V)|1000\|)/.test(k))) modes.add('times');
+      if(!axHas('R') && [...allow].some(k => /^M\|1000\|/.test(k))) modes.add('written');
       const mx = Math.max(10, ...zrs); for(const r of RANGES) if(r <= mx) zrs.add(r);
     }
     if(!axHas('M')){ MATH_RAIL.forEach(x => modes.add(x)); RANGES.forEach(r => zrs.add(r)); }
