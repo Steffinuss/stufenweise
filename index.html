@@ -7251,7 +7251,7 @@ function inferCells(pid, subj){
     const r3 = m['R|R3'], z3 = m['Z|Z3']; if(r3 && r3.quelle !== 'abgeleitet' && !isOk(r3.status) && (!z3 || z3.quelle === 'abgeleitet')) setCell(pid, 'Z|Z3', {status:r3.status, quelle:'abgeleitet', sum:'aus Rechnen R3 (Zehnerübergang bis 20) übernommen'});
     if(rOk.length){ const rDate = Math.max(...rOk.map(c => c.date || 0)); Z_LEVELS.forEach(l => { const k = `Z|${l}`, c = m[k]; if(!c || c.quelle === 'abgeleitet' || (!isOk(c.status) && (c.date || 0) < rDate)) setCell(pid, k, {status:'erreicht', quelle:'abgeleitet', sum:'aus dem Zehnerübergang (R3) abgeleitet'}); }); }
   } else if(subj === 'W') line(W_LEVELS.map(l => `W|${l}`));
-  else if(subj === 'L'){ line(L_LEVELS.map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
+  else if(subj === 'L'){ line(L_LINE().map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
 }
 /* ---------- Adaptive Testpläne (Generatoren: liefern die nächste Zelle, lesen das Ergebnis aus d.res) ---------- */
 /* Material-Nachtest nur an der Stufe, die Förderzone wird: direkt über einer erreichten Rechenstufe (oder R1, R7).
@@ -7347,17 +7347,21 @@ function* binary(d, keys, start){
   }
   return hi;
 }
+/* L11 „Sätze untersuchen“ (Grammatik) ist keine Vorstufe von L12: eigene Zeile, wird nicht abgeleitet und erst
+   getestet, wenn L10 erreicht ist (Prüfung 05.12.2026, T7). */
+const L_LINE = () => L_LEVELS.filter(l => l !== 'L11');
 function* readPlan(d){
-  const m = matrixOf(d.pid), keys = L_LEVELS.map(l => `L|${l}`);
+  const m = matrixOf(d.pid), keys = L_LINE().map(l => `L|${l}`);
   const z = keys.findIndex(k => !isOk(m[k]?.status));
   const hi = yield* binary(d, keys, z > 0 ? z : 3);
+  if(['L|L10', 'L|L12'].some(k => isOk(d.res[k] ?? m[k]?.status)) && !isOk(m['L|L11']?.status)) yield* tst(d, 'L|L11');
   /* Hören P1–P4 (Backlog I): nur, wenn das alphabetische Lesen (L4) noch nicht sicher ist */
-  if(hi <= L_LEVELS.indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
+  if(hi <= L_LINE().indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
   return hi;
 }
 function* writePlan(d){ const m = matrixOf(d.pid), keys = W_LEVELS.map(l => `W|${l}`); const z = keys.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, keys, z > 0 ? z : 2); }
 function* writeRePlan(d){ yield* walkUp(d, W_LEVELS.map(l => `W|${l}`)); }
-function* readRePlan(d){ yield* walkUp(d, L_LEVELS.map(l => `L|${l}`)); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
+function* readRePlan(d){ yield* walkUp(d, L_LINE().map(l => `L|${l}`)); if(matrixOf(d.pid)['L|L11'] && !isOk(matrixOf(d.pid)['L|L11'].status)) yield* tst(d, 'L|L11'); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
 
 /* ---------- Testablauf ---------- */
 app.diag = null;
@@ -8511,7 +8515,7 @@ function zoneCells(pid, subj){
     const rz = first(R_LEVELS.map(l => `R|${l}`)); if(rz) out.splice(Math.min(1, out.length), 0, rz);
     const zp = first(Z_LEVELS.map(l => `Z|${l}`)); if(zp && !isOk(m['R|R3']?.status)) out.splice(Math.min(rz ? 2 : 1, out.length), 0, zp);
   } else if(subj === 'W'){ const w = first(W_LEVELS.map(x => `W|${x}`)); if(w) out.push(w); }
-  else if(subj === 'L'){ const l = first(L_LEVELS.map(x => `L|${x}`)); if(l) out.push(l); }
+  else if(subj === 'L'){ const l = first(L_LINE().map(x => `L|${x}`)); if(l) out.push(l); if(m['L|L11'] && !isOk(m['L|L11'].status) && l !== 'L|L11') out.push('L|L11'); }
   return out;
 }
 function highestIn(m, keys){ let h = null; for(const k of keys) if(isOk(m[k]?.status)) h = k; return h; }
