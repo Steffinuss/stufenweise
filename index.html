@@ -85,7 +85,7 @@ main{padding:12px 18px 12px 10px;height:100%;min-height:0;min-width:0;display:fl
 .equation .res.ok{color:var(--ok);border-bottom-color:transparent}
 .equation .eq-slot{border-bottom:0;padding:0;vertical-align:middle;position:relative;top:-.15em}
 .equation .eq-in{width:calc(var(--w)*.68em + .5em);font:inherit;font-size:1em;text-align:center;padding:0 .1em;line-height:1.1;border:3px dashed #cfc6b4;border-radius:12px;background:#fff;color:var(--ink);height:1.3em;vertical-align:middle}
-.equation .eq-in:focus{border-style:solid;border-color:var(--focus);outline:none}
+.equation .eq-in:focus{border-style:solid;border-color:var(--focus);outline:none}.equation .eq-in.way::placeholder{color:#b9b2a6;opacity:1}
 .equation .eq-check{min-height:0;height:1.3em;width:1.4em;padding:0;margin-left:.25em;vertical-align:middle;position:relative;top:-.1em;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}
 .equation .eq-check svg{width:.65em;height:.65em}
 .say{min-height:46px;min-width:46px;padding:6px;border-radius:50%}
@@ -2053,7 +2053,8 @@ function countCheck(){
     t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
   } else {
     const et = errorType(v, t.a); noteError('count', et); t.check = 'no';
-    setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select();
+    if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay([h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
+    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); }
   }
 }
 
@@ -2507,6 +2508,24 @@ function boardTap(n){
   if(ok) celebrate($('#stage .hb-c.fb-ok'));
 }
 function tbJump(t, d){ const p = tbPos(t), q = p + d; if(q < (app.mode === 'sub' ? 0 : 1) || q > app.range){ setHint(q > app.range ? `Weiter als ${app.range} geht es nicht.` : 'Kleiner als 0 geht es nicht.', 'warn'); return; } t.bpath.push(q); t.bview = null; renderWork(); }
+/* „Zeig mir den Weg“: Nach dem zweiten Fehlversuch zeigt die App den Rechenweg und das Ergebnis grau im Feld;
+   das Kind tippt es selbst ein, so endet jede Aufgabe mit einem richtigen Schritt (zählt nicht als „gleich richtig“).
+   Prüfung 05.12.2026, Ü2 (Stefan 06.12.: bauen). */
+function wayText(mode, a, b){
+  const res = mode === 'add' ? a + b : mode === 'sub' ? a - b : a*b, steps = [];
+  if(mode === 'times') return a <= 10 ? `${Array(a).fill(b).join(' + ')} = ${res}` : `${a} · ${b} = ${res}`;   /* 6 · 5 = 5 + 5 + 5 + 5 + 5 + 5 */
+  const sg = mode === 'add' ? 1 : -1, op = mode === 'add' ? '+' : '−';
+  let x = a; const parts = [Math.floor(b/100)*100, Math.floor(b % 100/10)*10, b % 10];
+  parts.forEach((d, i) => { if(!d) return;
+    if(i === 2){ const r = x % 10, toTen = sg > 0 ? (10 - r) % 10 : r;
+      if(toTen && d > toTen){ steps.push(`${x} ${op} ${toTen} = ${x + sg*toTen}`); x += sg*toTen; d -= toTen; } }
+    steps.push(`${x} ${op} ${d} = ${x + sg*d}`); x += sg*d; });
+  return steps.length > 1 ? steps.join(', ') : `${a} ${op} ${b} = ${res}`;
+}
+function showWay(text, res){
+  const g = $('#guess'); if(g){ g.value = ''; g.placeholder = String(res); g.classList.add('way'); g.focus?.(); }
+  setHint(`So geht es: ${text}. Tippe ${res} ein.`, 'warn');
+}
 function checkGuess(){
   if(app.mode === 'number') return countCheck();
   const t = task(), g = $('#guess'); if(!g || g.value.trim() === '') { g?.focus(); return; }
@@ -2519,7 +2538,7 @@ function checkGuess(){
     speak(`Richtig! ${t.a} ${app.mode === 'add' ? 'plus' : 'minus'} ${t.b} gleich ${res}.`);
   } else {
     const ctx = {mode:app.mode, a:t.a, b:t.b}, et = errorType(Number(g.value), res, ctx); noteError(app.mode, et);
-    t.check = 'no'; setHint(errHint(et, ctx), 'warn'); g.select();
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); }
   }
 }
 
@@ -3599,7 +3618,7 @@ function timesCheck(){
     speak(`Richtig! ${t.a} mal ${t.b} gleich ${t.a*t.b}.`);
   } else { const v = Number(g.value), res = t.a*t.b, ctx = {mode:'times', a:t.a, b:t.b}, et = errorType(v, res, ctx); noteError('times', et);
     const near = et === 'rechenart' ? errHint(et, ctx) : v === res - t.b || v === res + t.b ? `Fast! Das ist eine Reihe zu ${v < res ? 'wenig' : 'viel'}. Zähle die Reihen.` : et === 'dreher' ? ERR_HINT.dreher : 'Noch nicht. Zähle die Reihen noch einmal.';
-    t.check = 'no'; setHint(near, 'warn'); g.select(); }
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } }
 }
 function timesControl(btn){
   const t = app.times;
@@ -4471,8 +4490,8 @@ function moneyCheck(){
     setHint(msg, 'good'); celebrate($('#equation .res') || $('#equation .money-amt')); speak(msg.split(' Es geht')[0]);
   } else {
     m.check = 'no';
-    const msg = sum < m.target ? 'Das ist noch zu wenig.' : 'Das ist zu viel.';
-    setHint(msg, 'warn'); speak(msg);
+    const msg = sum < m.target ? 'Das ist noch zu wenig.' : 'Das ist zu viel.', best = m.tries >= 2 ? greedy(m.target, moneyDenoms()) : null;
+    if(best) setHint(`${msg} So geht es: ${best.map(denomLabel).join(' + ')} = ${fmtMoney(m.target)}.`, 'warn'); else setHint(msg, 'warn'); speak(msg);   /* Weg nach dem 2. Versuch (Ü2) */
   }
 }
 function moneyControl(btn){
