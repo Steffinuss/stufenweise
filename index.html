@@ -2171,7 +2171,7 @@ function taskPrompt(t){
   if(t.view === 'line') return app.mode === 'number' ? (t.find ? 'Schätze: Wo liegt die Zahl? Tippe auf den Zahlenstrahl.' : 'Hier liegt die Zahl auf dem Zahlenstrahl.') : app.mode === 'add' ? `Springe von ${t.a} aus ${t.b} weiter. Wo landest du?` : `Springe von ${t.a} aus ${t.b} zurück. Wo landest du?`;
   if(countOn(t) && t.check !== 'ok') return t.a < 10 ? 'Wie viele sind es? Zähle nach.' : t.a < 100 ? 'Wie viele sind es? Zähle die Zehner und die Einer.' : 'Wie viele sind es? Zähle die Hunderter, Zehner und Einer.';
   if(app.mode === 'number') return (app.range < 10 || t.a < 10) && !countOn(t) ? 'Wie viele sind es? Zähle nach.' : `Die Zahl ist gelegt. ${ex ? 'Bündle oder entbündle' : 'Tausche um'}: Die Menge bleibt gleich.`;
-  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `10 Einer = 1 Zehner. ${ex ? 'Bündle' : 'Tausche'} die Einer.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `10 Zehner = 1 Hunderter. ${ex ? 'Bündle' : 'Tausche'} die Zehner.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
+  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
   if(t.done) return 'Die durchgestrichenen Teile sind weg. Wie viele bleiben übrig?';
   return settings.subMode === 'self' ? `Nimm ${t.b} weg. Tippe die Teile an und drücke „Wegnehmen“.` : `Nimm ${t.b} weg.`;
 }
@@ -2328,6 +2328,7 @@ function selectionHelp(ps){
   if(!ps.length){
     /* einfache Sprache: nur sagen, was jetzt dran ist */
     const rows = app.mode !== 'number' ? task()?.rows || [] : [];
+    if(app.mode === 'add' && task()?.done) return '';   /* steht schon oben im Auftrag – nur ein Hinweis (Prüfung 05.12.2026, Ü3) */
     if(rows.some(r => countKind(r, 'e') >= 10)) return 'Tippe 10 Einer an. Dann werden sie zu 1 Zehner.';
     if(rows.some(r => countKind(r, 'z') >= 10)) return 'Tippe 10 Zehner an. Dann werden sie zu 1 Hunderter.';
     return `Tippe 10 Einer${tens} an – oder 1 ${app.range >= 100 ? 'Zehner oder Hunderter' : 'Zehner'} zum Zerlegen.`;
