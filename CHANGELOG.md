@@ -3,6 +3,20 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
+## Unveröffentlicht
+
+Arbeitspaket aus der Prüfung vom 05.12.2026 (Tests, Üben, Arbeitshefte), alles als Ausnahme vom Cut (Stefan 06.12.2026: „Bitte bau alle Punkte sofort in Entwicklung“). Ziel: Tests mit der Lehrkraft, Üben in App und Heften möglichst selbstständig.
+
+- **Tests – kürzer und weniger Misserfolge:** Nach einer gelösten Stufe geht der Test in kleinen Schritten nach oben (erst eine Stufe, dann zwei, dann vier) statt gleich in die Mitte; der Nachtest mit Material kommt nur noch an der Stufe, die Förderzone wird. Rechnen und Zehnerpartner werden erst getestet, wenn Zahlen bis 10 mindestens Stufe II erreicht sind; Mathe Teil 2 (Uhr, Größen, Hundertertafel) lässt sich erst starten, wenn „Zahlen bis 20, Stufe III“ erreicht ist. In der Simulation: Kind mit Zahlenraum 20 und R2 statt 36 nur 28 Aufgaben, längste Fehlerserie 4 statt 12.
+- **Vorrangige Förderzonen:** Höchstens drei Zonen sind vorrangig (Vorschlag der App: Zahlen und Rechnen zuerst; Häkchen „vorrangig“ im Lernstand, „Vorschlag der App nehmen“). Nur sie stehen im ILEB-Vorschlag (die übrigen als „weitere offene Stufen für später“), unter „Heute für dich“ und im Arbeitsheft – dadurch weniger, aber vollere Kapitel.
+- **Passende Lernangebote:** Niveau IV (Teil-Ganzes) übt jetzt „Ergänzen: Wie viele fehlen bis 10/20/100?“ statt Wechselgeld; Stellenwert S3 hat eine eigene Übung „Zehner und Einer ohne Material“ (4 Zehner und 13 Einer).
+- **Lesestufe L11 (Sätze untersuchen)** ist eine eigene Zeile: Sie wird nicht mehr aus L12 abgeleitet und erst getestet, wenn L10 oder L12 erreicht ist.
+- **Kurztest des Kindes** nach einer sehr guten Runde zählt weiter, ist aber als „selbst geprüft“ markiert (ˢ in der Matrix, im Verlauf und im Text für das ILEB).
+- **Lernstand:** Lange Bearbeitungszeit bei richtig gelösten Testaufgaben steht als Beobachtung da (Niveau III: „vermutlich einzeln gezählt“). **Durchführungsregeln** für alle Tests auf der Seite „Welcher Test?“, in Anleitung und Hilfe.
+- **Üben:** Die Rückmeldung zur Antwort steht direkt unter der Rechnung, größer und mit Zeichen. Nach dem zweiten Fehlversuch zeigt Mathe den Rechenweg (z. B. „24 + 20 = 44, 44 + 6 = 50, 50 + 2 = 52“) und das Ergebnis grau im Feld; beim Geld die Stückelung. Beim Zusammenlegen steht nur noch ein Hinweis (Tauschen ist freiwillig). „Heute für dich“ zeigt kindgerechte Titel mit dem Zeichen des Bereichs. Die geführte Oberfläche zeigt „Schriftlich“ und „Einmaleins“ nur noch passend zu R6/R7. Die Startseite passt aufs iPad, „Nicht …? Namen wechseln“ steht unter „Hallo …!“.
+- **Arbeitshefte:** Kommt eine Aufgabenart im Kapitel zum ersten Mal vor, ist ihre erste Aufgabe grau vorgemacht – auch auf Übungsseiten (z. B. „Setze die Reihe fort“, „Setze die Silben zusammen“). „Bild selbst zeichnen“ beim Ergänzen mit Zeichenlegende. Plus/Minus mit Zehnerübergang fast nur mit echten Übergängen (kaum noch Ergebnisse auf volle Zehner). Kapitel S3 nur „Zehner und Einer“ ohne Material; „Zählen bis 1000“ ohne Abzählbilder und mit mehr Zahlenreihen. Die Fortsetzungsgeschichte kommt erst ab Lese-Förderzone L7. Wörterleiste „Diese Wörter kommen vor“ auf den Blättern W3/W4 (abschaltbar) und im Heft. Lösungsheft als „Kontrollstation“ (Hinweis im Heft-Assistenten und in der Anleitung).
+- **Fehler behoben:** Auf der Aufgabenseite der Fortsetzungsgeschichte fehlten beim Drucken die Schreiblinien. Im Heft fehlte die Stufe „im Kopf“, wenn ein Plus/Minus-Kapitel mit „Entdecken“ und „Anwenden“ endete.
+
 ## 1.0.0-beta.7 – 04.12.2026
 
 Freigegeben von Stefan am 04.12.2026, 18:30 („Bitte freigeben“). Nur die beiden statischen Seiten neben der App geändert; auf Stefans Wunsch ohne vollen Testlauf (gezielt `smoke`, `startassistent` grün).

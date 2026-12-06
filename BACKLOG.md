@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 04.12.2026, 18:01 – **1.0.0-beta.6 freigegeben** mit den Arbeitspaketen **Themenwelten TW1–TW9** (OK 08:29) und **Anzeigegröße/Fächer-Überschriften AG1/AG2** (Ausnahme vom Cut, OK 16:16), dem **Tauschen im Mathe-Test wie beim Üben** (Ausnahme, ca. 17:40) und der Fehlerrunde vom 04.12. abends (`CHANGELOG.md`). **AG3 Fachfarben überall: verworfen** (Stefan 16:56: „zu bunt“). Alle Punkte A–Z sind gebaut und getestet. **1.0.0-beta.1 freigegeben am 30.11.2026, beta.4 am 03.12. (Startassistent, Projektseite, „Unterstützen“), beta.5 und beta.6 am 04.12.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 06.12.2026 – **Arbeitspaket Prüfung (PR) in `entwicklung` gebaut** (Ausnahme vom Cut, siehe unten); davor 04.12.2026, 18:01 – **1.0.0-beta.6 freigegeben** mit den Arbeitspaketen **Themenwelten TW1–TW9** (OK 08:29) und **Anzeigegröße/Fächer-Überschriften AG1/AG2** (Ausnahme vom Cut, OK 16:16), dem **Tauschen im Mathe-Test wie beim Üben** (Ausnahme, ca. 17:40) und der Fehlerrunde vom 04.12. abends (`CHANGELOG.md`). **AG3 Fachfarben überall: verworfen** (Stefan 16:56: „zu bunt“). Alle Punkte A–Z sind gebaut und getestet. **1.0.0-beta.1 freigegeben am 30.11.2026, beta.4 am 03.12. (Startassistent, Projektseite, „Unterstützen“), beta.5 und beta.6 am 04.12.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -17,6 +17,25 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 **Ausnahme vom Cut (Stefan, 04.12.2026, 16:09: „Ich würde gerne folgende Funktionen trotz Cut noch einbauen“):** Anzeigegröße/Zoom (AG1) und Trennung Mathe/Deutsch in Unterricht und Materialkiste (AG2). Sonst gilt der Cut weiter.
 
 **Ausnahme vom Cut (Stefan, 04.12.2026, ca. 17:40, Auswahlfrage „Jetzt beheben (Ausnahme)“):** Im Mathe-Test (Stellenwert „Tausche so, dass …“ und Rechnen mit Material) wird getauscht wie beim Üben: Teile antippen, dann ein Tausch-Knopf mit Bild; mit der Einstellung „Umtauschen: Mit Tausch-Knöpfen“ zwei feste Knöpfe mit Bild. Erledigt in 1.0.0-beta.6. Sonst gilt der Cut weiter.
+
+**Ausnahme vom Cut (Stefan, 06.12.2026, 20:41/20:44: „Bitte bau alle Punkte sofort in Entwicklung“, „Alles vor dem Cut bzw. als Ausnahme zulassen“):** alle Vorschläge aus der Prüfung vom 05.12.2026 (Arbeitspaket PR unten).
+
+## Arbeitspaket Prüfung Tests, Üben, Arbeitshefte (Stefan, 06.12.2026, Ausnahme vom Cut) – gebaut in `entwicklung`, noch nicht freigegeben
+
+Grundlage: Prüfbericht (Claude Doc „Stufenweise – Prüfung Tests, Üben, Arbeitshefte“, claude.ai/artifact/BDbiJF4JJSwJ7hoq5AWRM2) und `claude/pruefung-2026-12-05.md`. Ziel (Stefan): Tests mit Lehrkraft, Üben in App und Heften möglichst selbstständig. Stefans Antworten: T1/T2 vor 1.0.0 optimieren; T3 App schlägt vor, Lehrkraft kann ändern; T8 kennzeichnen („selbst geprüft“); H7 Kontrollstation (nur Text).
+
+- [x] **F** Schreiblinien der Fortsetzungsgeschichte fehlten im Druck (`round` → `repeat`).
+- [x] **T1** Suche nach oben in kleinen Schritten (+1, +2, +4), Material-Nachtest nur an der Grenze (`matHere`).
+- [x] **T2** Rechnen/Zehnerpartner erst ab ZR 10 Niveau II; Mathe Teil 2 erst ab ZR 20 Niveau III (Knopf gesperrt).
+- [x] **T3** Höchstens drei vorrangige Förderzonen (`PRIO_MAX`, `p.prio[subj]`, Häkchen „vorrangig“ im Lernstand); ILEB, „Heute für dich“, Heft-Assistent.
+- [x] **T4** Niveau IV → „Ergänzen“ (`ME10/ME20/ME100`), S3 → eigene Übung „Zehner und Einer ohne Material“ (`PRACT_ITEMS`).
+- [x] **T5** Lange Bearbeitungszeit richtiger Aufgaben als Beobachtung.
+- [x] **T6** Durchführungsregeln (Seite „Welcher Test?“, Anleitung, Hilfe).
+- [x] **T7** L11 eigene Zeile (`L_LINE`), nicht abgeleitet, getestet ab L10/L12.
+- [x] **T8** Kurztest des Kindes: Quelle `selbst`, ˢ in der Matrix.
+- [x] **Ü1** Rückmeldung zur Antwort unter der Rechnung (`fbTop`). **Ü2** Rechenweg nach dem 2. Fehlversuch (`wayText`, `showWay`; Geld: Stückelung). **Ü3** ein Hinweis beim Tauschen. **Ü4** Kindertitel + Zeichen (`KID_TITLES`, `kidOffer`). **Ü5** Schriftlich/Einmaleins nur passend zu R6/R7. **Ü6** Startseite passt aufs iPad, Namenswechsel oben.
+- [x] **H1** Beispiel für jede neue Aufgabenart im Kapitel (`bspFill`, `newArts`, `data-gi`). **H2** Zeichenlegende Ergänzen. **H3** echte Zehnerübergänge (`abPair`). **H4** S3-Kapitel ohne Material, Zählen bis 1000 ohne Abzählbilder. **H5** Geschichte ab L7. **H7** Kontrollstation (Text). **H8** Wörterleiste W3/W4 (`wbank`).
+- Beim Bauen gefunden und behoben: Feinstufen im Heft verloren „im Kopf“, sobald ein Plus/Minus-Kapitel mit Päckchen und Sachaufgaben endete.
 
 ## Arbeitspaket Anzeigegröße und Fächer-Trennung (Stefan, 04.12.2026, Ausnahme vom Cut) – AG1/AG2 erledigt in 1.0.0-beta.6, AG3 verworfen
 
