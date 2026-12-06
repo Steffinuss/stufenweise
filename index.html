@@ -7461,6 +7461,9 @@ function diagAnswer(skip){
   if(st){
     let ok = d.answers.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${d.answers.length} richtig`, mat = null, all = d.answers;
     if(d.matPrev){ const P = d.matPrev, pOk = P.answers.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${P.answers.length}, mit Material ${ok} von ${d.answers.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
+    /* Bearbeitungszeit als Beobachtung (Regeln bleiben): auf Niveau III ab 15 s „vermutlich einzeln gezählt“, sonst in Mathe ab 30 s (T5) */
+    { const lim = /^M\|\d+\|III$/.test(d.key) ? 15000 : /^[MSRZHUG]\|/.test(d.key) ? 30000 : 0, slow = lim ? all.filter(a => a.ok && a.ms > lim) : [];
+      if(slow.length){ const sec = Math.round(Math.max(...slow.map(a => a.ms))/1000); obs = [...obs, lim === 15000 ? `richtig, aber langsam (bis ${sec} s) – vermutlich einzeln gezählt` : `richtig, aber langsam (bis ${sec} s)`]; } }
     setCell(d.pid, d.key, {status: st, quelle: d.kurz ? 'selbst' : d.re ? 're-diagnose' : 'test', sum,  /* Kurztest des Kindes ohne Lehrkraft: „selbst geprüft“ (Stefan 06.12.2026, T8) */ items: all, obs, ...(mat ? {mat} : {})});
     d.res[d.key] = st; d.tested.push({key: d.key, status: st, sum});
     clearTimeout(d.timer);
