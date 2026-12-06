@@ -1770,7 +1770,7 @@ function guideOf(subj){
     if(!axHas('M')){ MATH_RAIL.forEach(x => modes.add(x)); RANGES.forEach(r => zrs.add(r)); }
     g.modes = modes; g.zrs = zrs;
   }
-  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX') return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
+  g.lvlOk = l => { const ax = l[0]; if(l === 'LX' || l === 'WX' || PRACT_INFO[l]) return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
   g.first = ax => { const lv = {L:L_LEVELS, W:W_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS}[ax]; return lv.find(l => g.zones.has(`${ax}|${l}`)) || [...lv].reverse().find(l => g.lvlOk(l)) || lv[0]; };
   g.axVisible = ax => !axHas(ax) ? gm !== 'zone' : [...allow].some(k => k.startsWith(ax + '|'));
   return g;
@@ -6271,7 +6271,7 @@ function mInfo(zr, l){
         analog: zr <= 20 ? 'Mengen im Zehnerfeld oder Eierkarton legen; Würfelbilder und Fingerbilder blitzschnell zeigen' : zr === 100 ? 'Mengen in 10er-Kartons verpacken (Eierkartons, Schraubenboxen); Geld mit Scheinen statt Münzen abzählen' : 'Lager-Inventur: Paletten (100), Kartons (10) und einzelne Teile zählen; Beträge mit 100-€-, 10-€- und 1-€-Spielgeld legen'},
     IV: {kann:`ergänzt ${zr <= 20 ? `bis ${zr}` : zr === 100 ? 'bis zum nächsten Zehner und bis 100' : 'bis zum nächsten Hunderter und bis 1000'} und nutzt den Zusammenhang von Plus und Minus`,
         ziel:`ergänzt ${zr <= 20 ? `Zahlen bis ${zr}` : zr === 100 ? 'zweistellige Zahlen bis zum nächsten Zehner und bis 100' : 'dreistellige Zahlen bis zum nächsten Hunderter und bis 1000'}, zunächst mit Material, und findet zu Minus-Aufgaben die passende Plus-Aufgabe`,
-        offer: zr <= 100 ? {text:`Wechselgeld durch Ergänzen bestimmen (Geld, ${Z} €)`, set:{mode:'money', msub:'change', mrange:zr === 10 ? 10 : zr, cents:false}} : {text:'Ergänzen bis zum nächsten Hunderter am Zahlenstrahl (Plus bis 1000)', set:{mode:'add', range:1000, view:'line'}},
+        offer: zr <= 100 ? {text:`Ergänzen: Wie viele fehlen bis ${zr}? (Zahlen)`, set:{mode:'read', lvl:'ME' + zr}} : {text:'Ergänzen bis zum nächsten Hunderter am Zahlenstrahl (Plus bis 1000)', set:{mode:'add', range:1000, view:'line'}},
         analog:`Ein- und Auspacken: „Wie viele fehlen, bis der Karton voll ist?“; Wechselgeld am Schulkiosk durch Hochzählen`},
     V: {kann:`bestimmt Unterschiede zwischen Zahlen ${Z} und erkennt gleichbleibende Unterschiede`,
         ziel:`bestimmt den Unterschied zwischen zwei Zahlen ${Z} und nutzt gleichbleibende Unterschiede beim Rechnen`,
@@ -6286,7 +6286,7 @@ const S_INFO = {
   S2:{name:'Bündeln mit Material', kann:'bündelt und entbündelt mit Material (10 Einer = 1 Zehner)', ziel:'bündelt und entbündelt Zehner und Einer mit Material und bestimmt auch Darstellungen wie 2 Z und 14 E',
       offer:{text:'Umtauschen mit Material (Zahlen, Bündeln)', set:{mode:'number', range:100, view:'material'}}, analog:'Geld wechseln (10 × 1 € gegen 10 €); Schrauben in Tütchen zu 10 bündeln und wieder öffnen'},
   S3:{name:'Bündeln ohne Material', kann:'versteht Zehner und Einer auch ohne Material, auch bei Darstellungen wie 4 Z und 13 E', ziel:'löst Stellenwertaufgaben wie „4 Zehner und 13 Einer“ ohne Material',
-      offer:{text:'Plus bis 100 mit Zehnerübergang am Zahlenstrahl (Plus)', set:{mode:'add', range:100, view:'line', ten:'with'}}, analog:'Kopfrechnen mit Geld: „4 Zehner und 13 Einzelne – wie viel Euro?“; Zehnerübergänge mit dem Rechenrahmen'},
+      offer:{text:'Zehner und Einer ohne Material: 4 Zehner und 13 Einer (Stellenwert)', set:{mode:'read', lvl:'S3'}}, analog:'Kopfrechnen mit Geld: „4 Zehner und 13 Einzelne – wie viel Euro?“; Zehnerübergänge mit dem Rechenrahmen'},
   S4:{name:'Hunderter, Zehner, Einer', kann:'versteht die Beziehungen zwischen Hundertern, Zehnern und Einern, auch bei nicht gebündelten Darstellungen', ziel:'bündelt Zehner zu Hundertern und bestimmt die Gesamtzahl der Zehner in dreistelligen Zahlen (340 hat 34 Zehner)',
       offer:{text:'Zahlen bis 1000 legen und umtauschen (Zahlen, Material)', set:{mode:'number', range:1000, view:'material'}}, analog:'Geld: 23 Zehn-Euro-Scheine gegen Hunderter tauschen; Schrauben in Kartons zu 10 und Kisten zu 100 packen'}
 };
@@ -6884,6 +6884,37 @@ const Z_INFO = {
 };
 for(const [k, v] of Object.entries(Z_INFO)){ v.offer = {text:`Zehnerpartner: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, M 2.1.1.3 Operationen (Zahlzerlegung, Zehnerübergang)'; }
 const zOther = (p, n) => { const o = new Set([p]); for(const x of shuffle([p + 1, p - 1, n, p + 2, p - 2])) if(x >= 0 && x <= 10 && o.size < 3) o.add(x); return [...o].map(String); };
+/* Zusätzliche Übungen im Lese-/Aufgabenmodus, passend zur Förderzone (Prüfung 05.12.2026, T4):
+   S3 = Zehner und Einer ohne Material (4 Zehner und 13 Einer); ME10/ME20/ME100 = Niveau IV: Ergänzen (Teil-Ganzes).
+   Immer erlaubt in der geführten Oberfläche (g.lvlOk), Fach Mathe. */
+const PRACT_INFO = {
+  S3:{name:'Zehner und Einer ohne Material', short:'ohne Material'},
+  ME10:{name:'Ergänzen bis 10', short:'bis 10'},
+  ME20:{name:'Ergänzen bis 20', short:'bis 20'},
+  ME100:{name:'Ergänzen bis 100', short:'bis 100'}
+};
+const PRACT_ITEMS = {
+  S3: [
+    () => { const z = rnd(2, 7), e = rnd(11, 18); return {kern:true, type:'input', text:`${z} Zehner und ${e} Einer`, prompt:'Welche Zahl ist das?', fields:[z*10 + e], label:`${z} Z und ${e} E`, tip:'Noch nicht. 10 Einer sind 1 Zehner.'}; },
+    () => { const z = rnd(3, 8), e = rnd(1, 8), n = z*10 + e; return {type:'input', text:`${n} = ${z - 1} Zehner und ? Einer`, prompt:'Wie viele Einer?', fields:[e + 10], label:`${n} = ${z - 1} Z und _ E`, tip:'Noch nicht. Ein Zehner ist zu 10 Einern geworden.'}; },
+    () => { const z = rnd(3, 9); return {type:'input', text:`${z*10} Einer = ? Zehner`, prompt:'Wie viele Zehner?', fields:[z], label:`${z*10} E in Z`, tip:'Noch nicht. Immer 10 Einer sind 1 Zehner.'}; },
+    () => { const z = rnd(2, 6), e = rnd(11, 16), n = z*10 + e; return mkChoice({prompt:`Welche Zahl ist ${z} Zehner und ${e} Einer?`, label:`${z} Z ${e} E wählen`, tip:'Noch nicht. 10 Einer sind 1 Zehner.'}, [String(n), String(z*10 + e - 10), `${z}${e}`]); }
+  ],
+  ME10: [
+    () => { const n = rnd(1, 9); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 10), text:`${n} + ? = 10`, prompt:'Wie viele fehlen bis 10?', fields:[10 - n], label:`${n} + _ = 10`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
+    () => { const t = rnd(5, 10), n = rnd(1, t - 1); return {type:'input', text:`${n} + ? = ${t}`, prompt:`Wie viele fehlen bis ${t}?`, fields:[t - n], label:`${n} + _ = ${t}`, tip:'Noch nicht. Zähle von der kleinen Zahl weiter.'}; }
+  ],
+  ME20: [
+    () => { const n = rnd(11, 19); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 20), text:`${n} + ? = 20`, prompt:'Wie viele fehlen bis 20?', fields:[20 - n], label:`${n} + _ = 20`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
+    () => { const t = rnd(13, 20), n = rnd(11, t - 1); return {type:'input', text:`${n} + ? = ${t}`, prompt:`Wie viele fehlen bis ${t}?`, fields:[t - n], label:`${n} + _ = ${t}`, tip:'Noch nicht. Schau nur auf die Einer.'}; },
+    () => { const n = rnd(2, 9); return {type:'input', text:`${n} + ? = 20`, prompt:'Wie viele fehlen bis 20?', fields:[20 - n], label:`${n} + _ = 20`, tip:'Noch nicht. Erst bis 10, dann noch 10.'}; }
+  ],
+  ME100: [
+    () => { let z, e; do { z = rnd(2, 8); e = rnd(1, 9); } while(z === e); return {kern:true, type:'input', svg: materialSvg(z, e), text:`${z*10 + e} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - z*10 - e], label:`${z*10 + e} + _ = 100 (Material)`, tip:'Noch nicht. Erst bis zum nächsten Zehner, dann bis 100.'}; },
+    () => { const z = rnd(1, 8); return {type:'input', text:`${z*10} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - z*10], label:`${z*10} + _ = 100`, tip:'Noch nicht. Zähle die Zehner bis 100.'}; },
+    () => { let z, e; do { z = rnd(2, 8); e = rnd(1, 9); } while(z === e); const n = z*10 + e; return {type:'input', text:`${n} + ? = 100`, prompt:'Wie viele fehlen bis 100?', fields:[100 - n], label:`${n} + _ = 100`, tip:'Noch nicht. Erst bis zum nächsten Zehner, dann bis 100.'}; }
+  ]
+};
 const Z_ITEMS = {
   Z1: [
     () => { const n = rnd(1, 9); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 10), text:`${n} + ? = 10`, prompt:'Wie viele fehlen bis 10?', fields:[10 - n], label:`Zehnerfeld: ${n} + _ = 10`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
@@ -8564,12 +8595,12 @@ function readDefaultLevel(){
 }
 const rdMode = l => AXES[String(l)[0]]?.mode || ({W:'write', U:'clock', G:'size', H:'board', Z:'tenpair'})[String(l)[0]] || 'read';
 const rdLevels = l => (TX_LEVELS.includes(l) && TX_LEVELS) || (AXES[String(l)[0]] && axLevels(String(l)[0])) || ({W:W_LEVELS, P:P_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS})[String(l)[0]] || L_LEVELS;
-const rdInfo = l => L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
+const rdInfo = l => PRACT_INFO[l] || L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
 function readNew(){
   const R = app.read; R.lvl ||= readDefaultLevel();
   const axBank = l => AXES[String(l)[0]]?.items[l];
-  if(!READ[R.lvl] && !PHON[R.lvl] && !WRITE[R.lvl] && !CLOCK[R.lvl] && !G_ITEMS[R.lvl] && !H_ITEMS[R.lvl] && !Z_ITEMS[R.lvl] && !axBank(R.lvl)) R.lvl = 'L4';
-  const bank = WRITE_UEBEN[R.lvl] || [...(READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
+  if(!READ[R.lvl] && !PHON[R.lvl] && !WRITE[R.lvl] && !CLOCK[R.lvl] && !G_ITEMS[R.lvl] && !H_ITEMS[R.lvl] && !Z_ITEMS[R.lvl] && !PRACT_ITEMS[R.lvl] && !axBank(R.lvl)) R.lvl = 'L4';
+  const bank = WRITE_UEBEN[R.lvl] || [...(PRACT_ITEMS[R.lvl] || READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
   const arts = bzArts(R.lvl), m = arts && bzMem(); if(m && !arts[m.art]) Object.assign(m, {art:0, ok:0});
   freshNew(); let it, tries = 0; do { it = arts ? arts[m.art][1](bzStep(m, arts[m.art])) : pick(bank)(); tries++; } while(R.item && it.label === R.item.label && tries < 6);
   if(R.lvl === 'H1') it = hCover(it);
