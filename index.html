@@ -7393,7 +7393,7 @@ function diagAnswer(skip){
   if(st){
     let ok = d.answers.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${d.answers.length} richtig`, mat = null, all = d.answers;
     if(d.matPrev){ const P = d.matPrev, pOk = P.answers.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${P.answers.length}, mit Material ${ok} von ${d.answers.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
-    setCell(d.pid, d.key, {status: st, quelle: d.re ? 're-diagnose' : 'test', sum, items: all, obs, ...(mat ? {mat} : {})});
+    setCell(d.pid, d.key, {status: st, quelle: d.kurz ? 'selbst' : d.re ? 're-diagnose' : 'test', sum,  /* Kurztest des Kindes ohne Lehrkraft: „selbst geprüft“ (Stefan 06.12.2026, T8) */ items: all, obs, ...(mat ? {mat} : {})});
     d.res[d.key] = st; d.tested.push({key: d.key, status: st, sum});
     clearTimeout(d.timer);
     diagNextCell();
@@ -7695,11 +7695,11 @@ function diagControl(btn){
 /* ---------- Lehrkraft: Matrix, Förderzone, Begründung, ILEB (Mathe und Lesen) ---------- */
 function cellChip(m, key, label){
   const c = m[key], st = c?.status, cls = !c ? 'na' : st === 'erreicht' ? (c.quelle === 'abgeleitet' ? 'okd' : 'ok') : st === 'teilweise' ? 'pt' : 'no';
-  const sym = !c ? '–' : st === 'erreicht' ? '✓' : st === 'teilweise' ? (c.mat === 'erreicht' ? '½<sup>M</sup>' : '½') : '✗';
-  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}`);
+  const sym = (!c ? '–' : st === 'erreicht' ? '✓' : st === 'teilweise' ? (c.mat === 'erreicht' ? '½<sup>M</sup>' : '½') : '✗') + (c?.quelle === 'selbst' ? '<sup>s</sup>' : '');
+  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : c.quelle === 'selbst' ? ' (selbst geprüft: Kurztest ohne Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}`);
   return `<td><button class="mx ${cls}" data-mx="${key}" title="${escHtml(title)}" aria-label="${escHtml(title)}">${label ?? sym}</button></td>`;
 }
-const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet. Antippen ändert die Einstufung (Lehrkraft).';
+const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet · ˢ selbst geprüft (Kurztest des Kindes ohne Lehrkraft). Antippen ändert die Einstufung (Lehrkraft).';
 function matrixHtml(pid, subj){
   const m = matrixOf(pid);
   if(TESTS[subj]?.matrix) return TESTS[subj].matrix(m);
@@ -8525,7 +8525,7 @@ function teacherSectionHtml(pid){
   const wm = (data.warm?.[pid] || []).slice(-5).reverse();
   if(wm.length) h += `<fieldset><legend>Startrunden (Kurz-Check zu Stundenbeginn)</legend><ul class="stat-lines">${wm.map(w => `<li>${dShort(w.date)} · ${w.res.filter(a => a.ok).length}/${w.res.length} · ${w.res.map(a => `${a.ok ? '✓' : '✗'} ${escHtml(cellLabel(a.key))}`).join(' · ')}</li>`).join('')}</ul><p class="note">Die Startrunde ändert die Einstufung nicht. Mehrmals alles richtig in einer Förderzone? Dann lohnt sich ein Wiederholungstest.</p></fieldset>`;
   const hist = (data.mhist?.[pid] || []).filter(e => e.quelle !== 'abgeleitet').slice(-12).reverse();
-  if(hist.length) h += `<fieldset><legend>Verlauf der Einstufungen</legend><ul class="stat-lines">${hist.map(e => `<li>${new Date(e.date).toLocaleDateString('de-DE')} · ${escHtml(cellLabel(e.key))}: ${STATUS_TXT[e.status]}${e.quelle === 'lehrkraft' ? ' (Lehrkraft)' : e.quelle === 're-diagnose' ? ' (Re-Diagnose)' : ''}${e.sum ? ` – ${escHtml(e.sum)}` : ''}</li>`).join('')}</ul></fieldset>`;
+  if(hist.length) h += `<fieldset><legend>Verlauf der Einstufungen</legend><ul class="stat-lines">${hist.map(e => `<li>${new Date(e.date).toLocaleDateString('de-DE')} · ${escHtml(cellLabel(e.key))}: ${STATUS_TXT[e.status]}${e.quelle === 'lehrkraft' ? ' (Lehrkraft)' : e.quelle === 're-diagnose' ? ' (Re-Diagnose)' : e.quelle === 'selbst' ? ' (selbst geprüft)' : ''}${e.sum ? ` – ${escHtml(e.sum)}` : ''}</li>`).join('')}</ul></fieldset>`;
   return {html: h, rep};
 }
 /* Basis-Test vorschlagen, wenn Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 nicht erreicht ist (und noch kein Basis-Test gemacht wurde) */
@@ -8542,7 +8542,7 @@ function teacherText(pid){
     const keys = testKeys(subj);
     const got = keys.filter(k => m[k]); if(!got.length) continue;
     const rep = zoneReport(pid, subj);
-    t += `Kompetenzmatrix ${TESTS[subj].long} (kriteriumsorientiert)\n${got.map(k => `• ${cellLabel(k)}: ${STATUS_TXT[m[k].status]}${m[k].quelle === 'abgeleitet' ? ' (abgeleitet)' : ''}${m[k].sum && m[k].quelle !== 'abgeleitet' ? ` – ${m[k].sum}` : ''}`).join('\n')}`;
+    t += `Kompetenzmatrix ${TESTS[subj].long} (kriteriumsorientiert)\n${got.map(k => `• ${cellLabel(k)}: ${STATUS_TXT[m[k].status]}${m[k].quelle === 'abgeleitet' ? ' (abgeleitet)' : m[k].quelle === 'selbst' ? ' (selbst geprüft)' : ''}${m[k].sum && m[k].quelle !== 'abgeleitet' ? ` – ${m[k].sum}` : ''}`).join('\n')}`;
     if(rep.zones.length) t += `\n\nBegründung der Lernangebote\n${rep.zones.map(z => '• ' + z.why).join('\n')}`;
     if(rep.ileb) t += `\n\nILEB – Formulierungsvorschlag ${TESTS[subj].long}\n${ilebText(rep.ileb)}`;
     t += '\n\n';

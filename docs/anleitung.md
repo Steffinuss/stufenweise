@@ -113,7 +113,7 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
 
-**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst.
+**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein einen Kurztest zur nächsten Stufe gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst.
 
 ![Kompetenzmatrix Mathematik](bilder/08_lernstand.png)
 
