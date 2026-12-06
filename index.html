@@ -12872,7 +12872,7 @@ const heftFach = (pid, H = app.heft) => { const ss = heftSubjects(pid); return s
 /* Fortsetzungsgeschichten passend zur Themenwelt (Backlog Z4): Heft für einen Bereich nach dessen Welt, sonst nach der Welt des Kindes */
 function heftStoryKeys(pid, BR){ const p = kids().find(k => k.id === pid), w = BR ? BR.welt : WORLDS[p?.world] ? p.world : WORLDS[settings.world] ? settings.world : 'HS', ks = Object.keys(STORIES).filter(k => !STORIES[k].w || STORIES[k].w.includes(w)); return ks.length ? ks : Object.keys(STORIES); }
 const ZB_ANW = {zaehlen:'plus', zahlenstrahl:'vergleich', zerlegen:'ergaenzen', ergaenzen:'ergaenzen', unterschied:'vergleich'};   /* Zahlbegriff → Art der Sachaufgaben fürs „Anwenden“ */
-const heftStoryOk = c => /^(L:L([6-9]|1[0-2])|W:W([5-9]|1[01]))$/.test(c.t.topic);   /* Geschichte nur, wenn die Förderzone schon bei „Sätze verstehen“ bzw. W5/W6 liegt */
+const heftStoryOk = c => /^(L:L([7-9]|1[0-2])|W:W([5-9]|1[01]))$/.test(c.t.topic);   /* Geschichte erst ab Förderzone „Texte erschließen“ (L7) bzw. W5/W6 – für L6 sind die Teile zu lang (Prüfung 05.12.2026, H5) */
 const chTaf = c => c.t.topic.startsWith('H:') && !!H_SHEETS[c.t.topic.slice(2)]?.taf;
 function heftPlan(pid, H = app.heft){
   const bereich = heftWeg(H) === 'bereich', BR = bereich ? heftBer(H) : null;   /* für einen Bereich: die gewählten Stufen sind die Kapitel, alle gleich gewichtet */
