@@ -10864,7 +10864,7 @@ function zStep(zr){ const s = app.sheet.zstep, ok = zSteps(zr); if(s === 'mix') 
 function zSeq(zr, st, back){
   const T = zrMax(zr), base = st === 1 ? 1 : st;
   for(let t = 0; t < 60; t++){
-    let a = st === 1 ? (zr === 1000 ? rnd(2, 8)*100 - 2 : zr === 100 ? rnd(2, 9)*10 - 2 : rnd(1, T - 5)) : (st === 10 && zr >= 100 && Math.random() < .4 ? rnd(1, Math.floor((T - 5*st)/10))*10 + rnd(1, 9) : rnd(0, Math.floor((T - 4*st)/base))*base);
+    let a = st === 1 ? (zr === 1000 ? (Math.random() < .5 ? rnd(2, 9)*100 - rnd(1, 3) : rnd(1, 9)*100 + rnd(1, 9)*10 - rnd(1, 3)) : zr === 100 ? rnd(2, 9)*10 - rnd(1, 3) : rnd(1, T - 5)) : (st === 10 && zr >= 100 && Math.random() < .4 ? rnd(1, Math.floor((T - 5*st)/10))*10 + rnd(1, 9) : rnd(0, Math.floor((T - 4*st)/base))*base);
     if(back) a = a + 4*st;
     const row = [0, 1, 2, 3, 4].map(i => back ? a - i*st : a + i*st);
     if(row.some(v => v < 0 || v > T)) continue;
@@ -11155,7 +11155,7 @@ const M_SHEETS = {
     zr => zSeqTask(zr, true)],
     /* Backlog X3: bei Schritten > 1 zuerst ein Block mit Strahl-Ausschnitt und Sprüngen; bis 20 auch strukturierte Mengen */
     gensFor: S => { const g = M_SHEETS.zaehlen.gens, st = zStep(S.zr), mix = app.sheet.zstep === 'mix';
-      return [g[0], ...(S.zr <= 20 ? [zr => { const n = rnd(zr <= 10 ? 4 : 11, zr <= 10 ? 10 : 20); return {...T_('zaehle', 'Wie viele Plättchen? Schreibe die Zahl.', `${abField(n, 0, '+', 20)}${ans()}`, n), k:`f${n}`}; }] : []), ...(st > 1 && !mix ? [zr => zStripTask(zr, st)] : [g[1]]), g[2]]; }},   /* mit Strahl-Block keine zweite Vorwärts-Reihe gleicher Art */
+      return [...(S.zr >= 1000 ? [] : [g[0]]), ...(S.zr <= 20 ? [zr => { const n = rnd(zr <= 10 ? 4 : 11, zr <= 10 ? 10 : 20); return {...T_('zaehle', 'Wie viele Plättchen? Schreibe die Zahl.', `${abField(n, 0, '+', 20)}${ans()}`, n), k:`f${n}`}; }] : []), ...(st > 1 && !mix ? [zr => zStripTask(zr, st)] : [g[1]]), g[2]]; }},   /* mit Strahl-Block keine zweite Vorwärts-Reihe gleicher Art */
   zahlenstrahl: {name:'Zahlenstrahl und Nachbarzahlen', cols:2, gens:[
     zr => { const v = zr === 1000 ? rnd(1, 9)*100 + pick([0, 50]) : zr === 100 ? rnd(1, 9)*10 + pick([0, 5]) : rnd(1, zr - 1); return T_('schreibe', 'Welche Zahl zeigt der Pfeil?', `${abLine(zr, v)}${ans()}`, v); },
     zr => { const n = zr === 1000 ? rnd(2, 9)*100 : zr === 100 ? rnd(2, 9)*10 : rnd(2, zr - 1); return T_('schreibe', 'Schreibe die Nachbarzahlen.', `<p class="ab-row">${box(15)}<span class="nb">${n}</span>${box(15)}</p>`, `${n - 1} und ${n + 1}`); },
@@ -11199,7 +11199,12 @@ const M_SHEETS = {
     zr => { const n = zr >= 1000 ? rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 8) : rnd(2, 8)*10 + rnd(1, 9); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
     zr => { const n = zr >= 1000 ? rnd(120, 980) : rnd(21, 98); return zr >= 1000 ? T_('schreibe', 'Zerlege in Hunderter, Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} H ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/100)} H ${Math.floor(n % 100/10)} Z ${n % 10} E`) : T_('schreibe', 'Zerlege in Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/10)} Z ${n % 10} E`); },
     zr => { const z = rnd(2, 6), e = rnd(11, 17); return T_('schreibe', 'Welche Zahl ist das?', `${app.sheet.mat ? paperHZE(0, z, e) : ''}<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e); },
-    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11)} H ${box(11)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }]},
+    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11)} H ${box(11)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }],
+    /* Förderzone S3 „Bündeln ohne Material“ (Prüfung 05.12.2026, H4): nur unbündelte Darstellungen, ohne Bild */
+    gensFor: S => S.swS3 && S.zr < 1000 ? [
+      zr => { const z = rnd(2, 6), e = rnd(11, 17); return {...T_('schreibe', 'Welche Zahl ist das?', `<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e), k:`s3a${z}|${e}`}; },
+      zr => { const z = rnd(3, 8), e = rnd(1, 8), n = z*10 + e; return {...T_('schreibe', 'Ergänze die Einer.', `<p class="ab-row">${n} = ${z - 1} Zehner und ${box(13)} Einer</p>`, e + 10), k:`s3b${n}`}; },
+      M_SHEETS.stellenwert.gens[3]] : M_SHEETS.stellenwert.gens},
   zeichnen: {name:'Zahlen mit Material zeichnen', cols:2, gens:[
     zr => { const n = zr >= 1000 ? rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 6) : zr >= 100 ? rnd(2, 7)*10 + rnd(1, 8) : zr >= 20 ? rnd(11, 19) : rnd(3, 9); const [h, z, e] = [Math.floor(n/100), Math.floor(n % 100/10), n % 10]; return T_('skizze', 'Zeichne die Zahl mit Material.', `<p class="ab-row big"><b>${n}</b></p><div class="ab-draw"></div>${abKey(zr)}`, zr >= 20 ? `${h ? h + ' H, ' : ''}${z} Z, ${e} E` : `${n} Punkte`); },
     zr => { const n = zr >= 1000 ? rnd(1, 3)*100 + rnd(1, 7)*10 + rnd(1, 8) : zr >= 100 ? rnd(2, 8)*10 + rnd(1, 9) : zr >= 20 ? rnd(11, 19) : rnd(4, 10); return T_('schreibe', 'Welche Zahl ist gezeichnet?', `${zr >= 20 ? paperHZE(Math.floor(n/100), Math.floor(n % 100/10), n % 10, true) : paperHZE(0, 0, n, true)}${ans()}`, n); },
@@ -11939,7 +11944,7 @@ const ZONE_EXTRA = {'R|R1':[['M:zehnerpartner', 'Zehnerpartner']], 'R|R2':[['M:z
 function zoneToSheet(key){
   const [ax, a, b] = key.split('|');
   if(ax === 'M') return {topic:`M:${{I:'zaehlen', II:'zahlenstrahl', III:'zerlegen', IV:'ergaenzen', V:'unterschied'}[b]}`, zr:+a};
-  if(ax === 'S') return {topic:'M:stellenwert', zr: a === 'S4' ? 1000 : 100};
+  if(ax === 'S') return {topic:'M:stellenwert', zr: a === 'S4' ? 1000 : 100, ...(a === 'S3' ? {o:{swS3:true, mat:false}} : {})};
   if(ax === 'L') return {topic:`L:${a}`};
   if(ax === 'W') return {topic:`W:${a}`};
   if(ax === 'P') return P_SHEETS[a] ? {topic:`P:${a}`} : null;
