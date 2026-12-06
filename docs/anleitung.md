@@ -311,6 +311,8 @@ Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (
 
 **Lineatur:** Blätter mit Schreibzeilen (z. B. Wörter abschreiben, Sätze schreiben, Uhr in Worten) haben die Auswahl „Lineatur“: **Haus** mit drei Stockwerken (Dach, Erdgeschoss, Keller; jede Zeile ein eigener Kasten), **zwei Linien** oder **eine Linie**. Standard ist „passend zur Stufe“: Grundstufe Haus, Hauptstufe und Berufsschulstufe eine Linie (Themenwelt des Kindes). Im Heft-Assistenten gibt es dieselbe Auswahl für das ganze Heft.
 
+**Wörterleiste:** Auf den Blättern „Kurze Wörter schreiben“ (W3) und „Lange Wörter schreiben“ (W4) steht unten „Diese Wörter kommen vor“ mit den Wörtern der Seite. So kann ein Kind allein arbeiten, auch wenn es ein Bild nicht sicher benennt (auf Papier gibt es kein „Kenne ich nicht“). Abschalten: Häkchen „Wörterleiste“ beim Blatt; im Heft ist sie immer dabei.
+
 **Schwarz-Weiß-Drucker:** Das Häkchen „Schwarz-Weiß-Drucker (Muster statt Farben)“ gibt es bei allen Blättern. Dann werden blaue Plättchen schwarz und orange Plättchen schraffiert. Material (Hunderterplatten, Zehnerstangen, Einer) wird hellgrau mit Umriss und Kästchen, Pfeile und Markierungen werden schwarz. Bilder, Uhren und Geld werden grau. So lassen sich die Blätter gut schwarz-weiß drucken und kopieren. Bei Basis-Blättern gibt es eigene Muster (siehe unten).
 
 **Deutsch → Hören:** Silben zählen, Silben verbinden (die Lehrkraft spricht; was sie sagt, steht auf dem Lösungsblatt; dazu Silben unter Silbenbögen lesen und das Bild einkreisen), Reime finden und Anlaute hören – alles mit Bildern.
