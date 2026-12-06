@@ -478,6 +478,8 @@ Darunter steht die Liste der **Kapitel** mit ihren Seiten: jede Stufe ist ein Ka
 
 **Lösungsheft:** Unter dem Heft gibt es **Lösungsheft drucken** und **Lösungsheft speichern**. Das Lösungsheft enthält die Lösungen aller Seiten mit derselben Seitenzahl wie im Heft. Ins Kinderheft kommen keine Lösungen.
 
+**Selbst kontrollieren – die Kontrollstation:** Damit Kinder allein im Heft arbeiten und trotzdem erfahren, ob ihre Ergebnisse stimmen, lege das Lösungsheft an einen festen Platz im Raum (die „Kontrollstation“). Nach jeder Seite holt das Kind sich die Seite mit derselben Seitenzahl, vergleicht und hakt ab: richtig mit ✓, falsch einkreisen und verbessern. Vorher einmal gemeinsam zeigen; du siehst später an den Haken und Kreisen, wo es hakt.
+
 **Als Heft drucken:** Unter „Drucken als“ wählst du „A4, jede Seite ein Blatt“, „A5-Heft aus A4-Bögen“ oder „A4-Heft aus A3-Bögen“. Bei den Heften stehen je zwei Seiten nebeneinander auf einem Bogen, schon in der richtigen Reihenfolge. Beidseitig drucken und an der kurzen Kante wenden, dann alle Bögen zusammen in der Mitte falten und heften. Fehlen Seiten bis zu einer durch 4 teilbaren Zahl, bleiben sie leer.
 
 ## Schritt 7: Rückmeldung geben
