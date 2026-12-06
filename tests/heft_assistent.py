@@ -127,7 +127,7 @@ async def main():
         filled = [x['fill'] for x in lay if x['fill'] is not None]
         check('Layout B: Aufgaben füllen die Seite bis zur Fußzeile', filled and max(filled) <= 8, str([(x['t'], x['fill']) for x in lay if x['fill'] is not None and x['fill'] > 8]))
         check('Layout B: keine Seite verkleinert', not any(x['fit'] for x in lay), str([(x['t'], x['fit']) for x in lay if x['fit']]))
-        check('Einstieg mit Beispiel', html.count('class="ab-bsp-lab"') == 3 and html.count('class="hf-intro"') == 3)
+        check('Einstieg mit Beispiel', html.count('class="ab-bsp-lab"') >= 3 and html.count('class="hf-intro"') == 3)   # dazu Beispiele für neue Aufgabenarten auf Übungsseiten (H1)
         check('„Das kann ich schon“ mit drei Stufen zum Ankreuzen', html.count('class="hf-kis"') == 3 and all(t in html for t in ['Das kann ich.', 'Das kann ich fast.', 'Das übe ich noch.']))
         loes = await pg.evaluate("buildLoesung().html")
         check('Lösungsheft mit Seitenzahlen', 'Seite 2 · Einstieg' in loes and loes.count('<section class="ls">') >= 30, str(loes.count('<section class="ls">')))

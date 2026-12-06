@@ -12816,7 +12816,8 @@ async function heftPages(pid, specs, prog = () => {}){
         items.push({title:`Wiederholung: Kapitel ${parts.map(p => p.ch + 1).join(' und ')}`, kind:'wdh', html: inner, sol});
       } else {
         const r = await full(s.t, s.o);
-        if(s.kind === 'ueben') newArts(r, s, ch);
+        if(s.kind === 'ueben'){ newArts(r, s, ch);   /* Beispiel braucht etwas Platz: passt die Seite dann nicht mehr ohne Verkleinern, eine Reihe weniger */
+          if(r.pg.querySelector('.ab-bsp') && await tooTight(r.pg.innerHTML)) for(const m of counts(tasksOf(r).length, colsOf(r)).slice(1)){ trim(r, m); if(!(await tooTight(r.pg.innerHTML))) break; } }
         if(s.label) r.pg.querySelector('h1')?.insertAdjacentHTML('beforeend', `<small class="ab-stufe">· ${escHtml(s.label)}</small>`);
         items.push({title: r.title + (s.label ? ` (${s.label})` : ''), base: r.title, ...(s.kind ? {kind: s.kind} : {}), ...(s.kind === 'ueben' ? {spec: {t: s.t, o: s.o || {}, label: s.label}} : {}), html: r.pg.innerHTML, sol: r.sol, ...at}, ...bastelOf(r, at));
       }
