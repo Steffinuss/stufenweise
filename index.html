@@ -109,6 +109,8 @@ html{overscroll-behavior:none;touch-action:manipulation}
 .nl-zoom button:disabled{opacity:.35}
 .hint{font-size:17px;text-align:center;line-height:28px;min-height:28px;margin:6px 0 4px;color:var(--ink);font-weight:700}
 .hint.warn{color:var(--warn)}
+.workspace.fb-top>#prompt{display:none}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:29px;font-size:20px}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:3}
+.workspace.fb-top>#hint.warn::before,.workspace.fb-top>#hint.bad::before{content:'↻';margin-right:8px;font-size:24px}.workspace.fb-top>#hint.good::before,.workspace.fb-top>#hint.ok::before{content:'✓';margin-right:8px;font-size:24px}
 .hint.good{color:var(--ok)}
 .controls{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;min-height:66px;padding-top:6px}
 .controls .sep{width:2px;border-radius:2px;background:var(--line);margin:6px 2px}
@@ -1637,6 +1639,8 @@ async function flip(root, before){
 function setHint(text, tone=''){
   if(typeof fokusSync === 'function') queueMicrotask(fokusSync);
   const h = $('#hint'); h.className = 'hint' + (tone ? ' ' + tone : '');
+  /* Rechnen mit Feld oben: Rückmeldung direkt unter der Rechnung statt unten (Prüfung 05.12.2026, Ü1) */
+  h.closest('.workspace')?.classList.toggle('fb-top', !!text && !!tone && ['add', 'sub', 'number', 'times'].includes(app.mode));
   if(typeof picMode === 'function' && picMode() && !['diag', 'home', 'map'].includes(app.mode)){
     /* Bildmodus: ein großes Zeichen; der Satz steht klein darunter für Erwachsene */
     const sym = tone === 'ok' || tone === 'good' ? '<span class="pic-fb ok" aria-hidden="true">✓</span>' : tone === 'bad' ? '<span class="pic-fb bad" aria-hidden="true">↻</span>' : '';
