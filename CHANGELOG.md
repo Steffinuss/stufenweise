@@ -3,6 +3,10 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
+## Unveröffentlicht
+
+- **Unterstützen (07.12.2026):** Die Seite „Unterstützen“ verlinkt GitHub Sponsors (github.com/sponsors/Steffinuss) statt „Link folgt“.
+
 ## 1.0.0-beta.8 – 07.12.2026
 
 Freigegeben am 07.12.2026 auf Stefans „Freigeben“ (11:44): Arbeitspaket Prüfung (Tests, Üben, Arbeitshefte) und die Rückmeldung vom 07.12. (Üben klarer).

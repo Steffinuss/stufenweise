@@ -4,7 +4,7 @@
 <meta name="description" content="Stufenweise ist kostenlos und bleibt es. Hier steht, was die App kostet, wer die Kosten trägt und wie du helfen kannst.">
 <meta name="theme-color" content="#f2ede3"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Seite „Unterstützen“ (Entwurf, Stefan 03.12.2026). Statisch, ohne Skript, nichts aus dem Internet. Gestaltung wie projekt/index.html.
-     Keine Beträge, keine Konten. Der Sponsors-Link kommt erst, wenn die Rahmenbedingungen geklärt sind (Platzhalter „Link folgt“).
+     Keine Beträge, keine Konten. Sponsors-Link seit 07.12.2026 (Stefan).
      Verlinkt nur von der Projektseite (Fußzeile, „Mitmachen“), nie aus der App. Sponsoren nur hier nennen, nie in App, Blättern oder Heften. -->
 <style>
 @font-face{font-family:"Stufenfibel";font-weight:400 600;src:url(fonts/Stufenfibel-Regular.woff) format("woff");font-display:swap}
@@ -29,7 +29,7 @@ ul.dots{margin:0 0 14px;padding-left:22px}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .ways div{background:var(--bg);border-radius:20px;padding:18px;border-top:6px solid var(--c)}
 .ways p{margin:0;font-size:16px}
-.soon{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--muted);border:2px dashed var(--line);border-radius:10px;padding:4px 10px}
+.go{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;color:#fff;background:var(--z);border-radius:10px;padding:6px 12px;text-decoration:none}.soon{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--muted);border:2px dashed var(--line);border-radius:10px;padding:4px 10px}
 .promise{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .promise li{padding-left:34px;position:relative}
 .promise li::before{content:"✓";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:7px;background:var(--e);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
@@ -62,7 +62,7 @@ footer a{color:inherit;font-weight:700}
 <section class="card" aria-labelledby="t-hilfe">
   <h2 id="t-hilfe">So kannst du helfen</h2>
   <div class="ways">
-    <div style="--c:var(--e)"><h3>Einzeln unterstützen</h3><p>Mit einem kleinen Beitrag über GitHub Sponsors.</p><span class="soon">Link folgt</span></div>
+    <div style="--c:var(--e)"><h3>Einzeln unterstützen</h3><p>Mit einem kleinen Beitrag über GitHub Sponsors.</p><a class="go" href="https://github.com/sponsors/Steffinuss">Zu GitHub Sponsors</a></div>
     <div style="--c:var(--z)"><h3>Stiftungen, Fördervereine, Schulträger</h3><p>Die laufenden Kosten übernehmen oder ein bestimmtes Vorhaben fördern, zum Beispiel ein neues Fach. Kontakt über eine <a href="https://github.com/Steffinuss/stufenweise/issues">Meldung auf GitHub</a> oder per Post an die Anschrift im <a href="impressum.html">Impressum</a>.</p></div>
     <div style="--c:var(--h)"><h3>Ohne Geld</h3><p>Stufenweise im Kollegium weitersagen, im Unterricht testen, Rückmeldung geben. Mehr unter <a href="projekt/#mitmachen">Mitmachen</a>.</p></div>
   </div>
