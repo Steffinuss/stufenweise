@@ -13,6 +13,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
   - **Arbeitsblätter:** Auswahl **Schritt** bei Plus/Minus bis 20, 100, 1000 (`sheetPair`, Titel z. B. „Plus bis 100 · Zahl und Zehner“); neue Aufgabenarten **Schrittweise rechnen** (567 − 200 = ☐, ☐ − 40 = ☐; über den Zehner erst bis zum vollen Zehner; Stufe 1–3) und **Rechenstrich** (Bögen nicht maßstäblich; Stufe 1 Sprünge vorgegeben, 2 Sprünge selbst, 3 selbst zeichnen) mit Erklärkasten (`psWay`, `psSchrittTask`, `psStrichTask`, `psStrichHtml`).
   - **Arbeitshefte:** Plus/Minus-Kapitel laufen Seite für Seite durch die Schritte; im letzten Drittel erst eine Seite „in Schritten“, dann „im Kopf“ (`heftStufe`).
   - Anleitung und Hilfe ergänzt; Test `plusminus_schritte`.
+- **Fehler behoben (Stefan 07.12.2026):** Auf der Fach-Seite („Mathe: Was möchtest du üben?“) lag auf der Karte „Für dich“ das Zeichen des Bereichs über „Los geht's“. Das Zeichen steht jetzt in der Reihe vor dem Titel; auf dem Handy steht „Für dich“ in einer eigenen Zeile darüber. Test `oberflaeche_details` prüft die Karte auf iPad- und Handy-Breite.
 - **Unterstützen (07.12.2026):** Die Seite „Unterstützen“ verlinkt GitHub Sponsors (github.com/sponsors/Steffinuss) statt „Link folgt“.
 
 ## 1.0.0-beta.8 – 07.12.2026

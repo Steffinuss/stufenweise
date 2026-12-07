@@ -1,6 +1,7 @@
 """Kleine Oberflächen-Details:
 1. Fachwahl „Mathe/Deutsch“ ist in beiden Fächern mittig (in Deutsch ist die Leiste breiter und linksbündig)
-2. Lineal-Aufgaben: Gegenstände haben realistische Längen (Radiergummi 3–6 cm, Schlüssel 4–8 cm, Kreide 5–10 cm …)"""
+2. Lineal-Aufgaben: Gegenstände haben realistische Längen (Radiergummi 3–6 cm, Schlüssel 4–8 cm, Kreide 5–10 cm …)
+3. Karte „Für dich“ auf der Fach-Seite: Zeichen, Titel und „Los geht's“ überlappen nicht (Fehler Stefan 07.12.2026), iPad und Handy"""
 import asyncio, re
 from playwright.async_api import async_playwright
 from common import URL, launch  # noqa: E402
@@ -22,5 +23,18 @@ async def main():
         for k, (lo, hi) in res.items():
             a, z = lim[k]
             if lo < a or hi > z: errs.append(f'{k}: {lo}–{hi} cm außerhalb {a}–{z}')
+        # 3. Karte „Für dich“: nichts liegt übereinander, nichts ragt heraus
+        FY = """(()=>{const c=document.querySelector('.wz-fy'); if(!c) return 'keine Karte';
+          const cr=c.getBoundingClientRect(), r=[...c.children].map(e=>[e.className,e.getBoundingClientRect()]), out=[];
+          for(let i=0;i<r.length;i++){ const a=r[i][1]; if(a.right>cr.right+1||a.left<cr.left-1) out.push(r[i][0]+' ragt heraus');
+            for(let j=i+1;j<r.length;j++){ const b=r[j][1]; if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1) out.push(r[i][0]+'/'+r[j][0]); } }
+          return out.join(', ')||'ok';})()"""
+        await pg.evaluate("(()=>{const p={id:'fy',name:'Fy',created:1};data.profiles.push(p);selectProfile(p.id);setCell('fy','M|10|I',{status:'nicht',quelle:'test'});setCell('fy','W|W4',{status:'nicht',quelle:'test'});})()")
+        for w, h in [(1180, 820), (390, 844)]:
+            await pg.set_viewport_size({'width': w, 'height': h})
+            for subj in ['M', 'D']:
+                await pg.evaluate(f"app.ctx='practice'; app.mode='home'; app.wz={{step:'area', subj:'{subj}'}}; render()"); await pg.wait_for_timeout(200)
+                ov = await pg.evaluate(FY); print('Für dich', w, subj, ov)
+                if ov != 'ok' and not (subj == 'D' and ov == 'keine Karte'): errs.append(f'Für dich {w} {subj}: {ov}')
         print('ERR', errs); await b.close()
 asyncio.run(main())

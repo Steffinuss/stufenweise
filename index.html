@@ -1007,6 +1007,8 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .wz-tile:hover{transform:translateY(-2px)}
 .wz-gh{margin-top:4px}
 .wz-fy{width:min(560px,100%);min-height:0;flex-direction:row;align-items:center;gap:14px}.wz-fy .hc-title{font-size:19px}
+/* Fehler (Stefan 07.12.2026): Auf der einzeiligen Karte lag das Zeichen oben rechts über „Los geht's“ – hier steht es in der Reihe vor dem Titel */
+.wz-fy .hc-sym{position:static;flex-shrink:0}.wz-fy .hc-subj{padding-right:0;flex-shrink:0}.wz-fy .hc-go{flex-shrink:0;white-space:nowrap}
 .wz-back{font-size:16px;color:var(--muted)}
 .home.wz .home-legal{margin-top:6px}
 
@@ -1109,6 +1111,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   .home-subj svg{width:96px}
   .home.wz .home-subj button,.home.wz .home-cards+.home-sub+.home-subj button{width:auto;min-width:0;flex:1 1 0;max-width:170px;min-height:96px;padding:8px 4px;font-size:18px}.home.wz .home-subj svg,.home.wz .home-cards+.home-sub+.home-subj svg{width:min(96px,100%)}   /* Fehler: Basis, Mathe und Deutsch passen nebeneinander aufs Handy (vorher abgeschnitten) */
   .home-cards{gap:8px}
+  .wz-fy{flex-wrap:wrap;gap:6px 10px}.wz-fy .hc-subj{flex-basis:100%}   /* Handy: „Für dich“ als eigene Zeile, darunter Zeichen, Titel, Los geht's */
   .wz-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .wz-tile{padding:8px 2px;min-height:0;font-size:13px;overflow-wrap:anywhere;hyphens:auto}
   .wz-tile b{font-size:24px;min-height:26px}
