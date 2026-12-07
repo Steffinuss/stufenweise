@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+## 1.0.0-beta.9 – 07.12.2026
+
+Freigegeben am 07.12.2026 auf Stefans „Beheben und dann direkt freigeben“ (16:37) und „Ja, ich habe alles geprüft und will alles freigeben“ (16:41): Arbeitspaket „Plus und Minus in Schritten“ (PS, Ausnahme vom Cut), der Link zu GitHub Sponsors und die Fehlerbehebung an der Karte „Für dich“. Anleitungsbilder neu aufgenommen (Üben Plus/Minus sieht anders aus).
+
 - **Plus und Minus in Schritten – Üben (Arbeitspaket PS, Stefan 07.12.2026, Ausnahme vom Cut):**
   - **Schritte nach Stellenwerten** (`PS_STEPS`, `psPair`, `psOk`): bis 20 (10 + 7 · 13 + 4 · 8 + 5), bis 100 (80 + 10 · 67 + 30 · 43 + 5 · 45 + 32 · 47 + 5 · 47 + 35), bis 1000 (300 + 400 · 675 − 200 · 567 + 30 · 563 + 4 · 567 − 240 · 567 + 238, dann dieselben mit Übergang). Erst ohne, dann mit Übergang; „Zehnerübergang ohne/mit“ (R4/R5) wählt nur diese Schritte. Test, Matrix und R1–R7 bleiben unverändert.
   - **Leiter je Schritt:** Darstellungen mit Bild (bis 100 Material → Hundertertafel → Zahlenstrahl) → **Gemischt** (jede Aufgabe zufällig in einer dieser Darstellungen) → **im Kopf**, dann der nächste Schritt (Stefan 15:49: Mischrunde vor „im Kopf“). Je Stufe **5 richtige** (bisher 8), Wechsel weiter erst mit der nächsten Runde; 3 Fehler in Folge → eine Stufe zurück. Schritt und Stufe je Kind gespeichert (`p.ladder[…].step`). Lehrkraft wählt oben „Schritt“ und Darstellung.
