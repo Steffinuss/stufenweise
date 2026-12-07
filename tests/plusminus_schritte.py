@@ -103,5 +103,23 @@ async def main():
         await pg.evaluate(f"({SET})(100, 'add', '1', 'line')")
         await pg.select_option('[data-pms]', '3')
         if await pg.evaluate("[psList()[pmMem().s][0], pmStage(pmMem())]") != ['4o', 'material']: errs.append('Schritt wählen')
+        # Blätter (PS5): „Schrittweise rechnen“ und „Rechenstrich“ – jeder Kasten hat seine Lösung, die Teilschritte stimmen
+        bad = await pg.evaluate("""(()=>{ const bad = [];
+          for(const zr of [20, 100, 1000]) for(const op of ['+', '−']) for(const pk of ['schritt', 'strich']) for(const st of [1, 2, 3]) for(let i = 0; i < 12; i++){
+            Object.assign(app.sheet, {paket: pk, pstufe: st, ue: 'egal', pschritt: 'alle'});
+            const r = pkTask(op, zr), d = new DOMParser().parseFromString(r.body, 'text/html'), f = d.querySelector('[data-fill]');
+            const nb = d.querySelectorAll('.ab-box').length, fv = f.dataset.fill.split('|');
+            if(nb !== fv.length) bad.push(`${zr} ${op} ${pk} ${st}: ${nb} Kästen, ${fv.length} Lösungen`);
+            const steps = String(r.a).split(', ').map(x => x.match(/^(\\d+) [+−] (\\d+) = (\\d+)$/));
+            if(steps.length < 2 || steps.some(m => !m || (op === '+' ? +m[1] + +m[2] : +m[1] - +m[2]) !== +m[3])) bad.push(`${zr} ${op} ${pk}: Schritte ${r.a}`);
+          }
+          app.sheet.paket = 'einzeln'; app.sheet.pschritt = '2';
+          for(let i = 0; i < 20; i++){ const [a, b] = sheetPair('+', 100); if(b % 10 || !(a % 10)) bad.push(`Schritt 2 auf dem Blatt: ${a} + ${b}`); }
+          app.sheet.pschritt = 'alle';
+          return bad.slice(0, 6); })()""")
+        if bad: errs.append(f'Blätter: {bad}')
+        # Heft (PS6): Seiten eines Plus-Kapitels laufen durch die Schritte
+        hs = await pg.evaluate("[0, .3, .6, .75, .95].map(p => { const o = heftStufe({topic:'M:plus', zr:100, ue:'ohne'}, p); return (o.pschritt || '-') + (o.paket ? '/' + o.paket : ''); })")
+        if hs != ['1', '2', '3o', '4o/schritt', '4o']: errs.append(f'Heft-Schritte: {hs}')
         print('ERR', errs); await b.close()
 asyncio.run(main())

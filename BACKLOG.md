@@ -22,21 +22,21 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 
 **Ausnahme vom Cut (Stefan, 07.12.2026, 14:54: „Ich möchte dass das Resultat vor dem Cut noch eingefügt wird, da es essentiell für ein gutes didaktisch sauberes Lernen in diesem Bereich ist“):** Plus und Minus in Schritten (Arbeitspaket PS unten).
 
-## Arbeitspaket Plus und Minus in Schritten (PS) (Stefan, 07.12.2026, Ausnahme vom Cut) – Bau nach OK
+## Arbeitspaket Plus und Minus in Schritten (PS) (Stefan, 07.12.2026, Ausnahme vom Cut) – gebaut in `entwicklung` (07.12.), Freigabe nach „freigeben“
 
 Wunsch (Stefan 07.12., 14:54): Am Zahlenstrahl sind die Pfeile schon da, das Kind liest nur ab; mit Material ist es deutlich schwerer. Das Kind soll die Sprünge selbst machen (Knöpfe mit gebogenen Pfeilen: rot ±100, blau ±10, grün ±1), und Plus/Minus soll insgesamt kleinschrittiger werden – nach Stellenwerten, ohne und mit Übergang, mit und ohne Material, auch in den Heften. Konzept: Projekt-Dokument `claude/konzept-plusminus-schritte.md`. Entscheidungen per Auswahlfragen 07.12., ca. 15:02.
 
-- [ ] **PS1 Schritte (Feinstufen nach Stellenwerten)**, R1–R7, Test und Matrix bleiben unverändert:
+- [x] **PS1 Schritte (Feinstufen nach Stellenwerten)**, R1–R7, Test und Matrix bleiben unverändert:
   - bis 20: ① mit dem Zehner (10 + 7, 17 − 7) · ② Zahl ± Einer ohne Übergang (13 + 4) · ③ mit Zehnerübergang (8 + 5, 13 − 6)
   - bis 100: ① Zehner ± Zehner (80 + 10) · ② Zahl ± Zehner (67 + 30) · ③ Zahl ± Einer (43 + 5; mit Ü. 47 + 5) · ④ Zahl ± Zahl (45 + 32; mit Ü. 47 + 35)
   - bis 1000: ① Hunderter ± Hunderter · ② Zahl ± Hunderter (675 − 200) · ③ Zahl ± Zehner (567 + 30; mit Ü. 587 + 40) · ④ Zahl ± Einer (563 + 4; mit Ü. 567 + 8) · ⑤ Zahl ± Hunderter und Zehner (567 − 240) · ⑥ Zahl ± dreistellig (567 + 238)
   - erst alle Schritte ohne Übergang, dann mit; Start passend zur Stufe (R4 → ①, R5 → ③ mit Ü.); erreichter Schritt je Kind gespeichert (`p.ladder`); Lehrkraft wählt oben Schritt und Darstellung.
-- [ ] **PS2 Darstellungen je Schritt (Stefan: „wie heute mit Tafel“):** jeder Schritt durchläuft die bestehende Leiter (bis 20 Feld → Strahl → Kopf, bis 100 Material → Hundertertafel → Strahl → Kopf, bis 1000 Material → Strahl → Kopf), Wechsel nach 8 richtigen, eine Darstellung je Runde; nach „Kopf“ der nächste Schritt.
-- [ ] **PS3 Zahlenstrahl: das Kind springt selbst** – nur die erste Zahl steht da; Knöpfe rot ±100 (bis 1000), blau ±10, grün ±1 mit gebogenem Pfeil; jeder Tipp ein Bogen; „Zurück“; zu weit → Hinweis; Ausschnitt stellt sich selbst ein (Lupe springt bei Einer-Sprüngen mit), kein Zoomen nötig. **Zwischenstand selbst** (Stefan): bei mehreren Stellen schreibt das Kind nach den Sprüngen einer Stelle die Zahl an die Landestelle, dann weiter. **Reihenfolge frei**, Hinweis groß → klein.
-- [ ] **PS4 Material mit denselben Knöpfen:** nur die erste Zahl liegt; +100/+10/+1 legt Platte/Stange/Einer dazu, Minus nimmt weg; Tauschen beim Übergang wie bisher. Hundertertafel-Knöpfe in denselben Farben.
-- [ ] **PS5 Arbeitsblätter:** Auswahl „Schritt“ in den Plus/Minus-Blättern; Aufgabenart „Schrittweise rechnen“ (567 − 200 = ☐, ☐ − 40 = ☐; 47 + 3 = 50, 50 + 2 = ☐); Rechenstrich auf Papier (Bögen vorgegeben, Zahlen eintragen).
-- [ ] **PS6 Arbeitshefte:** Kapitel R2–R6 laufen Seite für Seite durch die Schritte; jede neue Art mit vollständigem Beispiel (H1).
-- [ ] **PS7** Anleitung, Hilfe, Anleitungsbilder, Tests.
+- [x] **PS2 Darstellungen je Schritt (Stefan: „wie heute mit Tafel“; 15:42 „nach je 5 richtigen in einer weiteren Runde mischen“; 15:49 „die Mischrunde muss vor ‚im Kopf' kommen“):** jeder Schritt durchläuft Material → Hundertertafel → Strahl (bis 20: Feld → Strahl, bis 1000 ohne Tafel) → **Gemischt** → Kopf, je 5 richtige, eine Darstellung je Runde (außer in der Mischrunde); nach „Kopf“ der nächste Schritt.
+- [x] **PS3 Zahlenstrahl: das Kind springt selbst** – nur die erste Zahl steht da; Knöpfe rot ±100 (bis 1000), blau ±10, grün ±1 mit gebogenem Pfeil; jeder Tipp ein Bogen; „Zurück“; zu weit → Hinweis; Ausschnitt stellt sich selbst ein (Lupe springt bei Einer-Sprüngen mit), kein Zoomen nötig. **Zwischenstand selbst** (Stefan): bei mehreren Stellen schreibt das Kind nach den Sprüngen einer Stelle die Zahl an die Landestelle, dann weiter. **Reihenfolge frei**, Hinweis groß → klein.
+- [x] **PS4 Material mit denselben Knöpfen:** nur die erste Zahl liegt; +100/+10/+1 legt Platte/Stange/Einer dazu, Minus nimmt weg; Tauschen beim Übergang wie bisher. Hundertertafel-Knöpfe in denselben Farben.
+- [x] **PS5 Arbeitsblätter:** Auswahl „Schritt“ in den Plus/Minus-Blättern; Aufgabenart „Schrittweise rechnen“ (567 − 200 = ☐, ☐ − 40 = ☐; 47 + 3 = 50, 50 + 2 = ☐); Rechenstrich auf Papier (Bögen vorgegeben, Zahlen eintragen).
+- [x] **PS6 Arbeitshefte:** Kapitel R2–R6 laufen Seite für Seite durch die Schritte; jede neue Art mit vollständigem Beispiel (H1).
+- [x] **PS7** Anleitung, Hilfe, Anleitungsbilder, Tests.
 
 ## Arbeitspaket Prüfung Tests, Üben, Arbeitshefte (Stefan, 06.12.2026, Ausnahme vom Cut) – erledigt in 1.0.0-beta.8
 

@@ -162,15 +162,25 @@ Bei Plus, Minus und dem Einmaleins schreibt das Kind das Ergebnis direkt oben in
 
 ### Plus und Minus üben
 
-**Plus** und **Minus** sind zum Üben da: Das Kind bekommt sofort eine Aufgabe und muss nichts eintragen oder auswählen. Nach der richtigen Lösung kommt die nächste Aufgabe von selbst (ohne Konzentrationsmodus: **Neue Aufgabe**). Die Darstellung wechselt von selbst, in dieser Reihenfolge:
+**Plus** und **Minus** sind zum Üben da: Das Kind bekommt sofort eine Aufgabe und muss nichts eintragen oder auswählen. Nach der richtigen Lösung kommt die nächste Aufgabe von selbst (ohne Konzentrationsmodus: **Neue Aufgabe**).
 
-- bis 10 und bis 20: Zehner- bzw. Zwanzigerfeld → Zahlenstrahl → Im Kopf (ohne Zehner und Einer)
-- bis 100: Material → Hundertertafel → Zahlenstrahl → Im Kopf
-- bis 1000: Material → Zahlenstrahl → Im Kopf
+**In Schritten (bis 20, 100 und 1000):** Die Aufgaben kommen nach Stellenwerten geordnet, erst ohne, dann mit Übergang:
 
-Bei **Im Kopf** steht nur die Rechnung da, ohne Bild. Beim **Einmaleins** geht es genauso vom Punktebild zu „Im Kopf“; dort hilft **Bild zeigen**, wenn ein Kind nicht weiterkommt.
+- bis 20: 1 mit dem Zehner (10 + 7, 17 − 7) · 2 Zahl und Einer (13 + 4) · 3 über den Zehner (8 + 5, 13 − 6)
+- bis 100: 1 Zehner und Zehner (80 + 10) · 2 Zahl und Zehner (67 + 30) · 3 Zahl und Einer (43 + 5) · 4 Zahl und Zahl (45 + 32) · 5 Zahl und Einer über den Zehner (47 + 5) · 6 Zahl und Zahl über den Zehner (47 + 35)
+- bis 1000: 1 Hunderter und Hunderter · 2 Zahl und Hunderter (675 − 200) · 3 Zahl und Zehner (567 + 30) · 4 Zahl und Einer (563 + 4) · 5 Zahl und Hunderter mit Zehnern (567 − 240) · 6 Zahl und dreistellige Zahl (567 + 231) · 7–10 dieselben mit Übergang
 
-Nach 8 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung; nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Der Wechsel kommt erst mit der nächsten Runde: In einer Runde bleibt es bei einer Darstellung. Der Rückblick sagt „Nächste Runde: mit dem Zahlenstrahl“, zu Beginn der Runde erscheint „Ab jetzt mit dem Zahlenstrahl“. Die App merkt sich die erreichte Darstellung je Kind, auch wenn sie geschlossen wird. Oben steht, welche Darstellung gerade dran ist. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt eine andere wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst bei der letzten Darstellung.
+Steht „Zehnerübergang“ auf „ohne“ oder „mit“ (z. B. durch die Stufe R4 oder R5 im Lernstand), kommen nur die passenden Schritte. Jeder Schritt läuft durch die Darstellungen, dann eine **gemischte Runde** und zuletzt **Im Kopf**:
+
+- bis 10 und bis 20: Zehner- bzw. Zwanzigerfeld → Zahlenstrahl → Gemischt → Im Kopf
+- bis 100: Material → Hundertertafel → Zahlenstrahl → Gemischt → Im Kopf
+- bis 1000: Material → Zahlenstrahl → Gemischt → Im Kopf
+
+In der gemischten Runde kommt jede Aufgabe zufällig in einer der Darstellungen mit Bild. Bei **Im Kopf** steht nur die Rechnung da, ohne Bild. Danach beginnt der nächste Schritt wieder mit der ersten Darstellung. Beim **Einmaleins** geht es vom Punktebild zu „Im Kopf“; dort hilft **Bild zeigen**, wenn ein Kind nicht weiterkommt.
+
+**Selbst springen und legen:** Am **Zahlenstrahl** steht nur die erste Zahl. Das Kind springt mit den Knöpfen: rot ±100, blau ±10, grün ±1 – jeder Tipp ein Bogen. **Zurück** nimmt den letzten Sprung weg. Ist eine Stelle fertig und es fehlen noch andere (z. B. bei 567 − 240 nach den zwei Hunderter-Sprüngen), schreibt das Kind unten den **Zwischenstand** (367), dann springt es weiter. Das Ergebnis schreibt es erst nach den Sprüngen oben in die Rechnung. Die Reihenfolge ist frei; mit „Hilfen“ schlägt der Hinweis erst die großen Sprünge vor. Der Ausschnitt stellt sich von selbst ein, bei Zehner- und Einer-Sprüngen bis 1000 mit Lupe. Beim **Material** liegt nur die erste Zahl; mit denselben Knöpfen legt das Kind Hunderterplatten, Zehnerstangen und Einer dazu bzw. nimmt sie weg. Fehlt beim Wegnehmen ein Teil, sagt der Hinweis, was zu tauschen ist. Die Hundertertafel hat dieselben farbigen Knöpfe.
+
+Nach 5 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung (bzw. nach „Im Kopf“ der nächste Schritt); nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Der Wechsel kommt erst mit der nächsten Runde. Der Rückblick sagt „Nächste Runde: mit dem Zahlenstrahl“ bzw. „neuer Schritt“. Die App merkt sich Schritt und Darstellung je Kind, auch wenn sie geschlossen wird. Oben stehen Schritt und Darstellung. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt einen anderen Schritt oder eine andere Darstellung wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst im letzten Schritt bei „Im Kopf“.
 
 Eigene Aufgaben rechnet das Kind mit der **Rechenhilfe** in der Materialkiste (siehe unten).
 
@@ -327,11 +337,13 @@ Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (
 
 **Aufgaben in Blöcken:** Aufgaben gleicher Art stehen zusammen. Der Auftrag („Rechne.“) steht einmal über dem Block, in den Aufgaben stehen nur Nummer und Symbol.
 
-**Plus und Minus – Aufgabenarten:** Unter „Aufgaben“ wählst du: einzeln (wie bisher), Zwerg und Riese, Tauschaufgaben, Umkehraufgaben, Nachbaraufgaben, Päckchen oder Sachaufgaben. Ein Blatt hat immer nur eine Art. Oben erklärt ein Kasten mit Bild die Art (im Heft nur auf der Einstiegsseite). Unter „Stufe“ wählst du, wie viel die Kinder selbst schreiben:
+**Plus und Minus – Aufgabenarten:** Unter „Aufgaben“ wählst du: einzeln (wie bisher), Zwerg und Riese, Tauschaufgaben, Umkehraufgaben, Nachbaraufgaben, Päckchen, **Schrittweise rechnen**, **Rechenstrich** oder Sachaufgaben. Ein Blatt hat immer nur eine Art. Oben erklärt ein Kasten mit Bild die Art (im Heft nur auf der Einstiegsseite). Unter „Stufe“ wählst du, wie viel die Kinder selbst schreiben:
 1. vorgegeben rechnen,
 2. die zweite Aufgabe fertig schreiben (z. B. „8 − ☐ = ☐“),
 3. die zweite Aufgabe ganz selbst schreiben; bei Päckchen das Muster fortsetzen, bei Zwerg und Riese zum Riesen den Zwerg finden.
 Mit „Materialbilder: selbst zeichnen“ malen die Kinder die erste Aufgabe ins leere Feld.
+
+**Plus und Minus in Schritten:** Bis 20, 100 und 1000 gibt es die Auswahl **Schritt** (wie beim Üben, z. B. „2 · Zahl und Zehner (67 + 30)“): Dann kommen nur Aufgaben dieses Schritts. **Schrittweise rechnen:** unter der Aufgabe die Teilschritte (567 − 200 = ☐, ☐ − 40 = ☐; über den Zehner erst bis zum vollen Zehner: 47 + 3 = 50, 50 + 2 = ☐). Stufe 1: Zerlegung steht da; Stufe 2: die Kinder zerlegen selbst; Stufe 3: alle Schritte selbst schreiben. **Rechenstrich:** Bögen wie am Zahlenstrahl, aber nicht maßstäblich. Stufe 1: Sprünge stehen da, die Kinder schreiben die Zahlen an die Landestellen; Stufe 2: auch die Sprünge selbst; Stufe 3: Rechenstrich selbst zeichnen. Im Arbeitsheft laufen die Seiten eines Plus- oder Minus-Kapitels durch die Schritte; im letzten Drittel kommt erst eine Seite „in Schritten“, dann „im Kopf“.
 
 **Sachaufgaben:** Immer im selben Ablauf: Frage – Rechnung (Kästchenfeld) – Antwort (Zeile mit Lineatur). Stufe 1: Frage steht da, Rechnung als Vorlage, Antwortsatz mit Lücke. Stufe 2: Rechnung und Antwort selbst. Stufe 3: auch die Frage selbst. Das eigene Blatt „Sachaufgaben“ (Mathe → Rechnen) hat die Arten dazu, weg, ergänzen, vergleichen, einkaufen und gemischt. Im Heft-Assistenten („Für einen Bereich“, Mathe) gibt es den Bereich **Sachaufgaben** mit 7 Kapiteln.
 
