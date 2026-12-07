@@ -670,6 +670,8 @@ body.class-mode #controls button{min-height:58px}
 .nl-jumps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .nl-jumps button{min-width:72px;min-height:58px;font-size:24px;font-weight:800;color:var(--c);border:2.5px solid var(--c);border-radius:16px;background:#fff}
 .nl-jumps button:disabled{opacity:.3}
+.pj-btns button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:84px;min-height:62px;font-size:22px;line-height:1.05;padding:4px 10px}.pj-btns button svg{margin-bottom:-2px}
+.pj-ask{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}#pj-in{width:3.4em;height:1.45em;font:inherit;font-size:28px;font-weight:700;text-align:center;border:3px dashed #cfc6b4;border-radius:12px;background:#fff;color:var(--ink)}#pj-in:focus{outline:none;border-color:var(--dark)}#c-pjok{min-width:52px;min-height:52px;border-radius:14px}
 .nl-sep{width:14px}
 .nl-bundle{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;padding:0 18px;min-height:48px;font-size:19px;font-weight:800;color:#1f6b3a;background:#e6f4ea;border:2px solid #1f7a45;border-radius:14px}
 /* Hundertertafel zum Färben */
@@ -708,7 +710,7 @@ body.class-mode #controls button{min-height:58px}
 .tw-word.bows .syl{display:inline-block;padding:0 .04em .14em;border-bottom:.07em solid currentColor;border-radius:0 0 50% 50%/0 0 .45em .45em;margin:0 .03em}
 .tw-text{font-size:clamp(36px,5vw,64px);font-weight:700;line-height:1.45;max-width:1100px;text-align:center;font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,sans-serif}
 .tw-in input{width:min(360px,40vw);font-size:20px}
-.pm-views{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.pm-views .pm-l{font-size:13px;color:var(--muted);margin-right:4px}.pm-views button{padding:6px 10px;border-radius:999px;font-size:15px}.pm-views button[aria-pressed="true"]{background:var(--dark);color:#fff}.pm-views button:disabled{opacity:1;cursor:default}.pm-views button:disabled:not([aria-pressed="true"]){color:var(--muted);background:transparent}.pm-arr{color:var(--muted)}
+.pm-views{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.pm-views .pm-l{font-size:13px;color:var(--muted);margin-right:4px}.pm-views button{padding:6px 10px;border-radius:999px;font-size:15px}.pm-views button[aria-pressed="true"]{background:var(--dark);color:#fff}.pm-views button:disabled{opacity:1;cursor:default}.pm-views button:disabled:not([aria-pressed="true"]){color:var(--muted);background:transparent}.pm-arr{color:var(--muted)}.inputs .pm-step,.pm-step{display:flex;align-items:center;gap:2px;margin-right:6px}.pm-step select{max-width:210px;font:inherit;font-size:14px;padding:5px 6px;border-radius:10px;border:1.5px solid #d8cfbd;background:#fff;color:var(--ink,#2b2930)}.pm-step select:disabled{opacity:1;color:var(--muted)}
 .calc-op button{font-size:24px;font-weight:800;min-width:46px}
 @media (max-width:560px){.pm-views .pm-l{display:none}.pm-views button{padding:4px 8px;font-size:13px}}
 .tf-in{display:flex;align-items:center;gap:6px;font-weight:700}.tf-in input{width:3.2em;font-size:20px;text-align:center}.tf-reveal.open{border-style:solid;border-color:#e6e0d4;background:#fff}
@@ -2134,45 +2136,148 @@ const fieldViewOk = () => ['add', 'sub'].includes(app.mode) && app.range <= 20;
 const pmPractice = () => ['add', 'sub'].includes(app.mode) && !app.calc;
 /* letzte Stufe „Im Kopf“: nur die Rechnung, ohne Bild (Stefan 24.11.: von der Veranschaulichung zur Abstraktion) */
 const pmViews = () => [...(app.range <= 20 ? ['field', 'line'] : app.range === 100 ? ['material', 'board', 'line'] : ['material', 'line']), 'none'];
-const pmName = v => ({material:'Material', field: app.range <= 10 ? 'Zehnerfeld' : 'Zwanzigerfeld', board:'Hundertertafel', line:'Zahlenstrahl', none:'Im Kopf'})[v];
-const pmWith = v => ({material:'mit Material', field: app.range <= 10 ? 'mit dem Zehnerfeld' : 'mit dem Zwanzigerfeld', board:'mit der Hundertertafel', line:'mit dem Zahlenstrahl', none:'im Kopf, ohne Bild'})[v];
-const PM_NEXT = 8;
-/* Erreichte Darstellung je Kind merken, auch nach dem Schließen der App (Stefan 07.12.2026): im Profil unter p.ladder['add|20'] = {view, next} */
+const pmName = v => ({material:'Material', field: app.range <= 10 ? 'Zehnerfeld' : 'Zwanzigerfeld', board:'Hundertertafel', line:'Zahlenstrahl', none:'Im Kopf', mix:'Gemischt'})[v];
+const pmWith = v => ({material:'mit Material', field: app.range <= 10 ? 'mit dem Zehnerfeld' : 'mit dem Zwanzigerfeld', board:'mit der Hundertertafel', line:'mit dem Zahlenstrahl', none:'im Kopf, ohne Bild', mix:'gemischt: mal so, mal so'})[v];
+/* Arbeitspaket PS (Stefan 07.12.2026): je Darstellung 5 richtige, danach eine Mischrunde (jede Aufgabe zufällig in einer Darstellung des Schritts) */
+const PM_NEXT = 5;
+/* ---------- Plus und Minus in Schritten (Arbeitspaket PS, Stefan 07.12.2026) ----------
+   Feinstufen nach Stellenwerten: erst glatte Zehner/Hunderter, dann Zahl ± Zehner, Zahl ± Einer, dann Zahl ± Zahl; erst ohne, dann mit Übergang.
+   Jeder Schritt durchläuft die Darstellungs-Leiter (bis 20 Feld → Strahl → Kopf, bis 100 Material → Tafel → Strahl → Kopf, bis 1000 Material → Strahl → Kopf)
+   und eine Mischrunde; dann kommt der nächste Schritt. Kompetenzstufen R1–R7, Test und Matrix bleiben unverändert.
+   Je Eintrag: [Kennung, Name, Beispiel Plus, Beispiel Minus]; Kennung = Grundform + o (ohne) / m (mit Übergang). */
+const PS_STEPS = {
+  20: [['1', 'Mit dem Zehner', '10 + 7', '17 − 7'], ['2o', 'Zahl und Einer', '13 + 4', '17 − 5'], ['3m', 'Über den Zehner', '8 + 5', '13 − 6']],
+  100: [['1', 'Zehner und Zehner', '80 + 10', '70 − 30'], ['2', 'Zahl und Zehner', '67 + 30', '86 − 40'], ['3o', 'Zahl und Einer', '43 + 5', '48 − 6'], ['4o', 'Zahl und Zahl', '45 + 32', '68 − 25'],
+        ['3m', 'Zahl und Einer, über den Zehner', '47 + 5', '52 − 7'], ['4m', 'Zahl und Zahl, über den Zehner', '47 + 35', '62 − 27']],
+  1000: [['1', 'Hunderter und Hunderter', '300 + 400', '800 − 200'], ['2', 'Zahl und Hunderter', '348 + 500', '675 − 200'], ['3o', 'Zahl und Zehner', '567 + 30', '586 − 40'], ['4o', 'Zahl und Einer', '563 + 4', '567 − 5'],
+         ['5o', 'Zahl und Hunderter mit Zehnern', '325 + 460', '567 − 240'], ['6o', 'Zahl und dreistellige Zahl', '567 + 231', '768 − 245'],
+         ['3m', 'Zahl und Zehner, über den Hunderter', '587 + 40', '612 − 30'], ['4m', 'Zahl und Einer, über den Zehner', '567 + 8', '602 − 5'],
+         ['5m', 'Zahl und Hunderter mit Zehnern, über den Hunderter', '385 + 260', '524 − 180'], ['6m', 'Zahl und dreistellige Zahl, mit Übergang', '567 + 238', '623 − 158']]
+};
+/* welche Schritte gelten: Zehnerübergang „ohne“ → nur Schritte ohne Übergang, „mit“ → nur die mit Übergang (wie R4 → R5) */
+const psTen = () => (['add', 'sub'].includes(app.mode) && [20, 100].includes(app.range) ? carryFilter() : settings).ten || 'any';
+function psList(range = app.range, ten = psTen()){
+  const L = PS_STEPS[range]; if(!L) return [];
+  if(ten === 'with') return L.filter(s => s[0].endsWith('m'));
+  if(ten === 'without') return L.filter(s => !s[0].endsWith('m'));
+  return L;
+}
+const psOn = () => pmPractice() && psList().length > 0;
+const psNo = (id, range = app.range) => (PS_STEPS[range] || []).findIndex(s => s[0] === id) + 1;   /* feste Nummer im Zahlenraum */
+const psName = (st, mode = app.mode) => st ? `${psNo(st[0])} · ${st[1]} (${mode === 'sub' ? st[3] : st[2]})` : '';
+/* Passt die Aufgabe zum Schritt? (für Üben, Blätter und Hefte) */
+function psOk(mode, range, id, a, b){
+  const add = mode === 'add', res = add ? a + b : a - b, base = id[0], m = id[1] === 'm';
+  if(!(a >= 1 && b >= 1 && res >= 1)) return false;
+  if(res > range || (base !== '1' && res >= range && range > 20)) return false;
+  const tr = transitions(mode, a, b), nice = res % 10 !== 0 || Math.random() < .04;   /* volle Zehner als Ergebnis nur selten (H3) */
+  const Z = n => Math.floor(n/10) % 10;
+  if(range === 20){
+    if(base === '1') return add ? (a === 10 || b === 10) && res < 20 : a > 10 && a % 10 > 0 && (b === 10 || b === a % 10);
+    if(base === '2') return !tr.ten && a > 10 && a % 10 > 0 && b < 10 && res !== 10 && (add || b !== a % 10);
+    return tr.ten && b < 10 && (add ? a < 10 && res > 10 : a > 10 && res < 10) && nice;
+  }
+  if(range === 100){
+    if(base === '1') return a % 10 === 0 && b % 10 === 0;
+    if(a % 10 === 0 || a < 11) return false;
+    if(base === '2') return b % 10 === 0;
+    if(base === '3') return b < 10 && m === tr.ten && (!m || nice);
+    return b > 10 && b % 10 !== 0 && m === tr.ten && (!m || nice);
+  }
+  if(base === '1') return a % 100 === 0 && b % 100 === 0;
+  if(a < 101 || a % 10 === 0 || Z(a) === 0) return false;
+  if(base === '2') return b % 100 === 0;
+  if(base === '3') return b < 100 && b % 10 === 0 && m === tr.hundred && (!m || nice);
+  if(base === '4') return b < 10 && m === tr.ten && !tr.hundred && (!m || nice);
+  if(base === '5') return b > 100 && b % 10 === 0 && b % 100 !== 0 && m === tr.hundred && (!m || nice);
+  return b > 100 && b % 10 !== 0 && Z(b) > 0 && m === (tr.ten || tr.hundred) && (!m || nice);
+}
+function psPair(mode, range, id){
+  const base = id[0], r = rnd;
+  for(let i = 0; i < 4000; i++){
+    let a, b;
+    if(range === 20){ if(base === '1'){ if(mode === 'add'){ const e = r(1, 9); [a, b] = Math.random() < .6 ? [10, e] : [e, 10]; } else { a = r(11, 19); b = Math.random() < .5 ? a % 10 : 10; } } else { a = r(2, 19); b = r(1, 9); } }
+    else if(range === 100){ a = base === '1' ? r(1, 9)*10 : r(11, 98); b = base === '1' || base === '2' ? r(1, 9)*10 : base === '3' ? r(1, 9) : r(11, 89); }
+    else { a = base === '1' ? r(1, 9)*100 : r(111, 998); b = base === '1' || base === '2' ? r(1, 9)*100 : base === '3' ? r(1, 9)*10 : base === '4' ? r(1, 9) : base === '5' ? r(1, 8)*100 + r(1, 9)*10 : r(1, 8)*100 + r(1, 9)*10 + r(1, 9); }
+    if(psOk(mode, range, id, a, b)) return [a, b];
+  }
+  return null;
+}
+/* Zufallsaufgabe fürs Üben: im Schritt, sonst wie bisher */
+function pmPair(){
+  if(psOn()){ const st = psList()[pmMem().s]; const pr = st && psPair(app.mode, app.range, st[0]); if(pr) return pr; }
+  return randomTask(app.mode, app.range, carryFilter());
+}
+/* Stufen je Schritt (Stefan 07.12.2026, 15:49: „die Mischrunde muss vor ‚im Kopf' kommen“):
+   Darstellungen mit Bild → Mischrunde (zufällig eine dieser Darstellungen) → im Kopf; dann der nächste Schritt */
+const pmStages = () => [...pmViews().filter(v => v !== 'none'), 'mix', 'none'];
+/* Erreichte Stufe und erreichter Schritt je Kind, auch nach dem Schließen der App (Stefan 07.12.2026):
+   im Profil unter p.ladder['add|100'] = {view, next, step, nextStep}; view 'mix' = Mischrunde */
+const pmStage = M => pmStages()[M.v] ?? 'none';
 function pmMem(){
-  const lk = `${app.mode}|${app.range}`, k = `${data.current || 'guest'}|${lk}`, vs = pmViews();
+  const lk = `${app.mode}|${app.range}`, k = `${data.current || 'guest'}|${lk}|${psTen()}`, vs = pmStages(), L = psList();
   let M = (app.pmMem ||= {})[k];
   if(!M){
-    M = app.pmMem[k] = {v:0, ok:0, miss:0};
+    M = app.pmMem[k] = {v:0, s:0, ok:0, miss:0};
     const st = curProfile()?.ladder?.[lk];
-    if(st){ const i = vs.indexOf(st.view), j = st.next ? vs.indexOf(st.next) : -1; if(i >= 0) M.v = i; if(j >= 0) M.next = j; }
+    if(st){
+      const i = vs.indexOf(st.view), j = st.next ? vs.indexOf(st.next) : -1;
+      const si = L.findIndex(x => x[0] === st.step), sj = L.findIndex(x => x[0] === st.nextStep);
+      if(si >= 0 || !L.length || !st.step){ if(i >= 0) M.v = i; if(j >= 0) M.next = j; }
+      if(si >= 0) M.s = si; if(si >= 0 && sj >= 0) M.nextStep = sj;
+    }
   }
   if(M.v >= vs.length) M.v = 0;
+  if(M.s >= Math.max(1, L.length)) M.s = 0;
   return M;
 }
 function pmSave(M){
   const p = curProfile(); if(!p) return;
-  const vs = pmViews(), st = {view: vs[M.v]}; if(M.next != null && vs[M.next]) st.next = vs[M.next];
+  const vs = pmStages(), L = psList(), name = i => vs[i], st = {view: name(M.v)};
+  if(M.next != null) st.next = name(M.next);
+  if(L[M.s]) st.step = L[M.s][0];
+  if(M.nextStep != null && L[M.nextStep]) st.nextStep = L[M.nextStep][0];
   (p.ladder ||= {})[`${app.mode}|${app.range}`] = st; saveData();
 }
-/* Wechsel der Darstellung erst mit der nächsten Runde: in einer Runde nur eine Darstellung (Stefan 07.12.2026) */
+/* Wechsel der Darstellung erst mit der nächsten Runde: in einer Runde nur eine Darstellung (Stefan 07.12.2026); Mischrunde: jede Aufgabe zufällig */
 function pmView(){
-  const M = pmMem();
-  if(M.next != null && (!roundOn() || !app.round.res.length || app.round.res.length >= roundLen())){ M.v = Math.max(0, Math.min(pmViews().length - 1, M.next)); M.next = null; M.ok = 0; M.miss = 0; pmSave(M); toast(`Ab jetzt ${pmWith(pmViews()[M.v])}.`); }
-  return pmViews()[M.v];
+  const M = pmMem(), vs = pmStages();
+  if(M.next != null && (!roundOn() || !app.round.res.length || app.round.res.length >= roundLen())){
+    const newStep = M.nextStep != null && M.nextStep !== M.s;
+    if(M.nextStep != null) M.s = M.nextStep;
+    M.v = Math.max(0, Math.min(vs.length - 1, M.next)); M.next = null; M.nextStep = null; M.ok = 0; M.miss = 0; pmSave(M);
+    toast(newStep ? `Neuer Schritt: ${psName(psList()[M.s])}.` : `Ab jetzt ${pmWith(pmStage(M))}.`);
+  }
+  if(vs[M.v] !== 'mix') return vs[M.v];
+  /* Mischrunde: zufällig eine der Darstellungen mit Bild, aber nicht dreimal hintereinander dasselbe */
+  const last = M.mixLast || [], pool = pmViews().filter(v => v !== 'none').filter(v => !(last.length >= 2 && last.every(x => x === v)));
+  const v = pick(pool); M.mixLast = [...last.slice(-1), v]; return v;
 }
-function pmGo(M, v){ if(roundOn()){ M.next = v; pmSave(M); return; } M.v = v; M.next = null; pmSave(M); toast(`Gut gemacht! Ab jetzt ${pmWith(pmViews()[v])}.`); }
+function pmGo(M, v, s){
+  const step = s != null && s !== M.s;
+  if(roundOn()){ M.next = v; M.nextStep = s ?? null; pmSave(M); return; }
+  M.v = v; if(s != null) M.s = s; M.next = null; M.nextStep = null; pmSave(M);
+  toast(step ? `Gut gemacht! Neuer Schritt: ${psName(psList()[M.s])}.` : `Gut gemacht! Ab jetzt ${pmWith(pmStage(M))}.`);
+}
 /* gibt true zurück, wenn die Darstellungs-Leiter das Ergebnis übernimmt (dann kein Vorschlag „Schwerer/Leichter“) */
 function pmTrack(e){
-  const M = pmMem(), vs = pmViews(), last = M.v === vs.length - 1, first = M.v === 0;
-  if(e.ok){ M.ok++; M.miss = 0; if(!last && M.ok >= PM_NEXT && M.next == null){ M.ok = 0; pmGo(M, M.v + 1); } return !last; }
+  const M = pmMem(), vs = pmStages(), L = psList(), top = M.v >= vs.length - 1, lastStep = !L.length || M.s >= L.length - 1;
+  const first = M.v === 0 && M.s === 0, end = top && lastStep;
+  if(e.ok){
+    M.ok++; M.miss = 0;
+    if(M.ok >= PM_NEXT && M.next == null && !end){ M.ok = 0; if(!top) pmGo(M, M.v + 1); else pmGo(M, 0, M.s + 1); }
+    return !end;
+  }
   M.miss++; M.ok = 0;
-  if(M.next > M.v){ M.next = null; M.miss = 0; pmSave(M); }   /* geplanter Aufstieg fällt weg, wenn es wieder hakt */
-  else if(!first && M.miss >= 3 && M.next == null){ M.miss = 0; pmGo(M, M.v - 1); }
+  if(M.next != null && (M.next > M.v || M.nextStep != null)){ M.next = null; M.nextStep = null; M.miss = 0; pmSave(M); }   /* geplanter Aufstieg fällt weg, wenn es wieder hakt */
+  else if(M.v > 0 && M.miss >= 3 && M.next == null){ M.miss = 0; pmGo(M, M.v - 1); }
   return !first;
 }
 function pmSetCalc(on){ if(!!app.calc === !!on) return; app.calc = !!on; app.tasks.add = blankTask(); app.tasks.sub = blankTask(); }
-const pmChips = () => { const M = pmMem(), vs = pmViews(), t = teacherOn();
-  return `<div class="pm-views" role="group" aria-label="Darstellung"><span class="pm-l">Darstellung</span>${vs.map((v, i) => `<button data-pmv="${i}" aria-pressed="${i === M.v}" ${t ? '' : 'disabled'} title="${t ? 'Lehrkraft: Darstellung wählen' : 'Kommt von selbst nach 8 richtigen Aufgaben'}">${pmName(v)}</button>`).join('<span class="pm-arr" aria-hidden="true">›</span>')}</div>`; };
+const pmChips = () => { const M = pmMem(), vs = pmStages(), t = teacherOn(), L = psOn() ? psList() : [];
+  const tip = t ? 'Lehrkraft: Darstellung wählen' : `Kommt von selbst nach ${PM_NEXT} richtigen Aufgaben`;
+  const steps = L.length ? `<label class="pm-step"><span class="pm-l">Schritt</span><select data-pms ${t ? '' : 'disabled'} title="${t ? 'Lehrkraft: Schritt wählen' : 'Kommt von selbst'}">${L.map((x, i) => `<option value="${i}" ${i === M.s ? 'selected' : ''}>${escHtml(psName(x))}</option>`).join('')}</select></label>` : '';
+  return `<div class="pm-views" role="group" aria-label="Darstellung">${steps}<span class="pm-l">Darstellung</span>${vs.map((v, i) => `<button data-pmv="${i}" aria-pressed="${i === M.v}" ${t ? '' : 'disabled'} title="${tip}">${pmName(v)}</button>`).join('<span class="pm-arr" aria-hidden="true">›</span>')}</div>`; };
 function fieldState(t){
   const cap = app.range <= 10 ? 10 : 20;
   if(!t.fd || t.fd.key !== `${t.a}|${t.b}|${cap}`) t.fd = {key:`${t.a}|${t.b}|${cap}`, cap, dots: Array(t.a).fill('b'), cross:0, hist:[]};
@@ -2201,13 +2306,16 @@ function taskPrompt(t){
   if(t.view === 'field'){ const fi = fieldInfo(t); if(app.mode === 'add') return fi.done ? 'Wie viele sind es zusammen?' : fi.over ? 'Das sind zu viele. Tippe einen orangen Punkt an, dann geht er weg.' : `Lege ${t.b} orange Punkte dazu. Erst die obere Reihe voll machen.`; return fi.done ? 'Wie viele bleiben übrig?' : fi.over ? 'Das sind zu viele. Tippe einen durchgestrichenen Punkt an, dann ist er wieder da.' : `Streiche ${t.b} Punkte weg. Fang hinten an.`; }
   if(t.view === 'board'){ const w = app.range === 1000 ? 'im Tausenderbuch' : 'in der Hundertertafel'; return app.mode === 'number' ? (t.find ? `Wo steht die Zahl ${w}? Tippe das Feld an.` : `Hier steht die Zahl ${w}.`) : app.mode === 'add' ? `Starte bei ${t.a} und gehe ${t.b} weiter. Wo landest du?` : `Starte bei ${t.a} und gehe ${t.b} zurück. Wo landest du?`; }
   if(t.view === 'none') return 'Rechne im Kopf. Schreibe das Ergebnis oben in die Rechnung.';
+  if(t.view === 'line' && jumpOn(t)){ const S = jumpState(t); if(t.check === 'ok') return ''; if(t.ask != null) return 'Wo bist du jetzt? Schreibe die Zahl unten hin.'; if(S.done) return 'Wo bist du gelandet? Schreibe das Ergebnis oben in die Rechnung.';
+    return app.mode === 'add' ? `Springe von ${t.a} aus ${t.b} weiter. Tippe auf die Pfeil-Knöpfe.` : `Springe von ${t.a} aus ${t.b} zurück. Tippe auf die Pfeil-Knöpfe.`; }
   if(t.view === 'line') return app.mode === 'number' ? (t.find ? 'Schätze: Wo liegt die Zahl? Tippe auf den Zahlenstrahl.' : 'Hier liegt die Zahl auf dem Zahlenstrahl.') : app.mode === 'add' ? `Springe von ${t.a} aus ${t.b} weiter. Wo landest du?` : `Springe von ${t.a} aus ${t.b} zurück. Wo landest du?`;
   if(nfOn(t)) return countOn(t) ? (t.check === 'ok' ? '' : 'Wie viele sind es? Zähle nach.') : `So sieht die Zahl im ${nfName()} aus.`;
   if(countOn(t) && t.check === 'ok') return '';   /* Zählaufgabe gelöst: kein Tausch-Auftrag, gleich kommt die nächste Aufgabe */
   if(countOn(t) && t.check !== 'ok') return t.a < 10 ? 'Wie viele sind es? Zähle nach.' : t.a < 100 ? 'Wie viele sind es? Zähle die Zehner und die Einer.' : 'Wie viele sind es? Zähle die Hunderter, Zehner und Einer.';
   if(app.mode === 'number') return (app.range < 10 || t.a < 10) && !countOn(t) ? 'Wie viele sind es? Zähle nach.' : `Die Zahl ist gelegt. ${ex ? 'Bündle oder entbündle' : 'Tausche um'}: Die Menge bleibt gleich.`;
-  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
+  if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : matOn(t) ? `Hier liegt ${t.a}. Lege ${t.b} dazu: Tippe auf die Knöpfe unten.` : 'Zwei Mengen. Lege sie zusammen.';
   if(t.done) return 'Die durchgestrichenen Teile sind weg. Wie viele bleiben übrig?';
+  if(matOn(t)) return `Hier liegt ${t.a}. Nimm ${t.b} weg: Tippe auf die Knöpfe unten.`;
   return settings.subMode === 'self' ? `Nimm ${t.b} weg. Tippe die Teile an und drücke „Wegnehmen“.` : `Nimm ${t.b} weg.`;
 }
 function removedSum(t){ return t.rows[0].filter(p => p.removed).reduce((n,p) => n + SIZE[p.kind], 0); }
@@ -2274,10 +2382,17 @@ function renderTaskControls(t){
     else {
       const sg = app.mode === 'add' ? '+' : '−', k = app.mode === 'add' ? 1 : -1, done = t.check === 'ok';
       c.push('<span class="sep"></span>');
-      for(const d of app.range === 1000 ? [100, 10, 1] : [10, 1]) c.push(`<button class="tb-jump" data-tbj="${k*d}" aria-label="${sg}${d}" ${done ? 'disabled' : ''}>${sg}${d}</button>`);
+      c.push(jumpBtns('data-tbj', app.range === 1000 ? [100, 10, 1] : [10, 1], done, k));   /* gleiche Farben und Pfeile wie am Zahlenstrahl (PS) */
       c.push(toolBtn({id:'c-tbundo', ic:'undo', label:'Zurück', disabled: done || (t.bpath || []).length < 2}));
       if(resultsOn()) c.push('<span class="sep"></span>', toolBtn({id:'c-reveal', ic: t.reveal ? 'eyeoff' : 'eye', label: t.reveal ? 'Verdecken' : 'Ergebnis'}));
     }
+    $('#controls').innerHTML = c.join('');
+    return;
+  }
+  if(t.view === 'line' && jumpOn(t)){
+    const S = jumpState(t), done = t.check === 'ok', c = [jumpBtns('data-pj', jumpKinds(), done || t.ask != null, S.sg), toolBtn({id:'c-pjundo', ic:'undo', label:'Zurück', disabled: done || !t.jp.length})];
+    if(t.ask != null) c.unshift(`<div class="pj-ask"><label for="pj-in">Wo bist du jetzt?</label><input id="pj-in" class="eq-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" style="--w:4"><button id="c-pjok" class="primary eq-check" aria-label="Zwischenstand prüfen">${icon('check','ic')}</button></div>`, '<span class="sep"></span>');
+    if(resultsOn()) c.push('<span class="sep"></span>', toolBtn({id:'c-reveal', ic: t.reveal ? 'eyeoff' : 'eye', label: t.reveal ? 'Verdecken' : 'Ergebnis'}));
     $('#controls').innerHTML = c.join('');
     return;
   }
@@ -2290,7 +2405,8 @@ function renderTaskControls(t){
   }
   const c = [viewButtons(t), '<span class="sep"></span>'], pick = canPick(t), mv = moveFor(selectedPieces(t).filter(p => !p.removed), app.range);
   const canExchange = app.range >= 10 && (app.mode === 'number' || (app.mode === 'add' && t.done) || (app.mode === 'sub' && !t.done)) && t.view !== 'dice';
-  if(app.mode === 'add' && !t.done) c.push(toolBtn({id:'c-join', ic:'join', label:'Zusammenlegen', primary:true}));
+  if(matOn(t)) c.push(jumpBtns('data-pm', jumpKinds(), t.done || t.check === 'ok', app.mode === 'add' ? 1 : -1));
+  else if(app.mode === 'add' && !t.done) c.push(toolBtn({id:'c-join', ic:'join', label:'Zusammenlegen', primary:true}));
   if(canExchange){
     if(settings.exchangeMode === 'select'){
       const lab = mv ? exchangeVerb() + ': ' + exchangeText(mv).replace(/ (getauscht|gebündelt|entbündelt)$/, '') : `Teile antippen, dann ${exchangeVerb().toLowerCase()}`;
@@ -2304,7 +2420,7 @@ function renderTaskControls(t){
   }
   if(app.mode === 'sub' && !t.done){
     if(settings.subMode === 'self') c.push(toolBtn({id:'c-take', ic:'take', label:'Wegnehmen', primary: app.sel.size > 0, disabled: !app.sel.size}));
-    else c.push(toolBtn({id:'c-auto', ic:'minus', label:`${t.b} abziehen`, primary:true, disabled: !canTakeExactly(t.rows[0], t.b)}));
+    else if(!matOn(t)) c.push(toolBtn({id:'c-auto', ic:'minus', label:`${t.b} abziehen`, primary:true, disabled: !canTakeExactly(t.rows[0], t.b)}));
   }
   if(pick) c.push(toolBtn({id:'c-clear', ic:'clear', label:'Abwählen', disabled: !app.sel.size}));
   if(t.view === 'dice'){ c.splice(2); }
@@ -2330,6 +2446,16 @@ function taskHint(t){
     if(h) parts.push(`${h}-mal ${sg}100`); if(z) parts.push(`${z}-mal ${sg}10`); if(e) parts.push(`${e}-mal ${sg}1`);
     return setHint(`${app.mode === 'add' ? 'Unten +10, rechts +1' : 'Oben −10, links −1'}${app.range === 1000 ? `, eine Seite ${app.mode === 'add' ? 'weiter' : 'zurück'} ${sg}100` : ''}. Für ${sg}${t.b}: ${parts.join(', dann ')}.`);
   }
+  if(t.view === 'line' && jumpOn(t)){
+    if(t.ask != null) return t.check ? undefined : setHint('');
+    if(t.check === 'ok' || t.check === 'no') return;
+    const S = jumpState(t), sg = S.sg > 0 ? '+' : '−', U = {h:100, z:10, e:1};
+    if(S.over) return setHint(`Das ist zu weit: Du brauchst ${S.need[S.over] ? `nur ${S.need[S.over]}` : 'keinen'} ${JNAME[S.over]}-Sprung${S.need[S.over] === 1 ? '' : 'e'} (${sg}${U[S.over]}). Tippe auf „Zurück“.`, 'warn');
+    if(S.done || !settings.help) return setHint('');
+    const big = S.left[0], early = t.jp.length && S.left.some(k => U[k] > Math.abs(t.jp.at(-1)));
+    if(!t.jp.length) return setHint(`Tipp: Erst die großen Sprünge, dann die kleinen.`);
+    return setHint(`${early ? 'Tipp: Erst die großen Sprünge. ' : ''}Noch ${S.left.map(k => `${S.need[k] - S.cnt[k]}-mal ${sg}${U[k]}`).join(', ')}.`);
+  }
   if(t.view === 'line'){
     if(app.mode === 'number' && t.find && t.findGuess != null) return;
     if(app.mode === 'number' || !settings.help) return setHint('');
@@ -2337,6 +2463,7 @@ function taskHint(t){
     return setHint(ps.length > 1 ? `Erst ${ps.slice(0,-1).join(', dann ')}, dann ${ps.at(-1)}.` : `Ein Sprung: ${ps[0]}.`);
   }
   if(t.view === 'dice') return setHint('');
+  if(matOn(t) && !t.done){ const left = t.b - matDone(t); return setHint(settings.help && left < t.b ? `Noch ${left} ${app.mode === 'add' ? 'dazulegen' : 'wegnehmen'}.` : ''); }
   if(app.mode === 'sub' && !t.done){
     const left = t.b - removedSum(t);
     if(settings.subMode === 'self'){
@@ -2380,8 +2507,8 @@ function selectionHelp(ps){
 /* ----- Aufgaben-Aktionen ----- */
 function pushHist(t){ t.hist.push(structuredClone({rows:t.rows, done:t.done})); if(t.hist.length > 50) t.hist.shift(); }
 function setupRows(t){
-  t.rows = app.mode === 'add' ? [build(t.a,'a',app.range), build(t.b,'b',app.range)] : [build(t.a,'a',app.range)];
-  t.done = false; t.reveal = false; t.hist = []; t.check = null; t.tries = 0; t.guessVal = ''; t.findGuess = null; t.bpath = null; t.bview = null; t.lz = null; app.sel.clear();
+  t.rows = app.mode === 'add' && !matOn(t) ? [build(t.a,'a',app.range), build(t.b,'b',app.range)] : [build(t.a,'a',app.range)];
+  t.done = false; t.reveal = false; t.hist = []; t.check = null; t.tries = 0; t.guessVal = ''; t.findGuess = null; t.bpath = null; t.bview = null; t.lz = null; t.jp = []; t.marks = []; t.ask = null; app.sel.clear();
 }
 function commitTask(){
   const t = task(), a = t.draft[0].trim() === '' ? NaN : Number(t.draft[0]), b = app.mode === 'number' ? 0 : t.draft[1].trim() === '' ? NaN : Number(t.draft[1]);
@@ -2396,7 +2523,7 @@ function commitTask(){
 function startRandom(){
   const t = task();
   let pair = null;
-  for(let i=0;i<12;i++){ pair = randomTask(app.mode, app.range, carryFilter()); if(!pair) break; if(!t.ready || pair[0] !== t.a || pair[1] !== t.b) break; }
+  for(let i=0;i<12;i++){ pair = pmPractice() ? pmPair() : randomTask(app.mode, app.range, carryFilter()); if(!pair) break; if(!t.ready || pair[0] !== t.a || pair[1] !== t.b) break; }
   if(!pair){ $('#error').textContent = 'Mit diesen Übergangs-Filtern gibt es hier keine Aufgabe. Ändere sie in den Einstellungen.'; $('#error').hidden = false; return; }
   $('#error').hidden = true;
   Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), app.mode === 'number' ? '' : String(pair[1])]});
@@ -2442,6 +2569,27 @@ function takeSelected(){
   renderWork();
   fadeRemoved(ps);
   if(t.done){ setHint(`${t.b} weggenommen. Wie viele bleiben übrig?`, 'good'); speak(`Super, du hast ${t.b} weggenommen. Wie viele bleiben übrig?`); }
+}
+/* ---------- Material: Dazulegen und Wegnehmen mit denselben Knöpfen wie am Zahlenstrahl (Arbeitspaket PS, Stefan 07.12.2026) ----------
+   Beim Üben liegt nur die erste Zahl. +100 legt eine Hunderterplatte dazu, +10 eine Zehnerstange, +1 einen Einer; Minus nimmt weg.
+   Antippen und „Wegnehmen“ bleibt möglich. Tauschen beim Übergang wie bisher. */
+const matOn = t => pmPractice() && t?.view === 'material' && app.range >= 100 && ['add', 'sub'].includes(app.mode);
+const matDone = t => app.mode === 'add' ? valueOf(t.rows[0]) - t.a : removedSum(t);
+function matGo(t, v){
+  if(t.done || t.check === 'ok') return;
+  const k = JK[Math.abs(v)], n = Math.abs(v), left = t.b - matDone(t), row = t.rows[0], sg = app.mode === 'add' ? 'dazulegen' : 'wegnehmen';
+  if(n > left){ const m = left ? `Das ist zu viel. Du musst nur noch ${left} ${sg}.` : `Fertig: ${t.b} ${app.mode === 'add' ? 'dazugelegt' : 'weggenommen'}.`; setHint(m, 'warn'); speak(m); return; }
+  /* ohne Flug-Animation: sonst sperrt sie schnelle Tipps nacheinander (app.busy) */
+  if(app.mode === 'add'){ pushHist(t); row.push(newPiece(k, 'b')); }
+  else {
+    const p = [...row].reverse().find(q => !q.removed && q.kind === k);
+    if(!p){ const big = k === 'e' ? 'z' : 'h', has = countKind(row, big) || (big === 'z' && countKind(row, 'h')), verb = settings.words === 'bundle' ? 'Entbündle' : 'Tausche';
+      const m = has ? `Es sind keine ${NAME[k]} mehr da. ${verb} zuerst 1 ${countKind(row, big) ? NAME[big] : NAME.h}.` : `Es sind keine ${NAME[k]} mehr da.`; setHint(m, 'warn'); speak(m); return; }
+    pushHist(t); p.removed = true; app.sel.clear();
+  }
+  if(matDone(t) === t.b) t.done = true;
+  renderWork();
+  if(t.done){ const m = app.mode === 'add' ? `${t.b} dazugelegt. Wie viele sind es zusammen?` : `${t.b} weggenommen. Wie viele bleiben übrig?`; setHint(m, 'good'); speak(m); }
 }
 function autoSubtract(){
   const t = task(), row = t.rows[0]; let n = t.b;
@@ -2565,6 +2713,7 @@ function checkGuess(){
   if(app.mode === 'number') return countCheck();
   const t = task(), g = $('#guess'); if(!g || g.value.trim() === '') { g?.focus(); return; }
   const res = resultOf(app.mode, t.a, t.b);
+  if(jumpOn(t) && t.check !== 'ok'){ const S = jumpState(t); if(t.ask != null || !S.done){ setHint(t.ask != null ? 'Schreibe zuerst unten, wo du jetzt bist.' : S.over ? 'Du bist zu weit gesprungen. Tippe auf „Zurück“.' : 'Springe zuerst mit den Pfeil-Knöpfen bis zum Ziel.', 'warn'); return; } }
   t.tries = (t.tries || 0) + 1;
   if(Number(g.value) === res){
     const tr = transitions(app.mode, t.a, t.b);
@@ -3018,6 +3167,7 @@ function lineParts(b){
   return out;
 }
 function drawLine(t){
+  if(jumpOn(t)) return drawJumpLine(t);
   const mode = app.mode, a = t.a, res = resultOf(mode, a, t.b), range = app.range;
   const showRes = (resultsOn() && t.reveal) || t.check === 'ok';
   const lo = Math.min(a, res), hi = Math.max(a, res);
@@ -3101,6 +3251,122 @@ function drawLine(t){
   }
   return `<svg class="nl-svg" viewBox="0 0 ${W} ${Hgt}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl von ${Math.round(L)} bis ${Math.round(H)}">${s}</svg>`;
 }
+/* ---------- Zahlenstrahl: Das Kind springt selbst (Arbeitspaket PS, Stefan 07.12.2026) ----------
+   Nur die erste Zahl steht da. Knöpfe mit gebogenem Pfeil: rot ±100, blau ±10, grün ±1 (Farben der Stellenwerte); jeder Tipp ein Bogen.
+   Reihenfolge frei, der Hinweis schlägt groß → klein vor. Ist eine Stelle fertig und es fehlen noch andere, schreibt das Kind den
+   Zwischenstand selbst (Stefan: „Zwischenstand selbst“). Der Ausschnitt stellt sich so ein, dass jeder Sprung gut sichtbar ist.
+   Gilt beim Üben (nicht in der Rechenhilfe). Zustand: t.jp = [+100, +10, …], t.marks = [Zwischenstände], t.ask = Stelle, an der gefragt wird. */
+const jumpOn = t => pmPractice() && t?.view === 'line' && ['add', 'sub'].includes(app.mode);
+const JK = {100:'h', 10:'z', 1:'e'}, JNAME = {h:'Hunderter', z:'Zehner', e:'Einer'};
+const jumpKinds = () => app.range >= 1000 ? [100, 10, 1] : [10, 1];
+function jumpState(t){
+  t.jp ||= []; t.marks ||= [];
+  const need = {h: Math.floor(t.b/100), z: Math.floor(t.b % 100/10), e: t.b % 10}, cnt = {h:0, z:0, e:0};
+  if(app.range < 1000){ need.z += need.h*10; need.h = 0; }
+  for(const v of t.jp) cnt[JK[Math.abs(v)]]++;
+  const sg = app.mode === 'add' ? 1 : -1, pos = t.a + t.jp.reduce((n, v) => n + v, 0);
+  const over = ['h', 'z', 'e'].find(k => cnt[k] > need[k]) || null, left = ['h', 'z', 'e'].filter(k => cnt[k] < need[k]);
+  return {need, cnt, pos, sg, over, left, done: !over && !left.length, multi: ['h', 'z', 'e'].filter(k => need[k]).length > 1};
+}
+function jumpGo(t, v){
+  if(t.check === 'ok' || t.ask != null) return;
+  const S = jumpState(t), q = S.pos + v;
+  if(q < 0 || q > app.range){ setHint(q > app.range ? `Weiter als ${app.range} geht es nicht.` : 'Kleiner als 0 geht es nicht.', 'warn'); return; }
+  t.jp.push(v); t.lz = null;
+  const N = jumpState(t), k = JK[Math.abs(v)];
+  /* Stelle fertig, andere fehlen noch: Zwischenstand selbst aufschreiben */
+  if(!N.over && N.multi && N.cnt[k] === N.need[k] && N.left.length) t.ask = N.pos;
+  renderWork();
+  if(t.ask != null) setTimeout(() => $('#pj-in')?.focus(), 30);
+}
+function jumpUndo(t){ if(!t.jp?.length || t.check === 'ok') return; const p = jumpState(t).pos; t.jp.pop(); if(t.ask === p) t.ask = null; t.marks = t.marks.filter(m => m !== p); t.lz = null; renderWork(); }
+function jumpAsk(t){
+  const inp = $('#pj-in'); if(!inp || t.ask == null) return;
+  if(inp.value.trim() === ''){ inp.focus(); return; }
+  if(Number(inp.value) === t.ask){ t.marks.push(t.ask); t.ask = null; renderWork(); setHint('Richtig! Spring weiter.', 'good'); speak(String(t.marks.at(-1))); }
+  else { inp.select(); setHint('Noch nicht. Schau, wo du gelandet bist. Zähle die Sprünge nach.', 'warn'); }
+}
+/* Ausschnitt: richtet sich nach der Art des letzten (bzw. nächsten) Sprungs; Einer- und Zehner-Sprünge bekommen eine Lupe */
+function jumpWin(t){
+  const R = app.range, S = jumpState(t), sg = S.sg;
+  if(R <= 20) return {L:0, H:R};
+  let k = t.jp.length ? JK[Math.abs(t.jp.at(-1))] : (S.need.h ? 'h' : S.need.z ? 'z' : 'e');
+  if(k === 'h' || (k === 'z' && R <= 100)) return {L:0, H:R};
+  const u = k === 'z' ? 100 : 10;
+  let base = S.pos, i = t.jp.length - 1;
+  while(i >= 0 && JK[Math.abs(t.jp[i])] === k){ base -= t.jp[i]; i--; }   /* Anfang der letzten Reihe gleicher Sprünge */
+  let L = Math.floor(base/u)*u - (sg < 0 ? u : 0), H = L + 2*u;
+  if(sg < 0 && base % u !== 0 && Math.floor(base/u)*u - u < 0) L = 0;
+  L = Math.max(0, L); H = Math.min(R, Math.max(H, L + 2*u)); if(H - L < 2*u) L = Math.max(0, H - 2*u);
+  return {L, H};
+}
+function drawJumpLine(t){
+  const mode = app.mode, a = t.a, res = resultOf(mode, a, t.b), range = app.range, S = jumpState(t);
+  const showRes = (resultsOn() && t.reveal) || t.check === 'ok';
+  let {L, H} = jumpWin(t); t.lzAuto = {L, H};
+  if(t.lz && range >= 100){ L = t.lz.L; H = t.lz.H; }
+  const zoom = L !== 0 || H !== range;
+  const W = 1000, M = 50, Y = 190, X = v => M + (v - L)/(H - L)*(W - 2*M), px = (W - 2*M)/(H - L);
+  const fs = 21, digits = range >= 1000 ? 3 : range >= 100 ? 2.4 : 2, need = digits*fs*.58 + 14;
+  const label = [1,2,5,10,20,50,100,200,500].find(st => st*px >= need) ?? 1000;
+  const minor = [1,5,10,50,100].find(st => st*px >= 9 && label % st === 0) ?? label;
+  const mid = label > 1 && (label/2) % minor === 0 && label/2 !== minor ? label/2 : 0;
+  const boldStep = range >= 1000 ? 100 : 10;
+  /* keine Zahl unter Landestellen, die das Kind selbst herausfinden soll */
+  const hidden = new Set(); if(!showRes){ hidden.add(res); if(t.ask != null) hidden.add(t.ask); if(range >= 100){ let p = a; for(const v of t.jp){ p += v; if(!t.marks.includes(p)) hidden.add(p); } } }   /* bis 20 steht jede Zahl da, sonst entstünden Lücken */
+  let s = `<defs><clipPath id="nlclip"><rect x="${M - 22}" y="0" width="${W - 2*M + 44}" height="${Y + 30}"/></clipPath></defs>`;
+  s += `<line x1="${X(L) - 18}" y1="${Y}" x2="${X(H) + 22}" y2="${Y}" stroke="#2b2930" stroke-width="3" stroke-linecap="round"/><path d="M${X(H)+30} ${Y} l-12 -7 v14 z" fill="#2b2930"/>`;
+  for(let v = Math.ceil(L/minor - 1e-9)*minor; v <= H + 1e-9; v += minor){
+    const big = v % label === 0, md = mid && v % mid === 0, len = big ? 16 : md ? 11 : 6;
+    s += `<line x1="${X(v)}" y1="${Y - len}" x2="${X(v)}" y2="${Y + len}" stroke="#2b2930" stroke-width="${big ? 2.4 : 1.4}"/>`;
+    if(big && !hidden.has(v)) s += `<text x="${X(v)}" y="${Y + 26 + fs*.7}" text-anchor="middle" font-size="${fs}" font-weight="${label < boldStep && v % boldStep === 0 ? 700 : 400}" fill="#2b2930">${v}</text>`;
+  }
+  /* Bögen */
+  let cur = a, arcs = '';
+  t.jp.forEach((v, i) => {
+    const k = JK[Math.abs(v)], nxt = cur + v, x1 = X(cur), x2 = X(nxt), w = Math.abs(x2 - x1);
+    if(Math.min(cur, nxt) < L - 1e-9 || Math.max(cur, nxt) > H + 1e-9){ cur = nxt; return; }   /* Sprung außerhalb des Ausschnitts: der Überblick unten zeigt ihn */
+    const h = Math.min(120, 22 + w*.42), cxp = (x1 + x2)/2, cy = Y - 3 - 2*h;
+    const tx = x2 - cxp, ty = Y - 3 - cy, tl = Math.hypot(tx, ty) || 1, ux = tx/tl, uy = ty/tl, ax = x2 - ux*13, ay = Y - 3 - uy*13;
+    const bad = S.over === k && i === t.jp.length - 1;
+    arcs += `<path d="M${x1} ${Y - 3} Q${cxp} ${cy} ${x2} ${Y - 3}" fill="none" stroke="${PLACE[k]}" stroke-width="3.5" stroke-linecap="round" ${bad ? 'stroke-dasharray="7 5"' : ''}/>`;
+    arcs += `<path d="M${x2} ${Y - 3} L${ax - uy*6.5} ${ay + ux*6.5} L${ax + uy*6.5} ${ay - ux*6.5} z" fill="${PLACE[k]}"/>`;
+    if(w >= 34) arcs += `<text x="${cxp}" y="${Y - 3 - h - 10}" text-anchor="middle" font-size="${w >= 60 ? 21 : 17}" font-weight="700" fill="${PLACE[k]}">${v > 0 ? '+' : '−'}${Math.abs(v)}</text>`;
+    cur = nxt;
+  });
+  s += `<g clip-path="url(#nlclip)">${arcs}</g>`;
+  const box = (v, text, y, style) => {
+    const color = style === 'ok' ? '#1f7a45' : '#2b2930', dashed = style === 'ask', small = style === 'mark';
+    if(v < L - 1e-9 || v > H + 1e-9) return `<text x="${v < L ? 8 : W - 8}" y="${Y + 84}" text-anchor="${v < L ? 'start' : 'end'}" font-size="20" font-weight="700" fill="${color}">${v < L ? '← ' : ''}${text}${v > H ? ' →' : ''}</text>`;
+    const wd = Math.max(small ? 50 : 56, String(text).length*(small ? 15 : 17) + 22), hh = small ? 38 : 44;
+    return `<line x1="${X(v)}" y1="${Y + 6}" x2="${X(v)}" y2="${y - hh/2}" stroke="${color}" stroke-width="2" stroke-dasharray="${dashed || small ? '3 4' : ''}"/>
+      <line x1="${X(v)}" y1="${Y - 17}" x2="${X(v)}" y2="${Y + 17}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+      <rect x="${X(v) - wd/2}" y="${y - hh/2}" width="${wd}" height="${hh}" rx="12" fill="${dashed || small ? '#fff' : color}" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dashed ? '6 4' : ''}"/>
+      <text x="${X(v)}" y="${y + (small ? 8 : 10)}" text-anchor="middle" font-size="${small ? 23 : 28}" font-weight="700" fill="${dashed || small ? color : '#fff'}">${text}</text>`;
+  };
+  const by = Y + 95, used = [];
+  const yFor = v => { let y = by; while(used.some(([u, uy]) => uy === y && Math.abs(X(u) - X(v)) < 80)) y += 54; used.push([v, y]); return y; };
+  s += box(a, a, yFor(a), 'start');
+  for(const m of t.marks) if(m !== S.pos || !S.done) s += box(m, m, yFor(m), 'mark');
+  if(t.ask != null) s += box(t.ask, '?', yFor(t.ask), 'ask');
+  else if(t.jp.length && (S.done || showRes)) s += box(S.pos, showRes && S.pos === res ? res : '?', yFor(S.pos), showRes ? 'ok' : 'ask');
+  else if(t.jp.length) s += `<circle cx="${X(Math.max(L, Math.min(H, S.pos)))}" cy="${Y}" r="7" fill="#2b2930"/>`;
+  let Hgt = Math.max(...used.map(u => u[1])) + 34;
+  if(zoom){
+    const oy = Hgt + 60, OX = v => M + v/range*(W - 2*M);
+    s += `<path d="M${X(L)} ${Hgt + 4} L${X(H)} ${Hgt + 4} L${OX(H)} ${oy - 12} L${OX(L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
+    s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(range)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
+    s += `<rect x="${OX(L)}" y="${oy - 10}" width="${Math.max(4, OX(H) - OX(L))}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
+    for(let v = 0; v <= range; v += range/10) s += `<line x1="${OX(v)}" y1="${oy - 7}" x2="${OX(v)}" y2="${oy + 7}" stroke="#6b6672" stroke-width="1.5"/><text x="${OX(v)}" y="${oy + 26}" text-anchor="middle" font-size="15" fill="#6b6672">${v}</text>`;
+    s += `<circle cx="${OX(a)}" cy="${oy}" r="5" fill="#2b2930"/>`;
+    s += `<rect data-ov x="${M - 10}" y="${oy - 22}" width="${W - 2*M + 20}" height="44" fill="transparent" style="cursor:pointer"/>`;
+    Hgt = oy + 36;
+  }
+  return `<svg class="nl-svg" viewBox="0 ${Y - 160} ${W} ${Hgt - Y + 160}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl von ${Math.round(L)} bis ${Math.round(H)}">${s}</svg>`;
+}
+/* gebogener Pfeil als Bild auf dem Knopf */
+const jumpIcon = (c, back) => `<svg viewBox="0 0 40 22" width="40" height="22" aria-hidden="true"><path d="${back ? 'M34 19 Q20 -6 6 19' : 'M6 19 Q20 -6 34 19'}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="${back ? 'M6 19 l1 -8 l6 5 z' : 'M34 19 l-1 -8 l-6 5 z'}" fill="${c}"/></svg>`;
+const jumpBtns = (attr, kinds, dis, sg) => `<div class="nl-jumps pj-btns">${kinds.map(d => { const c = PLACE[JK[d]]; return `<button ${attr}="${sg*d}" style="--c:${c}" aria-label="${sg > 0 ? 'plus' : 'minus'} ${d}" ${dis ? 'disabled' : ''}>${jumpIcon(c, sg < 0)}<span>${sg > 0 ? '+' : '−'}${d}</span></button>`; }).join('')}</div>`;
 /* ---------- Zahlenstrahl zoomen: Sprung antippen, + / −, zwei Finger, Überblick antippen ---------- */
 const NLZ = {pts:new Map(), g:null, moved:false, raf:0};
 const nlOn = () => app.range >= 100 && task()?.view === 'line' && !(app.mode === 'number' && task().find);
@@ -4293,7 +4559,7 @@ function roundEnd(){
   const d = document.createElement('div'); d.className = 'round-end'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Runde geschafft');
   const head = good === 0 || skipped >= n/2 ? 'Runde vorbei' : 'Geschafft!';   /* „Geschafft!“ nur, wenn auch etwas gelöst wurde */
   d.setAttribute('aria-label', head);
-  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p>${pmPractice() && pmMem().next != null ? `<p class="pm-nextround">Nächste Runde: ${pmWith(pmViews()[pmMem().next])}.</p>` : ''}<div class="acts">${acts.join('')}</div></div>`;
+  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p>${pmPractice() && pmMem().next != null ? `<p class="pm-nextround">Nächste Runde: ${pmMem().nextStep != null ? `neuer Schritt – ${escHtml(psName(psList()[pmMem().nextStep]))}, ` : ''}${pmWith(pmStage({v: pmMem().next}))}.</p>` : ''}<div class="acts">${acts.join('')}</div></div>`;
   d.addEventListener('click', ev => {
     const b = ev.target.closest('[data-round]'); if(!b) return;
     d.remove(); app.round = {key:null, res:[]};
@@ -4335,7 +4601,7 @@ const FK_PAUSE = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" str
 /* Was wird geübt? Steht oben neben den Punkten, z. B. „Plus bis 20 mit dem Zwanzigerfeld“ */
 function fkTitle(){
   const m = app.mode, t = ['number', 'add', 'sub'].includes(m) ? task() : null;
-  if(pmPractice()){ const v = pmViews()[pmMem().v]; return `${MODE_NAMES[m]} bis ${app.range} ${v === 'none' ? 'im Kopf' : pmWith(v)}`; }
+  if(pmPractice()){ const M = pmMem(), v = pmStage(M), st = psOn() ? psList()[M.s] : null; return `${MODE_NAMES[m]} bis ${app.range}${st ? ` · Schritt ${psNo(st[0])}` : ''} ${v === 'none' ? 'im Kopf' : pmWith(v)}`; }
   if(m === 'number' && t?.find) return `Zahlen finden bis ${app.range} am Zahlenstrahl`;
   if(m === 'number' && countOn(t)) return `Zählen bis ${app.range}${nfOn(t) ? ` mit dem ${nfName()}` : ''}`;
   return '';
@@ -8658,8 +8924,8 @@ function applyOffer(set){
   pmSetCalc(false); app.mode = set.mode;
   if(['number','add','sub'].includes(set.mode)){
     const t = task(); t.view = set.view || 'material'; t.find = !!set.find;
-    if(pmPractice()){ const M = pmMem(), i = pmViews().indexOf(t.view); if(i >= 0){ M.v = i; M.ok = 0; M.miss = 0; M.next = null; pmSave(M); } else t.view = pmView(); }
-    if(!t.ready || !validTask(set.mode, t.a, t.b, app.range)){ const pair = randomTask(set.mode, app.range, settings); if(pair){ Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), set.mode === 'number' ? '' : String(pair[1])]}); setupRows(t); } }
+    if(pmPractice()){ const M = pmMem(), i = pmStages().indexOf(t.view); if(i >= 0){ M.v = i; M.ok = 0; M.miss = 0; M.next = null; pmSave(M); } else t.view = pmView(); }
+    if(!t.ready || !validTask(set.mode, t.a, t.b, app.range) || pmPractice()){ const pair = pmPractice() ? pmPair() : randomTask(set.mode, app.range, settings); if(pair){ Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), set.mode === 'number' ? '' : String(pair[1])]}); setupRows(t); } }
   }
   saveSettings(); $('#stage').innerHTML = ''; render();
 }
@@ -13639,6 +13905,11 @@ $('#btn-say').addEventListener('click', () => {
   if(app.mode === 'times'){ const t = app.times; if(t.ready) speak(`${t.a} mal ${t.b}. ${t.a === 1 ? 'Das ist 1 Reihe' : `Das sind ${t.a} Reihen`} mit je ${t.b} Würfeln.`); return; }
   if(app.mode !== 'free') sayTask();
 });
+/* Lehrkraft wählt den Schritt (Arbeitspaket PS) */
+document.addEventListener('change', e => {
+  const ps = e.target.closest('[data-pms]'); if(!ps || !pmPractice() || !teacherOn()) return;
+  const M = pmMem(); M.s = +ps.value; M.v = 0; M.ok = 0; M.miss = 0; M.next = null; M.nextStep = null; pmSave(M); startRandom();
+});
 $('#stage').addEventListener('input', e => { if(app.mode === 'written' && e.target.matches('.wr input')) wrInput(e.target); });
 $('#stage').addEventListener('focusin', e => {
   if(app.mode !== 'written' || !e.target.matches('.wr input')) return;
@@ -13717,6 +13988,10 @@ $('#controls').addEventListener('click', e => {
   if(btn.dataset.view){ t.view = btn.dataset.view; app.sel.clear(); t.check = t.check === 'ok' ? 'ok' : null; return renderWork(); }
   if(btn.dataset.move) return tradeButton(btn.dataset.move);
   if(btn.dataset.tbj) return tbJump(t, +btn.dataset.tbj);
+  if(btn.dataset.pj) return jumpGo(t, +btn.dataset.pj);
+  if(btn.dataset.pm) return matGo(t, +btn.dataset.pm);
+  if(btn.id === 'c-pjundo') return jumpUndo(t);
+  if(btn.id === 'c-pjok') return jumpAsk(t);
   if(btn.dataset.fds) return fieldStep(t, +btn.dataset.fds);
   if(btn.id === 'c-fdundo'){ const f = fieldState(t), h = f.hist.pop(); if(h){ f.dots = h.dots; f.cross = h.cross; } return renderWork(); }
   if(btn.id === 'c-tbundo'){ if((t.bpath || []).length > 1) t.bpath.pop(); return renderWork(); }
@@ -13737,6 +14012,7 @@ $('#controls').addEventListener('click', e => {
 });
 $('#controls').addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target.classList.contains('dg-in')) return dgEnter(e);
+  if(e.key === 'Enter' && e.target.id === 'pj-in'){ e.preventDefault(); return jumpAsk(task()); }
   if(e.key === 'Enter' && e.target.id === 'guess'){ e.preventDefault(); app.mode === 'times' ? timesCheck() : app.mode === 'blitz' ? blitzCheck() : app.mode === 'screen' ? screenAnswer(false) : checkGuess(); } });
 function dgEnter(e){ e.preventDefault(); const ins = [...document.querySelectorAll('#stage .dg-in, #controls .dg-in')], i = ins.indexOf(e.target); if(i < ins.length - 1) ins[i + 1].focus(); else if(app.mode === 'diag') diagAnswer(false); else if(app.mode === 'read' && app.read.item?.type === 'input' && !app.read.fb?.ok) readCheck(); }
 $('#stage').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.classList.contains('dg-in')) dgEnter(e); });

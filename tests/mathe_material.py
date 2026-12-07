@@ -55,7 +55,7 @@ async def main():
         check(await pg.evaluate("app.diag.resp.items.join()") == '1000', 'Test: Geldschein ziehen legt ihn hin')
         await pg.evaluate("app.diag = null; goHome()")
         # Plus/Minus: letzte Darstellung „im Kopf“
-        await pg.evaluate("app.ctx='practice'; settings.subject='M'; app.range=20; app.mode='add'; app.calc=false; pmMem().v = pmViews().length - 1; app.tasks.add = blankTask(); render()")
+        await pg.evaluate("app.ctx='practice'; settings.subject='M'; app.range=20; app.mode='add'; app.calc=false; pmMem().v = pmStages().length - 1; app.tasks.add = blankTask(); render()")
         await pg.evaluate("document.querySelector('#btn-random')?.click()"); await pg.wait_for_timeout(200)
         check(await pg.evaluate("task().view === 'none' && !!document.querySelector('#stage .pm-none') && !!document.querySelector('#guess')"), 'Plus/Minus: Stufe „Im Kopf“ ohne Bild')
         # Einmaleins: nach 8 richtigen im Kopf

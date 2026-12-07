@@ -9,7 +9,9 @@ import asyncio
 from playwright.async_api import async_playwright
 from common import URL, launch, FOKUS_AUS  # noqa: E402
 
-SOLVE = "(()=>{const t=task(); if(!document.querySelector('#guess')){ t.done=true; renderWork(); } const g=document.querySelector('#guess'); g.value=String(resultOf(app.mode,t.a,t.b)); t.tries=TRIES; checkGuess(); })()"
+# Arbeitspaket PS (07.12.2026): am Zahlenstrahl springt das Kind selbst, beim Material legt es mit Knöpfen dazu – erst dann zählt die Antwort
+ACT = "(()=>{const t=task(); if(jumpOn(t)){ t.jp=[]; for(const [v,k] of lineParts(t.b)){ const u={h:100,z:10,e:1}[k]; for(let i=0;i<v/u;i++) t.jp.push((app.mode==='add'?1:-1)*u); } t.ask=null; } if(!document.querySelector('#guess')) t.done=true; renderWork(); })()"
+SOLVE = "(()=>{" + ACT + "; const t=task(); const g=document.querySelector('#guess'); g.value=String(resultOf(app.mode,t.a,t.b)); t.tries=TRIES; checkGuess(); })()"
 
 
 async def run(pg, n, tries=0):
@@ -29,11 +31,13 @@ async def main():
         await pg.evaluate("app.ctx='practice'; settings.subject='M'; app.range=20; app.mode='home'; render()")
         await pg.click('[data-mode="add"]'); await pg.wait_for_timeout(200)
         st = await pg.evaluate("[app.mode, !!app.calc, task().ready, task().view, !!document.querySelector('#in-a'), document.querySelectorAll('[data-view]').length, document.querySelectorAll('[data-pmv]').length, document.querySelector('#btn-random').textContent]")
-        if st != ['add', False, True, 'field', False, 0, 3, 'Neue Aufgabe']: errs.append(f'Üben Start: {st}')
+        if st != ['add', False, True, 'field', False, 0, 4, 'Neue Aufgabe']: errs.append(f'Üben Start: {st}')   # Zwanzigerfeld › Zahlenstrahl › Gemischt › Im Kopf
         v = await run(pg, 17)   # Runde mit 10 Aufgaben: nach 8 richtigen ist der Wechsel vorgemerkt, er kommt mit Aufgabe 11
-        if v[:10] != ['field'] * 10 or v[10:] != ['line'] * 7: errs.append(f'Reihenfolge bis 20: {v}')
+        # PS (07.12.2026): je Darstellung 5 richtige, Wechsel erst mit der nächsten Runde; nach dem Zahlenstrahl die Mischrunde (vor „im Kopf“)
+        if v[:10] != ['field'] * 10 or v[10:15] != ['line'] * 5 or not set(v[15:]) <= {'field', 'line'} or await pg.evaluate("pmStage(pmMem())") != 'mix': errs.append(f'Reihenfolge bis 20: {v}')
         v = await run(pg, 3, tries=1)  # 3 Aufgaben nicht auf Anhieb → zurück
-        if await pg.evaluate("task().view") != 'field': errs.append(f'nach 3 Fehlern nicht zurück: {await pg.evaluate("task().view")}')
+        if await pg.evaluate("pmStage(pmMem())") != 'line': errs.append(f'nach 3 Fehlern nicht zurück: {await pg.evaluate("pmStage(pmMem())")}')
+        await pg.evaluate("(()=>{const M=pmMem(); M.v=0; M.next=null; pmSave(M); startRandom();})()")
         # bis 100: Material → Hundertertafel → Zahlenstrahl; bis 1000 ohne Tafel
         await pg.click('[data-range="100"]'); await pg.wait_for_timeout(150)
         if await pg.evaluate("pmViews().join()") != 'material,board,line,none': errs.append('Reihenfolge bis 100')
@@ -66,7 +70,8 @@ async def main():
         await pg.evaluate("app.mode='add'; app.range=1000; render()"); await pg.wait_for_timeout(150)
         nums = "[...document.querySelectorAll('#stage .nl-svg text')].map(t=>t.textContent.trim())"
         for lz in ['null', '{L:988,H:998}', '{L:900,H:1000}']:
-            await pg.evaluate(f"(()=>{{const t=task(); t.view='line'; t.a=818; t.b=176; t.check=null; t.reveal=false; t.lz={lz}; renderWork();}})()"); await pg.wait_for_timeout(100)
+            await pg.evaluate(f"(()=>{{const t=task(); t.view='line'; t.a=818; t.b=176; t.check=null; t.reveal=false; renderWork(); }})()"); await pg.evaluate(ACT)
+            await pg.evaluate(f"(()=>{{const t=task(); t.lz={lz}; renderWork();}})()"); await pg.wait_for_timeout(100)
             tx = await pg.evaluate(nums)
             if '994' in tx: errs.append(f'Zahlenstrahl {lz}: Ergebnis 994 ablesbar')
             if lz == 'null' and ('918' in tx or '988' in tx): errs.append(f'Zahlenstrahl: Zwischenstände sichtbar {tx}')

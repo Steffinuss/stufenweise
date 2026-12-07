@@ -5,6 +5,11 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Plus und Minus in Schritten – Üben (Arbeitspaket PS, Stefan 07.12.2026, Ausnahme vom Cut):**
+  - **Schritte nach Stellenwerten** (`PS_STEPS`, `psPair`, `psOk`): bis 20 (10 + 7 · 13 + 4 · 8 + 5), bis 100 (80 + 10 · 67 + 30 · 43 + 5 · 45 + 32 · 47 + 5 · 47 + 35), bis 1000 (300 + 400 · 675 − 200 · 567 + 30 · 563 + 4 · 567 − 240 · 567 + 238, dann dieselben mit Übergang). Erst ohne, dann mit Übergang; „Zehnerübergang ohne/mit“ (R4/R5) wählt nur diese Schritte. Test, Matrix und R1–R7 bleiben unverändert.
+  - **Leiter je Schritt:** Darstellungen mit Bild (bis 100 Material → Hundertertafel → Zahlenstrahl) → **Gemischt** (jede Aufgabe zufällig in einer dieser Darstellungen) → **im Kopf**, dann der nächste Schritt (Stefan 15:49: Mischrunde vor „im Kopf“). Je Stufe **5 richtige** (bisher 8), Wechsel weiter erst mit der nächsten Runde; 3 Fehler in Folge → eine Stufe zurück. Schritt und Stufe je Kind gespeichert (`p.ladder[…].step`). Lehrkraft wählt oben „Schritt“ und Darstellung.
+  - **Zahlenstrahl: Das Kind springt selbst** (`drawJumpLine`, `jumpGo`): nur die erste Zahl steht da; Knöpfe mit gebogenem Pfeil rot ±100, blau ±10, grün ±1; „Zurück“; zu weit → Hinweis. Bei mehreren Stellen schreibt das Kind den **Zwischenstand** selbst (z. B. 367), dann geht es weiter. Antwort erst nach den Sprüngen. Der Ausschnitt stellt sich von selbst ein (Lupe bei Zehner- und Einer-Sprüngen bis 1000). Reihenfolge frei, Hinweis: erst die großen Sprünge.
+  - **Material mit denselben Knöpfen** (`matGo`): nur die erste Zahl liegt; +100/+10/+1 legt Platte, Stange, Einer dazu, Minus nimmt weg; fehlt ein Teil → „Tausche zuerst 1 Hunderter“. Hundertertafel-Knöpfe in denselben Farben.
 - **Unterstützen (07.12.2026):** Die Seite „Unterstützen“ verlinkt GitHub Sponsors (github.com/sponsors/Steffinuss) statt „Link folgt“.
 
 ## 1.0.0-beta.8 – 07.12.2026
