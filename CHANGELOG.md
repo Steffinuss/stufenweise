@@ -3,7 +3,9 @@
 Abgeschlossene Änderungen, neueste oben. Geplantes steht in `BACKLOG.md`, Begonnenes in `IN_PROGRESS.md`.
 Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebenversion = neue Funktion). Ältere Versionen: siehe Git-Historie und GitHub-Releases.
 
-## Unveröffentlicht
+## 1.0.0-beta.8 – 07.12.2026
+
+Freigegeben am 07.12.2026 auf Stefans „Freigeben“ (11:44): Arbeitspaket Prüfung (Tests, Üben, Arbeitshefte) und die Rückmeldung vom 07.12. (Üben klarer).
 
 Arbeitspaket aus der Prüfung vom 05.12.2026 (Tests, Üben, Arbeitshefte), alles als Ausnahme vom Cut (Stefan 06.12.2026: „Bitte bau alle Punkte sofort in Entwicklung“). Ziel: Tests mit der Lehrkraft, Üben in App und Heften möglichst selbstständig.
 
