@@ -336,6 +336,7 @@ body.screening .toolbar{visibility:hidden}
 }
 @media(max-width:760px){
   .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .shell>main{grid-row:2}   /* Fehler (Stefan 07.12.2026): Ohne Leiste (Startseite, Konzentrationsmodus) rutschte main in die obere Zeile und war nur halb so hoch wie der Bildschirm */
   .rail{flex-direction:row;width:auto;padding:8px 8px 0;overflow-x:auto;overflow-y:hidden}
   .brand{display:none}
   #modes{flex-direction:row}

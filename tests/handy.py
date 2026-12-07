@@ -1,7 +1,8 @@
 """Handy-Ansicht (0.25.0): brauchbare Demo am Smartphone hochkant.
 Startseite zeigt Üben und Unterricht ohne Scrollen, Leiste und Knöpfe oben überlappen nicht,
 Aufgabe und Knöpfe liegen nicht übereinander, Zifferntastatur sitzt unten über die ganze Breite,
-quer gehalten erscheint der Hinweis „Bitte das Handy hochkant halten“."""
+quer gehalten erscheint der Hinweis „Bitte das Handy hochkant halten“.
+Ohne Leiste (Startseite im Konzentrationsmodus) reicht die Fläche bis unten (Fehler Stefan 07.12.2026: nur halb so hoch)."""
 import asyncio
 from playwright.async_api import async_playwright
 from common import URL, launch  # noqa: E402
@@ -40,6 +41,14 @@ async def main():
         pg = await b.new_page(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True)
         await pg.goto(URL); await pg.wait_for_timeout(300)
         if not await pg.evaluate("getComputedStyle(document.querySelector('.rotate-hint')).display!=='none'"): errs.append('quer: kein Hinweis zum Drehen')
+        await pg.close()
+        # Ohne Leiste (Konzentrationsmodus ist Standard): Fläche „Wer übt heute?“ reicht bis unten (vorher halbe Höhe)
+        pg = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        await pg.goto(URL); await pg.wait_for_timeout(300)
+        await pg.evaluate("(()=>{for(const n of ['Ronja','Cengiz']) data.profiles.push({id:'k'+n,name:n,created:1}); data.current=null; app.ctx='practice'; app.mode='home'; app.wz=null; render();})()"); await pg.wait_for_timeout(300)
+        r = await pg.evaluate("(()=>{const m=document.querySelector('main').getBoundingClientRect(), s=document.querySelector('.shell').getBoundingClientRect(); return [document.body.classList.contains('fokus-home'), Math.round(s.bottom - m.bottom), Math.round(m.top)]})()")
+        print('ohne Leiste', r)
+        if not r[0] or r[1] > 2 or r[2] > 2: errs.append(f'ohne Leiste: Fläche nicht bis unten ({r})')
         await pg.close()
         # iPad bleibt unverändert: kein Hinweis, kein Scrollen der Seite
         pg = await b.new_page(viewport={'width': 1180, 'height': 820}, has_touch=True)

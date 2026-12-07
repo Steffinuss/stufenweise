@@ -5,6 +5,8 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Fehler behoben (Stefan 07.12.2026):** Am Handy war die Fläche auf der Startseite (z. B. „Wer übt heute?“) nur etwa halb so hoch wie der Bildschirm, darunter blieb ein leerer Rand. Ohne Leiste (Startseite, Konzentrationsmodus) reicht die Fläche jetzt bis unten. Test `handy` prüft das.
+
 ## 1.0.0-beta.9 – 07.12.2026
 
 Freigegeben am 07.12.2026 auf Stefans „Beheben und dann direkt freigeben“ (16:37) und „Ja, ich habe alles geprüft und will alles freigeben“ (16:41): Arbeitspaket „Plus und Minus in Schritten“ (PS, Ausnahme vom Cut), der Link zu GitHub Sponsors und die Fehlerbehebung an der Karte „Für dich“. Anleitungsbilder neu aufgenommen (Üben Plus/Minus sieht anders aus).
