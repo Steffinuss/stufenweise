@@ -109,7 +109,7 @@ html{overscroll-behavior:none;touch-action:manipulation}
 .nl-zoom button:disabled{opacity:.35}
 .hint{font-size:17px;text-align:center;line-height:28px;min-height:28px;margin:6px 0 4px;color:var(--ink);font-weight:700}
 .hint.warn{color:var(--warn)}
-.workspace.fb-top>#prompt{display:none}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:29px;font-size:20px}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:3}
+/* Rückmeldung oben: der Auftrag räumt seinen Platz nicht, er tauscht ihn mit der (leeren) Hinweiszeile unten – das Bild bleibt gleich groß (Stefan 07.12.2026) */.workspace.fb-top>#prompt{visibility:hidden;order:3;height:28px;overflow:hidden;margin:6px 0 4px}body.pic-mode .workspace.fb-top>#prompt{height:48px}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:38px;font-size:20px}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:4}
 .workspace.fb-top>#hint.warn::before,.workspace.fb-top>#hint.bad::before{content:'↻';margin-right:8px;font-size:24px}.workspace.fb-top>#hint.good::before,.workspace.fb-top>#hint.ok::before{content:'✓';margin-right:8px;font-size:24px}
 .hint.good{color:var(--ok)}
 .controls{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;min-height:66px;padding-top:6px}
@@ -601,7 +601,7 @@ body.fokus #controls .views,body.fokus #controls .views + .sep{display:none}   /
 .fk-dots{display:flex;gap:7px}.fk-dots i{width:20px;height:20px;border-radius:50%;border:2.5px solid #cfc5b2;background:#fff;box-sizing:border-box}
 .fk-dots i.ok{background:#1f7a45;border-color:#1f7a45}.fk-dots i.late{background:#e8b45c;border-color:#e8b45c}.fk-dots i.skip{background:#e7dfd0;border-color:#cfc5b2}
 .fk-dots i.now{border-color:var(--ink);border-width:3.5px;transform:scale(1.15)}
-.fk-sp{flex:1}
+.fk-sp{flex:1}.fk-what{font-weight:600;color:#6b6672;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.fk-prog{min-width:0}.kidview{font-weight:700;padding:0 14px}
 .fokus-bar button{font:inherit;font-size:18px;font-weight:700;min-height:52px;padding:6px 18px;border-radius:14px;border:1.5px solid #ddd4c3;background:#fff;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
 .fokus-bar button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fokus-bar button svg{width:24px;height:24px}
@@ -675,7 +675,7 @@ body.class-mode #controls button{min-height:58px}
 /* Hundertertafel zum Färben */
 .hb2-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px}
 .tf-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px}
-.tf-wrap svg{width:100%;height:100%;max-height:620px;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tf-wrap.nf-wrap svg{cursor:default;max-height:420px}.tf-wrap svg{width:100%;height:100%;max-height:620px;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .tf-eq{font-size:34px}.tf-hint{font-size:18px;color:var(--muted);font-weight:600}
 /* Zwanzigerfeld: Kopfzeile immer gleich hoch – ob Hinweis, Rechnung oder ?-Knopf –, damit das Feld beim ersten Tippen nicht springt */
 #prompt:has(.tf-eq),#prompt:has(.tf-hint){min-height:60px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -1157,6 +1157,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
       <button id="btn-random" class="icon-btn"></button>
     </section>
       <div class="top-tools">
+      <button id="btn-kidview" class="icon-btn kidview" hidden title="Zurück zur Ansicht für Kinder (wie nach „Pause“)">Kinderansicht</button>
       <button id="btn-profile" class="icon-btn profile-chip" aria-label="Wer übt?"></button>
       <div class="more-wrap">
       <button id="btn-more" class="icon-btn" aria-label="Menü" aria-haspopup="true" aria-expanded="false" title="Lernstand, Material drucken, Anleitung, Einstellungen">⋯</button>
@@ -1263,7 +1264,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   </div>
   <div class="set-panel" data-stab-panel="kids" role="tabpanel" hidden>
   <fieldset><legend>Konzentrationsmodus</legend>
-    <p class="note">Beim Üben sehen die Kinder nur die Aufgabe, wie viele Aufgaben noch kommen, „Weiter“ und „Pause“. Leiste, Zahlenraum und Darstellung sind ausgeblendet. „Weiter“ erscheint, wenn die Aufgabe gelöst ist oder nach zwei Fehlversuchen. Das Zahnrad oben rechts zeigt mit der PIN alles, bis das Kind auf „Pause“ tippt. Den Bereich wählen die Kinder auf der Startseite.</p>
+    <p class="note">Beim Üben sehen die Kinder nur die Aufgabe, wie viele Aufgaben noch kommen, was geübt wird, und „Pause“. Leiste, Zahlenraum und Darstellung sind ausgeblendet. Nach einer richtigen Lösung kommt die nächste Aufgabe von selbst; „Weiter“ erscheint nur zum Überspringen nach zwei Fehlversuchen. Das Zahnrad oben rechts zeigt mit der PIN alles; „Kinderansicht“ oben schaltet zurück. Den Bereich wählen die Kinder auf der Startseite.</p>
     <label class="row">Konzentrationsmodus <select data-key="fokus"><option value="on">an (alle Kinder)</option><option value="off">aus</option></select></label>
   </fieldset>
   <fieldset><legend>Geführte Oberfläche</legend>
@@ -2043,6 +2044,10 @@ function canPick(t){
 }
 function showDigits(){ return settings.digits && (app.mode === 'number' ? !(countOn(task()) && task().check !== 'ok') : resultsOn()); }
 /* Konzentrationsmodus: „Zahlen“ mit Material wird zur Zählaufgabe – die Zahl steht erst nach dem Zählen da (Usability-Review, Karte „Mengen legen und abzählen“) */
+/* Zahlen bis 10 und bis 20: Zehner- bzw. Zwanzigerfeld statt Zehner/Einer-Material (Stefan 07.12.2026: Darstellungen klar trennen) */
+const nfOn = t => app.mode === 'number' && (app.range === 10 || app.range === 20) && t?.view === 'material';
+const nfName = () => app.range === 10 ? 'Zehnerfeld' : 'Zwanzigerfeld';
+const nfHtml = n => `<div class="tf-wrap nf-wrap">${tfSvg({cap: app.range, dots: Array(Math.min(n, app.range)).fill('b'), cross: 0}).replace(/ data-tfi="\d+"/g, '').replace('id="tf-svg"', 'class="nf-svg"')}</div>`;
 const countOn = t => app.mode === 'number' && typeof fokusTask === 'function' && fokusTask() && t.view === 'material' && !t.find && t.ready;
 function countCheck(){
   const t = task(), g = $('#guess'); if(!g || g.value.trim() === ''){ g?.focus(); return; }
@@ -2052,7 +2057,7 @@ function countCheck(){
     t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); fbTop(); celebrate($('#equation')); speak(`Richtig, ${t.a}.`);
   } else {
     const et = errorType(v, t.a); noteError('count', et); t.check = 'no';
-    if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay([h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
+    if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay(nfOn(t) ? (t.a > 10 ? `Oben 10, unten ${t.a - 10}: ${t.a}` : t.a === 10 ? 'Eine volle Reihe: 10' : t.a > 5 ? `5 und ${t.a - 5} sind ${t.a}` : `Es sind ${t.a}`) : [h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
     else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); } fbTop();
   }
 }
@@ -2071,7 +2076,7 @@ function pieceSvg(p, x, y, pickable, restorable){
 }
 
 function drawTask(t){
-  const cols = columnsFor(app.range), PAD = 16, HEAD = 40, DIG = showDigits() ? 40 : 0;
+  const cols = columnsFor(app.range), PAD = 16, HEAD = 40, digOn = showDigits(), DIG = digOn || (settings.digits && countOn(t)) ? 40 : 0;   /* Zählaufgabe: Platz für die Ziffern von Anfang an (kein Springen) */
   const ghostRows = app.range === 10 ? 10 : app.range === 20 ? 20 : 0;
   const blocks = t.rows.map(r => Object.fromEntries(cols.map(k => {
     const ps = r.filter(p => p.kind === k);
@@ -2103,7 +2108,7 @@ function drawTask(t){
       const b = blocks[ri][k], ox = colX[k] + PAD + (colW[k] - b.w)/2, oy = y + PAD;
       if(b.ghost) for(let i=b.ps.length;i<b.ghost;i++){ const [gx,gy] = b.pos[i]; s += `<rect x="${ox+gx+.5}" y="${oy+gy+.5}" width="9" height="9" rx="1.6" fill="#fff" stroke="#c9bfa9" stroke-width=".8" stroke-dasharray="2 1.5"/>`; }
       b.ps.forEach((p, i) => { const [px,py] = b.pos[i]; s += pieceSvg(p, ox+px, oy+py, pick, restore && p.removed); });
-      if(DIG) s += hideDig ? `<text x="${colX[k] + PAD + colW[k]/2}" y="${y + rowH[ri] - 12}" text-anchor="middle" font-size="28" font-weight="700" fill="#b9b1a3">?</text>` : `<text x="${colX[k] + PAD + colW[k]/2}" y="${y + rowH[ri] - 12}" text-anchor="middle" font-size="28" font-weight="700" fill="${PLACE[k]}">${countKind(row, k)}</text>`;
+      if(DIG && digOn) s += hideDig ? `<text x="${colX[k] + PAD + colW[k]/2}" y="${y + rowH[ri] - 12}" text-anchor="middle" font-size="28" font-weight="700" fill="#b9b1a3">?</text>` : `<text x="${colX[k] + PAD + colW[k]/2}" y="${y + rowH[ri] - 12}" text-anchor="middle" font-size="28" font-weight="700" fill="${PLACE[k]}">${countKind(row, k)}</text>`;
     }
     y += rowH[ri];
   });
@@ -2128,17 +2133,25 @@ const fieldViewOk = () => ['add', 'sub'].includes(app.mode) && app.range <= 20;
    Rechenhilfe (app.calc): eigene Aufgabe eingeben, Plus oder Minus und die Darstellung frei wählen – für alle Kinder. */
 const pmPractice = () => ['add', 'sub'].includes(app.mode) && !app.calc;
 /* letzte Stufe „Im Kopf“: nur die Rechnung, ohne Bild (Stefan 24.11.: von der Veranschaulichung zur Abstraktion) */
-const pmViews = () => [...(app.range <= 20 ? ['material', 'field', 'line'] : app.range === 100 ? ['material', 'board', 'line'] : ['material', 'line']), 'none'];
+const pmViews = () => [...(app.range <= 20 ? ['field', 'line'] : app.range === 100 ? ['material', 'board', 'line'] : ['material', 'line']), 'none'];
 const pmName = v => ({material:'Material', field: app.range <= 10 ? 'Zehnerfeld' : 'Zwanzigerfeld', board:'Hundertertafel', line:'Zahlenstrahl', none:'Im Kopf'})[v];
 const pmWith = v => ({material:'mit Material', field: app.range <= 10 ? 'mit dem Zehnerfeld' : 'mit dem Zwanzigerfeld', board:'mit der Hundertertafel', line:'mit dem Zahlenstrahl', none:'im Kopf, ohne Bild'})[v];
 const PM_NEXT = 8;
 function pmMem(){ const k = `${data.current || 'guest'}|${app.mode}|${app.range}`, M = (app.pmMem ||= {})[k] ||= {v:0, ok:0, miss:0}; if(M.v >= pmViews().length) M.v = 0; return M; }
-const pmView = () => pmViews()[pmMem().v];
+/* Wechsel der Darstellung erst mit der nächsten Runde: in einer Runde nur eine Darstellung (Stefan 07.12.2026) */
+function pmView(){
+  const M = pmMem();
+  if(M.next != null && (!roundOn() || !app.round.res.length || app.round.res.length >= roundLen())){ M.v = Math.max(0, Math.min(pmViews().length - 1, M.next)); M.next = null; M.ok = 0; M.miss = 0; toast(`Ab jetzt ${pmWith(pmViews()[M.v])}.`); }
+  return pmViews()[M.v];
+}
+function pmGo(M, v){ if(roundOn()){ M.next = v; return; } M.v = v; M.next = null; toast(`Gut gemacht! Ab jetzt ${pmWith(pmViews()[v])}.`); }
 /* gibt true zurück, wenn die Darstellungs-Leiter das Ergebnis übernimmt (dann kein Vorschlag „Schwerer/Leichter“) */
 function pmTrack(e){
   const M = pmMem(), vs = pmViews(), last = M.v === vs.length - 1, first = M.v === 0;
-  if(e.ok){ M.ok++; M.miss = 0; if(!last && M.ok >= PM_NEXT){ M.v++; M.ok = 0; toast(`Gut gemacht! Ab jetzt ${pmWith(vs[M.v])}.`); } return !last; }
-  M.miss++; M.ok = 0; if(!first && M.miss >= 3){ M.v--; M.miss = 0; toast(`Jetzt wieder ${pmWith(vs[M.v])}.`); }
+  if(e.ok){ M.ok++; M.miss = 0; if(!last && M.ok >= PM_NEXT && M.next == null){ M.ok = 0; pmGo(M, M.v + 1); } return !last; }
+  M.miss++; M.ok = 0;
+  if(M.next > M.v){ M.next = null; M.miss = 0; }   /* geplanter Aufstieg fällt weg, wenn es wieder hakt */
+  else if(!first && M.miss >= 3 && M.next == null){ M.miss = 0; pmGo(M, M.v - 1); }
   return !first;
 }
 function pmSetCalc(on){ if(!!app.calc === !!on) return; app.calc = !!on; app.tasks.add = blankTask(); app.tasks.sub = blankTask(); }
@@ -2173,6 +2186,8 @@ function taskPrompt(t){
   if(t.view === 'board'){ const w = app.range === 1000 ? 'im Tausenderbuch' : 'in der Hundertertafel'; return app.mode === 'number' ? (t.find ? `Wo steht die Zahl ${w}? Tippe das Feld an.` : `Hier steht die Zahl ${w}.`) : app.mode === 'add' ? `Starte bei ${t.a} und gehe ${t.b} weiter. Wo landest du?` : `Starte bei ${t.a} und gehe ${t.b} zurück. Wo landest du?`; }
   if(t.view === 'none') return 'Rechne im Kopf. Schreibe das Ergebnis oben in die Rechnung.';
   if(t.view === 'line') return app.mode === 'number' ? (t.find ? 'Schätze: Wo liegt die Zahl? Tippe auf den Zahlenstrahl.' : 'Hier liegt die Zahl auf dem Zahlenstrahl.') : app.mode === 'add' ? `Springe von ${t.a} aus ${t.b} weiter. Wo landest du?` : `Springe von ${t.a} aus ${t.b} zurück. Wo landest du?`;
+  if(nfOn(t)) return countOn(t) ? (t.check === 'ok' ? '' : 'Wie viele sind es? Zähle nach.') : `So sieht die Zahl im ${nfName()} aus.`;
+  if(countOn(t) && t.check === 'ok') return '';   /* Zählaufgabe gelöst: kein Tausch-Auftrag, gleich kommt die nächste Aufgabe */
   if(countOn(t) && t.check !== 'ok') return t.a < 10 ? 'Wie viele sind es? Zähle nach.' : t.a < 100 ? 'Wie viele sind es? Zähle die Zehner und die Einer.' : 'Wie viele sind es? Zähle die Hunderter, Zehner und Einer.';
   if(app.mode === 'number') return (app.range < 10 || t.a < 10) && !countOn(t) ? 'Wie viele sind es? Zähle nach.' : `Die Zahl ist gelegt. ${ex ? 'Bündle oder entbündle' : 'Tausche um'}: Die Menge bleibt gleich.`;
   if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : 'Zwei Mengen. Lege sie zusammen.';
@@ -2191,7 +2206,8 @@ function renderTask(before){
   const showRes = (resultsOn() && t.reveal) || t.check === 'ok';
   $('#equation').innerHTML = app.mode === 'number' ? (countOn(t) && t.check !== 'ok' ? eqGuess(t, String(app.range).length) : numHtml(a,'ca')) :
     `${numHtml(a,'ca')}<span class="op">${MODES[app.mode].sym}</span>${numHtml(b, app.mode==='add' ? 'cb' : '')}<span class="op">=</span>${!showRes && guessHere(t) ? eqGuess(t, String(app.range).length) : `<span class="res ${t.check==='ok' ? 'ok' : ''}">${showRes ? res : '?'}${t.check==='ok' ? okCheck : ''}</span>`}`;
-  $('#words').hidden = !(app.mode === 'number' && settings.numberWords) || (countOn(t) && t.check !== 'ok');
+  $('#words').hidden = !(app.mode === 'number' && settings.numberWords);
+  $('#words').style.visibility = countOn(t) && t.check !== 'ok' ? 'hidden' : '';   /* Platz bleibt frei: das Bild springt nach der Antwort nicht (Stefan 07.12.2026) */
   $('#words').innerHTML = wordHtml(a);
   $('#prompt').textContent = taskPrompt(t);
   const stage = $('#stage');
@@ -2199,18 +2215,18 @@ function renderTask(before){
   if(t.view === 'board' && !boardViewOk()) t.view = 'material';
   if(t.view === 'field' && !fieldViewOk()) t.view = 'material';
   if(t.view === 'none' && !pmPractice()) t.view = 'material';
-  stage.innerHTML = t.view === 'none' ? `<div class="pm-none"><p>Im Kopf rechnen</p></div>` : t.view === 'field' ? `<div class="tf-wrap">${tfSvg(fieldState(t))}</div>` : t.view === 'board' ? drawTaskBoard(t) : t.view === 'line' ? (app.mode === 'number' && t.find ? drawFindLine(t) : nlWrap(drawLine(t))) : t.view === 'dice' ? dice(a) : drawTask(t);
+  stage.innerHTML = t.view === 'none' ? `<div class="pm-none"><p>Im Kopf rechnen</p></div>` : t.view === 'field' ? `<div class="tf-wrap">${tfSvg(fieldState(t))}</div>` : t.view === 'board' ? drawTaskBoard(t) : t.view === 'line' ? (app.mode === 'number' && t.find ? drawFindLine(t) : nlWrap(drawLine(t))) : t.view === 'dice' ? dice(a) : nfOn(t) ? nfHtml(a) : drawTask(t);
   renderTaskControls(t);
   taskHint(t);
   if(t.view === 'board') hbFit();
-  if(before && t.view === 'material') flip(stage, before);
+  if(before && t.view === 'material' && !nfOn(t)) flip(stage, before);
 }
 
 function selectedPieces(t){ return t.rows.flat().filter(p => app.sel.has(p.id)); }
 
 function viewButtons(t){
   if(pmPractice()) return ''; /* Üben: Darstellung kommt von selbst (oben angezeigt) */
-  const views = [['material','blocks','Material'], ['line','line','Zahlenstrahl']];
+  const views = [nfOn({view:'material'}) ? ['material','field', nfName()] : ['material','blocks','Material'], ['line','line','Zahlenstrahl']];
   if(app.mode === 'number' && app.range <= 6) views.push(['dice','dice','Würfelbild']);
   if(boardViewOk()) views.push(['board','grid', app.range === 1000 ? 'Tausenderbuch' : 'Tafel']);
   if(fieldViewOk()) views.push(['field','field', app.range <= 10 ? 'Zehnerfeld' : 'Zwanzigerfeld']);
@@ -2226,6 +2242,7 @@ function eqGuess(t, maxDigits){
   return `<span class="res eq-slot"><input id="guess" class="eq-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="${w}" aria-label="Ergebnis" style="--w:${w}" value="${escHtml(t.guessVal || '')}"></span><button id="c-check" class="primary eq-check" aria-label="Prüfen">${icon('check','ic')}</button>`;
 }
 function renderTaskControls(t){
+  if(nfOn(t)){ $('#controls').innerHTML = viewButtons(t); return; }   /* Zehner-/Zwanzigerfeld: nur ansehen bzw. zählen */
   if(t.view === 'none'){ const c = [viewButtons(t)]; if(resultsOn()) c.push('<span class="sep"></span>', toolBtn({id:'c-reveal', ic: t.reveal ? 'eyeoff' : 'eye', label: t.reveal ? 'Verdecken' : 'Ergebnis'})); $('#controls').innerHTML = c.join(''); return; }
   if(t.view === 'field'){
     const f = fieldState(t), add = app.mode === 'add', done = t.check === 'ok', col = add ? '#e8890c' : '#c9414a';
@@ -2287,6 +2304,7 @@ function renderTaskControls(t){
 function taskHint(t){
   if(t.view === 'none') return t.check ? undefined : setHint('');
   if(countOn(t) && t.check !== 'ok') return setHint('');   /* beim Zählen keine Tausch-Hinweise */
+  if(nfOn(t)) return t.check ? undefined : setHint('');
   if(t.view === 'field'){ if(t.check === 'ok' || t.check === 'no') return; const fi = fieldInfo(t); return setHint(settings.help && fi.left > 0 ? `Noch ${fi.left}.` : ''); }
   if(t.view === 'board'){
     if(app.mode === 'number') return t.find && t.findGuess != null ? undefined : setHint(t.find && app.range === 1000 ? 'Suche zuerst die richtige Seite. Dann tippe das Feld an.' : '');
@@ -4258,7 +4276,7 @@ function roundEnd(){
   const d = document.createElement('div'); d.className = 'round-end'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Runde geschafft');
   const head = good === 0 || skipped >= n/2 ? 'Runde vorbei' : 'Geschafft!';   /* „Geschafft!“ nur, wenn auch etwas gelöst wurde */
   d.setAttribute('aria-label', head);
-  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p><div class="acts">${acts.join('')}</div></div>`;
+  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p>${pmPractice() && pmMem().next != null ? `<p class="pm-nextround">Nächste Runde: ${pmWith(pmViews()[pmMem().next])}.</p>` : ''}<div class="acts">${acts.join('')}</div></div>`;
   d.addEventListener('click', ev => {
     const b = ev.target.closest('[data-round]'); if(!b) return;
     d.remove(); app.round = {key:null, res:[]};
@@ -4273,7 +4291,7 @@ function roundEnd(){
 }
 /* ---------- Konzentrationsmodus (Backlog H, Stefan 24.11.2026) ----------
    Beim Üben sehen Kinder nur die Aufgabe, wie viele Aufgaben noch kommen, „Weiter“ und „Pause“.
-   Leiste, Einstellleiste, Name und Menü sind ausgeblendet. „Weiter“ gibt es nach der Lösung oder nach zwei Fehlversuchen.
+   Leiste, Einstellleiste, Name und Menü sind ausgeblendet. Nach der Lösung kommt die nächste Aufgabe von selbst (07.12.2026); „Weiter“ nur zum Überspringen nach zwei Fehlversuchen.
    Für alle Kinder, Standard an (Einstellungen → Kinder). Mit der PIN zeigt das Zahnrad vorübergehend alles (bis „Pause“/Startseite). */
 const FOKUS_MODES = ['number', 'add', 'sub', 'written', 'times', 'money', 'blitz', 'read'];
 const fokusBase = () => settings.fokus !== 'off' && app.ctx === 'practice' && !app.kiste && !app.calc && !app.fokusAus && !(app.wz && (app.wz.test || app.wz.kiste));
@@ -4281,6 +4299,9 @@ const fokusTask = () => fokusBase() && FOKUS_MODES.includes(app.mode);
 function fokusClass(){
   const on = fokusTask(), home = !on && fokusBase() && app.mode === 'home';
   document.body.classList.toggle('fokus', on); document.body.classList.toggle('fokus-home', home);
+  /* Lehrkraft hat über das Zahnrad alles eingeblendet: ein Knopf führt direkt zurück (Stefan 07.12.2026) */
+  const kv = $('#btn-kidview'); if(kv) kv.hidden = !(app.fokusAus && settings.fokus !== 'off' && app.ctx === 'practice' && FOKUS_MODES.includes(app.mode));
+  if(!on){ clearTimeout(app.fkT); app.fkT = null; }
 }
 /* gelöst? wie viele Fehlversuche bei der aktuellen Aufgabe? */
 function fkState(){
@@ -4294,6 +4315,33 @@ function fkState(){
   return {solved:false, miss:0};
 }
 const FK_PAUSE = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15L16 5l11 10"/><path d="M8 13v14h16V13"/></svg>';
+/* Was wird geübt? Steht oben neben den Punkten, z. B. „Plus bis 20 mit dem Zwanzigerfeld“ */
+function fkTitle(){
+  const m = app.mode, t = ['number', 'add', 'sub'].includes(m) ? task() : null;
+  if(pmPractice()){ const v = pmViews()[pmMem().v]; return `${MODE_NAMES[m]} bis ${app.range} ${v === 'none' ? 'im Kopf' : pmWith(v)}`; }
+  if(m === 'number' && t?.find) return `Zahlen finden bis ${app.range} am Zahlenstrahl`;
+  if(m === 'number' && countOn(t)) return `Zählen bis ${app.range}${nfOn(t) ? ` mit dem ${nfName()}` : ''}`;
+  return '';
+}
+/* Gelöst → nach 1,5 s von selbst die nächste Aufgabe, wie im Test (Stefan 07.12.2026). Nicht, solange ein Rückblick,
+   ein Angebot („Schwerer“) oder ein Fenster offen ist. Neue Antwort im Protokoll = andere Aufgabe → kein doppeltes Weiter. */
+const fkTok = () => `${app.mode}|${(data.log[data.current || 'guest'] || []).length}`;
+function fkAuto(st, ready){
+  const tok = fkTok();
+  if(!st.solved || !ready){ clearTimeout(app.fkT); app.fkT = null; app.fkTok = null; return; }
+  if(app.fkT && app.fkTok === tok) return;
+  clearTimeout(app.fkT); app.fkTok = tok;
+  app.fkT = setTimeout(() => {
+    app.fkT = null;
+    if(!fokusTask() || fkTok() !== tok || !fkState().solved) return;
+    if(document.querySelector('.round-end, .lvlup, .adapt-tip, dialog[open]')) return;
+    if(roundOn() && app.round.res.length >= roundLen()) return;
+    const ctl = $('#controls');
+    if([...ctl.querySelectorAll('#r-up, #r-art-up, #r-try, #b-go')].some(b => !b.hidden)) return;
+    const nb = [...ctl.querySelectorAll('#m-next, #w-next, #t-next, #r-next, #b-next')].find(b => !b.hidden && !b.disabled);
+    nb ? nb.click() : $('#btn-random').click();
+  }, 1500);
+}
 function fokusSync(){
   fokusClass();
   const bar = $('#fokus-bar'); if(!bar) return;
@@ -4302,20 +4350,24 @@ function fokusSync(){
   const st = fkState(), ctl = $('#controls');
   const free = app.mode === 'number' && !countOn(task()), allow = free || st.solved || st.miss >= 2;
   for(const b of ctl.querySelectorAll('#m-next, #w-next, #t-next')){ b.hidden = !allow; const sep = b.previousElementSibling; if(sep?.classList.contains('sep')) sep.style.display = allow ? '' : 'none'; const sp = b.querySelector('span'); if(sp && sp.textContent !== 'Weiter') sp.textContent = 'Weiter'; }
-  const inCtl = [...ctl.querySelectorAll('#m-next, #w-next, #t-next, #r-next, #b-next, #r-up, #r-art-up, #r-try, #b-go')].some(b => !b.hidden);
+  const inCtl = [...ctl.querySelectorAll('#m-next, #w-next, #t-next, #r-next, #b-next, #r-up, #r-art-up, #r-try, #b-go, #c-findnext')].some(b => !b.hidden);
   const blitzShow = app.mode === 'blitz' && (!app.blitz.ready || app.blitz.phase === 'show');
   const ready = app.mode === 'read' ? !!app.read.item && !app.read.demo : app.mode === 'blitz' ? true : app.mode === 'written' ? app.written.ready : app.mode === 'times' ? app.times.ready : app.mode === 'money' ? app.money.ready : task().ready;
-  const showNext = ready && allow && !inCtl && !blitzShow;
+  const showNext = ready && allow && !st.solved && !inCtl && !blitzShow;   /* gelöst: die nächste Aufgabe kommt von selbst (fkAuto) */
+  fkAuto(st, ready && !blitzShow);
   let prog = '';
   if(roundOn()){ roundSync(); const n = roundLen(), R = app.round, i = Math.min(R.res.length + 1, n);
     prog = `<div class="fk-dots" aria-hidden="true">${Array.from({length:n}, (_, k) => `<i class="${R.res[k] === true ? 'ok' : R.res[k] === false ? 'late' : R.res[k] === 'skip' ? 'skip' : k === R.res.length ? 'now' : ''}"></i>`).join('')}</div><span>Aufgabe ${i} von ${n}</span>`; }
-  const html = `<div class="fk-prog">${prog}</div><span class="fk-sp"></span>${showNext ? `<button id="fk-next" class="${st.solved || free ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<button id="fk-pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
+  const what = fkTitle();
+  /* „Weiter“ (Überspringen nach zwei Fehlversuchen) steht links bei den Punkten, weit weg von „Pause“ (Stefan 07.12.2026) */
+  const html = `<div class="fk-prog">${prog}${what ? `<span class="fk-what">${escHtml(what)}</span>` : ''}</div>${showNext ? `<button id="fk-next" class="${free ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<span class="fk-sp"></span><button id="fk-pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
   if(bar.dataset.h !== html){ bar.innerHTML = html; bar.dataset.h = html; }
 }
 document.addEventListener('click', e => {
   if(e.target.closest('#fk-pause')) return goHome();
   if(e.target.closest('#fk-next')) return $('#btn-random').click();
-  if(e.target.closest('#fk-teacher')) return requireTeacher(() => { app.fokusAus = true; if(!settings.pin) app.teacherUntil = Date.now() + 20*60e3; toast('Alles sichtbar, bis zur Pause.'); render(); });
+  if(e.target.closest('#fk-teacher')) return requireTeacher(() => { app.fokusAus = true; if(!settings.pin) app.teacherUntil = Date.now() + 20*60e3; toast('Alles sichtbar. Zurück mit „Kinderansicht“ oben.'); render(); });
+  if(e.target.closest('#btn-kidview')){ app.fokusAus = false; render(); return; }
   const fm = e.target.closest('[data-fk-money]'); if(fm){ app.money.sub = fm.dataset.fkMoney; app.money.ready = false; moneyNew(); return; }
 });
 function logAttempt(e){
@@ -6279,7 +6331,7 @@ function mInfo(zr, l){
   const n = {
     I: {kann: zr === 1000 ? 'zählt bis 1000 in Einer- und Zehnerschritten weiter, auch über volle Hunderter' : `zählt ${Z} vorwärts und rückwärts${big ? ', auch über volle Zehner,' : ''} und zählt Mengen ${Z} sicher ab`,
         ziel: zr === 1000 ? 'zählt bis 1000 in Einer- und Zehnerschritten weiter und zurück, auch über volle Hunderter (399 → 400)' : `zählt ${Z} lückenlos vorwärts und rückwärts${big ? ', auch über volle Zehner (59 → 60),' : ''} und zählt Mengen ${Z} eins zu eins ab`,
-        offer:{text: zr === 1000 ? 'Zählen in Schritten am Zahlenstrahl bis 1000 (Zahlen)' : `Mengen legen und abzählen ${Z} (Zahlen, Material)`, set: zr === 1000 ? {mode:'number', range:1000, view:'line'} : {mode:'number', range:zr, view:'material'}},
+        offer:{text: zr === 1000 ? 'Zählen in Schritten am Zahlenstrahl bis 1000 (Zahlen)' : `Mengen abzählen ${Z} (Zahlen, ${zr === 10 ? 'Zehnerfeld' : zr === 20 ? 'Zwanzigerfeld' : 'Material'})`, set: zr === 1000 ? {mode:'number', range:1000, view:'line'} : {mode:'number', range:zr, view:'material'}},
         analog: zr === 1000 ? 'Zählen in Zehnerschritten mit Geld (10-€-Scheine) und am Zollstock; Hunderterübergänge mit dem Tausenderbuch' : 'Schrauben, Muttern oder Büroklammern abzählen und dabei zur Seite schieben; Zahlenreihe beim Gehen mitsprechen (ein Schritt, eine Zahl)'},
     II: {kann:`kennt die Lage der Zahlen ${Z} auf dem Zahlenstrahl, nennt Nachbarzahlen und vergleicht Zahlen sicher`,
         ziel:`findet Zahlen ${Z} auf dem Zahlenstrahl, nennt Vorgänger und Nachfolger und vergleicht ${zr === 1000 ? 'dreistellige' : zr === 100 ? 'zweistellige' : ''} Zahlen`.replace('  ', ' '),
@@ -8589,7 +8641,7 @@ function applyOffer(set){
   pmSetCalc(false); app.mode = set.mode;
   if(['number','add','sub'].includes(set.mode)){
     const t = task(); t.view = set.view || 'material'; t.find = !!set.find;
-    if(pmPractice()){ const M = pmMem(), i = pmViews().indexOf(t.view); if(i >= 0){ M.v = i; M.ok = 0; M.miss = 0; } else t.view = pmView(); }
+    if(pmPractice()){ const M = pmMem(), i = pmViews().indexOf(t.view); if(i >= 0){ M.v = i; M.ok = 0; M.miss = 0; M.next = null; } else t.view = pmView(); }
     if(!t.ready || !validTask(set.mode, t.a, t.b, app.range)){ const pair = randomTask(set.mode, app.range, settings); if(pair){ Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), set.mode === 'number' ? '' : String(pair[1])]}); setupRows(t); } }
   }
   saveSettings(); $('#stage').innerHTML = ''; render();
@@ -13559,7 +13611,7 @@ $('#btn-random').addEventListener('click', () => { skipMark(); randomAny(); });
 /* Plus/Minus: Darstellung wählen (Lehrkraft) und Rechenart in der Rechenhilfe */
 document.addEventListener('click', e => {
   const pv = e.target.closest('[data-pmv]');
-  if(pv){ if(!pmPractice() || !teacherOn()) return; const M = pmMem(); M.v = +pv.dataset.pmv; M.ok = 0; M.miss = 0; const t = task(); t.view = pmView(); app.sel.clear(); t.check = t.check === 'ok' ? 'ok' : null; return render(); }
+  if(pv){ if(!pmPractice() || !teacherOn()) return; const M = pmMem(); M.v = +pv.dataset.pmv; M.ok = 0; M.miss = 0; M.next = null; const t = task(); t.view = pmView(); app.sel.clear(); t.check = t.check === 'ok' ? 'ok' : null; return render(); }
   const op = e.target.closest('[data-calcop]');
   if(op && app.calc && op.dataset.calcop !== app.mode){ const d = [$('#in-a')?.value || '', $('#in-b')?.value || '']; app.mode = op.dataset.calcop; settings.lastMath = app.mode; saveSettings(); const t = task(); if(!t.ready) t.draft = d; render(); }
 });
@@ -13955,7 +14007,7 @@ $('#help-content').innerHTML = [
   ['chart','Die Stufen','Mathe: Zahlenräume 10, 20, 100, 1000 mit den Niveaus I–V (Fritz & Ricken, Krajewski), Stellenwert S1–S4 (Herzog, Ehlert & Fritz) Rechnen R1–R7 (Plus und Minus bis 10, 20, 100, 1000, Einmaleins), Zehnerpartner Z1–Z3 (Zahlen, die zusammen 10 ergeben, und Rechnen über die 10), Zeit U1–U6 (Uhr und Kalender) und Hundertertafel H1–H7 (bis zum Tausenderbuch). Der Mathe-Test hat zwei Teile: Teil 1 Zahlen und Rechnen, Teil 2 Uhr, Größen und Hundertertafel – so bleibt jede Sitzung kurz. Deutsch: Lesen L1–L9 und Schreiben W1–W6 nach dem Bildungsplan GENT. Dazu Größen G1–G4 (Messen, cm/m/km, g/kg, Einkaufen). Jede Stufe hat einen „Ich kann“-Satz in einfacher Sprache.'],
   ['h','Für Schüler*innen'],
   ['home','Startseite','Das Stufen-Zeichen links oben führt zur Startseite. Dort tippst du deinen Namen an. Unter „Heute für dich“ stehen deine Übungen. Die „Startrunde“ sind 3 kurze Aufgaben zum Aufwärmen. „Meine Lernlandkarte“ zeigt, was du schon kannst (✓) und woran du gerade arbeitest (★).'],
-  ['edit','Mathe','Links wählst du: Zahlen legen, Hundertertafel, Plus, Minus, Zehnerpartner, Schriftlich, Einmaleins, Geld, Blitzblick, Frei legen, Uhr und Größen. Nach deinem Test stellt sich jede Übung selbst passend ein (Zahlenraum, Zehnerübergang). Bei Plus und Minus gibt es Zufallsaufgaben; die Darstellung kommt von selbst nacheinander (Material → Zwanzigerfeld oder Hundertertafel → Zahlenstrahl, nach 8 richtigen Aufgaben die nächste). Eigene Aufgaben rechnest du mit der Rechenhilfe in der Materialkiste. Beim Blitzblick wird die Zeit kürzer, wenn es gut klappt, und länger, wenn es schwer ist. Material kannst du antippen oder ziehen. Bei einem Fehler bekommst du einen Tipp, zum Beispiel: „Zehner und Einer sind vertauscht.“'],
+  ['edit','Mathe','Links wählst du: Zahlen legen, Hundertertafel, Plus, Minus, Zehnerpartner, Schriftlich, Einmaleins, Geld, Blitzblick, Frei legen, Uhr und Größen. Nach deinem Test stellt sich jede Übung selbst passend ein (Zahlenraum, Zehnerübergang). Bei Plus und Minus gibt es Zufallsaufgaben; die Darstellung kommt von selbst nacheinander (bis 20: Zehner- oder Zwanzigerfeld → Zahlenstrahl, bis 100: Material → Hundertertafel → Zahlenstrahl; nach 8 richtigen Aufgaben ab der nächsten Runde die nächste). Nach einer richtigen Lösung kommt die nächste Aufgabe von selbst. Eigene Aufgaben rechnest du mit der Rechenhilfe in der Materialkiste. Beim Blitzblick wird die Zeit kürzer, wenn es gut klappt, und länger, wenn es schwer ist. Material kannst du antippen oder ziehen. Bei einem Fehler bekommst du einen Tipp, zum Beispiel: „Zehner und Einer sind vertauscht.“'],
   ['blocks','Materialkiste','Startseite → „Materialkiste“ → Name → Werkzeug. Hier rechnest und legst du mit Hilfe, wenn du eine Aufgabe hast, zum Beispiel vom Arbeitsblatt: Rechenhilfe (eigene Plus- und Minusaufgaben mit Material, Feld, Tafel oder Zahlenstrahl), Taschenrechner (plus, minus, mal, geteilt mit Zahlen bis 10 000; das Ergebnis auf Wunsch als Material; geteilt mit Rest), Frei legen, Zwanzigerfeld, Hundertertafel, Zahlenstrahl und Uhr. Links wechselst du das Werkzeug, „Fertig“ führt zur Auswahl zurück. Nichts wird bewertet. Die Lehrkraft sieht im Lernstand nur, wie oft du welches Werkzeug geöffnet hast.'],
   ['target','Zahlenstrahl vergrößern','Tippe auf einen Sprung (zum Beispiel +7), dann wird er groß. Noch einmal tippen: zurück. Mit + und − vergrößerst und verkleinerst du. Mit zwei Fingern kannst du auch zoomen und mit einem Finger verschieben. Unten zeigt der kleine Zahlenstrahl, wo du gerade bist – tippe dort, um hinzuspringen.'],
   ['line','Deutsch','Lesen in 9 Stufen (Bilder, Signalwörter, Buchstaben, Wörter, genau lesen, Sätze, kurze Texte, Pläne und Tabellen, lange Texte) und Schreiben in 6 Stufen (abschreiben, Anlaute, kurze und lange Wörter, Merkstellen, Sätze). Unter „Meine Wörter“ übst du Wörter, die deine Lehrkraft eingetragen hat: anschauen, merken, abdecken, auswendig schreiben, vergleichen. „Silben färben“ hilft bei langen Wörtern. Beim Schreiben gibt es Buchstaben auf dem Bildschirm.'],

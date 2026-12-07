@@ -149,12 +149,12 @@ Die Startseite führt in drei Stufen zur Übung. Oben rechts zeigt eine Treppe, 
 
 Beim Üben sehen die Kinder nur die Aufgabe. Die Leiste links, die Einstellungen oben (Zahlenraum, Darstellung, Geld bis …), der Name und das Menü **⋯** sind ausgeblendet. Oben stehen nur:
 
-- **Aufgabe 3 von 10** mit Punkten: grün heißt gleich richtig, gelb nach einem zweiten Versuch, grau übersprungen.
-- **Weiter**: erst wenn die Aufgabe gelöst ist oder nach zwei Fehlversuchen. Vorher kann das Kind schwere Aufgaben nicht einfach wegtippen.
+- **Aufgabe 3 von 10** mit Punkten: grün heißt gleich richtig, gelb nach einem zweiten Versuch, grau übersprungen. Daneben steht, was geübt wird, zum Beispiel „Plus bis 20 mit dem Zwanzigerfeld“.
+- Ist die Aufgabe gelöst, bleibt die Rückmeldung kurz stehen und nach etwa 1,5 Sekunden kommt **von selbst** die nächste Aufgabe – wie im Test. **Weiter** (links bei den Punkten) gibt es nur noch zum Überspringen nach zwei Fehlversuchen, wo die App keinen Rechenweg zeigt.
 - **Pause**: zurück zur Startseite. Dort wählt das Kind über die Kacheln ein anderes Fach oder einen anderen Bereich.
-- Das **Zahnrad** ist für dich: Mit der PIN siehst du alles (Leiste und Einstellungen), bis das Kind auf „Pause“ tippt.
+- Das **Zahnrad** ist für dich: Mit der PIN siehst du alles (Leiste und Einstellungen). Zurück zur Ansicht für das Kind geht es oben mit **Kinderansicht** (oder wenn das Kind auf „Pause“ tippt).
 
-Auch auf der Startseite fehlt die Leiste; Fach und Bereich wählt das Kind über die großen Kacheln. Beim Geld wählt das Kind zuerst „Betrag legen“ oder „Wechselgeld“. Unter **Zahlen** mit Material zählt das Kind die Menge und schreibt die Zahl oben in das Feld; die Zahl und die Ziffern unter den Spalten erscheinen erst danach.
+Auch auf der Startseite fehlt die Leiste; Fach und Bereich wählt das Kind über die großen Kacheln. Beim Geld wählt das Kind zuerst „Betrag legen“ oder „Wechselgeld“. Unter **Zahlen** zählt das Kind die Menge und schreibt die Zahl oben in das Feld; die Zahl (und bis 100 und 1000 die Ziffern unter den Spalten) erscheinen erst danach. Bis 10 zählt es im Zehnerfeld, bis 20 im Zwanzigerfeld; Zehner und Einer gibt es erst ab 100. Der Platz für die Zahl ist von Anfang an frei, damit das Bild nach der Antwort nicht springt.
 
 Der Konzentrationsmodus ist für alle Kinder eingeschaltet. Ausschalten kannst du ihn unter **Einstellungen → Kinder → Konzentrationsmodus**. Im Unterricht an der Tafel, im Test und in der Materialkiste gilt er nicht.
 
@@ -162,15 +162,15 @@ Bei Plus, Minus und dem Einmaleins schreibt das Kind das Ergebnis direkt oben in
 
 ### Plus und Minus üben
 
-**Plus** und **Minus** sind zum Üben da: Das Kind bekommt sofort eine Aufgabe und muss nichts eintragen oder auswählen. Mit **Weiter** oben geht es weiter (ohne Konzentrationsmodus: **Neue Aufgabe**). Die Darstellung wechselt von selbst, in dieser Reihenfolge:
+**Plus** und **Minus** sind zum Üben da: Das Kind bekommt sofort eine Aufgabe und muss nichts eintragen oder auswählen. Nach der richtigen Lösung kommt die nächste Aufgabe von selbst (ohne Konzentrationsmodus: **Neue Aufgabe**). Die Darstellung wechselt von selbst, in dieser Reihenfolge:
 
-- bis 10 und bis 20: Material → Zehner- bzw. Zwanzigerfeld → Zahlenstrahl → Im Kopf
+- bis 10 und bis 20: Zehner- bzw. Zwanzigerfeld → Zahlenstrahl → Im Kopf (ohne Zehner und Einer)
 - bis 100: Material → Hundertertafel → Zahlenstrahl → Im Kopf
 - bis 1000: Material → Zahlenstrahl → Im Kopf
 
 Bei **Im Kopf** steht nur die Rechnung da, ohne Bild. Beim **Einmaleins** geht es genauso vom Punktebild zu „Im Kopf“; dort hilft **Bild zeigen**, wenn ein Kind nicht weiterkommt.
 
-Nach 8 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung; nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Oben steht, welche Darstellung gerade dran ist. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt eine andere wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst bei der letzten Darstellung.
+Nach 8 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung; nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Der Wechsel kommt erst mit der nächsten Runde: In einer Runde bleibt es bei einer Darstellung. Der Rückblick sagt „Nächste Runde: mit dem Zahlenstrahl“, zu Beginn der Runde erscheint „Ab jetzt mit dem Zahlenstrahl“. Oben steht, welche Darstellung gerade dran ist. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt eine andere wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst bei der letzten Darstellung.
 
 Eigene Aufgaben rechnet das Kind mit der **Rechenhilfe** in der Materialkiste (siehe unten).
 
@@ -287,7 +287,7 @@ Beim Start fragt Stufenweise mit zwei Bildkacheln: **Üben** (mit Namen, Tests u
 
 Die Werkzeuge stehen in zwei Gruppen mit den Überschriften **Mathe** und **Deutsch**, auf der Startseite und in der Leiste links; ebenso in der Materialkiste.
 
-- **Zahlen:** eine Zahl mit Material, am Zahlenstrahl oder in der Hundertertafel zeigen.
+- **Zahlen:** eine Zahl mit Material (bis 10 und 20 im Zehner- bzw. Zwanzigerfeld), am Zahlenstrahl oder in der Hundertertafel zeigen.
 - **Zwanzigerfeld:** wie mit Wendeplättchen, als Zehnerfeld (bis 10) oder Zwanzigerfeld (bis 20). Das Zehnerfeld hat wie alle Felder in der App eine Reihe mit 10 Plätzen, das Zwanzigerfeld zwei. Gelegt wird wie üblich zeilenweise: erst die obere Reihe ganz, dann die untere. Mit **● Legen** (blau) die erste Zahl legen, mit **● Legen** (orange) die zweite – entweder ins Feld tippen (alle Plätze bis dorthin werden gefüllt) oder mit +1, +5, +10. **✕ Wegstreichen** streicht von hinten weg (Minus): ins Feld tippen oder −1, −5. Oben steht die passende Rechnung, zum Beispiel „8 + 5 = 13“ oder „13 − 5 = 8“. **Zahl vorgeben:** Oben eine Zahl eingeben und **Legen** tippen (oder Enter): Das Feld wird neu mit dieser Anzahl gefüllt, ganz ohne Rechnung – zum Beispiel 14, damit die Kinder die Menge erkennen und benennen. **Zufallszahl** lost eine Zahl aus. **Zahl verdecken** zeigt statt der Zahl ein „?“ (bei einer Rechnung statt des Ergebnisses „= ?“); antippen deckt auf, die aufgedeckte Zahl noch einmal antippen deckt wieder zu. Einen gelegten Punkt antippen nimmt ihn und alle danach wieder weg, **Zurück** nimmt den letzten Schritt zurück.
 - **Zahlenstrahl:** bis 10, 20, 100 oder 1000. Erst eine Stelle antippen: Dort beginnt der Weg (orange). Dann mit den Knöpfen springen (+1, +10, −10 …) oder eine andere Stelle antippen. Die Bögen haben die Stellenwertfarben, oben steht die Rechnung. **Rechenstrich** blendet die Striche aus (leerer Zahlenstrahl). **Ziel verdecken** zeigt am Ende ein „?“; antippen deckt das Ergebnis auf. **Zusammenfassen** (eingeschaltet) addiert gleiche Sprünge mit den Knöpfen gleich: +10 und nochmal +10 wird ein Bogen +20, +1 und nochmal +1 wird +2. Zehner und Einer bleiben getrennt, so bleibt der Weg „erst Zehner, dann Einer“ sichtbar (z. B. 47 + 20 + 3 = 70). Angetippte Sprünge werden nicht zusammengefasst. **Zurück** nimmt immer nur den letzten Tipper zurück (aus +3 wird +2). Ist Zusammenfassen ausgeschaltet, bleibt jeder Sprung einzeln stehen: Viele gleiche kleine Sprünge werden dann schmaler gezeichnet und gemeinsam beschriftet („13-mal +1“), und nach zehn gleichen Einer- oder Zehnersprüngen erscheint der Knopf **„10-mal +1 ist +10 · zusammenfassen“** – so lässt sich der Schritt vom Zählen zum geschickten Springen gemeinsam zeigen. Mit **+** und **−** oben rechts (oder zwei Fingern) vergrößerst du einen Ausschnitt, mit einem Finger verschiebst du ihn, **↔** zeigt wieder den ganzen Strahl. Vergrößert lassen sich auch im Tausenderraum einzelne Einer genau antippen.
 - **Hundertertafel:** Felder färben (vier Farben, auch ganze 2er-, 5er- oder 10er-Reihen) oder abdecken. „Alles abdecken“ macht eine leere Tafel, die du Feld für Feld aufdeckst.
