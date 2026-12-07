@@ -47,16 +47,29 @@ async def main():
             bar = await pg.evaluate("$('#fokus-bar').innerText")
             check(f'Plus: nach {i} Fehlversuch(en) Weiter {"da" if i == 2 else "noch nicht"}', ('Weiter' in bar) == (i == 2), bar.replace('\n', ' | '))
         await pg.evaluate("v=>{const e=document.querySelector('#guess'); e.focus(); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}))}", str(res)); await pg.click('#c-check'); await pg.wait_for_timeout(300)
-        check('Plus: gelöst, Weiter hervorgehoben', await pg.evaluate("$('#fk-next')?.classList.contains('primary')"))
+        # Stefan 07.12.2026: gelöst → kein „Weiter“ neben „Pause“, die nächste Aufgabe kommt nach 1,5 s von selbst
+        check('Plus: gelöst, kein Weiter-Knopf', await pg.locator('#fk-next').count() == 0)
         a0 = await pg.evaluate("[task().a, task().b]")
-        await pg.click('#fk-next'); await pg.wait_for_timeout(300)
-        check('Plus: Weiter gibt neue Aufgabe, Runde zählt', await pg.evaluate("[task().a, task().b]") != a0 and 'Aufgabe 2 von 10' in await pg.evaluate("$('#fokus-bar').innerText"))
+        await pg.wait_for_timeout(1800)
+        check('Plus: nächste Aufgabe kommt von selbst, Runde zählt', await pg.evaluate("[task().a, task().b]") != a0 and 'Aufgabe 2 von 10' in await pg.evaluate("$('#fokus-bar').innerText"))
+        check('Plus: oben steht, was geübt wird', 'Plus bis' in await pg.evaluate("$('#fokus-bar').innerText"))
 
         # Zahnrad: alles sichtbar bis zur Pause
         await pg.click('#fk-teacher'); await pg.wait_for_timeout(300)
         if await pg.locator('#dlg-pin[open]').count(): await pg.keyboard.press('Escape')
         check('Zahnrad ohne PIN: alles sichtbar', await pg.evaluate(VIS, '.toolbar') and await pg.evaluate(VIS, '.rail'))
-        await pg.evaluate("goHome()"); await pg.wait_for_timeout(300)
+        # Stefan 07.12.2026: „Kinderansicht“ schaltet ohne Pause zurück
+        check('Knopf „Kinderansicht“ sichtbar', await pg.evaluate(VIS, '#btn-kidview'))
+        await pg.click('#btn-kidview'); await pg.wait_for_timeout(300)
+        check('Kinderansicht: wieder Konzentrationsmodus, Aufgabe bleibt', await pg.evaluate("document.body.classList.contains('fokus') && app.mode === 'add' && !app.fokusAus") and not await pg.evaluate(VIS, '#btn-kidview'))
+        # Zahlen bis 20: Zählen im Zwanzigerfeld, ohne Zehner/Einer, Platz für die Zahl bleibt (kein Springen)
+        await pg.evaluate("applyOffer({mode:'number', range:20, view:'material'})"); await pg.wait_for_timeout(400)
+        h0 = await pg.evaluate("document.querySelector('#stage svg').getBoundingClientRect().height")
+        check('Zählen bis 20 im Zwanzigerfeld', await pg.evaluate("!!document.querySelector('#stage .nf-wrap') && !document.querySelector('#stage .pc') && countOn(task())") and 'Zwanzigerfeld' in await pg.evaluate("$('#fokus-bar').innerText"))
+        await pg.evaluate("(()=>{const g=$('#guess'); g.value=String(task().a); g.dispatchEvent(new Event('input')); $('#c-check').click()})()"); await pg.wait_for_timeout(200)
+        h1 = await pg.evaluate("document.querySelector('#stage svg').getBoundingClientRect().height")
+        check('Zählen: Bild springt nach der Antwort nicht', abs(h1 - h0) <= 0.03*h0, f'{h0:.0f} → {h1:.0f}')
+        await pg.evaluate("app.tasks.number = blankTask(); app.range = 100; goHome()"); await pg.wait_for_timeout(300)
         check('nach Pause wieder Konzentrationsmodus', await pg.evaluate("app.fokusAus") is False)
 
         # Geld: Wechselgeld
@@ -96,7 +109,7 @@ async def main():
         # Zahlen: Zählaufgabe
         await pg.click('[data-home-subj="M"]'); await pg.wait_for_timeout(300)
         await pg.click('[data-wz-mode="number"]'); await pg.wait_for_timeout(400)
-        check('Zahlen: Zählaufgabe, Zahl verdeckt', await pg.evaluate("!!$('#equation #guess') && !showDigits() && $('#words').hidden"))
+        check('Zahlen: Zählaufgabe, Zahl verdeckt', await pg.evaluate("!!$('#equation #guess') && !showDigits() && ($('#words').hidden || $('#words').style.visibility === 'hidden')"))   # Platz bleibt frei (07.12.2026)
         a = await pg.evaluate("task().a")
         await pg.evaluate("v=>{const e=document.querySelector('#guess'); e.focus(); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}))}", str(a)); await pg.click('#c-check'); await pg.wait_for_timeout(300)
         check('Zahlen: gezählt, Zahl steht da', await pg.evaluate("task().check") == 'ok' and str(a) in await pg.evaluate("$('#equation').textContent"))

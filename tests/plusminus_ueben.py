@@ -1,7 +1,8 @@
 """Plus und Minus aufgeteilt (Backlog A, Stefan 19.11.2026).
 Üben: sofort eine Zufallsaufgabe, keine eigene Eingabe, keine Darstellungs-Knöpfe unten; Darstellung kommt nacheinander
-(bis 20 Material → Zwanzigerfeld → Zahlenstrahl, bis 100 Material → Hundertertafel → Zahlenstrahl, bis 1000 Material → Zahlenstrahl),
-nach 8 auf Anhieb richtigen die nächste, nach 3 Fehlern in Folge zurück; Lehrkraft kann oben wählen (mit PIN gesperrt).
+(bis 20 Zwanzigerfeld → Zahlenstrahl, ohne Zehner/Einer-Material (Stefan 07.12.2026), bis 100 Material → Hundertertafel → Zahlenstrahl,
+bis 1000 Material → Zahlenstrahl), nach 8 auf Anhieb richtigen die nächste, nach 3 Fehlern in Folge zurück – der Wechsel kommt erst mit
+der nächsten Runde (eine Darstellung je Runde); Lehrkraft kann oben wählen (mit PIN gesperrt).
 Rechenhilfe (seit Backlog D in der Materialkiste): Plus/Minus wählbar, eigene Zahlen, Darstellung frei, keine Zufallsaufgabe;
 nicht mehr in der Mathe-Leiste und nicht mehr als Kachel bei Mathe."""
 import asyncio
@@ -28,9 +29,9 @@ async def main():
         await pg.evaluate("app.ctx='practice'; settings.subject='M'; app.range=20; app.mode='home'; render()")
         await pg.click('[data-mode="add"]'); await pg.wait_for_timeout(200)
         st = await pg.evaluate("[app.mode, !!app.calc, task().ready, task().view, !!document.querySelector('#in-a'), document.querySelectorAll('[data-view]').length, document.querySelectorAll('[data-pmv]').length, document.querySelector('#btn-random').textContent]")
-        if st != ['add', False, True, 'material', False, 0, 4, 'Neue Aufgabe']: errs.append(f'Üben Start: {st}')
-        v = await run(pg, 18)
-        if v[:8] != ['material'] * 8 or v[8:16] != ['field'] * 8 or v[16:] != ['line'] * 2: errs.append(f'Reihenfolge bis 20: {v}')
+        if st != ['add', False, True, 'field', False, 0, 3, 'Neue Aufgabe']: errs.append(f'Üben Start: {st}')
+        v = await run(pg, 17)   # Runde mit 10 Aufgaben: nach 8 richtigen ist der Wechsel vorgemerkt, er kommt mit Aufgabe 11
+        if v[:10] != ['field'] * 10 or v[10:] != ['line'] * 7: errs.append(f'Reihenfolge bis 20: {v}')
         v = await run(pg, 3, tries=1)  # 3 Aufgaben nicht auf Anhieb → zurück
         if await pg.evaluate("task().view") != 'field': errs.append(f'nach 3 Fehlern nicht zurück: {await pg.evaluate("task().view")}')
         # bis 100: Material → Hundertertafel → Zahlenstrahl; bis 1000 ohne Tafel
@@ -40,7 +41,7 @@ async def main():
         if await pg.evaluate("pmViews().join()") != 'material,line,none': errs.append('Reihenfolge bis 1000')
         await pg.click('[data-range="20"]'); await pg.wait_for_timeout(150)
         # Lehrkraft wählt (ohne PIN erlaubt), mit PIN gesperrt
-        await pg.click('[data-pmv="2"]'); await pg.wait_for_timeout(100)
+        await pg.click('[data-pmv="1"]'); await pg.wait_for_timeout(100)
         if await pg.evaluate("task().view") != 'line': errs.append('Lehrkraft-Wahl der Darstellung')
         await pg.evaluate("settings.pin='1234'; app.teacherUntil=0; render()")
         if not await pg.evaluate("document.querySelector('[data-pmv=\"0\"]').disabled"): errs.append('Darstellung mit PIN nicht gesperrt')
