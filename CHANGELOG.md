@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+## 1.0.0-beta.10 – 07.12.2026
+
+Freigegeben am 07.12.2026 auf Stefans „Hab es geprüft. Freigeben.“ (17:31). Nur eine Fehlerbehebung am Handy; Anleitungsbilder unverändert (zeigen kein Handy).
+
 - **Fehler behoben (Stefan 07.12.2026):** Am Handy war die Fläche auf der Startseite (z. B. „Wer übt heute?“) nur etwa halb so hoch wie der Bildschirm, darunter blieb ein leerer Rand. Ohne Leiste (Startseite, Konzentrationsmodus) reicht die Fläche jetzt bis unten. Test `handy` prüft das.
 
 ## 1.0.0-beta.9 – 07.12.2026
