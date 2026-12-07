@@ -4,7 +4,7 @@ Geplante Entwicklungsaufgaben für Stufenweise. Begonnenes steht in `IN_PROGRESS
 
 Regeln (Stand 17.11.2026): Der Funktionsumfang von `main` ist eingefroren, weil die App an Schulen genutzt wird. Neues entsteht nur im Zweig `entwicklung`, wird in der Testversion gezeigt und erst nach Stefans OK freigegeben (`docs/entwicklung.md`). Didaktische Entscheidungen trifft Stefan.
 
-Stand: 07.12.2026, 11:44 – **1.0.0-beta.8 freigegeben** mit dem Arbeitspaket Prüfung (PR) und der Rückmeldung 07.12. (Ausnahme vom Cut, siehe unten); davor 04.12.2026, 18:01 – **1.0.0-beta.6 freigegeben** mit den Arbeitspaketen **Themenwelten TW1–TW9** (OK 08:29) und **Anzeigegröße/Fächer-Überschriften AG1/AG2** (Ausnahme vom Cut, OK 16:16), dem **Tauschen im Mathe-Test wie beim Üben** (Ausnahme, ca. 17:40) und der Fehlerrunde vom 04.12. abends (`CHANGELOG.md`). **AG3 Fachfarben überall: verworfen** (Stefan 16:56: „zu bunt“). Alle Punkte A–Z sind gebaut und getestet. **1.0.0-beta.1 freigegeben am 30.11.2026, beta.4 am 03.12. (Startassistent, Projektseite, „Unterstützen“), beta.5 und beta.6 am 04.12.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
+Stand: 07.12.2026, 15:05 – **Arbeitspaket PS (Plus und Minus in Schritten) als Ausnahme vom Cut geplant, Bau nach OK**; davor 07.12.2026, 11:44 – **1.0.0-beta.8 freigegeben** mit dem Arbeitspaket Prüfung (PR) und der Rückmeldung 07.12. (Ausnahme vom Cut, siehe unten); davor 04.12.2026, 18:01 – **1.0.0-beta.6 freigegeben** mit den Arbeitspaketen **Themenwelten TW1–TW9** (OK 08:29) und **Anzeigegröße/Fächer-Überschriften AG1/AG2** (Ausnahme vom Cut, OK 16:16), dem **Tauschen im Mathe-Test wie beim Üben** (Ausnahme, ca. 17:40) und der Fehlerrunde vom 04.12. abends (`CHANGELOG.md`). **AG3 Fachfarben überall: verworfen** (Stefan 16:56: „zu bunt“). Alle Punkte A–Z sind gebaut und getestet. **1.0.0-beta.1 freigegeben am 30.11.2026, beta.4 am 03.12. (Startassistent, Projektseite, „Unterstützen“), beta.5 und beta.6 am 04.12.2026**; jetzt Beta-Phase mit Cut bis Weihnachten (siehe unten). Die erledigten Punkte mit allen Entscheidungen stehen in `docs/backlog-archiv.md`.
 
 ## Cut ab der Beta (Stefan, 30.11.2026, 00:3x)
 
@@ -19,6 +19,24 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 **Ausnahme vom Cut (Stefan, 04.12.2026, ca. 17:40, Auswahlfrage „Jetzt beheben (Ausnahme)“):** Im Mathe-Test (Stellenwert „Tausche so, dass …“ und Rechnen mit Material) wird getauscht wie beim Üben: Teile antippen, dann ein Tausch-Knopf mit Bild; mit der Einstellung „Umtauschen: Mit Tausch-Knöpfen“ zwei feste Knöpfe mit Bild. Erledigt in 1.0.0-beta.6. Sonst gilt der Cut weiter.
 
 **Ausnahme vom Cut (Stefan, 06.12.2026, 20:41/20:44: „Bitte bau alle Punkte sofort in Entwicklung“, „Alles vor dem Cut bzw. als Ausnahme zulassen“):** alle Vorschläge aus der Prüfung vom 05.12.2026 (Arbeitspaket PR unten).
+
+**Ausnahme vom Cut (Stefan, 07.12.2026, 14:54: „Ich möchte dass das Resultat vor dem Cut noch eingefügt wird, da es essentiell für ein gutes didaktisch sauberes Lernen in diesem Bereich ist“):** Plus und Minus in Schritten (Arbeitspaket PS unten).
+
+## Arbeitspaket Plus und Minus in Schritten (PS) (Stefan, 07.12.2026, Ausnahme vom Cut) – Bau nach OK
+
+Wunsch (Stefan 07.12., 14:54): Am Zahlenstrahl sind die Pfeile schon da, das Kind liest nur ab; mit Material ist es deutlich schwerer. Das Kind soll die Sprünge selbst machen (Knöpfe mit gebogenen Pfeilen: rot ±100, blau ±10, grün ±1), und Plus/Minus soll insgesamt kleinschrittiger werden – nach Stellenwerten, ohne und mit Übergang, mit und ohne Material, auch in den Heften. Konzept: Projekt-Dokument `claude/konzept-plusminus-schritte.md`. Entscheidungen per Auswahlfragen 07.12., ca. 15:02.
+
+- [ ] **PS1 Schritte (Feinstufen nach Stellenwerten)**, R1–R7, Test und Matrix bleiben unverändert:
+  - bis 20: ① mit dem Zehner (10 + 7, 17 − 7) · ② Zahl ± Einer ohne Übergang (13 + 4) · ③ mit Zehnerübergang (8 + 5, 13 − 6)
+  - bis 100: ① Zehner ± Zehner (80 + 10) · ② Zahl ± Zehner (67 + 30) · ③ Zahl ± Einer (43 + 5; mit Ü. 47 + 5) · ④ Zahl ± Zahl (45 + 32; mit Ü. 47 + 35)
+  - bis 1000: ① Hunderter ± Hunderter · ② Zahl ± Hunderter (675 − 200) · ③ Zahl ± Zehner (567 + 30; mit Ü. 587 + 40) · ④ Zahl ± Einer (563 + 4; mit Ü. 567 + 8) · ⑤ Zahl ± Hunderter und Zehner (567 − 240) · ⑥ Zahl ± dreistellig (567 + 238)
+  - erst alle Schritte ohne Übergang, dann mit; Start passend zur Stufe (R4 → ①, R5 → ③ mit Ü.); erreichter Schritt je Kind gespeichert (`p.ladder`); Lehrkraft wählt oben Schritt und Darstellung.
+- [ ] **PS2 Darstellungen je Schritt (Stefan: „wie heute mit Tafel“):** jeder Schritt durchläuft die bestehende Leiter (bis 20 Feld → Strahl → Kopf, bis 100 Material → Hundertertafel → Strahl → Kopf, bis 1000 Material → Strahl → Kopf), Wechsel nach 8 richtigen, eine Darstellung je Runde; nach „Kopf“ der nächste Schritt.
+- [ ] **PS3 Zahlenstrahl: das Kind springt selbst** – nur die erste Zahl steht da; Knöpfe rot ±100 (bis 1000), blau ±10, grün ±1 mit gebogenem Pfeil; jeder Tipp ein Bogen; „Zurück“; zu weit → Hinweis; Ausschnitt stellt sich selbst ein (Lupe springt bei Einer-Sprüngen mit), kein Zoomen nötig. **Zwischenstand selbst** (Stefan): bei mehreren Stellen schreibt das Kind nach den Sprüngen einer Stelle die Zahl an die Landestelle, dann weiter. **Reihenfolge frei**, Hinweis groß → klein.
+- [ ] **PS4 Material mit denselben Knöpfen:** nur die erste Zahl liegt; +100/+10/+1 legt Platte/Stange/Einer dazu, Minus nimmt weg; Tauschen beim Übergang wie bisher. Hundertertafel-Knöpfe in denselben Farben.
+- [ ] **PS5 Arbeitsblätter:** Auswahl „Schritt“ in den Plus/Minus-Blättern; Aufgabenart „Schrittweise rechnen“ (567 − 200 = ☐, ☐ − 40 = ☐; 47 + 3 = 50, 50 + 2 = ☐); Rechenstrich auf Papier (Bögen vorgegeben, Zahlen eintragen).
+- [ ] **PS6 Arbeitshefte:** Kapitel R2–R6 laufen Seite für Seite durch die Schritte; jede neue Art mit vollständigem Beispiel (H1).
+- [ ] **PS7** Anleitung, Hilfe, Anleitungsbilder, Tests.
 
 ## Arbeitspaket Prüfung Tests, Üben, Arbeitshefte (Stefan, 06.12.2026, Ausnahme vom Cut) – erledigt in 1.0.0-beta.8
 
