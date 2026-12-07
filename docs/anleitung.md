@@ -170,7 +170,7 @@ Bei Plus, Minus und dem Einmaleins schreibt das Kind das Ergebnis direkt oben in
 
 Bei **Im Kopf** steht nur die Rechnung da, ohne Bild. Beim **Einmaleins** geht es genauso vom Punktebild zu „Im Kopf“; dort hilft **Bild zeigen**, wenn ein Kind nicht weiterkommt.
 
-Nach 8 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung; nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Der Wechsel kommt erst mit der nächsten Runde: In einer Runde bleibt es bei einer Darstellung. Der Rückblick sagt „Nächste Runde: mit dem Zahlenstrahl“, zu Beginn der Runde erscheint „Ab jetzt mit dem Zahlenstrahl“. Oben steht, welche Darstellung gerade dran ist. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt eine andere wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst bei der letzten Darstellung.
+Nach 8 Aufgaben, die beim ersten Versuch richtig sind, kommt die nächste Darstellung; nach drei Aufgaben in Folge, die nicht auf Anhieb geklappt haben, geht es eine zurück. Der Wechsel kommt erst mit der nächsten Runde: In einer Runde bleibt es bei einer Darstellung. Der Rückblick sagt „Nächste Runde: mit dem Zahlenstrahl“, zu Beginn der Runde erscheint „Ab jetzt mit dem Zahlenstrahl“. Die App merkt sich die erreichte Darstellung je Kind, auch wenn sie geschlossen wird. Oben steht, welche Darstellung gerade dran ist. Als Lehrkraft (mit PIN freigeschaltet oder ohne PIN) kannst du dort direkt eine andere wählen. Den Vorschlag „Schwerer“ (größerer Zahlenraum) gibt es erst bei der letzten Darstellung.
 
 Eigene Aufgaben rechnet das Kind mit der **Rechenhilfe** in der Materialkiste (siehe unten).
 
