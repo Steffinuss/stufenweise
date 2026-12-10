@@ -8,9 +8,9 @@ Stand: 07.12.2026, 17:3x – **1.0.0-beta.10 freigegeben** (Fehler: Handy-Fläch
 
 ## Cut aufgehoben, zurück zu 0.x (Stefan, 10.12.2026, 13:05)
 
-„Ja Cut aufheben. nächste Version 0.46.0!“ – Der Test ist das Herzstück und noch nicht gut genug; 1.0.0 kommt erst, wenn der Test trägt (kein fester Termin mehr). Neue Funktionen sind wieder möglich, aber weiter: erst dokumentieren, Entscheidungen klären, „Gebaut wird erst nach meinem OK“. **Nächste Freigabe: 0.46.0** (danach 0.47.0 …; Fehlerbehebungen 0.46.1 …). Die zehn Vorab-Versionen 1.0.0-beta.1 bis beta.10 bleiben auf GitHub stehen. Hinweis: Geräte mit 1.0.0-beta.10 zeigen bei 0.46.0 einmal keinen Hinweis „Neue Version“ (0.46 wirkt älter), laden die neue Fassung aber beim nächsten Öffnen (Seite kommt immer zuerst aus dem Netz). Die Testversion zählt nach der Freigabe von 0.46.0 als 0.47.0.x weiter.
+„Ja Cut aufheben. nächste Version 0.46.0!“ – Der Test ist das Herzstück und noch nicht gut genug; 1.0.0 kommt erst, wenn der Test trägt (kein fester Termin mehr). Neue Funktionen sind wieder möglich, aber weiter: erst dokumentieren, Entscheidungen klären, „Gebaut wird erst nach meinem OK“. **0.46.0 freigegeben am 10.12.2026; nächste Freigabe 0.47.0** (Fehlerbehebungen 0.46.1 …). Die zehn Vorab-Versionen 1.0.0-beta.1 bis beta.10 bleiben auf GitHub stehen. Hinweis: Geräte mit 1.0.0-beta.10 zeigen bei 0.46.0 einmal keinen Hinweis „Neue Version“ (0.46 wirkt älter), laden die neue Fassung aber beim nächsten Öffnen (Seite kommt immer zuerst aus dem Netz). Die Testversion zählt nach der Freigabe von 0.46.0 als 0.47.0.x weiter.
 
-## Arbeitspaket Test robust (TR) (Stefan, 10.12.2026, 13:05: „TR1-5 ja“) – gebaut in `entwicklung`, noch nicht freigegeben
+## Arbeitspaket Test robust (TR) (Stefan, 10.12.2026, 13:05: „TR1-5 ja“) – freigegeben in 0.46.0 (10.12.2026)
 
 Anlass (Stefan 10.12., 11:27): Ein Schüler rechnet 73 − 31 sicher, schreibt bei „10 = 4 + ?“ aber 14 (liest „=“ als „rechne aus“). Er fiel im Test in R1, Z1, Z2 und „Ergänzen bis 10“ durch; sein Heft hieß „Rechnen bis 10“ (ab 1 + 1). Analyse und Vorschläge: Claude Doc „Testlogik Stufenweise“ (claude.ai/artifact/1yXfeknUGXbfAYTrzGwPDF), Abschnitt „Schwachstelle“.
 
