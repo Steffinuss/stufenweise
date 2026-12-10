@@ -22,6 +22,14 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 
 **Ausnahme vom Cut (Stefan, 07.12.2026, 14:54: „Ich möchte dass das Resultat vor dem Cut noch eingefügt wird, da es essentiell für ein gutes didaktisch sauberes Lernen in diesem Bereich ist“):** Plus und Minus in Schritten (Arbeitspaket PS unten).
 
+## Wünsche zum Test (Stefan, 10.12.2026, 10:43/10:46) – Entscheidung offen (TL)
+
+Dokument mit Testlogik, Diagrammen und Entscheidungsfragen: Claude Doc „Testlogik Stufenweise“ (claude.ai/artifact/1yXfeknUGXbfAYTrzGwPDF). Stefan entscheidet dort; gebaut wird erst nach Ausnahme vom Cut und OK.
+
+- **TL1 Zahlenhaus statt Rechnung im Abschnitt „Zahlen“:** Stufe III beginnt mit einer Rechnung (bis 20: „10 + 6 = ?“, „17 = 10 + ?“). Vorschlag: Kernaufgabe als Zahlenhaus wie auf den Arbeitsblättern (A: bis 10/20, B: alle Zahlenräume, C: so lassen).
+- **TL2 Rechnen erst mit Material, dann im Kopf:** heute erst im Kopf, Material nur als Nachtest an der Grenze (`matHere`). Optionen A: jede Rechen-Stufe erst mit Material; B: nur die erste Rechen-Stufe im Test; C: so lassen.
+- **TL3 Immer nur eine Rechnung auf dem Bildschirm:** `calc2` (R1–R6, Aufgabe 1 und 2) und III bis 20/100/1000 zeigen zwei Rechnungen. Optionen A: nacheinander auf demselben Bild, Wertung gleich; B: getrennte Aufgaben, Entscheidungsregeln anpassen; C: so lassen.
+
 ## Arbeitspaket Plus und Minus in Schritten (PS) (Stefan, 07.12.2026, Ausnahme vom Cut) – erledigt in 1.0.0-beta.9 (07.12.2026)
 
 Wunsch (Stefan 07.12., 14:54): Am Zahlenstrahl sind die Pfeile schon da, das Kind liest nur ab; mit Material ist es deutlich schwerer. Das Kind soll die Sprünge selbst machen (Knöpfe mit gebogenen Pfeilen: rot ±100, blau ±10, grün ±1), und Plus/Minus soll insgesamt kleinschrittiger werden – nach Stellenwerten, ohne und mit Übergang, mit und ohne Material, auch in den Heften. Konzept: Projekt-Dokument `claude/konzept-plusminus-schritte.md`. Entscheidungen per Auswahlfragen 07.12., ca. 15:02.
