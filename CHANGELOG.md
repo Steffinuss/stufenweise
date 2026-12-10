@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Fehler behoben (Test, Stefan 10.12.2026): Der Auftrag ist deutlich.** Kinder übersahen die Zeile oben (z. B. „990 − 200 = 790. Welche Plus-Aufgabe gehört dazu?“): Sie klebte am Fortschrittsbalken und war kaum größer als der Rest. Jetzt steht sie mit Abstand zum Kopf, größer und in einem ruhigen Band. Je Aufgabe gibt es genau ein Band.
+- **Fehler behoben (Test, Stefan 10.12.2026): Die Frage ist das Größte.** Bei Aufgaben mit eigener Frage (Bus-Text, Angebot, Kalender) war die eigentliche Frage („Wann kommt der Bus an?“) kleiner als der Text darüber. Jetzt trägt die Frage das Band und ist so groß wie der Text; die Zeile oben („Lies genau. Dann wähle die Antwort.“) ist nur noch ein schlichter Hinweis. Gilt auch beim Lesen-Üben in Deutsch.
+- **Fehler behoben (Test und Arbeitsblatt „Gewichte“, Stefan 10.12.2026):** Bei „Wie schwer sind die Tomaten?“ lag nichts auf der Waage. Jetzt liegt die Ware sichtbar drauf: Tomaten, Äpfel und Kartoffeln lose (mehr Stück bei mehr Gewicht), Mehl, Zucker, Nudeln und Reis als Packung, Käse als Stück. Test `test_passt` prüft Band, Abstand und Waage.
+
 ## 0.46.0 – 10.12.2026
 
 Zurück zu 0.x (Stefan 10.12.2026): Der Cut ist aufgehoben, der Test wird zuerst richtig gut; 1.0.0 kommt, wenn der Test trägt. Hinweis: Geräte mit 1.0.0-beta.10 melden diese Version nicht als „neu“, laden sie aber beim nächsten Öffnen.

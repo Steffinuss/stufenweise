@@ -272,7 +272,12 @@ body.testing aside.rail, body.testing .top-tools, body.testing #btn-rail-show{op
 .screen-sum .levels .ok{color:var(--ok);font-weight:700}.screen-sum .levels .no{color:var(--bad)}.screen-sum .levels .na{color:#b4ada3}
 body.screening .toolbar{visibility:hidden}
 /* Niveau-Test */
-.dg-prompt{font-size:22px;font-weight:700;color:var(--ink)}
+.dg-prompt{display:inline-block;font-size:clamp(20px,2.3vw,27px);font-weight:700;color:var(--ink);line-height:1.3;background:var(--ask,#f3e4c4);border-radius:14px;padding:7px 20px}
+/* Auftrag deutlich (Stefan 10.12.2026: Kinder übersehen ihn): Abstand zum Kopf, größer, ruhiges Band. Je Aufgabe genau ein Band – hat die Aufgabe eine eigene Frage (Text, Angebot, Kalender), trägt die Frage das Band und die Zeile oben ist nur ein Hinweis */
+#prompt:has(.dg-prompt){margin:24px 0 12px}
+.dg-prompt.dg-lead{background:none;padding:0;font-size:clamp(18px,1.8vw,21px);color:#5f5a64}
+.dg-ask{background:var(--ask,#f3e4c4);border-radius:14px;padding:8px 18px;font-size:clamp(20px,2.3vw,27px);font-weight:700;line-height:1.3}
+.side-q.dg-ask{font-size:clamp(20px,2.3vw,27px)}.it-q.dg-ask{display:table;margin:2px auto 4px}
 .dg-stage>svg,.dg-stage>.dg-item>svg{max-height:380px}
 .dg-item{display:contents}
 .dg-ans{margin-top:16px}.dg-ans .check{padding:10px 16px;gap:12px}.dg-ans .dg-in{width:130px;font-size:34px;border:3px dashed #cfc6b4;border-radius:12px}.dg-ans .dg-in:focus{border-style:solid;border-color:var(--focus);outline:none}.dg-ans .dg-lbl{font-size:18px}
@@ -5440,6 +5445,8 @@ const shuffle = a => { const b = [...a]; for(let i = b.length - 1; i > 0; i--){ 
 const T = s => ({h: escHtml(s), a: String(s)});
 /* Bei Texten steht die Frage zwischen Text und Antworten, nicht oben über allem */
 const qBelow = it => it.type === 'choice' && it.textCls === 'rd-text' && it.layout !== 'side' && /\?\s*$/.test(it.prompt || '');
+/* Aufgabe mit eigener Frage im Bild (unter dem Text oder rechts neben Angebot/Kalender): Die Frage trägt das Band, die Zeile oben ist nur ein Hinweis */
+const qOwn = it => qBelow(it) || (it.type === 'choice' && it.layout === 'side' && !!it.q);
 function mkChoice(base, opts, correct = 0){
   const o = opts.map(x => typeof x === 'object' ? x : T(x)), order = shuffle(o.map((_, i) => i));
   return {...base, type:'choice', options: order.map(i => o[i]), correct: order.indexOf(correct)};
@@ -7171,7 +7178,27 @@ function scaleSvg(g, label = 'Mehl', max = 1000){
   s += `<text x="${cx}" y="${cy + 52}" text-anchor="middle" font-size="16" fill="#6b6672">Gramm (g)</text>`;
   const [nx, ny] = P(g, R - 8); s += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#c9414a" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#c9414a"/>`;
   s += `<text x="${cx}" y="315" text-anchor="middle" font-size="18" font-weight="700" fill="#2b2930">${label}</text>`;
-  return `<svg class="sz-svg sz-scale" viewBox="0 0 320 325" role="img" aria-label="Küchenwaage mit ${label}">${s}</svg>`;
+  return `<svg class="sz-svg sz-scale" viewBox="0 -78 320 403" role="img" aria-label="Küchenwaage mit ${label}">${scaleGoods(label, g)}${s}</svg>`;
+}
+/* Die Ware liegt sichtbar auf der Waage (Stefan 10.12.2026: „Wie schwer sind die Tomaten?“ – aber keine Tomaten drauf). Lose Ware: Anzahl wächst grob mit dem Gewicht. */
+function scaleGoods(label, g){
+  const Y = 16, n = Math.max(2, Math.min(7, Math.round(g/150)));   /* Mehrzahl: mindestens zwei Stück */
+  const pile = (r, one) => { const k1 = Math.min(n, 4), k2 = n - k1, out = [];
+    for(let i = 0; i < k1; i++) out.push(one(160 + (i - (k1 - 1)/2)*(2*r + 2), Y - r, i));
+    for(let i = 0; i < k2; i++) out.push(one(160 + (i - (k2 - 1)/2)*(2*r + 2), Y - r*2.65, i + k1));
+    return out.join(''); };
+  const pack = (fill, band, txt) => `<path d="M112 ${Y}V-44h96v${Y + 44}Z" fill="${fill}" stroke="#6b6672" stroke-width="2.5" stroke-linejoin="round"/>${band ? `<rect x="112" y="-26" width="96" height="26" fill="${band}"/>` : `<path d="M112 -44l8 -10h80l8 10" fill="${fill}" stroke="#6b6672" stroke-width="2.5" stroke-linejoin="round"/>`}<text x="160" y="-8" text-anchor="middle" font-size="17" font-weight="700" fill="${band ? '#fff' : '#2b2930'}">${txt}</text>`;
+  switch(label){
+    case 'Tomaten': return pile(19, (x, y) => `<circle cx="${x}" cy="${y}" r="19" fill="#d9453b" stroke="#a8322a" stroke-width="1.5"/><path d="M${x - 8} ${y - 15}l8 5l8 -5M${x} ${y - 11}v-8" stroke="#3f7d3a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+    case 'Äpfel': return pile(20, (x, y, i) => `<circle cx="${x}" cy="${y}" r="20" fill="${i % 2 ? '#a9c94e' : '#cf3f3f'}" stroke="${i % 2 ? '#7d9a33' : '#9e2f2f'}" stroke-width="1.5"/><path d="M${x} ${y - 16}q1 -8 4 -11" stroke="#7a5a35" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="${x + 9}" cy="${y - 25}" rx="7" ry="3.5" transform="rotate(-25 ${x + 9} ${y - 25})" fill="#4f8f3c"/>`);
+    case 'Kartoffeln': return pile(21, (x, y, i) => `<ellipse cx="${x}" cy="${y + 3}" rx="21" ry="17" transform="rotate(${i % 2 ? 8 : -6} ${x} ${y})" fill="#c9a063" stroke="#94703f" stroke-width="1.5"/><circle cx="${x - 7}" cy="${y}" r="1.8" fill="#8a6436"/><circle cx="${x + 6}" cy="${y + 6}" r="1.8" fill="#8a6436"/>`);
+    case 'Käse': return `<path d="M98 ${Y}H222V-26L98 -2Z" fill="#f3c93f" stroke="#b8901f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="134" cy="2" r="6" fill="#dba92c"/><circle cx="178" cy="-6" r="8" fill="#dba92c"/><circle cx="206" cy="4" r="5" fill="#dba92c"/>`;
+    case 'Zucker': return pack('#fff', '#346bc3', 'Zucker');
+    case 'Nudeln': return pack('#f6d77a', '#c9414a', 'Nudeln');
+    case 'Mehl': return pack('#f4efe3', '', 'Mehl');
+    case 'Reis': return pack('#fff', '#3f7d3a', 'Reis');
+    default: return pack('#f4efe3', '', escHtml(label));
+  }
 }
 const SCALE_GOODS = ['Mehl', 'Zucker', 'Nudeln', 'Kartoffeln', 'Äpfel', 'Reis', 'Tomaten', 'Käse'];
 const G_ITEMS = {
@@ -8055,8 +8082,8 @@ function itemStage(it, r, opt = {}){
     }
     case 'choice': {
       const st = i => opt.feedback && opt.feedback.choice === i ? (opt.feedback.ok ? ' fb-ok' : ' fb-no') : '';
-      if(it.layout === 'side') return `<div class="it-wrap side"><div class="side-doc">${head}</div><div class="side-ans">${it.series ? `<span class="side-n">Frage ${it.series}</span>` : ''}${it.q ? `<p class="side-q">${escHtml(it.q)}</p>` : ''}<div class="dg-choice">${it.options.map((o, i) => `<button data-dgc="${i}" aria-pressed="${r.choice === i}" aria-label="${escHtml(o.a)}" class="${st(i)}">${o.h}</button>`).join('')}</div></div></div>`;
-      return `<div class="it-wrap">${head}${qBelow(it) ? `<p class="side-q it-q">${escHtml(it.prompt)}</p>` : ''}<div class="dg-choice ${it.layout === 'row' ? 'row' : ''}">${it.options.map((o, i) => `<button data-dgc="${i}" aria-pressed="${r.choice === i}" aria-label="${escHtml(o.a)}" class="${st(i)}">${o.word && opt.colored ? rdWordHtml(o.word, true) : o.h}</button>`).join('')}</div></div>`;
+      if(it.layout === 'side') return `<div class="it-wrap side"><div class="side-doc">${head}</div><div class="side-ans">${it.series ? `<span class="side-n">Frage ${it.series}</span>` : ''}${it.q ? `<p class="side-q dg-ask">${escHtml(it.q)}</p>` : ''}<div class="dg-choice">${it.options.map((o, i) => `<button data-dgc="${i}" aria-pressed="${r.choice === i}" aria-label="${escHtml(o.a)}" class="${st(i)}">${o.h}</button>`).join('')}</div></div></div>`;
+      return `<div class="it-wrap">${head}${qBelow(it) ? `<p class="side-q it-q dg-ask">${escHtml(it.prompt)}</p>` : ''}<div class="dg-choice ${it.layout === 'row' ? 'row' : ''}">${it.options.map((o, i) => `<button data-dgc="${i}" aria-pressed="${r.choice === i}" aria-label="${escHtml(o.a)}" class="${st(i)}">${o.word && opt.colored ? rdWordHtml(o.word, true) : o.h}</button>`).join('')}</div></div>`;
     }
     case 'pairs': r.sel ||= []; return `<div class="dg-pairs">${it.pairs.map((p, i) => `<div class="dg-pair"><button data-dgp="${i},0" aria-pressed="${r.sel[i] === 0}">${p[0]}</button><span class="oder">oder</span><button data-dgp="${i},1" aria-pressed="${r.sel[i] === 1}">${p[1]}</button></div>`).join('')}</div>`;
     default: return `<div class="it-wrap">${head}</div>`;
@@ -8154,7 +8181,7 @@ function renderDiag(){
   /* Vormachen: Bewegung nur innerhalb derselben Aufgabe (wie beim Üben) */
   const pre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? bzRects() : null; app.bzFlipItem = it;
   $('#equation').innerHTML = d.warm ? `<span class="screen-step">${title} · Aufgabe ${d.nItems + 1} von ${d.items.length}</span>` : `<span class="screen-step">${title}${d.re ? ' · Wiederholung' : ''}</span>${dgProgressHtml(d)}`;
-  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${demo ? '<b class="bz-demo-l">Schau zu: </b>' : d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt">${escHtml(qBelow(it) ? 'Lies genau. Dann wähle die Antwort.' : it.prompt.replace('„Prüfen“', '„Weiter“'))}</span>`; /* im Test heißt der Knopf „Weiter“ */
+  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${demo ? '<b class="bz-demo-l">Schau zu: </b>' : d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(qBelow(it) ? 'Lies genau. Dann wähle die Antwort.' : it.prompt.replace('„Prüfen“', '„Weiter“'))}</span>`; /* im Test heißt der Knopf „Weiter“ */
   /* Antwortfelder gehören zur Aufgabe: im „?“ der Rechnung oder direkt darunter – nicht unten in der Leiste */
   const ans = needsFields(it, r) && !inlineQ(it) ? `<div class="dg-ans">${fieldsHtml(it)}</div>` : '';
   const badge = demo ? `<div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div>` : '';
@@ -9144,7 +9171,7 @@ function renderRead(){
   $('#words').hidden = true; $('#btn-say').hidden = true;
   const isW = R.lvl[0] === 'W';
   $('#equation').innerHTML = ''; /* Stufe steht schon oben in der Leiste */
-  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}${R.demo ? '<b class="bz-demo-l">Schau zu: </b>' : ''}<span class="dg-prompt">${escHtml(qBelow(it) ? 'Lies genau. Dann wähle die Antwort.' : it.prompt)}</span>`;
+  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}${R.demo ? '<b class="bz-demo-l">Schau zu: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(qBelow(it) ? 'Lies genau. Dann wähle die Antwort.' : it.prompt)}</span>`;
   /* In Mathe keine Silbenfarben für kurze Angaben (1 m = 100 cm, 8 Uhr): Blau und Rot stehen dort für Zehner und Hunderter. Sachtexte ab 4 Wörtern dürfen gefärbt werden. */
   const colored = R.colored && (!/^[UGHZ]/.test(R.lvl) || (String(it.text || '').match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).length >= 3);
   const bzPre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? {...bzRects(), ...(app.bzFlipFrom || {})} : null; app.bzFlipItem = it; /* Bewegung nur innerhalb derselben Aufgabe */

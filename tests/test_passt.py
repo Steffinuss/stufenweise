@@ -15,7 +15,11 @@ GET = r"""(id)=>{const [key,gi]=id.split('#'); const [ax,a,b]=key.split('|'); co
  const d=app.diag; d.key=key; d.items=[arr[+gi]()]; d.idx=0; d.resp=null; d.answers=[]; renderDiag();
  const w=document.querySelector('#stage .it-wrap'); const st=document.querySelector('#stage').getBoundingClientRect();
  const btns=[...document.querySelectorAll('#stage [data-dgc], #stage .dg-in, #stage [data-hb]')].filter(e=>e.getBoundingClientRect().bottom>st.bottom+2).length;
- return {more: !!w?.classList.contains('it-more'), hidden: btns};}"""
+ const vis=e=>{const b=e.getBoundingClientRect(); return b.width>0&&b.height>0&&!e.closest('[hidden]');};
+ const bands=[...document.querySelectorAll('#prompt .dg-prompt:not(.dg-lead), #stage .dg-ask')].filter(vis);
+ const bar=document.querySelector('#equation .dg-bar'), pr=document.querySelector('#prompt .dg-prompt');
+ const gap= bar&&pr&&vis(pr) ? Math.round(pr.getBoundingClientRect().top-bar.getBoundingClientRect().bottom) : 99;
+ return {more: !!w?.classList.contains('it-more'), hidden: btns, bands: bands.length, empty: bands.filter(e=>!e.textContent.trim()).length, gap};}"""
 
 NP_HIT = r"""(()=>{const f=document.querySelector('#stage .dg-in'); if(!f) return ''; f.focus(); npPlace();
  const np=document.querySelector('#numpad'); if(!np||np.hidden) return ''; const a=np.getBoundingClientRect();
@@ -38,6 +42,10 @@ async def main():
                     r = await pg.evaluate(GET, id_)
                     if r['more'] and not id_.startswith(('L|L9', 'L|L12')) and vw > 560: bad.append(f'{id_} scrollt')  # Handy: Scrollen mit Hinweis erlaubt
                     if r['hidden'] and not r['more']: bad.append(f'{id_}: {r["hidden"]} Antwortknöpfe unsichtbar')
+                    # Auftrag deutlich (Stefan 10.12.2026): genau ein Band je Aufgabe, nie leer, nicht am Fortschrittsbalken klebend
+                    if r['bands'] != 1: bad.append(f'{id_}: {r["bands"]} Auftrags-Bänder')
+                    if r['empty']: bad.append(f'{id_}: leeres Band')
+                    if r['gap'] < 14: bad.append(f'{id_}: Auftrag {r["gap"]} px unter dem Kopf')
             print(vw, vh, len(ids), 'Aufgaben, Probleme:', sorted(set(bad))[:8])
             errs += sorted(set(bad)); await pg.close()
         # Schwebende Zifferntastatur (iPad quer) verdeckt kein Bild und kein Feld (Stefan 10.12.2026: Schrauben unter der Tastatur)
@@ -53,5 +61,9 @@ async def main():
                     if r: bad.append(f'{id_}: {r} unter der Tastatur')
             print(vw, vh, 'Tastatur:', len(ids), 'Aufgaben, Probleme:', sorted(set(bad))[:8])
             errs += sorted(set(bad)); await pg.close()
+        # Waage: Die Ware liegt sichtbar drauf (Stefan 10.12.2026: „Wie schwer sind die Tomaten?“ ohne Tomaten)
+        pg = await b.new_page(); await pg.goto(URL); await pg.wait_for_timeout(300)
+        leer = await pg.evaluate("SCALE_GOODS.filter(it=>[100,500,950].some(g=>!/<(circle|ellipse|path)[^>]*\\/>/.test(scaleGoods(it,g)) || !scaleSvg(g,it).includes(scaleGoods(it,g))))")
+        print('Waage ohne Ware:', leer); errs += [f'Waage ohne {x}' for x in leer]; await pg.close()
         print('ERR', errs[:8]); await b.close()
 asyncio.run(main())
