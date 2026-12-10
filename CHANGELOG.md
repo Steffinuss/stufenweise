@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+## 0.46.1 – 11.12.2026
+
+Freigegeben auf Stefans Auftrag vom 10.12.2026 (23:54: „wenn alles klar ist, kannst du direkt bauen und freigeben“). Drei Fehlerbehebungen aus dem Test am iPad.
+
 - **Fehler behoben (Test, Stefan 10.12.2026): Der Auftrag ist deutlich.** Kinder übersahen die Zeile oben (z. B. „990 − 200 = 790. Welche Plus-Aufgabe gehört dazu?“): Sie klebte am Fortschrittsbalken und war kaum größer als der Rest. Jetzt steht sie mit Abstand zum Kopf, größer und in einem ruhigen Band. Je Aufgabe gibt es genau ein Band.
 - **Fehler behoben (Test, Stefan 10.12.2026): Die Frage ist das Größte.** Bei Aufgaben mit eigener Frage (Bus-Text, Angebot, Kalender) war die eigentliche Frage („Wann kommt der Bus an?“) kleiner als der Text darüber. Jetzt trägt die Frage das Band und ist so groß wie der Text; die Zeile oben („Lies genau. Dann wähle die Antwort.“) ist nur noch ein schlichter Hinweis. Gilt auch beim Lesen-Üben in Deutsch.
 - **Fehler behoben (Test und Arbeitsblatt „Gewichte“, Stefan 10.12.2026):** Bei „Wie schwer sind die Tomaten?“ lag nichts auf der Waage. Jetzt liegt die Ware sichtbar drauf: Tomaten, Äpfel und Kartoffeln lose (mehr Stück bei mehr Gewicht), Mehl, Zucker, Nudeln und Reis als Packung, Käse als Stück. Test `test_passt` prüft Band, Abstand und Waage.
