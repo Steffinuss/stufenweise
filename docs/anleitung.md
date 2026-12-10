@@ -113,6 +113,8 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 **Rechnen mit Material:** Klappt im Mathe-Test eine Rechenstufe ohne Material nicht und ist die Stufe darunter erreicht (also genau an der Grenze, die Förderzone wird), kommen gleich danach Aufgaben derselben Art mit Material (Punktefeld, Zehnerstangen und Einer zum Legen, Hunderterplatten, Punktebild). Gelingt es damit, steht in der Matrix ½ᴹ („mit Material erreicht“) und im ILEB-Vorschlag „Mit Material gelingt: …“. Beim „Lege … €“ im Test lassen sich Scheine und Münzen tippen oder ziehen.
 
+**Aufgaben im Mathe-Test:** Stufe III („Zahlen zerlegen“) beginnt bis 10 und bis 20 mit einem Zahlenhaus. Die erste Rechen-Stufe im Test kommt zuerst mit Material und erst danach im Kopf. Aufgaben mit zwei Rechnungen zeigen immer nur eine Rechnung; nach der Eingabe erscheint die zweite.
+
 **Platzhalter und Widersprüche:** Rechnet ein Kind bei einer Platzhalteraufgabe die sichtbaren Zahlen zusammen (4 + ? = 10 → 14 oder 10 = 4 + ? → 14), kommt gleich dieselbe Aufgabe ohne Platzhalter („Wie viele fehlen bis 10?“). Sie zählt an Stelle der ersten Antwort; der Formatfehler steht im Protokoll. Gelingt eine leichte Stufe nicht, obwohl eine schwerere schon (teilweise) erreicht ist, prüft der Test sie einmal nach – mit denselben Aufgabenarten in anderer Reihenfolge. Das bessere Ergebnis zählt.
 
 Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.

@@ -7,7 +7,8 @@ Geprüft:
      keine Förderzone unter dem sicheren Können
   D  Widerspruch im Test: R1 falsch, obwohl R4 erreicht → Nachprüfung, das bessere Ergebnis zählt
   E  Folgerichtiges Kind: keine Nachprüfung, keine Zwillinge (der Test wird für andere Kinder nicht länger)
-  F  Arbeitsheft: Ergänzen bis 10 und Zehnerpartner nicht zweimal gleich"""
+  F  Arbeitsheft: Ergänzen bis 10 und Zehnerpartner nicht zweimal gleich
+  G  TL1 Zahlenhaus bei Stufe III bis 10/20 · TL2 erste Rechen-Stufe erst mit Material · TL3 eine Rechnung nach der anderen"""
 import asyncio, json, re
 from common import URL, launch
 from simlib import answer, math_skill
@@ -113,11 +114,11 @@ async def main():
             zones: zoneCells(pid, 'M'), ileb: zoneReport(pid, 'M').ileb}; }""", pid)
         print('   Ablauf:', ' '.join(seq))
         print('   Matrix:', json.dumps(m, ensure_ascii=False))
-        check('C Zwillinge ohne Platzhalter kamen und zählen', info['tw'] >= 2 and info['nc'] == info['tw'], f"Zwillinge {info['tw']}, nicht gezählt {info['nc']}")
+        check('C Zwillinge ohne Platzhalter kamen und zählen', info['tw'] >= 1 and info['nc'] == info['tw'], f"Zwillinge {info['tw']}, nicht gezählt {info['nc']}")
         check('C Stufe III bis 20 trotz „17 = 10 + ?“ erreicht', m.get('M|20|III') == 'erreicht', m.get('M|20|III'))
         check('C Rechnen an der Grenze (R6), nicht bei R1/R2', 'R|R6' in info['zones'] and not {'R|R1', 'R|R2', 'Z|Z1', 'Z|Z2'} & set(info['zones']), str(info['zones']))
         check('C keine Förderzone bis 20', not [k for k in info['zones'] if re.match(r'M\|(10|20)\|', k)], str(info['zones']))
-        check('C Befund Gleichheitszeichen gespeichert', bool(info['bef'] and info['bef'].get('gz') and info['bef']['gz']['n'] >= 2 and '→' in info['bef']['gz']['bsp'][0]), str(info['bef']))
+        check('C Befund Gleichheitszeichen gespeichert', bool(info['bef'] and info['bef'].get('gz') and info['bef']['gz']['n'] >= 1 and info['bef']['gz']['twOk'] >= 1 and '→' in info['bef']['gz']['bsp'][0]), str(info['bef']))
         check('C ILEB nennt das Gleichheitszeichen', 'Gleichheitszeichen' in info['ileb']['ziel'] and 'Gleichheitszeichen' in info['ileb']['massnahmen'] and 'rechne aus' in info['ileb']['lernstand'])
         await pg.evaluate("pid => { data.current = pid; openStats(); }", pid); await pg.wait_for_timeout(300)
         html = await pg.evaluate("$('#stats-body').innerHTML")
@@ -163,6 +164,36 @@ async def main():
                 pages = await pg.evaluate(texts, [topic, mat])
                 same += len(pages) - len(set(pages))
             check(f'F {name}: Heftseiten nicht gleich', same == 0, f'{same} gleiche Seiten in 3 Versuchen')
+        # ---------- G TL1–TL3 (Stefan 10.12.2026, 14:41) ----------
+        r = await pg.evaluate("() => [MATH.III(10)[0](), MATH.III(20)[0]()].map(x => ({h: x.house, f: x.fields, k: x.kern}))")
+        check('G TL1 Zahlenhaus als Kernaufgabe bis 10 und 20', all(x['h'] and len(x['f']) == 1 and x['k'] for x in r) and r[1]['h']['a'] == 10, str(r))
+        await pg.evaluate("diagStart('M1')"); await pg.wait_for_timeout(100); await pg.click('#d-start')
+        await pg.evaluate("(()=>{const d=app.diag; d.key='M|10|III'; d.items=[MATH.III(10)[0]()]; d.idx=0; d.resp=null; d.answers=[]; renderDiag();})()")
+        check('G TL1 Zahlenhaus mit einem Feld im Haus', await pg.evaluate("document.querySelectorAll('#stage .it-house .dg-in').length === 1 && document.querySelectorAll('#stage .dg-in').length === 1"))
+        await pg.evaluate("(()=>{const d=app.diag; d.key='R|R2'; d.items=[R_ITEMS.R2[0](), R_ITEMS.R2[1]()]; d.idx=0; d.resp=null; d.answers=[]; renderDiag();})()")
+        vis = await pg.evaluate("[...document.querySelectorAll('#stage .it-part')].map(x => !x.hidden)")
+        f = await pg.evaluate("app.diag.items[0].fields")
+        await pg.evaluate("v => { const i = document.querySelector('#stage .dg-in'); i.value = String(v); i.dispatchEvent(new Event('input', {bubbles:true})); diagAnswer(false); }", f[0])
+        vis2 = await pg.evaluate("[...document.querySelectorAll('#stage .it-part')].map(x => !x.hidden)")
+        n0 = await pg.evaluate("app.diag.answers.length")
+        await pg.evaluate("v => { const i = document.querySelectorAll('#stage .dg-in')[1]; i.value = String(v); i.dispatchEvent(new Event('input', {bubbles:true})); diagAnswer(false); }", f[1])
+        a = await pg.evaluate("app.diag.answers")
+        check('G TL3 erst eine Rechnung, dann die zweite, gewertet als eine Aufgabe', vis == [True, False] and vis2 == [False, True] and n0 == 0 and len(a) == 1 and a[0]['ok'], f'{vis} {vis2} {n0} {a}')
+        await pg.evaluate("app.diag = null; app.mode = 'number'; render()")
+        # TL2: erste Rechen-Stufe des Tests: erst Material, dann im Kopf; weitere Stufen ohne Material vorneweg
+        for name, rok, want in [('Rechnerin', True, ', im Kopf 2 von 2 richtig'), ('Anfaenger', False, 'im Kopf noch nicht geprüft')]:
+            def sk(key, rok=rok):
+                a = key.split('|')
+                if a[0] == 'M': return a[2] in ('I', 'II', 'III') and int(a[1]) <= 100   # Start bei R4
+                if a[0] == 'R': return rok and int(a[1][1]) <= 4
+                return False
+            pid = await pg.evaluate(KID, {'name': name})
+            await pg.evaluate("diagStart('M1', false)")
+            seq = await run_test(pg, 'M', sk)
+            rs = await pg.evaluate("pid => { const h = (data.mhist[pid] || []).filter(e => e.key.startsWith('R|') && e.quelle === 'test'); return h.map(e => [e.key, e.status, e.sum]); }", pid)
+            print('   R:', rs)
+            first, rest = rs[0], rs[1:]
+            check(f'G TL2 {name}: erste Rechen-Stufe mit Material vorneweg', want in first[2] and all('mit Material' not in x[2] or 'ohne Material' in x[2] for x in rest), str(first))
         await br.close()
     print('FEHLER:', ERR) if ERR else print('alles ok')
 

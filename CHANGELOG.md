@@ -12,6 +12,10 @@ Nächste Freigabe: **0.46.0** (Stefan 10.12.2026: Cut aufgehoben, zurück zu 0.x
   - Gelingt eine leichte Stufe nicht, obwohl eine schwerere erreicht ist, prüft der Test sie einmal nach (dieselben Aufgabenarten, andere Reihenfolge). Das bessere Ergebnis zählt.
   - Die Förderzone liegt an der Grenze über dem sicheren Können. Einzelne Lücken darunter stehen im Lernstand unter „Widersprüche – bitte prüfen“ (Zelle gestrichelt) und kommen nicht ins Arbeitsheft.
   - Neuer Befund „Gleichheitszeichen“ im Lernstand, im ILEB-Vorschlag und im Lernstandsbericht, mit Arbeitsblatt „Zerlegen“ (Zahlenhaus, Schüttelbox, n = a + ☐).
+- **Test: klarer und ruhiger (TL1–TL3, Stefan 10.12.2026):**
+  - Im Abschnitt „Zahlen“ ist die erste Aufgabe von Stufe III bis 10 und bis 20 ein **Zahlenhaus** wie auf den Arbeitsblättern (Dach 17, unten 10 und ein leeres Zimmer) statt einer Rechnung.
+  - Die **erste Rechen-Stufe im Test beginnt mit Material**. Erst wenn das gelingt, kommt dieselbe Stufe im Kopf. Danach geht es wie bisher weiter.
+  - **Immer nur eine Rechnung auf dem Bildschirm:** Aufgaben mit zwei Rechnungen zeigen erst die erste, nach der Eingabe die zweite. Gewertet wird wie bisher als eine Aufgabe.
 - **Fehler behoben (Arbeitsheft):** „Ergänzen bis 10“ ohne Bild hatte auf jeder Seite dieselben 7 Aufgaben (Karton für 10, 9 … 3 schon drin). Jetzt wechselt die Zielzahl (Karton für 6 bis 10). Seiten mit Zehnerfeld und die Zehnerpartner haben weiter nur 7 bzw. 9 mögliche Aufgaben.
 
 - **Fehler behoben (Test, iPad quer):** Die Zifferntastatur verdeckte bei „Wie viele Schrauben liegen in der Kiste?“ (und bei den Kartons bis 100/1000) einen Teil des Bildes. Im Querformat rückt das Bild jetzt zur Seite und lässt der Tastatur ihren Streifen; im Hochformat und auf dem Handy bleibt alles wie bisher. Test `test_passt` prüft das für alle Mathe-Testaufgaben.

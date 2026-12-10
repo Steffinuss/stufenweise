@@ -389,6 +389,7 @@ body.screening .toolbar{visibility:hidden}
 .it-ast>:nth-child(-n+3){grid-row:1}.it-ast>:nth-child(1){grid-column:1}.it-ast>:nth-child(2){grid-column:2}.it-ast .ast-b{grid-column:3/6}
 .it-ast .ast-l{grid-row:2;grid-column:3/6;width:100%;height:34px;color:var(--ink,#222)}
 .it-ast>:nth-child(5){grid-row:3;grid-column:1}.it-ast>:nth-child(6){grid-row:3;grid-column:2}.it-ast>:nth-child(7){grid-row:3;grid-column:3}.it-ast>:nth-child(8){grid-row:3;grid-column:4}.it-ast>:nth-child(9){grid-row:3;grid-column:5}.it-ast>:nth-child(10){grid-row:3;grid-column:6}.it-ast>:nth-child(11){grid-row:3;grid-column:7}
+.it-house{display:flex;flex-direction:column;align-items:center;font-size:clamp(26px,3.4vw,36px);font-weight:600;color:var(--ink,#222)}.ih-roof{width:240px;height:auto;display:block}.ih-row{display:grid;grid-template-columns:120px 120px;margin-top:-3px}.ih-c{border:3px solid currentColor;height:80px;display:flex;align-items:center;justify-content:center;background:#fff}.ih-c+.ih-c{border-left:0}.ih-c .dg-in{width:88px;text-align:center}   /* TL1 Zahlenhaus */
 .it-ast .dg-in{width:84px;text-align:center}.dg-in::-webkit-inner-spin-button,.dg-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .dg-stage{flex-direction:column;justify-content:flex-start;padding-top:clamp(6px,3vh,36px)}
 .it-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-height:100%;overflow:auto;padding:6px}
@@ -5532,8 +5533,9 @@ const MATH = {
          () => { let a, b, c; do { a = rnd(2, 8); b = rnd(1, 9); c = rnd(1, 9); } while(new Set([a, b, c]).size < 3); const h = rnd(3, 8); return pairsItem([[a*100 + b*10 + c, a*100 + c*10 + b], [h*100 + 9, h*100 + 90], [h*100 + 1, h*100 - 1]]); }]
   })[zr],
   III: zr => ({
-    10: [() => { const n = rnd(6, 9), a = rnd(2, n - 2); return {kern:true, type:'input', text:`${n} = ${a} + ?`, prompt:'Zerlege die Zahl.', fields:[n - a], label:`${n} = ${a} + _`}; }, () => { const n = rnd(6, 9); return {type:'input', svg: fieldSvg(n, 10), prompt:'Wie viele Punkte sind es? Nutze die Fünfer.', fields:[n], label:`${n} im Zehnerfeld (ohne Zeitdruck)`}; }, () => { const t = rnd(6, 9); return {type:'money', target:t*100, denoms:[500, 200, 100], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }],
-    20: [() => { const a = rnd(2, 9), n = rnd(12, 19); return {kern:true, type:'input', text:`10 + ${a} = ?     ${n} = 10 + ?`, prompt:'Rechne.', fieldLabels:[`10 + ${a}`, `${n} = 10 + ?`], fields:[10 + a, n - 10], label:`10 + ${a} und ${n} = 10 + _`}; }, () => { const n = rnd(12, 19); return {type:'input', svg: fieldSvg(n, 20), prompt:'Wie viele Punkte sind es? Nutze die Fünfer und Zehner.', fields:[n], label:`${n} im Zwanzigerfeld (ohne Zeitdruck)`}; }, () => { const t = rnd(12, 19); return {type:'money', target:t*100, denoms:[1000, 500, 200, 100], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }],
+    /* TL1 (Stefan 10.12.2026): Zerlegen als Zahlenhaus wie auf den Arbeitsblättern statt als Rechnung „n = a + ?“ */
+    10: [() => { const n = rnd(6, 9), a = rnd(2, n - 2); return {kern:true, type:'input', house:{n, a}, prompt:'Welche Zahl fehlt im Zahlenhaus?', fields:[n - a], fieldLabels:[`Zahlenhaus ${n}: ${a} und ?`], label:`Zahlenhaus ${n}: ${a} und _`}; }, () => { const n = rnd(6, 9); return {type:'input', svg: fieldSvg(n, 10), prompt:'Wie viele Punkte sind es? Nutze die Fünfer.', fields:[n], label:`${n} im Zehnerfeld (ohne Zeitdruck)`}; }, () => { const t = rnd(6, 9); return {type:'money', target:t*100, denoms:[500, 200, 100], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }],
+    20: [() => { const n = rnd(12, 19); return {kern:true, type:'input', house:{n, a:10}, prompt:'Welche Zahl fehlt im Zahlenhaus?', fields:[n - 10], fieldLabels:[`Zahlenhaus ${n}: 10 und ?`], label:`Zahlenhaus ${n}: 10 und _`}; }, () => { const n = rnd(12, 19); return {type:'input', svg: fieldSvg(n, 20), prompt:'Wie viele Punkte sind es? Nutze die Fünfer und Zehner.', fields:[n], label:`${n} im Zwanzigerfeld (ohne Zeitdruck)`}; }, () => { const t = rnd(12, 19); return {type:'money', target:t*100, denoms:[1000, 500, 200, 100], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }],
     100: [() => { const a = rnd(2, 7)*10, b = rnd(1, 9), c = rnd(2, 5)*10, d = rnd(1, 4)*10; return {kern:true, type:'input', text:`${a} + ${b} = ?     ${c} + ${d} = ?`, prompt:'Rechne.', fieldLabels:[`${a} + ${b}`, `${c} + ${d}`], fields:[a + b, c + d], label:`${a} + ${b} und ${c} + ${d}`}; }, () => { const c = rnd(3, 7), s = rnd(2, 8); return {type:'input', svg: cartonSvg(c, s), prompt:'Wie viele Schrauben sind es? In jedem Karton sind 10.', fields:[c*10 + s], label:`${c} Kartons und ${s} Schrauben`}; }, () => { const t = rnd(2, 7)*10 + pick([3, 5, 6, 7, 8]); return {type:'money', target:t*100, denoms:[5000, 2000, 1000, 500, 200, 100], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }],
     1000: [() => { const h = rnd(2, 8)*100, z = rnd(1, 9)*10, e = rnd(1, 9), a = rnd(3, 7)*100, b = rnd(2, 8)*10; return {kern:true, type:'input', text:`${h} + ${z} + ${e} = ?     ${a} + ${b} = ?`, prompt:'Rechne.', fieldLabels:[`${h} + ${z} + ${e}`, `${a} + ${b}`], fields:[h + z + e, a + b], label:`${h} + ${z} + ${e} und ${a} + ${b}`}; }, () => { const h = rnd(2, 4), z = rnd(2, 6), e = rnd(1, 7); return {type:'input', svg: hzeSvg(h, z, e), prompt:'Welche Zahl ist das? Eine Platte ist 100, eine Stange ist 10, ein Würfel ist 1.', fields:[h*100 + z*10 + e], label:`${h} H ${z} Z ${e} E`}; }, () => { const t = rnd(2, 6)*100 + pick([20, 40, 50, 70, 80]); return {type:'money', target:t*100, denoms:[20000, 10000, 5000, 2000, 1000], prompt:`Lege ${t} €.`, label:`${t} € legen`}; }]
   })[zr],
@@ -7820,7 +7822,9 @@ function dgProgressHtml(d){
 function diagNextCell(){
   const d = app.diag, n = d.nItems >= (TESTS[d.subj]?.cap || 30) ? {done:true} : d.gen.next();
   if(n.done){ diagFinish(); return d.tested.length > 0; }
-  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null;
+  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null; d.matFirst = false; d.matPre = null; d.matFail = false;
+  /* TL2 (Stefan 10.12.2026): Die erste Rechen-Stufe im Test beginnt mit Material; erst wenn das gelingt, kommt dieselbe Stufe im Kopf */
+  if(!d.warm && d.key.startsWith('R|') && !d.rMatDone && R_MAT[d.key.slice(2)]){ d.rMatDone = true; d.matFirst = true; d.items = R_MAT[d.key.slice(2)].map(g => g()); }
   return true;
 }
 /* Vormachen im Test (Basis): Aufgaben mit demo:true werden Schritt für Schritt gezeigt, nicht gewertet; „Jetzt du“ geht weiter */
@@ -7847,6 +7851,10 @@ function skipPart(it, vals){
 function diagAnswer(skip){
   const d = app.diag, it = d.items[d.idx];
   let res, nc = false;
+  if(!skip && !d.warm && stepItem(it)){ const r = d.resp ||= {}, s = r.step || 1;
+    const ins = [...document.querySelectorAll('#stage .dg-in')];
+    if(s < it.fields.length && ins.slice(s).some(x => !x.value.trim())){ if(ins.slice(0, s).some(x => !x.value.trim())) return focusEmpty();
+      r.step = s + 1; const pts = document.querySelectorAll('#stage .it-part'); pts.forEach((x, i) => x.hidden = i !== s); ins[s]?.focus(); itFit(); return; } }   /* nur eine Rechnung sichtbar; die erledigte bleibt versteckt im Formular */
   if(skip) res = skipPart(it, readFields()) || {ok:false, given:'–', obs:['„Weiß ich nicht“']};
   else {
     const vals = readFields(); res = evalItem(it, d.resp || {}, vals); if(!res) return focusEmpty();
@@ -7867,7 +7875,10 @@ function diagAnswer(skip){
   const cnt = () => d.answers.filter(a => !a.nc);   /* Formatfehler mit Zwilling zählen nicht (TR1) */
   let st = nc ? null : d.rk ? rkDecision(cnt()) : TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(cnt());
   if(!st && d.idx + 1 >= d.items.length) st = cnt().some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
-  if(st && !d.rk && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
+  if(st && d.matFirst){ d.matFirst = false;
+    if(isOk(st)){ d.matPre = {answers: d.answers}; freshNew(); d.items = itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.twinN = 0; renderDiag(); return; }
+    d.matFail = true; }   /* mit Material noch nicht sicher: im Kopf nicht weiter */
+  if(st && !d.rk && !d.matPrev && !d.matPre && !d.matFail && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
     /* ohne Material nicht sicher → dieselbe Art mit Material (Stefan 24.11.) */
     d.matPrev = {st, answers: d.answers}; freshNew(); d.items = R_MAT[d.key.slice(2)].map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
     renderDiag(); return;
@@ -7876,6 +7887,8 @@ function diagAnswer(skip){
     const C = cnt(), cOf = l => l.filter(a => !a.nc);
     let ok = C.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${C.length} richtig`, mat = null, all = d.answers;
     if(d.matPrev){ const P = d.matPrev, pC = cOf(P.answers), pOk = pC.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${pC.length}, mit Material ${ok} von ${C.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
+    if(d.matPre){ const P = d.matPre, pC = cOf(P.answers), pOk = pC.filter(a => a.ok).length; mat = 'erreicht'; sum = `mit Material ${pOk} von ${pC.length}, im Kopf ${ok} von ${C.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; if(!isOk(st)) st = 'teilweise'; d.matPre = null; }
+    if(d.matFail){ mat = 'nicht'; sum = `mit Material ${ok} von ${C.length} richtig; im Kopf noch nicht geprüft`; st = 'nicht'; d.matFail = false; }
     /* TR2: Widerspruch zu einer schwereren Stufe → einmal nachprüfen, mit denselben Aufgabenarten in anderer Reihenfolge (die Kernaufgabe zuletzt).
        Das bessere Ergebnis zählt; bleibt der Widerspruch, zeigt der Lernstand ihn unter „Widersprüche – bitte prüfen“. */
     if(d.rk){ const R = d.rk, rank = x => ({nicht:0, teilweise:1, erreicht:2})[x] ?? 0, fin = rank(st) > rank(R.st) ? st : R.st;
@@ -7994,16 +8007,20 @@ function moneyRowSvg(list, tap){
 
 /* Antwortfelder direkt in die Aufgabe setzen, wo ein einzelnes „?“ steht (z. B. „8 = 6 + ?“) */
 const Q_RE = /(^|\s)\?(?=\s|$)/g;
-const inlineQ = it => it.type === 'input' && (!!it.ast || (!!it.text && (!it.svg || it.inl) && (it.text.match(Q_RE) || []).length === it.fields?.length));
+/* TL3 (Stefan 10.12.2026): Aufgaben mit mehreren Rechnungen (z. B. „4 + 3 = ?     8 − 5 = ?“) zeigt der Test nacheinander */
+const stepItem = it => it.type === 'input' && !it.ast && !it.house && (it.fields?.length || 0) > 1 && !!it.text && it.text.split(/ {3,}/).length === it.fields.length;
+const inlineQ = it => it.type === 'input' && (!!it.ast || !!it.house || (!!it.text && (!it.svg || it.inl) && (it.text.match(Q_RE) || []).length === it.fields?.length));
 function itemStage(it, r, opt = {}){
   const inl = opt.inline && inlineQ(it); let qk = 0;
+  const stepN = opt.step && inl && stepItem(it) ? (r?.step || 1) : null;   /* TL3: im Test erst die erste Rechnung, dann die nächste */
   const qIn = () => `<input class="dg-in it-in" type="number" inputmode="numeric" placeholder=" " aria-label="${escHtml((it.fieldLabels || [])[qk] || 'Antwort ' + (qk + 1))}" data-q="${qk++}">`;
   const head = (it.svg && it.type !== 'flash' ? `<div class="it-svg">${it.svg}</div>` : '') +
     (it.icon ? `<div class="it-icon">${iconSvg(it.icon, 150)}${speechBtn(it.say)}</div>` : '') +
     (it.sayParts ? (sayOn() ? `<div class="it-icon p-hear">${speechBtn(it.sayParts.join(' … '), true)}<span>Hör zu</span></div>` : `<p class="p-teacher">${escHtml(it.teacher || '')}</p>`) : '') +
     (it.word ? `<div class="it-word">${rdWordHtml(it.word, opt.colored && it.colored !== false)}</div>` : '') +
-    (it.text ? `<div class="it-text ${it.textCls || ''}">${it.text.split(/ {3,}/).map(inl ? (x => escHtml(x).replace(Q_RE, (m, pre) => pre + qIn())) : opt.colored ? sylText : escHtml).join('<span class="it-gap" aria-hidden="true"></span>')}</div>` : '') +
+    (it.text ? `<div class="it-text ${it.textCls || ''}">${stepN ? it.text.split(/ {3,}/).map((x, i) => `<span class="it-part" data-part="${i}"${i !== stepN - 1 ? ' hidden' : ''}>${escHtml(x).replace(Q_RE, (m, pre) => pre + qIn())}</span>`).join('') : it.text.split(/ {3,}/).map(inl ? (x => escHtml(x).replace(Q_RE, (m, pre) => pre + qIn())) : opt.colored ? sylText : escHtml).join('<span class="it-gap" aria-hidden="true"></span>')}</div>` : '') +
     (it.html ? `<div class="it-doc">${it.html}</div>` : '') +
+    (it.house ? `<div class="it-house" role="group" aria-label="Zahlenhaus ${it.house.n}: ${it.house.a} und ?"><svg class="ih-roof" viewBox="0 0 240 86" aria-hidden="true"><path d="M5 84 L120 4 L235 84 Z" fill="#fff" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><text x="120" y="70" text-anchor="middle" font-size="36" font-weight="700" fill="currentColor">${it.house.n}</text></svg><div class="ih-row"><span class="ih-c">${it.house.a}</span><span class="ih-c">${qIn()}</span></div></div>` : '') +
     (it.ast ? `<div class="it-ast" role="group" aria-label="${it.ast.a} ${it.ast.op} ${it.ast.b}: ${it.ast.b} zerlegen"><span>${it.ast.a}</span><span>${it.ast.op}</span><span class="ast-b">${it.ast.b}</span><svg class="ast-l" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M50 1L16 29M50 1L84 29" stroke="currentColor" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/></svg><span>${it.ast.a}</span><span>${it.ast.op}</span>${qIn()}<span>${it.ast.op}</span>${qIn()}<span>=</span>${qIn()}</div>` : '') +
 ''
   if(it.type === 'write') return writeStage(it, r, opt);
@@ -8141,7 +8158,7 @@ function renderDiag(){
   /* Antwortfelder gehören zur Aufgabe: im „?“ der Rechnung oder direkt darunter – nicht unten in der Leiste */
   const ans = needsFields(it, r) && !inlineQ(it) ? `<div class="dg-ans">${fieldsHtml(it)}</div>` : '';
   const badge = demo ? `<div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div>` : '';
-  $('#stage').innerHTML = `<div class="blitz dg-stage dg-t${demo ? ' bz-demo' : ''}">${badge}<div class="dg-item">${itemStage(it, r, {inline:true})}</div>${ans}</div>`;
+  $('#stage').innerHTML = `<div class="blitz dg-stage dg-t${demo ? ' bz-demo' : ''}">${badge}<div class="dg-item">${itemStage(it, r, {inline:true, step: !d.warm})}</div>${ans}</div>`;
   if(it.type === 'board' || it.html?.includes('class="hb')) hbFit();
   itFit();
   if(demo){
@@ -8169,7 +8186,7 @@ function diagStageClick(e){
   const d = app.diag; if(!d || d.done) return;
   const it = d.items[d.idx], r = d.resp ||= {};
   if(it?.demo) return; /* beim Vormachen ist nichts antippbar */
-  if(itemClick(e, it, r)){ const w = $('#stage .it-wrap'), top = w?.scrollTop || 0; $('#stage .dg-item').innerHTML = itemStage(it, r, {inline:true}); if(it.type === 'board' || it.html?.includes('class="hb')) hbFit(); itFit(); const w2 = $('#stage .it-wrap'); if(w2) w2.scrollTop = top; glanceArm(it, r, () => app.mode === 'diag' && app.diag === d && d.items[d.idx] === it, renderDiag); }
+  if(itemClick(e, it, r)){ const w = $('#stage .it-wrap'), top = w?.scrollTop || 0; $('#stage .dg-item').innerHTML = itemStage(it, r, {inline:true, step: !d.warm}); if(it.type === 'board' || it.html?.includes('class="hb')) hbFit(); itFit(); const w2 = $('#stage .it-wrap'); if(w2) w2.scrollTop = top; glanceArm(it, r, () => app.mode === 'diag' && app.diag === d && d.items[d.idx] === it, renderDiag); }
 }
 function diagControl(btn){
   const d = app.diag;
@@ -14197,7 +14214,7 @@ $('#controls').addEventListener('keydown', e => {
   if(e.key === 'Enter' && e.target.classList.contains('dg-in')) return dgEnter(e);
   if(e.key === 'Enter' && e.target.id === 'pj-in'){ e.preventDefault(); return jumpAsk(task()); }
   if(e.key === 'Enter' && e.target.id === 'guess'){ e.preventDefault(); app.mode === 'times' ? timesCheck() : app.mode === 'blitz' ? blitzCheck() : app.mode === 'screen' ? screenAnswer(false) : checkGuess(); } });
-function dgEnter(e){ e.preventDefault(); const ins = [...document.querySelectorAll('#stage .dg-in, #controls .dg-in')], i = ins.indexOf(e.target); if(i < ins.length - 1) ins[i + 1].focus(); else if(app.mode === 'diag') diagAnswer(false); else if(app.mode === 'read' && app.read.item?.type === 'input' && !app.read.fb?.ok) readCheck(); }
+function dgEnter(e){ e.preventDefault(); const ins = [...document.querySelectorAll('#stage .dg-in, #controls .dg-in')].filter(x => !x.closest('[hidden]')), i = ins.indexOf(e.target); if(i < ins.length - 1) ins[i + 1].focus(); else if(app.mode === 'diag') diagAnswer(false); else if(app.mode === 'read' && app.read.item?.type === 'input' && !app.read.fb?.ok) readCheck(); }
 $('#stage').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.classList.contains('dg-in')) dgEnter(e); });
 $('#controls').addEventListener('input', e => { if(['blitz','screen','money','diag'].includes(app.mode)) return; const t = app.mode === 'times' ? app.times : task(); if(e.target.id === 'guess' && t.check === 'no'){ t.check = null; setHint(''); } });
 /* Ergebnisfeld oben in der Rechnung */

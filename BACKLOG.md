@@ -37,13 +37,14 @@ Nach der Abschlussrunde (Y, Z) und der Freigabe als 1.0.0-beta.1 gilt **bis Weih
 
 **Ausnahme vom Cut (Stefan, 07.12.2026, 14:54: „Ich möchte dass das Resultat vor dem Cut noch eingefügt wird, da es essentiell für ein gutes didaktisch sauberes Lernen in diesem Bereich ist“):** Plus und Minus in Schritten (Arbeitspaket PS unten).
 
-## Wünsche zum Test (Stefan, 10.12.2026, 10:43/10:46) – Entscheidung offen (TL); Stefan 13:05: „Ich möchte TL1-3 erst verstehen“ – warten
+## Wünsche zum Test (Stefan, 10.12.2026, 10:43/10:46) (TL) – Stefan 14:41: „Ja, setze TL1-3 um und gib frei als 0.46.0“ → gebaut nach den Empfehlungen (TL1 A, TL2 B, TL3 A), freigegeben in 0.46.0
 
 Dokument mit Testlogik, Diagrammen und Entscheidungsfragen: Claude Doc „Testlogik Stufenweise“ (claude.ai/artifact/1yXfeknUGXbfAYTrzGwPDF). Stefan entscheidet dort; gebaut wird erst nach Ausnahme vom Cut und OK.
 
 - **TL1 Zahlenhaus statt Rechnung im Abschnitt „Zahlen“:** Stufe III beginnt mit einer Rechnung (bis 20: „10 + 6 = ?“, „17 = 10 + ?“). Vorschlag: Kernaufgabe als Zahlenhaus wie auf den Arbeitsblättern (A: bis 10/20, B: alle Zahlenräume, C: so lassen).
 - **TL2 Rechnen erst mit Material, dann im Kopf:** heute erst im Kopf, Material nur als Nachtest an der Grenze (`matHere`). Optionen A: jede Rechen-Stufe erst mit Material; B: nur die erste Rechen-Stufe im Test; C: so lassen.
 - **TL3 Immer nur eine Rechnung auf dem Bildschirm:** `calc2` (R1–R6, Aufgabe 1 und 2) und III bis 20/100/1000 zeigen zwei Rechnungen. Optionen A: nacheinander auf demselben Bild, Wertung gleich; B: getrennte Aufgaben, Entscheidungsregeln anpassen; C: so lassen.
+- **Umsetzung:** TL1 `MATH.III(10|20)[0]` mit `house:{n, a}` (Darstellung `.it-house` in `itemStage`, ein Feld, Kernaufgabe). TL2 `diagNextCell`: erste R-Stufe des Tests (`d.rMatDone`) mit `R_MAT`-Aufgaben (`d.matFirst`); gelingt Material → dieselbe Stufe im Kopf (`d.matPre`, Ergebnis wie beim Material-Nachtest: im Kopf nicht sicher → „teilweise – mit Material“); gelingt Material nicht → „nicht“, „im Kopf noch nicht geprüft“ (`d.matFail`). TL3 `stepItem(it)`: Teile `.it-part`, im Test nur der aktuelle sichtbar (`d.resp.step`), `diagAnswer` zeigt erst den nächsten Teil; `dgEnter` überspringt versteckte Felder (sonst sprang der Haken der Tastatur ins versteckte Feld).
 
 ## Arbeitspaket Plus und Minus in Schritten (PS) (Stefan, 07.12.2026, Ausnahme vom Cut) – erledigt in 1.0.0-beta.9 (07.12.2026)
 
