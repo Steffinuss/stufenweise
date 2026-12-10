@@ -20,10 +20,12 @@ def check(name, ok, info=''):
 KID = """(z) => { const id = newId('p-'); data.profiles.push({id, name:z.name, created:1, updated:1, world:'HS'}); data.current = id;
   for(const k of z.ok) setCell(id, k, {status:'erreicht', quelle:'test', sum:''});
   for(const k of z.part) setCell(id, k, {status:'teilweise', quelle:'test', sum:''});
+  /* abgeleitet erreicht: zählt nicht als Widerspruch zu einer teilweise erreichten Stufe darunter (Test robust, TR3, 10.12.2026) */
+  for(const k of z.der || []) setCell(id, k, {status:'erreicht', quelle:'abgeleitet', sum:''});
   /* alle Förderzonen vorrangig (wie vor T3), damit das Heft viele Kapitel hat */
   { const P = data.profiles.find(p => p.id === id); P.prio = {}; for(const sj of TEST_IDS) P.prio[sj] = zoneCells(id, sj); }
   saveData(); return id; }"""
-MIA = {'name': 'Mia', 'ok': ['M|10|I', 'M|10|II', 'M|20|I', 'R|R1', 'R|R2', 'L|L1', 'L|L2', 'W|W1', 'R|R5'],
+MIA = {'name': 'Mia', 'ok': ['M|10|I', 'M|10|II', 'M|20|I', 'R|R1', 'R|R2', 'L|L1', 'L|L2', 'W|W1'], 'der': ['R|R5'],
        'part': ['M|20|II', 'R|R3', 'L|L3', 'W|W2', 'U|U1', 'H|H3']}
 
 BEN = {'name': 'Ben', 'ok': ['L|L1', 'L|L2', 'L|L3', 'L|L4', 'L|L5', 'W|W1', 'W|W2', 'W|W3', 'W|W4'], 'part': ['L|L6', 'W|W5']}

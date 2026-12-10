@@ -304,6 +304,8 @@ body.screening .toolbar{visibility:hidden}
 .mx.okd{background:#d6ebdd;color:#1f7a45;border-color:#b5d8c0}
 .mx.pt{background:#fbe8cf;color:#9a5a10;border-color:#efc58f}
 .mx.no{background:#f6dcd8;color:#b23a2e;border-color:#e7b3ab}
+.mx.wid{border-style:dashed;border-width:2px}   /* TR2/TR3: Widerspruch zu einer schwereren Stufe */
+.gz-bsp{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 8px;font-variant-numeric:tabular-nums;font-weight:600}.gz-bsp span{white-space:nowrap}
 .mx.na{color:#b4ada3}
 .mx.soon{border-style:dashed}
 .mx:disabled{opacity:1}
@@ -5157,7 +5159,7 @@ function classHtml(){
   const warmTxt = pid => { const w = (data.warm?.[pid] || []).at(-1); if(!w) return '–'; const n = w.res.filter(a => a.ok).length; return `<span title="${escHtml(w.res.map(a => `${a.ok ? '✓' : '✗'} ${cellLabel(a.key)}`).join('\n'))}">${n}/${w.res.length} · ${dShort(w.date)}</span>`; };
   return `<fieldset><legend>Klassenübersicht: Förderzonen</legend><div class="mx-scroll"><table class="cl-table"><thead><tr><th>Kind</th>${TEST_IDS.map(t => `<th>${TESTS[t].name}</th>`).join('')}<th>Letzter Test</th><th>Startrunde</th><th>Seit dem Test</th></tr></thead><tbody>
     ${data.profiles.map(p => `<tr><th><button class="linkish" data-open="${p.id}">${escHtml(p.name)}</button></th>${TEST_IDS.map(t => `<td>${zoneTxt(p.id, t)}</td>`).join('')}<td>${last(p)}</td><td>${warmTxt(p.id)}</td><td>${TEST_IDS.map(t => due(p, t) && TESTS[t].name + ': ' + due(p, t)).filter(Boolean).join('<br>')}</td></tr>`).join('')}
-  </tbody></table></div><p class="note">Förderzone = erste nicht erreichte Stufe (orange = teilweise, rot = nicht erreicht). Name antippen öffnet die Einzelansicht mit Begründung und ILEB-Vorschlag. Gruppen mit gleicher Förderzone lassen sich gut gemeinsam fördern.</p><div class="row" style="justify-content:flex-start"><button id="class-csv" class="icon-btn">${icon("download")}<span style="display:inline">Als Tabelle speichern (Excel)</span></button></div></fieldset>
+  </tbody></table></div><p class="note">Förderzone = erste offene Stufe über dem sicheren Können (orange = teilweise, rot = nicht erreicht). Name antippen öffnet die Einzelansicht mit Begründung und ILEB-Vorschlag. Gruppen mit gleicher Förderzone lassen sich gut gemeinsam fördern.</p><div class="row" style="justify-content:flex-start"><button id="class-csv" class="icon-btn">${icon("download")}<span style="display:inline">Als Tabelle speichern (Excel)</span></button></div></fieldset>
   ${groupsHtml()}`;
 }
 /* Klassenübersicht als CSV (Semikolon, UTF-8 mit BOM – öffnet direkt in Excel und Numbers) */
@@ -7595,6 +7597,59 @@ function inferCells(pid, subj){
   } else if(subj === 'W') line(W_LEVELS.map(l => `W|${l}`));
   else if(subj === 'L'){ line(L_LINE().map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
 }
+/* ---------- Test robust (Stefan 10.12.2026, TR1–TR4) ----------
+   Ein Kind rechnet 73 − 31 sicher, schreibt bei „10 = 4 + ?“ aber 14 und landete im Heft bei „1 + 1“.
+   TR1: Formatfehler bei Platzhaltern erkennen und ohne Platzhalter nachprüfen. TR2: Widersprüche (leichte Stufe nicht,
+   schwerere erreicht) einmal in anderer Reihenfolge nachprüfen. TR3: Förderzone an der Grenze, Lücken darunter getrennt.
+   TR4: Befund „Gleichheitszeichen“ für Lernstand, Bericht und ILEB. */
+/* Schwerere Zellen im selben Bereich: höhere Stufe derselben Leiter; Mathe auch dasselbe Niveau in größeren Zahlenräumen;
+   Zehnerpartner auch Rechnen ab R3 (Zehnerübergang). Basis (Bereiche ohne Leiter), R7, L11: keine. */
+function harderOf(key){
+  const [ax, a, b] = key.split('|'), up = (arr, x, pre) => { const i = arr.indexOf(x); return i < 0 ? [] : arr.slice(i + 1).map(l => pre + l); };
+  if(ax === 'M'){ const zi = ZR.indexOf(+a), li = N_LEVELS.indexOf(b); if(zi < 0 || li < 0) return []; return [...N_LEVELS.slice(li + 1).map(l => `M|${a}|${l}`), ...ZR.slice(zi + 1).map(z => `M|${z}|${b}`)]; }
+  if(ax === 'R') return up(R_LEVELS.slice(0, 6), a, 'R|');
+  if(ax === 'Z') return [...up(Z_LEVELS, a, 'Z|'), ...(a === 'Z3' ? ['R4', 'R5', 'R6'] : ['R3', 'R4', 'R5', 'R6']).map(l => 'R|' + l)];
+  const line = {S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, W:W_LEVELS, P:P_LEVELS, L:L_LINE()}[ax];
+  return line ? up(line, a, ax + '|') : [];
+}
+/* Widerspruch: Zelle „nicht“, obwohl eine schwerere erreicht oder teilweise erreicht ist; „teilweise“, obwohl eine schwerere erreicht ist.
+   Abgeleitete Zellen zählen nicht als schwerere. res = Ergebnisse des laufenden Tests (gehen vor). Liefert die schwerere Zelle oder null. */
+function widerOf(m, key, st = m[key]?.status, res = {}){
+  if(!st || st === 'erreicht') return null;
+  for(const h of harderOf(key)){
+    const s = h in res ? res[h] : m[h] && m[h].quelle !== 'abgeleitet' ? m[h].status : null;
+    if(st === 'nicht' ? s === 'erreicht' || s === 'teilweise' : s === 'erreicht') return h;
+  }
+  return null;
+}
+/* TR1: Platzhalter-Gleichung in der Form „a + ? = b“, „? + a = b“, „b = a + ?“, „b = ? + a“ → {a, b}; sonst null */
+function fmtEq(eq){
+  const t = String(eq || '').replace(/\s+/g, ' ').trim(); let r;
+  if((r = /^(\d+) \+ \? = (\d+)$/.exec(t)) || (r = /^\? \+ (\d+) = (\d+)$/.exec(t))) return {a:+r[1], b:+r[2], eq:t};
+  if((r = /^(\d+) = (\d+) \+ \?$/.exec(t)) || (r = /^(\d+) = \? \+ (\d+)$/.exec(t))) return {a:+r[2], b:+r[1], eq:t};
+  return null;
+}
+const phEqs = it => it.type !== 'input' || !it.fields?.length || it.twin ? [] : it.fields.length === 1 ? [fmtEq(it.text)] : it.fields.map((_, i) => fmtEq(it.fieldLabels?.[i]));
+const hasPh = it => phEqs(it).some(Boolean);
+/* Formatfehler: Die Antwort ist genau die Summe der sichtbaren Zahlen (4 + ? = 10 → 14). others = die anderen Felder der Aufgabe stimmen. */
+function fmtCheck(it, vals){
+  const es = phEqs(it);
+  for(let i = 0; i < es.length; i++){ const e = es[i]; if(!e || e.b <= e.a) continue;
+    if(Number(vals[i]) === e.a + e.b && e.a + e.b !== it.fields[i]) return {...e, i, given: vals[i], others: it.fields.every((f, j) => j === i || Number(vals[j]) === f)}; }
+  return null;
+}
+/* Zwilling ohne Platzhalter: dieselben Zahlen als Frage „Wie viele fehlen?“, bis 10 und 20 mit Zehner- bzw. Zwanzigerfeld */
+function fmtTwin(it, f){
+  const pic = f.b === 10 ? fieldSvg(f.a, 10) : f.b === 20 ? fieldSvg(f.a, 20) : '';
+  return {type:'input', twin:true, kern: !!it.kern, ta: f.a, tb: f.b, ...(pic ? {svg: pic} : {}), prompt: pic ? `Hier sind ${f.a} Punkte. Wie viele fehlen bis ${f.b}?` : `Du hast ${f.a}. Wie viele fehlen bis ${f.b}?`, fields:[f.b - f.a], label:`ohne Platzhalter: von ${f.a} bis ${f.b}`, tip:''};
+}
+/* Nachprüfung (TR2): ohne Vorrang der Kernaufgabe; nach 2 Aufgaben bei klarem Bild, sonst nach 3 */
+function rkDecision(ans){
+  const ok = ans.filter(a => a.ok).length, ch = ans.length >= 2 && ans[0].ch && ans[1].ch;
+  if(ans.length === 2){ if(ok === 0) return 'nicht'; if(ok === 2 && !ch) return 'erreicht'; return null; }
+  if(ans.length >= 3) return ch ? (ok === ans.length ? 'erreicht' : ok >= 2 ? 'teilweise' : 'nicht') : ok >= 2 ? 'erreicht' : ok === 1 ? 'teilweise' : 'nicht';
+  return null;
+}
 /* ---------- Adaptive Testpläne (Generatoren: liefern die nächste Zelle, lesen das Ergebnis aus d.res) ---------- */
 /* Material-Nachtest nur an der Stufe, die Förderzone wird: direkt über einer erreichten Rechenstufe (oder R1, R7).
    Sonst sucht der Test ohnehin tiefer weiter – vorher kamen bis zu 12 falsche Aufgaben hintereinander (T1). */
@@ -7765,7 +7820,7 @@ function dgProgressHtml(d){
 function diagNextCell(){
   const d = app.diag, n = d.nItems >= (TESTS[d.subj]?.cap || 30) ? {done:true} : d.gen.next();
   if(n.done){ diagFinish(); return d.tested.length > 0; }
-  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null;
+  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null;
   return true;
 }
 /* Vormachen im Test (Basis): Aufgaben mit demo:true werden Schritt für Schritt gezeigt, nicht gewertet; „Jetzt du“ geht weiter */
@@ -7791,22 +7846,47 @@ function skipPart(it, vals){
 }
 function diagAnswer(skip){
   const d = app.diag, it = d.items[d.idx];
-  let res;
+  let res, nc = false;
   if(skip) res = skipPart(it, readFields()) || {ok:false, given:'–', obs:['„Weiß ich nicht“']};
-  else { res = evalItem(it, d.resp || {}, readFields()); if(!res) return focusEmpty(); }
-  d.answers.push({label: it.label, ok: res.ok, kern: !!it.kern, ...(DIAG_CHOICE(it) ? {ch: true} : {}), given: res.given, obs: res.obs || [], ms: Math.round(performance.now() - d.t0), ...(it.blk ? {blk: it.blk} : {}), ...(it.unkFrom ? {unk: it.unkFrom} : {})});
+  else {
+    const vals = readFields(); res = evalItem(it, d.resp || {}, vals); if(!res) return focusEmpty();
+    /* TR1: Rechnet das Kind bei einem Platzhalter die sichtbaren Zahlen zusammen, zählt die Antwort nicht. Gleich danach kommt
+       dieselbe Aufgabe ohne Platzhalter („Wie viele fehlen?“) und zählt an ihrer Stelle (höchstens 2-mal je Stufe). */
+    if(!d.warm){
+      if(res.ok && hasPh(it)) d.phOk = (d.phOk || 0) + 1;
+      const f = res.ok ? null : fmtCheck(it, vals);
+      if(f){ d.fmt ??= {n:0, tw:0, twOk:0, bsp:[]}; d.fmt.n++; const b = `${f.eq} → ${f.given}`; if(d.fmt.bsp.length < 3 && !d.fmt.bsp.includes(b)) d.fmt.bsp.push(b);
+        res = {...res, obs:[...(res.obs || []), `Platzhalter: ${b} (die sichtbaren Zahlen zusammengerechnet)`]};
+        if(f.others && (d.twinN || 0) < 2){ d.twinN = (d.twinN || 0) + 1; nc = true; d.items.splice(d.idx + 1, 0, fmtTwin(it, f)); } }
+      if(it.twin){ d.fmt ??= {n:0, tw:0, twOk:0, bsp:[]}; d.fmt.tw++; if(res.ok) d.fmt.twOk++; res = {...res, obs:[...(res.obs || []), `ohne Platzhalter ${res.ok ? 'gelöst' : 'nicht gelöst'} (von ${it.ta} bis ${it.tb})`]}; }
+    }
+  }
+  d.answers.push({label: it.label, ok: res.ok, kern: !!it.kern, ...(DIAG_CHOICE(it) ? {ch: true} : {}), given: res.given, obs: res.obs || [], ms: Math.round(performance.now() - d.t0), ...(it.blk ? {blk: it.blk} : {}), ...(it.unkFrom ? {unk: it.unkFrom} : {}), ...(nc ? {nc: true} : {}), ...(it.twin ? {twin: true} : {}), ...(d.rk ? {rk: true} : {})});
   logAttempt({mode:'diag', task: it.label, ok: res.ok, tries:1, cell: d.key, ...(it.unkFrom ? {unk: it.unkFrom.join('|')} : {})});
   d.nItems++;
-  let st = TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(d.answers);
-  if(!st && d.idx + 1 >= d.items.length) st = d.answers.some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
-  if(st && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
+  const cnt = () => d.answers.filter(a => !a.nc);   /* Formatfehler mit Zwilling zählen nicht (TR1) */
+  let st = nc ? null : d.rk ? rkDecision(cnt()) : TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(cnt());
+  if(!st && d.idx + 1 >= d.items.length) st = cnt().some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
+  if(st && !d.rk && !d.matPrev && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
     /* ohne Material nicht sicher → dieselbe Art mit Material (Stefan 24.11.) */
     d.matPrev = {st, answers: d.answers}; freshNew(); d.items = R_MAT[d.key.slice(2)].map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
     renderDiag(); return;
   }
   if(st){
-    let ok = d.answers.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${d.answers.length} richtig`, mat = null, all = d.answers;
-    if(d.matPrev){ const P = d.matPrev, pOk = P.answers.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${P.answers.length}, mit Material ${ok} von ${d.answers.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
+    const C = cnt(), cOf = l => l.filter(a => !a.nc);
+    let ok = C.filter(a => a.ok).length, obs = [...new Set(d.answers.flatMap(a => a.obs))], sum = `${ok} von ${C.length} richtig`, mat = null, all = d.answers;
+    if(d.matPrev){ const P = d.matPrev, pC = cOf(P.answers), pOk = pC.filter(a => a.ok).length; mat = isOk(st) ? 'erreicht' : 'nicht'; sum = `ohne Material ${pOk} von ${pC.length}, mit Material ${ok} von ${C.length} richtig`; all = [...P.answers, ...d.answers]; obs = [...new Set(all.flatMap(a => a.obs))]; st = mat === 'erreicht' ? 'teilweise' : P.st; d.matPrev = null; }
+    /* TR2: Widerspruch zu einer schwereren Stufe → einmal nachprüfen, mit denselben Aufgabenarten in anderer Reihenfolge (die Kernaufgabe zuletzt).
+       Das bessere Ergebnis zählt; bleibt der Widerspruch, zeigt der Lernstand ihn unter „Widersprüche – bitte prüfen“. */
+    if(d.rk){ const R = d.rk, rank = x => ({nicht:0, teilweise:1, erreicht:2})[x] ?? 0, fin = rank(st) > rank(R.st) ? st : R.st;
+      sum = `${R.sum}; nachgeprüft: ${ok} von ${C.length} richtig`; all = [...R.all, ...d.answers]; mat = R.mat;
+      obs = [...new Set([...R.obs, ...d.answers.flatMap(a => a.obs), `Widerspruch zu ${cellLabel(R.h)}: nachgeprüft${fin !== R.st ? `, jetzt ${STATUS_TXT[fin]}` : ''}`])]; st = fin; d.rk = null; }
+    else if(st !== 'erreicht' && !d.warm){
+      const h = widerOf(matrixOf(d.pid), d.key, st, d.res), gens = h ? itemsFor(d.key) : null;
+      if(gens?.length){ d.rk = {st, sum, obs, mat, all, h}; freshNew(); const ord = gens.length >= 3 ? [1, 2, 0] : gens.map((_, i) => i);
+        d.items = ord.map(i => ({...gens[i](), kern:false})); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.twinN = 0;
+        renderDiag(); return; }
+    }
     /* Bearbeitungszeit als Beobachtung (Regeln bleiben): auf Niveau III ab 15 s „vermutlich einzeln gezählt“, sonst in Mathe ab 30 s (T5) */
     { const lim = /^M\|\d+\|III$/.test(d.key) ? 15000 : /^[MSRZHUG]\|/.test(d.key) ? 30000 : 0, slow = lim ? all.filter(a => a.ok && a.ms > lim) : [];
       if(slow.length){ const sec = Math.round(Math.max(...slow.map(a => a.ms))/1000); obs = [...obs, lim === 15000 ? `richtig, aber langsam (bis ${sec} s) – vermutlich einzeln gezählt` : `richtig, aber langsam (bis ${sec} s)`]; } }
@@ -7821,6 +7901,11 @@ function diagFinish(){
   const d = app.diag; if(d.done) return;
   d.done = true; inferCells(d.pid, d.subj);
   const p = data.profiles.find(x => x.id === d.pid); if(p) p['lastDiag' + d.subj] = Date.now();
+  /* TR4: Befund „Gleichheitszeichen“: mindestens 2 Formatfehler, oder einer und die Aufgabe ohne Platzhalter gelöst.
+     Löst das Kind in einem späteren Test mindestens 2 Platzhalteraufgaben ohne Formatfehler, fällt der Befund weg. */
+  if(p && !d.warm){ const f = d.fmt;
+    if(f && (f.n >= 2 || f.twOk >= 1)){ p.befund ??= {}; p.befund.gz = {date: Date.now(), n: f.n, tw: f.tw, twOk: f.twOk, bsp: f.bsp}; }
+    else if(!f && p.befund?.gz && (d.phOk || 0) >= 2){ delete p.befund.gz; if(!Object.keys(p.befund).length) delete p.befund; } }
   saveData();
 }
 const readFields = () => [...document.querySelectorAll('#stage .dg-in, #controls .dg-in')].map(x => x.value.trim());
@@ -8113,10 +8198,11 @@ function diagControl(btn){
 function cellChip(m, key, label){
   const c = m[key], st = c?.status, cls = !c ? 'na' : st === 'erreicht' ? (c.quelle === 'abgeleitet' ? 'okd' : 'ok') : st === 'teilweise' ? 'pt' : 'no';
   const sym = (!c ? '–' : st === 'erreicht' ? '✓' : st === 'teilweise' ? (c.mat === 'erreicht' ? '½<sup>M</sup>' : '½') : '✗') + (c?.quelle === 'selbst' ? '<sup>s</sup>' : '');
-  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : c.quelle === 'selbst' ? ' (selbst geprüft: Kurztest ohne Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}`);
-  return `<td><button class="mx ${cls}" data-mx="${key}" title="${escHtml(title)}" aria-label="${escHtml(title)}">${label ?? sym}</button></td>`;
+  const wid = c && c.quelle !== 'abgeleitet' ? widerOf(m, key) : null;
+  const title = `${cellLabel(key)}: ` + (!c ? 'nicht getestet' : `${STATUS_TXT[st]}${c.quelle === 'abgeleitet' ? ' (abgeleitet)' : c.quelle === 'lehrkraft' ? ' (Lehrkraft)' : c.quelle === 'selbst' ? ' (selbst geprüft: Kurztest ohne Lehrkraft)' : ''} · ${c.sum || ''} · ${new Date(c.date).toLocaleDateString('de-DE')}${wid ? ` · Widerspruch: ${cellLabel(wid)} ist ${STATUS_TXT[m[wid].status]} – bitte prüfen` : ''}`);
+  return `<td><button class="mx ${cls}${wid ? ' wid' : ''}" data-mx="${key}" title="${escHtml(title)}" aria-label="${escHtml(title)}">${label ?? sym}</button></td>`;
 }
-const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet · ˢ selbst geprüft (Kurztest des Kindes ohne Lehrkraft). Antippen ändert die Einstufung (Lehrkraft).';
+const legend = '✓ erreicht · ✓ hell = abgeleitet · ½ teilweise · ½ᴹ mit Material erreicht · ✗ nicht erreicht · – nicht getestet · ˢ selbst geprüft (Kurztest des Kindes ohne Lehrkraft) · gestrichelter Rand = Widerspruch zu einer schwereren Stufe. Antippen ändert die Einstufung (Lehrkraft).';
 function matrixHtml(pid, subj){
   const m = matrixOf(pid);
   if(TESTS[subj]?.matrix) return TESTS[subj].matrix(m);
@@ -8845,7 +8931,9 @@ function matWayHtml(key, offer){
   return `<div class="matway"><p class="mw-h"><b>Am Material</b> <span class="note">vom Handeln über das Bild zur Zahl</span></p><ol class="mw-steps"><li><b>Handeln:</b> ${escHtml(w.hand)}</li><li><b>Bild:</b> ${escHtml(w.bild)}</li><li><b>Zahl und Schrift:</b> ${offer ? `in Stufenweise „${escHtml(offer.text.replace(/ \([^)]*\)$/, ''))}“, danach im Heft` : 'in Stufenweise, danach im Heft'}.</li></ol><p class="note mw-need">Material: ${escHtml(w.need.join(', '))}</p>${LEGE_OPEN(w) ? `<button class="icon-btn" data-lege="${w.lege}${w.zr ? '@' + w.zr : ''}">${icon('print')}<span style="display:inline">Legeblatt drucken</span></button>` : ''}</div>`;
 }
 function zoneCells(pid, subj){
-  const m = matrixOf(pid), first = keys => keys.find(k => m[k] && !isOk(m[k].status));
+  /* TR3 (Stefan 10.12.2026): erste offene Stufe, die keinen Widerspruch zu einer schwereren erreichten Stufe hat – also die Grenze über
+     dem sicheren Können. Lücken darunter stehen im Lernstand unter „Widersprüche – bitte prüfen“ und kommen nicht ins Heft. */
+  const m = matrixOf(pid), first = keys => keys.find(k => m[k] && !isOk(m[k].status) && !widerOf(m, k));
   const out = [];
   if(TESTS[subj]?.zoneCells) return TESTS[subj].zoneCells(m, first);
   if(subj === 'M'){
@@ -8864,9 +8952,12 @@ function highestIn(m, keys){ let h = null; for(const k of keys) if(isOk(m[k]?.st
 const PRIO_MAX = 3;
 function zoneReport(pid, subj){
   const name = pid === 'guest' ? 'Das Kind' : (data.profiles.find(p => p.id === pid)?.name || 'Das Kind');
-  const m = matrixOf(pid), out = {zones:[], ileb:null, subj};
+  const m = matrixOf(pid), out = {zones:[], ileb:null, subj, gaps:[]};
   const prefix = (TESTS[subj]?.axes || []).map(a => a + '|');
   if(!Object.keys(m).some(k => prefix.some(p => k.startsWith(p)))) return out;
+  /* TR2/TR3: Widersprüche (leichte Stufe nicht, schwerere erreicht) – für die Lehrkraft zum Prüfen; TR4: Befund Gleichheitszeichen */
+  out.gaps = Object.keys(m).filter(k => prefix.some(p => k.startsWith(p)) && m[k].quelle !== 'abgeleitet').map(k => ({key:k, h: widerOf(m, k)})).filter(x => x.h);
+  if(subj === 'M') out.befund = data.profiles.find(p => p.id === pid)?.befund?.gz || null;
   for(const key of zoneCells(pid, subj)){
     const info = cellInfo(key), c = m[key], [ax, a] = key.split('|');
     const row = AXES[ax] ? [] : ax === 'M' ? N_LEVELS.map(l => `M|${a}|${l}`) : (ax === 'S' ? S_LEVELS.map(l => 'S|' + l) : ax === 'U' ? U_LEVELS.map(l => 'U|' + l) : ax === 'G' ? G_LEVELS.map(l => 'G|' + l) : ax === 'H' ? H_LEVELS.map(l => 'H|' + l) : ax === 'Z' ? Z_LEVELS.map(l => 'Z|' + l) : ax === 'R' ? R_LEVELS.map(l => 'R|' + l) : ax === 'L' ? L_LEVELS.map(l => 'L|' + l) : ax === 'W' ? W_LEVELS.map(l => 'W|' + l) : P_LEVELS.map(l => 'P|' + l));
@@ -8911,6 +9002,12 @@ function zoneReport(pid, subj){
   };
   if(subj === 'M' || subj === 'L' || subj === 'W'){ const kl = kisteLine(pid, subj === 'M' ? 'M' : 'D'); if(kl) out.ileb.lernstand += ` ${name} nutzt Hilfen aus der Materialkiste (${kl}).`; }
   if(!out.zones.length){ out.ileb.ziel = `${name} festigt und überträgt das Gelernte auf neue Situationen.`; out.ileb.massnahmen = 'Anwendung im Alltag und in Projekten; nächster Zahlenraum oder anspruchsvollere Texte.'; }
+  /* TR4: Gleichheitszeichen als eigenes Förderziel (vorne, weil es viele Aufgabenformate betrifft) */
+  if(out.befund){ const b = out.befund.bsp?.[0];
+    out.ileb.lernstand += ` Bei Platzhalteraufgaben rechnet ${name} oft die sichtbaren Zahlen zusammen${b ? ` (${b})` : ''}: Das Gleichheitszeichen wird noch als „rechne aus“ gelesen.`;
+    out.ileb.ziel = `${name} versteht das Gleichheitszeichen als „ist gleich viel wie“ und löst Platzhalteraufgaben in allen Richtungen (4 + ☐ = 10, ☐ + 4 = 10, 10 = 4 + ☐). ${out.ileb.ziel}`;
+    out.ileb.massnahmen = `Gleichheitszeichen: beide Seiten mit Material legen und vergleichen (Balkenwaage, Zahlenhaus), Aufgaben in beiden Richtungen schreiben (4 + 6 = 10 und 10 = 4 + 6), Platzhalter erst mit Material, dann im Kopf. ${out.ileb.massnahmen}`;
+    out.ileb.bp = [...new Set([`BP GENT 2022, ${BPM.IV}`, ...(out.ileb.bp ? [out.ileb.bp] : [])])].join('; '); }
   return out;
 }
 const MATH_MODES = ['number', 'add', 'sub', 'written', 'times', 'money', 'blitz', 'find', 'free', 'clock', 'size', 'board', 'tenpair'];
@@ -8943,8 +9040,14 @@ function subjectHtml(pid, subj, rep){
   if(rep.zones.length){
     h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? `<p class="note">${rep.prioOwn ? 'Vorrangig sind die Zonen, die du gewählt hast.' : `Vorrangig sind ${Math.min(PRIO_MAX, rep.zones.length)} Zonen (Vorschlag der App: Zahlen und Rechnen zuerst).`} Sie stehen im ILEB-Vorschlag, unter „Heute für dich“ und im Arbeitsheft; die anderen bleiben als „für später“ sichtbar. Ändern: Häkchen „vorrangig“.${rep.prioOwn ? ` <button class="linkish" data-prio-reset="${subj}">Vorschlag der App nehmen</button>` : ''}</p>` : ''}${rep.zones.map((z, i) => `<div class="zone${z.prio ? '' : ' z-later'}"><p><b>${escHtml(cellLabel(z.key))}</b>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? ` <label class="cb z-prio"><input type="checkbox" data-prio="${subj}|${z.key}" ${z.prio ? 'checked' : ''}> vorrangig</label>` : ''}</p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
   }
+  if(rep.befund) h += befundHtml(rep.befund);
+  if(rep.gaps?.length) h += `<fieldset><legend>Widersprüche – bitte prüfen</legend><p class="note">Diese Stufen gelangen im Test nicht, obwohl eine schwerere Stufe (teilweise) erreicht ist. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Heft. Klären: Re-Diagnose, Kurztest oder in der Matrix antippen.</p><ul class="stat-lines">${rep.gaps.map(g => `<li><b>${escHtml(cellLabel(g.key))}</b>: ${STATUS_TXT[matrixOf(pid)[g.key].status]}${matrixOf(pid)[g.key].sum ? ` (${escHtml(matrixOf(pid)[g.key].sum)})` : ''} – aber ${escHtml(cellLabel(g.h))}: ${STATUS_TXT[matrixOf(pid)[g.h].status]}</li>`).join('')}</ul></fieldset>`;
   if(rep.ileb) h += `<fieldset><legend>Formulierungsvorschlag ILEB – ${S}</legend><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>${rep.ileb.bp ? `<p class="note">Bezug: ${escHtml(rep.ileb.bp)}</p>` : ''}<button class="icon-btn ileb-copy" data-ileb="${subj}">${icon('check')}<span style="display:inline">ILEB-Text kopieren</span></button></fieldset>`;
   return h;
+}
+/* TR4: Befund „Gleichheitszeichen“ im Lernstand (mit Arbeitsblatt „Zerlegen“: Zahlenhaus, Schüttelbox, n = a + ☐) */
+function befundHtml(b){
+  return `<fieldset class="befund"><legend>Besonderer Befund: Gleichheitszeichen</legend><p>Bei Platzhalteraufgaben rechnet das Kind die sichtbaren Zahlen zusammen:</p><p class="gz-bsp">${(b.bsp || []).map(x => `<span>${escHtml(x)}</span>`).join('')}</p><p>Das Gleichheitszeichen wird noch als „rechne aus“ gelesen, nicht als „ist gleich viel wie“.</p><p class="note">Im Test (${dShort(b.date)}): ${b.n}-mal so gerechnet${b.tw ? `; dieselbe Aufgabe ohne Platzhalter ${b.twOk} von ${b.tw} gelöst` : ''}. Diese Antworten zählen nicht gegen die Stufe, wenn die Aufgabe ohne Platzhalter gelingt. Der Befund steht im ILEB-Vorschlag und fällt weg, wenn ein späterer Test Platzhalteraufgaben sicher zeigt.</p><button class="icon-btn" data-sheetzone="M|10|III">${icon('print')}<span style="display:inline">Arbeitsblatt: Zerlegen (Zahlenhaus, ☐)</span></button> <button class="icon-btn" data-befund-del="gz">${icon('check')}<span style="display:inline">Befund erledigt</span></button></fieldset>`;
 }
 function teacherSectionHtml(pid){
   const rep = Object.fromEntries(TEST_IDS.map(t => [t, zoneReport(pid, t)]));
@@ -13853,7 +13956,7 @@ function buildReport(pid, kind){
     const mm = matrixOf(pid), subjects = TEST_IDS.map(t => [t, TESTS[t].long]).filter(([sj]) => testKeys(sj).some(k => mm[k]));
     const tests = TEST_IDS.map(sj => p?.['lastDiag' + sj] ? `${TESTS[sj].name}: ${new Date(p['lastDiag' + sj]).toLocaleDateString('de-DE')}` : '').filter(Boolean).join(' · ');
     body = `<div class="page rp">${head('Lernstandsbericht')}<p class="note">Letzte Tests: ${tests || '–'}. Kriteriumsorientierte Einstufung nach Kompetenzstufen (keine Normwerte). ✓ erreicht · (✓) abgeleitet · ½ teilweise · ✗ nicht erreicht · – nicht geprüft.</p>
-      ${subjects.map(([sj, S]) => { const rep = zoneReport(pid, sj); return `<h2>${S}</h2>${mxTable(pid, sj)}${rep.zones.map(z => `<div class="z"><b>Förderzone: ${escHtml(cellLabel(z.key))}</b><br>${escHtml(z.why)}<br><small>${escHtml(z.info.bp)}</small>${(w => w ? `<br><b>Am Material:</b> ${escHtml(w.hand)} <b>Im Bild:</b> ${escHtml(w.bild)}` : '')(matWay(z.key))}<br><b>Im Alltag:</b> ${escHtml(z.info.analog)}</div>`).join('')}${rep.ileb ? `<h3>Formulierungsvorschlag ILEB</h3><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>` : ''}`; }).join('') || '<p>Noch keine Tests.</p>'}
+      ${subjects.map(([sj, S]) => { const rep = zoneReport(pid, sj); return `<h2>${S}</h2>${mxTable(pid, sj)}${rep.zones.map(z => `<div class="z"><b>Förderzone: ${escHtml(cellLabel(z.key))}</b><br>${escHtml(z.why)}<br><small>${escHtml(z.info.bp)}</small>${(w => w ? `<br><b>Am Material:</b> ${escHtml(w.hand)} <b>Im Bild:</b> ${escHtml(w.bild)}` : '')(matWay(z.key))}<br><b>Im Alltag:</b> ${escHtml(z.info.analog)}</div>`).join('')}${rep.befund ? `<div class="z"><b>Besonderer Befund: Gleichheitszeichen</b><br>Bei Platzhalteraufgaben werden die sichtbaren Zahlen zusammengerechnet (${escHtml((rep.befund.bsp || []).join(' · '))}). Das Gleichheitszeichen wird noch als „rechne aus“ gelesen, nicht als „ist gleich viel wie“.</div>` : ''}${rep.ileb ? `<h3>Formulierungsvorschlag ILEB</h3><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>` : ''}`; }).join('') || '<p>Noch keine Tests.</p>'}
       ${(() => { const pr = progressOf(pid); return pr?.gained.length ? `<h2>Lernfortschritt seit dem ersten Test (${new Date(pr.start).toLocaleDateString('de-DE')})</h2><ul>${pr.gained.map(k => `<li>${dShort(pr.sinceOf(k))}: ${escHtml(cellLabel(k))}</li>`).join('')}</ul>` : ''; })()}
       ${(() => { const secs = statsSections(pid).filter(x => !['Zuletzt geübt', KISTE_TITLE].includes(x.title)); return secs.length ? `<h2>Übungen</h2>${secs.map(x => `<h3>${escHtml(x.title)}</h3><ul>${x.lines.map(l => `<li>${escHtml(l)}</li>`).join('')}</ul>`).join('')}` : ''; })()}
       <p class="note" style="margin-top:6mm">Erstellt mit Stufenweise. Die Einstufungen sind Vorschläge und werden von der Lehrkraft geprüft. Sie ersetzen keine sonderpädagogische Diagnostik.</p></div>`;
@@ -14344,6 +14447,7 @@ $('#dlg-stats').addEventListener('click', async e => {
     const cur = zoneReport(statsId, sj).zones.filter(z => z.prio).map(z => z.key), next = pv.checked ? [...new Set([...cur, key])] : cur.filter(k => k !== key);
     P.prio ??= {}; if(next.length) P.prio[sj] = next; else delete P.prio[sj];
     saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
+  const bd = e.target.closest('[data-befund-del]'); if(bd){ const P = data.profiles.find(p => p.id === statsId); if(P?.befund){ delete P.befund[bd.dataset.befundDel]; if(!Object.keys(P.befund).length) delete P.befund; } saveData(); const y = $('#stats-body').scrollTop; renderStats(); $('#stats-body').scrollTop = y; return; }
   const mx = e.target.closest('[data-mx]');
   if(mx){ const key = mx.dataset.mx, m = matrixOf(statsId), c = m[key]; const nxt = !c ? 'erreicht' : c.quelle === 'abgeleitet' ? 'erreicht' : {erreicht:'teilweise', teilweise:'nicht', nicht:null}[c.status];
     if(nxt === null){ delete m[key]; (data.mhist[statsId] ??= []).push({date: Date.now(), key, status:'nicht', quelle:'lehrkraft', sum:'Einstufung entfernt'}); } else setCell(statsId, key, {status:nxt, quelle:'lehrkraft', sum:'von der Lehrkraft gesetzt'});
@@ -14391,7 +14495,7 @@ $('#help-content').innerHTML = [
   ['settings','Anzeigegröße','Im Menü ⋯ mit A− und A+ (80 bis 120 %) oder unter Einstellungen → Allgemein → Dieses Gerät. Standard 100 %. Gilt nur für dieses Gerät, auch in der App vom Home-Bildschirm. Arbeitsblätter und Ausdrucke bleiben gleich.'],
   ['lock','Lehrkraft-PIN','In den Einstellungen eine 4-stellige PIN festlegen. Dann sind Lernstand, Tests, Arbeitsblätter, Berichte, Einstellungen und das Anlegen von Kindern geschützt. Nach der Eingabe bleibt der Bereich 20 Minuten offen.'],
   ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind; der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz. So testen alle gleich: Aufgaben dürfen vorgelesen werden (im Mathe-Test wird Lesen nicht geprüft); nicht erklären, nicht vormachen, kein eigenes Material. Wirkt ein Kind erschöpft, brecht ab – Getestetes bleibt gespeichert.'],
-  ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung), Förderzone mit Begründung und Beobachtungen, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und die letzte Startrunde, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
+  ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung; gestrichelt = Widerspruch zu einer schwereren Stufe, siehe „Widersprüche – bitte prüfen“), Förderzone an der Grenze über dem sicheren Können mit Begründung und Beobachtungen, der Befund „Gleichheitszeichen“, wenn das Kind bei Platzhalteraufgaben die sichtbaren Zahlen zusammenrechnet, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und die letzte Startrunde, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
   ['print','Arbeitsblätter und Berichte','Das Drucker-Symbol oben öffnet den Arbeitsblatt-Generator (Mathe mit Material, Uhr, Lesen, Schreiben – passend zur Förderzone oder frei, mit Lösungsblatt). Wählbar sind unter anderem „Große Aufgaben“ und bei Mathe „Materialbilder: 1. Aufgabe vorgegeben, dann selbst zeichnen“; die Einstellungen bleiben auf diesem Gerät gespeichert. Mit „Zur Blattsammlung“ sammelst du mehrere Blätter und druckst sie zusammen, jedes mit seinem Lösungsblatt. Ein Arbeitsheft mit Deckblatt, Kapiteln und Seitenzahlen stellt der Heft-Assistent zusammen: für ein Kind passend zur Förderzone oder für einen Bereich (Stufen von … bis …) ohne Kind und Test; Übungsseiten lassen sich danach austauschen. Unter „Basis“ stehen Blätter für Kinder, die noch nicht sicher zählen: Gleiches finden, Sortieren, eins zu eins zuordnen, mehr und weniger, Größen, Muster, Formen, Richtungen; die erste Aufgabe jeder Art ist vorgemacht, auf Wunsch mit Mustern statt Farben für den Schwarz-Weiß-Drucker. Gewählt wird in drei Schritten: Fach, Bereich, Blatt; „Zuletzt benutzt“ hilft beim Wiederfinden. Beim Bereich „Legeblätter“ jedes Fachs gibt es Blätter in Originalgröße zum Drauflegen: Zehner- und Zwanzigerfeld, Zahlenstrahl, Hunderterfeld, Stellentafel, Zifferblatt, Preise, Sortierunterlage, Zuordnungsleiste, Musterstreifen, Anlaute, Wörter, Silben und Buchstabenkarten. Im Lernstand druckt „Bericht drucken“ einen Lernstandsbericht für die ILEB, eine Elterninfo in einfacher Sprache oder die Lernlandkarte zum Ankreuzen im Schülergespräch.'],
   ['target','Geführte Oberfläche','Nach dem Test sieht jedes Kind nur seine Bereiche und Stufen (★ = Förderzone). In den Einstellungen wählst du für alle oder für einzelne Kinder: nur die Förderzone, Förderzone und Geschafftes oder alles. Übt ein Kind 10 Aufgaben mit mindestens 9 richtig, bietet die App einen Kurztest an; klappt er, öffnet sich die nächste Stufe. „Alles zeigen“ unten in der Leiste blendet mit PIN alle Bereiche ein.'],
   ['settings','Einstellungen','Eigene Wörter (Namen der Klasse, Praktikumswörter) für „Schreiben → Meine Wörter“ und Arbeitsblätter zum Nachspuren. Ergebnisse anzeigen erlauben, Montessori-Farben, Wortwahl Umtauschen oder Bündeln, Zifferntastatur auf dem Bildschirm (auf dem iPad automatisch), Zehner- und Hunderterübergang bei Zufallsaufgaben. „Daten sichern“ speichert alles als Datei – wichtig, weil die Daten nur in diesem Browser liegen.'],

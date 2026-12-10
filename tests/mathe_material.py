@@ -16,7 +16,7 @@ async def main():
         # Test: ohne Material falsch, mit Material richtig → teilweise, mat erreicht
         for key in ['R|R1', 'R|R5', 'R|R7']:
             await pg.evaluate(f"diagStart('M'); const d=app.diag; d.started=true; d.key='{key}'; d.items=itemsFor('{key}').map(g=>g()); d.idx=0; d.answers=[]; d.resp=null; d.gen=(function*(){{}})(); renderDiag()")
-            await pg.evaluate(f"app.diag.res['R|R4'] = 'erreicht'")   # Material-Nachtest nur an der Grenze (T1): Stufe darunter erreicht
+            if key != 'R|R1': await pg.evaluate(f"app.diag.res['R|R4'] = 'erreicht'")   # Material-Nachtest nur an der Grenze (T1): Stufe darunter erreicht (R1 immer; R4 wäre dort ein Widerspruch → Nachprüfung, TR2)
             await pg.evaluate("diagAnswer(true)"); await pg.evaluate("diagAnswer(true)")
             check(await pg.evaluate("!!app.diag.items[app.diag.idx].mat"), f'{key}: danach Aufgaben mit Material')
             for k in range(3):
@@ -28,6 +28,7 @@ async def main():
                     await pg.evaluate(f"document.querySelector('#stage .dg-in').value='{it['fields'][0]}'; diagAnswer(false)")
             c = await pg.evaluate(f"matrixOf('guest')['{key}']")
             check(c['status'] == 'teilweise' and c.get('mat') == 'erreicht', f'{key}: „mit Material erreicht“')
+        await pg.evaluate("delete data.matrix.guest")   # R5 von oben (teilweise) wäre ein Widerspruch zu R4 → Nachprüfung (TR2)
         await pg.evaluate("diagStart('M'); const d=app.diag; d.started=true; d.key='R|R4'; d.items=itemsFor('R|R4').map(g=>g()); d.idx=0; d.answers=[]; d.resp=null; d.gen=(function*(){})(); renderDiag()")
         await pg.evaluate("diagAnswer(true)"); await pg.evaluate("diagAnswer(true)")
         check(await pg.evaluate("matrixOf('guest')['R|R4']?.status === 'nicht' && !matrixOf('guest')['R|R4']?.mat"), 'R|R4 ohne erreichtes R3: kein Material-Nachtest (T1)')

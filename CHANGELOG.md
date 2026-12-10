@@ -5,6 +5,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+Nächste Freigabe: **0.46.0** (Stefan 10.12.2026: Cut aufgehoben, zurück zu 0.x; 1.0.0 erst, wenn der Test trägt).
+
+- **Test robust (TR1–TR5):** Ein Formatfehler zieht ein Kind nicht mehr weit nach unten.
+  - Rechnet das Kind bei einer Platzhalteraufgabe die sichtbaren Zahlen zusammen (4 + ? = 10 → 14, 10 = 4 + ? → 14), kommt gleich dieselbe Aufgabe ohne Platzhalter („Wie viele fehlen bis 10?“). Sie zählt an Stelle der ersten Antwort.
+  - Gelingt eine leichte Stufe nicht, obwohl eine schwerere erreicht ist, prüft der Test sie einmal nach (dieselben Aufgabenarten, andere Reihenfolge). Das bessere Ergebnis zählt.
+  - Die Förderzone liegt an der Grenze über dem sicheren Können. Einzelne Lücken darunter stehen im Lernstand unter „Widersprüche – bitte prüfen“ (Zelle gestrichelt) und kommen nicht ins Arbeitsheft.
+  - Neuer Befund „Gleichheitszeichen“ im Lernstand, im ILEB-Vorschlag und im Lernstandsbericht, mit Arbeitsblatt „Zerlegen“ (Zahlenhaus, Schüttelbox, n = a + ☐).
+- **Fehler behoben (Arbeitsheft):** „Ergänzen bis 10“ ohne Bild hatte auf jeder Seite dieselben 7 Aufgaben (Karton für 10, 9 … 3 schon drin). Jetzt wechselt die Zielzahl (Karton für 6 bis 10). Seiten mit Zehnerfeld und die Zehnerpartner haben weiter nur 7 bzw. 9 mögliche Aufgaben.
+
 - **Fehler behoben (Test, iPad quer):** Die Zifferntastatur verdeckte bei „Wie viele Schrauben liegen in der Kiste?“ (und bei den Kartons bis 100/1000) einen Teil des Bildes. Im Querformat rückt das Bild jetzt zur Seite und lässt der Tastatur ihren Streifen; im Hochformat und auf dem Handy bleibt alles wie bisher. Test `test_passt` prüft das für alle Mathe-Testaufgaben.
 
 ## 1.0.0-beta.10 – 07.12.2026

@@ -29,7 +29,7 @@ Bei kleinen Änderungen reicht oft ein Teil der Tests (`sh tests/run_all.sh nur 
 | Üben Mathe (Plus/Minus, Zwanzigerfeld, Zehnerpartner, Material) | `plusminus_ueben feld_ueben antwortfeld springen zehnerpartner_ueben mathe_material runden ueberspringen hinweis_neu gefuehrt` |
 | Üben Deutsch (Lesen, Schreiben, Hören, Satz-Baukasten) | `deutsch_optimierung satz_ziehen tafel_rueckmeldung` |
 | Basis | `basis_grundlagen basis_ueben basis_test basis_blaetter basis_eine_art` |
-| Test und Auswertung (Einstufung, Förderzone, Raten) | `test_fortschritt test_nie_haengen test_passt raten basis_test durchsicht_0_21` |
+| Test und Auswertung (Einstufung, Förderzone, Raten, Formatfehler, Widersprüche) | `test_fortschritt test_nie_haengen test_passt test_robust raten basis_test durchsicht_0_21` |
 | Unterricht an der Tafel | `zwanzigerfeld:1180x820 zwanzigerfeld:390x844 zwanzigerfeld_zahl frei_stift satz_ziehen tafel_rueckmeldung` |
 | Themenwelten GS/HS/BSS (Blätter, Sachaufgaben, Tafel) | `themenwelt tafel_rueckmeldung grosse_aufgaben` |
 | Materialkiste | `materialkiste` |
@@ -49,6 +49,7 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `smoke.py` | Startseite, PIN, Einstellungen, Schreiben: einmal durchklicken |
 | `sweep.py` | alle Aufgabentypen aller Stufen erzeugen und darstellen (über 4.500) |
 | `kinder_sim.py` (mit `simlib.py`) | 10 simulierte Kinder machen Tests und üben; Förderzonen plausibel |
+| `test_robust.py` | Test robust (TR1–TR5, 10.12.2026): Platzhalter-Formatfehler mit Zwilling, Widerspruch nachprüfen, Förderzone an der Grenze, Befund Gleichheitszeichen; Matrix des Schülers vom 10.12. |
 | `zufallsklicks.py` | viele zufällige Klicks, die App darf nicht abstürzen |
 | `arbeitsblaetter.py` | jedes Arbeitsblatt-Thema: passt auf die Seite, genug Aufgaben (`PRÜFEN` = ansehen) |
 | `arbeitsblatt_optionen.py` | Materialbilder „1. Aufgabe vorgegeben, dann selbst zeichnen“, Zehnerpartner, Rechnen über die 10 (Beispiel ausgefüllt), Geld mit Cent, Einmaleins-Reihen |
