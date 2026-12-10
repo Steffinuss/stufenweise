@@ -5,6 +5,13 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+## 0.46.2 – 11.12.2026
+
+Freigegeben auf Stefans Wahl (11.12.2026, 00:3x: Variante B, „Bauen und freigeben“).
+
+- **Schlichter (Stefan 11.12.2026):** Das gelbe Band aus 0.46.1 ist weg. Auftrag und Frage sind jetzt nur groß und fett, ohne Fläche (Variante B aus sechs Vorschlägen). Weiterhin hat jede Aufgabe genau eine große Zeile: den Auftrag oben oder – bei Bus-Text, Angebot, Kalender – die Frage im Bild; die Zeile oben ist dann ein kleiner grauer Hinweis.
+- **Ohne weiße Kästen:** Texte („Der Bus fährt um …“, „3 Zehner und 13 Einer“, Rechnungen mit Feld) und Wörter stehen ohne weißen Kasten direkt auf der Fläche. Weiß sind nur noch Antwortknöpfe, Antwortfelder und „Zettel“ (Angebot, Kalender, Kassenbon, Fahrplan, Programm). Gilt im Test und beim Lesen-Üben.
+
 ## 0.46.1 – 11.12.2026
 
 Freigegeben auf Stefans Auftrag vom 10.12.2026 (23:54: „wenn alles klar ist, kannst du direkt bauen und freigeben“). Drei Fehlerbehebungen aus dem Test am iPad.

@@ -42,7 +42,7 @@ async def main():
                     r = await pg.evaluate(GET, id_)
                     if r['more'] and not id_.startswith(('L|L9', 'L|L12')) and vw > 560: bad.append(f'{id_} scrollt')  # Handy: Scrollen mit Hinweis erlaubt
                     if r['hidden'] and not r['more']: bad.append(f'{id_}: {r["hidden"]} Antwortknöpfe unsichtbar')
-                    # Auftrag deutlich (Stefan 10.12.2026): genau ein Band je Aufgabe, nie leer, nicht am Fortschrittsbalken klebend
+                    # Auftrag deutlich (Stefan 10.12.2026, ohne Fläche seit 11.12.): genau eine große Auftrags-/Fragezeile je Aufgabe, nie leer, nicht am Fortschrittsbalken klebend
                     if r['bands'] != 1: bad.append(f'{id_}: {r["bands"]} Auftrags-Bänder')
                     if r['empty']: bad.append(f'{id_}: leeres Band')
                     if r['gap'] < 14: bad.append(f'{id_}: Auftrag {r["gap"]} px unter dem Kopf')
