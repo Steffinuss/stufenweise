@@ -5,6 +5,8 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Fehler behoben (Test, iPad quer):** Die Zifferntastatur verdeckte bei „Wie viele Schrauben liegen in der Kiste?“ (und bei den Kartons bis 100/1000) einen Teil des Bildes. Im Querformat rückt das Bild jetzt zur Seite und lässt der Tastatur ihren Streifen; im Hochformat und auf dem Handy bleibt alles wie bisher. Test `test_passt` prüft das für alle Mathe-Testaufgaben.
+
 ## 1.0.0-beta.10 – 07.12.2026
 
 Freigegeben am 07.12.2026 auf Stefans „Hab es geprüft. Freigeben.“ (17:31). Nur eine Fehlerbehebung am Handy; Anleitungsbilder unverändert (zeigen kein Handy).

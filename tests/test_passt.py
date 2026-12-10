@@ -17,6 +17,11 @@ GET = r"""(id)=>{const [key,gi]=id.split('#'); const [ax,a,b]=key.split('|'); co
  const btns=[...document.querySelectorAll('#stage [data-dgc], #stage .dg-in, #stage [data-hb]')].filter(e=>e.getBoundingClientRect().bottom>st.bottom+2).length;
  return {more: !!w?.classList.contains('it-more'), hidden: btns};}"""
 
+NP_HIT = r"""(()=>{const f=document.querySelector('#stage .dg-in'); if(!f) return ''; f.focus(); npPlace();
+ const np=document.querySelector('#numpad'); if(!np||np.hidden) return ''; const a=np.getBoundingClientRect();
+ const hit=[...document.querySelectorAll('#stage .dg-t svg, #stage .dg-in, #stage [data-dgc]')].filter(e=>{const b=e.getBoundingClientRect(); return b.width>0 && b.right>a.left+1 && b.left<a.right-1 && b.bottom>a.top+1 && b.top<a.bottom-1;});
+ return [...new Set(hit.map(e=>e.getAttribute('class')||e.tagName))].join(',');})()"""
+
 async def main():
     async with async_playwright() as p:
         b = await launch(p); errs = []
@@ -34,6 +39,19 @@ async def main():
                     if r['more'] and not id_.startswith(('L|L9', 'L|L12')) and vw > 560: bad.append(f'{id_} scrollt')  # Handy: Scrollen mit Hinweis erlaubt
                     if r['hidden'] and not r['more']: bad.append(f'{id_}: {r["hidden"]} Antwortknöpfe unsichtbar')
             print(vw, vh, len(ids), 'Aufgaben, Probleme:', sorted(set(bad))[:8])
+            errs += sorted(set(bad)); await pg.close()
+        # Schwebende Zifferntastatur (iPad quer) verdeckt kein Bild und kein Feld (Stefan 10.12.2026: Schrauben unter der Tastatur)
+        for vw, vh in [(1080, 810), (1080, 740), (1180, 820)]:
+            pg = await b.new_page(viewport={'width': vw, 'height': vh}); pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.goto(URL); await pg.wait_for_timeout(400); await pg.evaluate("settings.numpad='on'; saveSettings()")
+            ids = [i for i in await pg.evaluate(LIST) if i[0] in 'MRSZGHU']; bad = []
+            await pg.evaluate("diagStart('M2', false)"); await pg.wait_for_timeout(120); await pg.click('#d-start'); await pg.wait_for_timeout(80)
+            for id_ in ids:
+                for rep in range(2):
+                    await pg.evaluate(GET, id_)
+                    r = await pg.evaluate(NP_HIT)
+                    if r: bad.append(f'{id_}: {r} unter der Tastatur')
+            print(vw, vh, 'Tastatur:', len(ids), 'Aufgaben, Probleme:', sorted(set(bad))[:8])
             errs += sorted(set(bad)); await pg.close()
         print('ERR', errs[:8]); await b.close()
 asyncio.run(main())

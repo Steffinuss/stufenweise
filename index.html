@@ -842,6 +842,8 @@ svg{-webkit-touch-callout:none}
 #numpad[hidden]{display:none}
 #numpad{top:auto;bottom:16px;transform:none}
 #numpad.left{right:auto;left:14px}
+/* Test mit Bild (Schrauben, Kartons, Felder): Die schwebende Tastatur bekommt im Querformat ihren eigenen Streifen, damit sie nichts verdeckt (Stefan 10.12.2026, 10,2-Zoll-iPad) */
+@media (orientation:landscape){body.np-float-r .dg-stage.dg-t:has(svg){padding-right:236px}body.np-float-l .dg-stage.dg-t:has(svg){padding-left:236px}}
 #numpad button{min-height:58px;font-size:28px;font-weight:700;border-radius:14px;padding:0;box-shadow:none}
 #numpad .np-ok{background:#1f7a45;color:#fff}
 #numpad .np-side{grid-column:span 2;min-height:34px;font-size:16px;background:#ffffff22;color:#fff}
@@ -13715,12 +13717,13 @@ function npBuild(){
   document.body.append(d); NP.el = d; return d;
 }
 const npPhone = () => matchMedia('(max-width:560px)').matches; /* Handy: Tastatur fest unten */
-function npPlace(){ const d = NP.el; if(!d) return; document.body.classList.toggle('np-open', !d.hidden && npPhone() && !NP.min); if(NP.pos && !NP.min && !npPhone()){ const w = d.offsetWidth, h = d.offsetHeight; Object.assign(d.style, {left: Math.max(4, Math.min(innerWidth - w - 4, NP.pos.x)) + 'px', top: Math.max(4, Math.min(innerHeight - h - 4, NP.pos.y)) + 'px', right:'auto', bottom:'auto'}); } else Object.assign(d.style, {left:'', top:'', right:'', bottom:''}); }
+function npPlace(){ const d = NP.el; if(!d) return; document.body.classList.toggle('np-open', !d.hidden && npPhone() && !NP.min);
+  { const fl = !d.hidden && !npPhone() && !NP.min, left = fl && NP.pos && NP.pos.x + d.offsetWidth/2 < innerWidth/2; document.body.classList.toggle('np-float-r', fl && !left); document.body.classList.toggle('np-float-l', !!left); } if(NP.pos && !NP.min && !npPhone()){ const w = d.offsetWidth, h = d.offsetHeight; Object.assign(d.style, {left: Math.max(4, Math.min(innerWidth - w - 4, NP.pos.x)) + 'px', top: Math.max(4, Math.min(innerHeight - h - 4, NP.pos.y)) + 'px', right:'auto', bottom:'auto'}); } else Object.assign(d.style, {left:'', top:'', right:'', bottom:''}); }
 addEventListener('resize', () => npPlace());
 function npShow(){ const d = npBuild(); d.classList.toggle('min', !!NP.min); d.hidden = false; npPlace(); }
 /* Ein anderes Ziffernfeld auf dem Bildschirm, falls das bisherige verschwunden ist */
 const npFirst = () => [...document.querySelectorAll('main input')].find(el => npEligible(el) && el.offsetParent);
-function npHide(){ if(NP.el) NP.el.hidden = true; NP.target = null; document.body.classList.remove('np-open', 'np-left'); }
+function npHide(){ if(NP.el) NP.el.hidden = true; NP.target = null; document.body.classList.remove('np-open', 'np-left', 'np-float-r', 'np-float-l'); }
 function npKey(k){
   if(k === 'drag') return;
   if(k === 'min' || k === 'max'){ NP.min = k === 'min'; npLockAll(); if(NP.min && NP.target && document.contains(NP.target)){ NP.target.blur(); NP.target.focus(); } return npShow(); }
