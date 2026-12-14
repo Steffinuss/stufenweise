@@ -1042,7 +1042,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .dg-t:not(.bz-demo) .it-wrap.bz{padding-top:6px} /* Test: Streifen für „Schau zu“ nur beim Vormachen; „Jetzt du“ steht vor dem Auftrag */
 .bz-you-l{color:var(--ok)}
 .dg-stage.bz-demo{background:#fdf0dc;outline:5px dashed var(--focus);outline-offset:-5px;border-radius:26px}
-.bz-demo .bz{pointer-events:none}.dg-stage.bz-demo>:not(.bz-watch){pointer-events:none}.dg-stage:is(.bz-demo,:has(>.bz-you)):not(:has(.it-wrap.bz)){padding-top:58px;position:relative}.bz-demo .bz-goal{background:#e9eef6}.bz-demo .bz-c,.bz-demo .bz-tg{box-shadow:none}
+.bz-demo .bz{pointer-events:none}.dg-stage.bz-demo>:not(.bz-watch){pointer-events:none}.dg-stage:is(.bz-demo,:has(>.bz-you)):not(:has(.it-wrap.bz)){padding-top:58px}.blitz.dg-stage:is(.bz-demo,:has(>.bz-you)):not(:has(.it-wrap.bz)){position:absolute}   /* .blitz bleibt absolut (die Basis-Regel macht es relativ): sonst wächst die Fläche mit dem Inhalt und die Hundertertafel läuft über die Knöpfe (Fehler 14.12.2026) */.bz-demo .bz-goal{background:#e9eef6}.bz-demo .bz-c,.bz-demo .bz-tg{box-shadow:none}
 .bz-watch,.bz-you{position:absolute;top:8px;left:50%;z-index:9;display:inline-flex;align-items:center;gap:10px;font-size:26px;font-weight:800;background:#fff;border-radius:999px;padding:2px 22px 2px 10px;white-space:nowrap;transform:translateX(-50%)}
 .bz-watch{color:#b45f06;border:4px solid var(--focus);animation:bzBlink 1.6s ease-in-out infinite}.bz-watch svg{width:38px;height:38px}
 @keyframes bzBlink{50%{transform:translateX(-50%) scale(1.05)}}
@@ -9156,7 +9156,8 @@ function renderRead(){
   const lv = rdLevels(R.lvl), li = lv.indexOf(R.lvl);
   const arts = bzArts(R.lvl);
   /* Basis: erst einpassen, dann Hand und Bewegung – sonst zählen verschobene Dinge beim Einpassen mit und die Aufgabe springt */
-  const bzAfter = () => { itFit(); if(R.demo && R.r.hand) $('#stage').querySelector(R.r.hand)?.insertAdjacentHTML('beforeend', BZ_HAND); if(bzPre) bzFlip(bzPre, R.demo ? 900 : 260); };
+  const hbAgain = () => { if(it.type === 'board' || it.html?.includes('class="hb')){ hbFit(); requestAnimationFrame(() => { if(app.read.item === it) hbFit(); }); } };   /* auch nach dem Fortschrittskopf (roundBar), der erst nach renderRead kommt */   /* nach den Knöpfen noch einmal einpassen: sie verändern die Höhe der Fläche (Fehler 14.12.2026) */
+  const bzAfter = () => { hbAgain(); itFit(); if(R.demo && R.r.hand) $('#stage').querySelector(R.r.hand)?.insertAdjacentHTML('beforeend', BZ_HAND); if(bzPre) bzFlip(bzPre, R.demo ? 900 : 260); };
   if(R.demo){ $('#controls').innerHTML = toolBtn({id:'r-demo', ic:'eye', label:'Nochmal vormachen', disabled: !R.demoEnd}) + toolBtn({id:'r-try', ic:'next', label:'Jetzt du', primary:true, disabled: !R.demoEnd, cls: R.demoEnd ? 'bz-go' : ''}); bzAfter(); return; }
   if(arts){ const m = bzMem(), nx = m.art < arts.length - 1 ? 'Nächste Aufgabe' : li >= 0 && li < lv.length - 1 && !guideOn() ? 'Nächste Stufe' : '', up = R.fb?.ok && m.ok >= bzNextAt(arts[m.art]) && nx && !roundOn();
     $('#controls').innerHTML = (up ? toolBtn({id:'r-art-up', ic:'next', label:nx, primary:true}) : '') + (R.fb?.ok ? toolBtn({id:'r-next', ic:'next', label: up ? 'Hier weiter' : 'Weiter', primary:!up}) : toolBtn({id:'r-check', ic:'check', label:'Prüfen', primary:true, disabled: !evalItem(it, R.r, [])})) +
@@ -9168,6 +9169,7 @@ function renderRead(){
     (wUnkOk(it) && !R.fb?.ok ? toolBtn({id:'r-unk', ic:'help', label:'Kenne ich nicht'}) : '') +
     (W_POOLS[R.lvl] && R.lvl !== 'W6' && !document.body.classList.contains('fokus') ? '<span class="sep"></span>' + toolBtn({id:'r-pics', ic:'eye', label:'Bilder vorher ansehen'}) : '') +
     (demoWanted() && !R.fb?.ok ? '<span class="sep"></span>' + toolBtn({id:'r-demo', ic:'eye', label:'Vormachen'}) : '');
+  hbAgain();
   itFit();
   glanceArm(it, R.r, () => app.mode === 'read' && app.read.item === it, renderRead);
 }

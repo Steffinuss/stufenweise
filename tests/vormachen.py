@@ -42,6 +42,15 @@ async def main():
             check(f'{lvl}: „Jetzt du“: neue Aufgabe derselben Art, kein zweites Vormachen', not c['demo'] and c['you'] and c['art'] == b['art'] and not c['solved'], f"{c['art']} / {b['art']}")
             if lvl == 'L6': await pg.screenshot(path='vormachen_L6_3.png')
 
+        # Fehler 14.12.2026 (Stefan, iPad): Hundertertafel lief beim Vormachen und danach über die Knöpfe – die Fläche muss absolut bleiben
+        await pg.set_viewport_size({'width': 1148, 'height': 802})
+        await pg.evaluate(GO, 'H1'); await pg.wait_for_timeout(500)
+        ov = await pg.evaluate("() => { const a = document.querySelector('#stage .hb').getBoundingClientRect(), b = document.querySelector('#controls').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(b.top), app.read.demo]; }")
+        check('H1 (iPad): Tafel beim Vormachen über den Knöpfen, nicht darunter', ov[2] and ov[0] <= ov[1], str(ov))
+        await pg.wait_for_timeout(2100); await pg.evaluate("document.querySelector('#r-try').click()"); await pg.wait_for_timeout(400)
+        ov = await pg.evaluate("() => { const a = document.querySelector('#stage .hb').getBoundingClientRect(), b = document.querySelector('#controls').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(b.top)]; }")
+        check('H1 (iPad): Tafel nach „Jetzt du“ über den Knöpfen', ov[0] <= ov[1], str(ov))
+
         # dieselbe Art später in der Sitzung: nicht noch einmal
         await pg.evaluate("() => { app.read.lvl = 'L6'; app.read.item = null; render(); }"); await pg.wait_for_timeout(200)
         for lvl in ['L6', 'G2', 'U5', 'L11']:
