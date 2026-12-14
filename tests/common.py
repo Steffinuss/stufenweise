@@ -28,9 +28,11 @@ def _chrome():
 # Startassistent (03.12.2026): Ohne festgelegte Geräte-Rolle fragt die App zuerst „Wofür ist dieses Gerät?“.
 # launch() setzt deshalb in jedem neuen Fenster die Rolle „lehrer“ (alles wie bisher), solange keine Rolle gespeichert ist.
 # Tests des Assistenten selbst rufen launch(p, rolle=None) auf.
+# Vormachen in Mathe/Deutsch (Komplettcheck F2, 14.12.2026) ist für Kinder anfangs an; in den Tests aus, damit Aufgaben sofort bedienbar sind
+# (eigener Test: tests/vormachen.py). Ohne Rolle (Startassistent) bleibt es beim Standard.
 def rolle_js(rolle):
     return ("try{const k='stufenweise.settings',s=JSON.parse(localStorage.getItem(k)||'{}');"
-            "if(s.role===undefined){s.role='%s';localStorage.setItem(k,JSON.stringify(s))}}catch(e){}" % rolle)
+            "if(s.role===undefined){s.role='%s';localStorage.setItem(k,JSON.stringify(s))}if(s.vormachen===undefined){s.vormachen='off';localStorage.setItem(k,JSON.stringify(s))}}catch(e){}" % rolle)
 
 
 def _mit_rolle(browser, rolle):

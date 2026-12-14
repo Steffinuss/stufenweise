@@ -23,7 +23,7 @@ async def main():
         await pg.click('[data-ctx="practice"]'); await pg.click('[data-home-subj="M"]'); await pg.wait_for_timeout(200)
         r = await pg.evaluate("(()=>{const a=document.querySelector('aside.rail').getBoundingClientRect(), t=document.querySelector('.top-tools').getBoundingClientRect(); return [a.right, t.left]})()")
         if r[0] > r[1] + 1: errs.append(f'Leiste reicht unter Gast/Menü ({r})')
-        for m in ['number', 'add', 'sub', 'money', 'written', 'times', 'blitz', 'free']:
+        for m in ['number', 'add', 'sub', 'money', 'written', 'times', 'blitz']:   # „Frei legen“ nur noch in Materialkiste und Unterricht (Komplettcheck F6)
             await pg.goto(URL); await pg.wait_for_timeout(200); await pg.click('[data-ctx="practice"]'); await pg.click('[data-home-subj="M"]')
             await pg.click(f'.wz-tile[data-wz-mode="{m}"]'); await pg.wait_for_timeout(200)
             btn = await pg.query_selector('#btn-random')

@@ -93,7 +93,7 @@ async def main():
         if 'B' not in await pg.evaluate("visSubjects()"): errs.append('Basis nicht automatisch sichtbar')
         await pg.evaluate("curProfile().subjOn = null; app.ctx='practice'; app.mode='home'; app.wz={step:'subj'}; render()")
         cards = await pg.evaluate("[...document.querySelectorAll('.home-card .hc-subj')].map(x=>x.textContent)")
-        if not cards or cards[0] != 'Basis': errs.append(f'Heute für dich: {cards}')
+        if not cards or cards[0] != 'Weiter mit Basis': errs.append(f'Heute für dich: {cards}')   # Hauptkarte „Weiter mit …“ (Komplettcheck F8)
         # Lernstand
         sh = await pg.evaluate("teacherSectionHtml('ka').html")
         for t in ['b-mx', 'data-diag="new-B1"', 'data-diag="new-B3"', 'Förderzone und Lernangebote', 'Formulierungsvorschlag ILEB – Basis']:

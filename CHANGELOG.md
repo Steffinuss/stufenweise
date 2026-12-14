@@ -5,6 +5,19 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+Arbeitspaket Komplettcheck (KC), Stefan 14.12.2026 (Antworten im Doc „Komplettcheck Stufenweise 0.46.2 – sonderpädagogisch“):
+
+- **Vormachen auch in Mathe und Deutsch (F2):** Kommt beim Üben eine Aufgabenart zum ersten Mal, zeigt Stufenweise sie einmal vor („Schau zu“: erst die Aufgabe, dann die Lösung eingesetzt), dann kommt mit „Jetzt du“ eine neue Aufgabe derselben Art. Einmal je Kind, Stufe, Art und Sitzung; Knopf „Vormachen“ zeigt es noch einmal. Gilt für alle Stufen in Lesen, Schreiben, Hören, Uhr, Größen, Hundertertafel und Zehnerpartner. Einstellung „Vormachen“ (Kinder & Daten): Standard für alle Kinder (an) und je Kind.
+- **Eine Hinweiszeile (F4):** Bis Lesestufe L7 steht über Texten, Plänen und Angeboten immer „Lies genau. Dann wähle.“; ab „L7 erreicht“ passt die Zeile zur Aufgabe.
+- **Auftrag im Mathe-Üben groß und fett (F5)**, wie im Test (z. B. „Hier liegt 60. Lege 10 dazu …“).
+- **„Frei legen“ nicht mehr im Üben (F6):** Es ist keine Übung; es bleibt in der Materialkiste und im Unterricht.
+- **„Hundertertafel“ statt „Tafel“ (F7)** in der Üben-Leiste.
+- **Startseite des Kindes (F8):** eine große Karte „Weiter mit …“ (Basis zuerst, sonst das zuletzt geübte Fach), darunter klein die Übung im anderen Fach, die Fächer, Startrunde und Lernlandkarte.
+- **Größere Flächen für Kinder (F9):** Leisten in Üben, Materialkiste und Unterricht in 14 px (Überschriften nicht mehr in Großbuchstaben, Leiste etwas breiter), Übertragsfelder in „Schriftlich“ 44 × 44 px. Lehrkraft-Ansichten bleiben (Stefan: „so hat man einen guten Überblick“).
+- **Kürzere Sätze (F10):** Fünf lange Sätze in Lesetexten (Radweg, Werkstatt, Schlaf, Handyvertrag) sind geteilt; kein Satz hat mehr als 15 Wörter.
+- **Aufgeräumt (F13):** leere Vorlese-Funktion mit 25 Aufrufen, unsichtbarer Vorlese-Knopf, 10 ungenutzte Funktionen und 3 Einstellungen ohne Wirkung entfernt (`ownLike` und `umstBad` werden doch gebraucht, `heftFromZones` und `subjOfMode` von den Tests).
+- **Neue Profil-Symbole (F14):** Kopfhörer, Gitarre, Basketball, Skateboard, Controller, Turnschuh, Note, Stern und Kamera; die bisherigen bleiben.
+
 ## 0.46.3 – 14.12.2026
 
 Freigegeben auf Stefans Auftrag vom 14.12.2026 (10:16: „Ist alles klar, direkt bauen und als 0.46.3 freigeben“). Eine Fehlerbehebung.

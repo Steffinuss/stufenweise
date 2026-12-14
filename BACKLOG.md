@@ -10,6 +10,31 @@ Stand: 07.12.2026, 17:3x – **1.0.0-beta.10 freigegeben** (Fehler: Handy-Fläch
 
 „Ja Cut aufheben. nächste Version 0.46.0!“ – Der Test ist das Herzstück und noch nicht gut genug; 1.0.0 kommt erst, wenn der Test trägt (kein fester Termin mehr). Neue Funktionen sind wieder möglich, aber weiter: erst dokumentieren, Entscheidungen klären, „Gebaut wird erst nach meinem OK“. **0.46.0 freigegeben am 10.12.2026, 0.46.1 am 11.12.2026 (Auftrag im Test deutlich, Frage hervorgehoben, Ware auf der Waage), 0.46.2 am 11.12.2026 (Auftrag ohne Band, Texte ohne weißen Kasten); nächste Freigabe 0.47.0** (Fehlerbehebungen 0.46.3 …). Die zehn Vorab-Versionen 1.0.0-beta.1 bis beta.10 bleiben auf GitHub stehen. Hinweis: Geräte mit 1.0.0-beta.10 zeigen bei 0.46.0 einmal keinen Hinweis „Neue Version“ (0.46 wirkt älter), laden die neue Fassung aber beim nächsten Öffnen (Seite kommt immer zuerst aus dem Netz). Die Testversion zählt nach der Freigabe von 0.46.0 als 0.47.0.x weiter.
 
+## Arbeitspaket Komplettcheck (KC) (Stefan, 14.12.2026, 10:14/10:16; Antworten im Doc „Komplettcheck Stufenweise 0.46.2 – sonderpädagogisch“, Rev. 320) – Ziel 0.47.0
+
+Anlass: Komplettcheck vom 14.12.2026 (claude.ai/artifact/HAzNi2xK8988qQ8jGnMvMx, Kurzfassung `claude/pruefung-2026-12-14.md`). Stefan hat F1–F14 im Doc beantwortet; wo nichts steht, braucht er noch Zeit (nicht bauen). Rückfragen 14.12. (Auswahl): F12 erst nur „Daten lesen“, F2 Schalter anfangs an, F4 Grenze „L7 erreicht“. Freigabe als 0.47.0 erst nach Stefans „freigeben“.
+
+**Bauen (OK, in `entwicklung`):**
+- [x] **KC-F2 Vormachen „Schau zu“ in Mathe und Deutsch:** vor der ersten Aufgabe jeder neuen Aufgabenart einmal vormachen (je Kind und Sitzung, wie Basis), dann „Jetzt du“. Einstellung „Vormachen“ (Kinder & Daten) für alle und je Kind, **anfangs an** (Stefan: „in den Einstellungen an-/abschaltbar“). Gebaut 14.12. für alle Stufen der Aufgaben-Ansicht (Lesen, Schreiben, Hören, Uhr, Größen, Hundertertafel, Zehnerpartner; Art = Baustein der Aufgabe). **Offen:** die Material-Übungen (Zahlen, Plus/Minus, Schriftlich, Einmaleins, Geld, Blitzblick) haben eigene Abläufe – Vormachen dort braucht ein animiertes Legen (Stefan fragen).
+- [x] **KC-F4 Hinweiszeile:** bis Lesestufe L7 (nicht erreicht) immer dieselbe Zeile „Lies genau. Dann wähle.“; ab „L7 erreicht“ darf sie je Aufgabe passen (gekoppelt an den Lernstand Deutsch des Kindes; ohne Lernstand einheitlich). Nur in der App; Arbeitsblätter unverändert.
+- [x] **KC-F5 Auftrag im Mathe-Üben groß und fett** wie im Test (statt kleiner Hinweiszeile unter der Rechnung).
+- [x] **KC-F6 „Frei legen“ aus dem Üben** (Leiste und Bereichskacheln); bleibt in Materialkiste und Unterricht.
+- [x] **KC-F7 „Tafel“ → „Hundertertafel“** in der Üben-Leiste (Tafel-Ansicht bei Plus/Minus und „Unterricht an der Tafel“ bleiben).
+- [x] **KC-F8 Startseite des Kindes:** eine Hauptkarte „Weiter mit …“ (Basis zuerst, sonst zuletzt geübtes Fach), der Rest klein darunter.
+- [x] **KC-F9 Größen nur für Kinder-Flächen** (Stefan: Lehrkraft-Ansichten „Nein, das passt! so hat man einen guten Überblick“): Übertragsfelder in „Schriftlich“ mindestens 44 px, Leiste in Materialkiste und Unterricht mindestens 14 px. Lernstand-Matrix und Testen-Start bleiben.
+- [x] **KC-F10 Lange Sätze teilen:** die 6 Sätze mit 18–28 Wörtern in Lesetexten auf höchstens 15 Wörter.
+- [x] **KC-F13 Toter Code weg:** `speak()` (leer, 31 Aufrufe), `toSpeech`, ungenutzte Funktionen, Einstellungen ohne Wirkung (`zones`, `speech`, `lock`). `ownLike`/`umstBad` werden doch gebraucht; `heftFromZones`/`subjOfMode` bleiben für die Tests.
+- [x] **KC-F14 Profil-Symbole ergänzen** (altersneutral, z. B. Kopfhörer, Fußball, Gitarre); die bisherigen bleiben.
+
+**Erst zeigen, dann bauen:**
+- [ ] **KC-F3 Auftrags-Symbole** (schau, tippe, lege, schreibe … vor dem Auftrag, überall): Entwürfe zeigen, Stefan prüft, erst dann einbauen.
+
+**Im Doc (Vorschlag/Konzept, gebaut wird erst nach OK):**
+- [ ] **KC-F11 Begriffe für kurze Prüfungen** (Startrunde, Kurztest, Wiederholung, Re-Diagnose): Vorschlag im Doc.
+- [ ] **KC-F12 Bildungsplan-Lücke Mathe „Daten lesen“** (Strichliste, Tabelle, Säulendiagramm; BP GENT 2.1.4): Konzept im Doc wie Basis/PS – Stufen, Arbeitsblätter, Material fürs Arbeitsheft, eigener Test. Körper, Temperatur, Volumen später (Ideen-Parkplatz).
+
+**Offen (nicht bauen):** F1 Mischen in Blöcken (Stefan braucht noch Zeit). Redundanz-Tabelle: keine Änderungen.
+
 ## Arbeitspaket Test robust (TR) (Stefan, 10.12.2026, 13:05: „TR1-5 ja“) – freigegeben in 0.46.0 (10.12.2026)
 
 Anlass (Stefan 10.12., 11:27): Ein Schüler rechnet 73 − 31 sicher, schreibt bei „10 = 4 + ?“ aber 14 (liest „=“ als „rechne aus“). Er fiel im Test in R1, Z1, Z2 und „Ergänzen bis 10“ durch; sein Heft hieß „Rechnen bis 10“ (ab 1 + 1). Analyse und Vorschläge: Claude Doc „Testlogik Stufenweise“ (claude.ai/artifact/1yXfeknUGXbfAYTrzGwPDF), Abschnitt „Schwachstelle“.
