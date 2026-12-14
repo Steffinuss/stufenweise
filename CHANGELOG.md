@@ -17,9 +17,16 @@ Arbeitspaket Komplettcheck (KC), Stefan 14.12.2026 (Antworten im Doc „Komplett
 - **Kürzere Sätze (F10):** Fünf lange Sätze in Lesetexten (Radweg, Werkstatt, Schlaf, Handyvertrag) sind geteilt; kein Satz hat mehr als 15 Wörter.
 - **Aufgeräumt (F13):** leere Vorlese-Funktion mit 25 Aufrufen, unsichtbarer Vorlese-Knopf, 10 ungenutzte Funktionen und 3 Einstellungen ohne Wirkung entfernt (`ownLike` und `umstBad` werden doch gebraucht, `heftFromZones` und `subjOfMode` von den Tests).
 - **Beobachtung beim Geldlegen im Test (Stefan 14.12.2026):** Legt ein Kind den Betrag richtig, aber nur mit 100ern, 10ern und 1ern und mit mehr Teilen als nötig (19 € = 10 € + 9 × 1 € statt 10 + 5 + 2 + 2), steht das als Beobachtung im Test, im Lernstand („Beobachtung: Geld legen“) und im ILEB-Vorschlag (Lernstand und Maßnahmen). Die Wertung bleibt „richtig“.
-- **Fehler behoben (Test und Üben, Stefan 14.12.2026):** „Hier ist ein Punkt.“ statt „Hier sind 1 Punkte.“ – Bei den Lücken in der Hundertertafel ist das Feld, in das gerade getippt wird, jetzt durchgehend umrandet und hinterlegt. – Angebote nennen die Packung („Saft – 1 Flasche (1 Liter)“), die Fragen fragen danach („Wie viel sparst du bei einer Flasche?“, „Du kaufst 2 Flaschen …“), auch auf dem Arbeitsblatt „Einkaufen“.
 - **Fehler behoben (Testversion, Stefan 14.12.2026): Hundertertafel lief über die Knöpfe.** Beim Vormachen und danach war die Tafel zu groß und lag über „Prüfen“/„Jetzt du“; erst nach dem Antippen wurde sie kleiner. Die Fläche bleibt jetzt fest, die Tafel wird nach dem Aufbau der Knöpfe noch einmal eingepasst.
 - **Neue Profil-Symbole (F14):** Kopfhörer, Gitarre, Basketball, Skateboard, Controller, Turnschuh, Note, Stern und Kamera; die bisherigen bleiben.
+
+## 0.46.4 – 14.12.2026
+
+Freigegeben auf Stefans Auftrag vom 14.12.2026, 15:15 („Ja, bitte freigeben“). Fehler aus dem iPad-Test:
+
+- **Fehler behoben: „Hier ist ein Punkt.“** statt „Hier sind 1 Punkte.“ (Test und Zehnerpartner).
+- **Fehler behoben: Lücken in der Hundertertafel.** Das Feld, in das gerade getippt wird, ist durchgehend umrandet und hinterlegt – auch, wenn man auf die Zifferntastatur tippt.
+- **Fehler behoben: Angebote mit Packung.** Der Zettel nennt die Packung („Saft – 1 Flasche (1 Liter)“), die Fragen fragen danach („Wie viel sparst du bei einer Flasche?“, „Du kaufst 2 Flaschen …“). Auch auf dem Arbeitsblatt „Einkaufen“.
 
 ## 0.46.3 – 14.12.2026
 
