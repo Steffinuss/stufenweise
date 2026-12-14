@@ -123,6 +123,8 @@ Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das
 
 **Besonderer Befund: Gleichheitszeichen:** Rechnet das Kind im Test mehrmals die sichtbaren Zahlen zusammen, erscheint dieser Kasten mit Beispielen. Das Gleichheitszeichen wird noch als „rechne aus“ gelesen, nicht als „ist gleich viel wie“. Der Befund steht auch im ILEB-Vorschlag und im Lernstandsbericht. **Arbeitsblatt: Zerlegen** öffnet Blätter mit Zahlenhaus, Schüttelbox und n = a + ☐. **Befund erledigt** nimmt ihn heraus; zeigt ein späterer Test Platzhalteraufgaben sicher, fällt er von selbst weg.
 
+**Beobachtung: Geld legen:** Legt das Kind im Test einen Betrag richtig, aber nur mit 100ern, 10ern und 1ern und mit mehr Teilen als nötig (19 € als 10 € + 9 × 1 € statt 10 + 5 + 2 + 2), erscheint dieser Kasten. Die Aufgabe zählt trotzdem als richtig. Der ILEB-Vorschlag nennt es im Lernstand und schlägt Übungen mit 50ern, 20ern, 5ern und 2ern vor.
+
 ![Kompetenzmatrix Mathematik](bilder/08_lernstand.png)
 
 **Die Förderzone:** Darunter steht für jeden Bereich die erste offene Stufe über dem sicheren Können, mit Begründung und Bezug zum Bildungsplan. **Lernangebot starten** öffnet die passende Übung, **Arbeitsblatt** das passende Blatt.

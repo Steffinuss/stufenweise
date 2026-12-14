@@ -33,6 +33,8 @@ Anlass: Komplettcheck vom 14.12.2026 (claude.ai/artifact/HAzNi2xK8988qQ8jGnMvMx,
 - [ ] **KC-F11 Begriffe für kurze Prüfungen** (Startrunde, Kurztest, Wiederholung, Re-Diagnose): Vorschlag im Doc.
 - [ ] **KC-F12 Bildungsplan-Lücke Mathe „Daten lesen“** (Strichliste, Tabelle, Säulendiagramm; BP GENT 2.1.4): Konzept im Doc wie Basis/PS – Stufen, Arbeitsblätter, Material fürs Arbeitsheft, eigener Test. Körper, Temperatur, Volumen später (Ideen-Parkplatz).
 
+- [x] **KC-Geld Beobachtung „mehr Teile als nötig“** (Stefan 14.12., 15:15: „aber nur wenn nur mit 100ern, 10ern und 1ern Scheinen/Münzen gearbeitet wird“): im Test (`evalItem` money, `moneyMin`), Lernstand-Kasten, ILEB (`zoneReport` → `out.geld`). Wertung bleibt.
+
 **Offen (nicht bauen):** F1 Mischen in Blöcken (Stefan braucht noch Zeit). Redundanz-Tabelle: keine Änderungen.
 
 ## Arbeitspaket Test robust (TR) (Stefan, 10.12.2026, 13:05: „TR1-5 ja“) – freigegeben in 0.46.0 (10.12.2026)

@@ -7212,6 +7212,8 @@ function docBon(){
   if(items.filter(x => x[1] === mn[1]).length === 1) qs.push(['info', 'Was war am billigsten?', opt3(mn[0], items.map(x => x[0]))]);
   return {title:'Kassenbon', html, qs};
 }
+/* kleinste Zahl an Scheinen/Münzen für einen Betrag (Euro-Stückelung: der Reihe nach vom größten Wert) */
+const moneyMin = (t, denoms) => { let n = 0; for(const c of [...denoms].sort((x, y) => y - x)){ n += Math.floor(t/c); t %= c; } return t ? Infinity : n; };
 /* „Hier ist ein Punkt.“ statt „Hier sind 1 Punkte.“ (Stefan 14.12.2026) */
 const ptsHier = n => n === 1 ? 'Hier ist ein Punkt.' : `Hier sind ${n} Punkte.`;
 function docOffer(){
@@ -7961,7 +7963,9 @@ function evalItem(it, r, vals){
     case 'choice': { if(r.choice == null) return null; const ok = r.choice === it.correct; if(!ok) obs.push(`„${it.options[r.choice].a}“ gewählt`); return {ok, given: it.options[r.choice].a, obs}; }
     case 'pairs': { if((r.sel || []).filter(x => x != null).length < it.pairs.length) return null; const ok = it.pairs.every((p, i) => p[r.sel[i]] === Math.max(...p)); return {ok, given: it.pairs.map((p, i) => p[r.sel[i]]).join(', '), obs}; }
     case 'line': { if(r.guess == null) return null; const dist = Math.abs(r.guess - it.target); obs.push(`${dist} daneben`); return {ok: dist <= it.tol, given: String(r.guess), obs}; }
-    case 'money': { const sum = (r.items || []).reduce((s, c) => s + c, 0); if(!sum) return null; if(r.items.length > 4 && r.items.every(c => c === Math.min(...it.denoms))) obs.push('nur kleinste Münze oder kleinster Schein'); return {ok: sum === it.target, given: fmtMoney(sum), obs}; }
+    case 'money': { const sum = (r.items || []).reduce((s, c) => s + c, 0); if(!sum) return null; if(r.items.length > 4 && r.items.every(c => c === Math.min(...it.denoms))) obs.push('nur kleinste Münze oder kleinster Schein');
+      /* Stefan 14.12.2026: richtig gelegt, aber nur mit 100ern, 10ern und 1ern und mehr Teilen als nötig (19 € = 10 € + 9 × 1 € statt 10 + 5 + 2 + 2) – Beobachtung, Wertung bleibt */
+      else if(sum === it.target && r.items.every(c => [10000, 1000, 100].includes(c))){ const need = moneyMin(it.target, it.denoms); if(r.items.length > need) obs.push(`mehr Teile als nötig (${r.items.length} statt ${need}, nur 100er, 10er und 1er)`); } return {ok: sum === it.target, given: fmtMoney(sum), obs}; }
     case 'build': { const [Z, E] = r.mat || it.start; const ok = it.exact ? (Z === it.exact[0] && E === it.exact[1]) : Z*10 + E === it.target; if(ok && it.canon && Z !== it.canon[0]) obs.push('nicht gebündelt gelegt'); if(r.trades) obs.push(`${r.trades}× umgetauscht`); return {ok, given:`${Z} Z ${E} E`, obs}; }
   }
   return null;
@@ -8984,6 +8988,8 @@ function zoneReport(pid, subj){
   /* TR2/TR3: Widersprüche (leichte Stufe nicht, schwerere erreicht) – für die Lehrkraft zum Prüfen; TR4: Befund Gleichheitszeichen */
   out.gaps = Object.keys(m).filter(k => prefix.some(p => k.startsWith(p)) && m[k].quelle !== 'abgeleitet').map(k => ({key:k, h: widerOf(m, k)})).filter(x => x.h);
   if(subj === 'M') out.befund = data.profiles.find(p => p.id === pid)?.befund?.gz || null;
+  /* Stefan 14.12.2026: Geld richtig gelegt, aber nur mit 100ern/10ern/1ern und mehr Teilen als nötig – Beobachtung aus allen Mathe-Zellen (auch erreichten) */
+  if(subj === 'M') out.geld = [...new Set(Object.values(m).flatMap(c => (c?.items || []).flatMap(x => (x.obs || []).filter(o => o.startsWith('mehr Teile als nötig')).map(o => `${x.label}: ${o.replace(/^mehr Teile als nötig \((\d+) statt (\d+).*$/, '$1 statt $2 Teile')}`))))].slice(0, 3);
   for(const key of zoneCells(pid, subj)){
     const info = cellInfo(key), c = m[key], [ax, a] = key.split('|');
     const row = AXES[ax] ? [] : ax === 'M' ? N_LEVELS.map(l => `M|${a}|${l}`) : (ax === 'S' ? S_LEVELS.map(l => 'S|' + l) : ax === 'U' ? U_LEVELS.map(l => 'U|' + l) : ax === 'G' ? G_LEVELS.map(l => 'G|' + l) : ax === 'H' ? H_LEVELS.map(l => 'H|' + l) : ax === 'Z' ? Z_LEVELS.map(l => 'Z|' + l) : ax === 'R' ? R_LEVELS.map(l => 'R|' + l) : ax === 'L' ? L_LEVELS.map(l => 'L|' + l) : ax === 'W' ? W_LEVELS.map(l => 'W|' + l) : P_LEVELS.map(l => 'P|' + l));
@@ -9034,6 +9040,9 @@ function zoneReport(pid, subj){
     out.ileb.ziel = `${name} versteht das Gleichheitszeichen als „ist gleich viel wie“ und löst Platzhalteraufgaben in allen Richtungen (4 + ☐ = 10, ☐ + 4 = 10, 10 = 4 + ☐). ${out.ileb.ziel}`;
     out.ileb.massnahmen = `Gleichheitszeichen: beide Seiten mit Material legen und vergleichen (Balkenwaage, Zahlenhaus), Aufgaben in beiden Richtungen schreiben (4 + 6 = 10 und 10 = 4 + 6), Platzhalter erst mit Material, dann im Kopf. ${out.ileb.massnahmen}`;
     out.ileb.bp = [...new Set([`BP GENT 2022, ${BPM.IV}`, ...(out.ileb.bp ? [out.ileb.bp] : [])])].join('; '); }
+  if(out.geld?.length){
+    out.ileb.lernstand += ` Beim Geldlegen nimmt ${name} nur 100er, 10er und 1er und braucht mehr Scheine und Münzen als nötig (${out.geld[0]}).`;
+    out.ileb.massnahmen += ` Geld: Beträge mit möglichst wenigen Scheinen und Münzen legen, dabei 50er, 20er, 5er und 2er nutzen (Geld beim Üben, Einkaufsspiele).`; }
   return out;
 }
 const MATH_MODES = ['number', 'add', 'sub', 'written', 'times', 'money', 'blitz', 'find', 'free', 'clock', 'size', 'board', 'tenpair'];
@@ -9067,6 +9076,7 @@ function subjectHtml(pid, subj, rep){
     h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? `<p class="note">${rep.prioOwn ? 'Vorrangig sind die Zonen, die du gewählt hast.' : `Vorrangig sind ${Math.min(PRIO_MAX, rep.zones.length)} Zonen (Vorschlag der App: Zahlen und Rechnen zuerst).`} Sie stehen im ILEB-Vorschlag, unter „Heute für dich“ und im Arbeitsheft; die anderen bleiben als „für später“ sichtbar. Ändern: Häkchen „vorrangig“.${rep.prioOwn ? ` <button class="linkish" data-prio-reset="${subj}">Vorschlag der App nehmen</button>` : ''}</p>` : ''}${rep.zones.map((z, i) => `<div class="zone${z.prio ? '' : ' z-later'}"><p><b>${escHtml(cellLabel(z.key))}</b>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? ` <label class="cb z-prio"><input type="checkbox" data-prio="${subj}|${z.key}" ${z.prio ? 'checked' : ''}> vorrangig</label>` : ''}</p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
   }
   if(rep.befund) h += befundHtml(rep.befund);
+  if(rep.geld?.length) h += `<fieldset class="befund"><legend>Beobachtung: Geld legen</legend><p>Richtig gelegt, aber nur mit 100ern, 10ern und 1ern und mit mehr Teilen als nötig: ${rep.geld.map(escHtml).join('; ')}. Die Wertung bleibt „richtig“.</p><p class="note">Üben: Beträge mit wenigen Scheinen und Münzen legen (50er, 20er, 5er, 2er nutzen).</p></fieldset>`;
   if(rep.gaps?.length) h += `<fieldset><legend>Widersprüche – bitte prüfen</legend><p class="note">Diese Stufen gelangen im Test nicht, obwohl eine schwerere Stufe (teilweise) erreicht ist. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Heft. Klären: Re-Diagnose, Kurztest oder in der Matrix antippen.</p><ul class="stat-lines">${rep.gaps.map(g => `<li><b>${escHtml(cellLabel(g.key))}</b>: ${STATUS_TXT[matrixOf(pid)[g.key].status]}${matrixOf(pid)[g.key].sum ? ` (${escHtml(matrixOf(pid)[g.key].sum)})` : ''} – aber ${escHtml(cellLabel(g.h))}: ${STATUS_TXT[matrixOf(pid)[g.h].status]}</li>`).join('')}</ul></fieldset>`;
   if(rep.ileb) h += `<fieldset><legend>Formulierungsvorschlag ILEB – ${S}</legend><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>${rep.ileb.bp ? `<p class="note">Bezug: ${escHtml(rep.ileb.bp)}</p>` : ''}<button class="icon-btn ileb-copy" data-ileb="${subj}">${icon('check')}<span style="display:inline">ILEB-Text kopieren</span></button></fieldset>`;
   return h;

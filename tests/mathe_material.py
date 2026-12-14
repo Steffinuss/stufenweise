@@ -1,5 +1,5 @@
 """Stefan 24.11.: Test „mit Material“ (Rechnen R1–R7), Plus/Minus und Einmaleins beim Üben bis „im Kopf“,
-Geld im Test auch ziehen, Runden-Punkte bei „Mengen legen und abzählen“."""
+Geld im Test auch ziehen (14.12.: Beobachtung „mehr Teile als nötig“), Runden-Punkte bei „Mengen legen und abzählen“."""
 import asyncio
 from playwright.async_api import async_playwright
 from common import URL, launch
@@ -54,6 +54,17 @@ async def main():
         for i in range(8): await pg.mouse.move(bb['x'] + 20, bb['y'] - i*25)
         await pg.mouse.move(tb['x'] + tb['width']/2, tb['y'] + tb['height']/2); await pg.mouse.up(); await pg.wait_for_timeout(200)
         check(await pg.evaluate("app.diag.resp.items.join()") == '1000', 'Test: Geldschein ziehen legt ihn hin')
+        # Stefan 14.12.2026: richtig, aber nur 100er/10er/1er und mehr Teile als nötig → Beobachtung (Wertung bleibt)
+        ob = await pg.evaluate("""() => { const it = {type:'money', target:1900, denoms:[1000,500,200,100]}, ev = items => evalItem(it, {items}, []);
+          return [ev([1000, ...Array(9).fill(100)]), ev([1000, 500, 200, 200]), ev([1000, 500, 100, 100, 100, 100]), ev([1000, ...Array(8).fill(100)])]; }""")
+        check(ob[0]['ok'] and any('mehr Teile als nötig (10 statt 4' in o for o in ob[0]['obs']), f'Geld: 10 € + 9 × 1 € richtig, Beobachtung „mehr Teile als nötig“ {ob[0]}')
+        check(ob[1]['ok'] and not ob[1]['obs'], 'Geld: 10 + 5 + 2 + 2 ohne Beobachtung')
+        check(ob[2]['ok'] and not any('mehr Teile' in o for o in ob[2]['obs']), 'Geld: mit 5 €-Schein keine Beobachtung (nicht nur 100er/10er/1er)')
+        check(not ob[3]['ok'] and not any('mehr Teile' in o for o in ob[3]['obs']), 'Geld: falscher Betrag ohne diese Beobachtung')
+        rg = await pg.evaluate("""() => { const id = newId('p-'); data.profiles.push({id, name:'Kind A', created:1, updated:1}); for(const k of ['M|10|I','M|10|II','M|10|III']) setCell(id, k, {status:'erreicht', quelle:'test'});
+          setCell(id, 'M|20|I', {status:'erreicht', quelle:'test', items:[{label:'19 € legen', ok:true, obs:['mehr Teile als nötig (10 statt 4, nur 100er, 10er und 1er)']}]}); setCell(id, 'M|20|II', {status:'nicht', quelle:'test'});
+          const r = zoneReport(id, 'M'); data.profiles = data.profiles.filter(p => p.id !== id); return [r.geld, r.ileb.lernstand, r.ileb.massnahmen]; }""")
+        check(rg[0] == ['19 € legen: 10 statt 4 Teile'] and 'nur 100er, 10er und 1er' in rg[1] and 'wenigen Scheinen' in rg[2], f'Geld-Beobachtung im Lernstand und ILEB {rg}')
         await pg.evaluate("app.diag = null; goHome()")
         # Plus/Minus: letzte Darstellung „im Kopf“
         await pg.evaluate("app.ctx='practice'; settings.subject='M'; app.range=20; app.mode='add'; app.calc=false; pmMem().v = pmStages().length - 1; app.tasks.add = blankTask(); render()")
