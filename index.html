@@ -448,7 +448,7 @@ body.m-task #prompt{font-size:clamp(20px,2.3vw,27px);font-weight:700;color:var(-
 .dc-bon>div{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
 .dc-bon .dc-bon-sum{font-weight:800;border-top:1.5px solid #2b2930;margin-top:4px;padding-top:4px}
 .dc-offer{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:#fff6d6;border:3px solid #e8890c;border-radius:14px;padding:14px 18px;max-width:320px}
-.dc-offer b{font-size:24px}.dc-old{text-decoration:line-through;color:#6b6672;font-size:18px}.dc-new{font-size:30px;font-weight:800;color:#c9414a}
+.dc-offer b{font-size:24px}.dc-offer .dc-unit{font-size:18px;color:#5f5a64}.dc-old{text-decoration:line-through;color:#6b6672;font-size:18px}.dc-new{font-size:30px;font-weight:800;color:#c9414a}
 .dc-tag{display:inline-flex;flex-direction:column;align-items:center;border:3px solid #2b2930;border-radius:10px;padding:10px 24px;background:#fff}.dc-tag b{font-size:30px}
 .it-gap{display:inline-block;width:0;border-left:2px solid #e2dbcd;height:1em;margin:0 1em;vertical-align:-0.1em}
 .memo-word{font-size:clamp(40px,6vw,64px);letter-spacing:.04em;padding:18px 34px;background:#fff;border-radius:18px;box-shadow:var(--shadow)}
@@ -973,6 +973,10 @@ button.hb-c:hover{background:#f6f1e6;transform:none}button.hb-c:active{transform
 .hb-c.sel{background:var(--z);border-color:var(--z);color:#fff}
 .hb-c.fb-ok{background:var(--ok);border-color:var(--ok);color:#fff}.hb-c.fb-no{background:var(--bad);border-color:var(--bad);color:#fff}.dg-in.fb-ok{background:#d6ebdd;border:2px solid #1f7a45;color:#1f7a45}.dg-in.fb-no{background:#fbe3e3;border:2px solid #b3261e;color:#b3261e}
 input.hb-in{border:2.5px dashed var(--focus);text-align:center;color:var(--ink);background:#fff;-moz-appearance:textfield}
+/* Feld, in das gerade getippt wird: durchgehender Rand, hinterlegt (Stefan 14.12.2026) */
+input.hb-in:focus,input.hb-in.np-cur{border-style:solid;border-width:3.5px;background:#fdebd0;outline:none;box-shadow:0 0 0 4px #e8890c40}
+input.hb-in.no.np-cur,input.hb-in.no:focus{border-color:var(--bad)}
+input.dg-in.np-cur{border-style:solid;border-color:var(--focus)}
 input.hb-in::-webkit-inner-spin-button,input.hb-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input.hb-in.no{border-style:solid;border-color:var(--bad);background:#fbe7e4}
 .hb-title{font-weight:800;font-size:15px;color:var(--muted);letter-spacing:.02em}
@@ -7208,10 +7212,17 @@ function docBon(){
   if(items.filter(x => x[1] === mn[1]).length === 1) qs.push(['info', 'Was war am billigsten?', opt3(mn[0], items.map(x => x[0]))]);
   return {title:'Kassenbon', html, qs};
 }
+/* „Hier ist ein Punkt.“ statt „Hier sind 1 Punkte.“ (Stefan 14.12.2026) */
+const ptsHier = n => n === 1 ? 'Hier ist ein Punkt.' : `Hier sind ${n} Punkte.`;
 function docOffer(){
-  const [n, old, now] = pick(W3([['Malstifte', 4, 3], ['Seifenblasen', 2, 1.5], ['Sticker', 1.5, 1], ['Saft', 2.5, 1.5], ['Schokolade', 1.5, 1], ['Knete', 3, 2]], [['Äpfel (1 kg)', 3, 2], ['Pizza', 4, 2.5], ['Saft', 2.5, 1.5], ['Schokolade', 1.5, 1], ['Shampoo', 3.5, 2.5]], [['Äpfel (1 kg)', 3, 2], ['Pizza', 4, 2.5], ['Saft', 2.5, 1.5], ['Kaffee', 7, 5], ['Waschmittel', 9, 6], ['Shampoo', 3.5, 2.5]])), k = rnd(2, 3);
-  const html = dcBox('Angebot', 'Nur diese Woche!', `<div class="dc-offer"><b>${n}</b><span class="dc-old">statt ${euro(old)}</span><span class="dc-new">nur ${euro(now)}</span></div>`);
-  return {title:'Angebot', html, qs:[['info', 'Was kostet es jetzt im Angebot?', opt3(euro(now), [euro(old), euro(old - now), euro(now + .5)])], ['rechnen', 'Wie viel sparst du bei einem Stück?', opt3(euro(old - now), [euro(old), euro(now), euro(old - now + .5)])], ['rechnen', `Du kaufst ${k} Stück im Angebot. Was zahlst du?`, opt3(euro(k*now), [euro(k*old), euro(now), euro(k*now + 1)])]]};
+  /* Jede Ware mit Packung (Stefan 14.12.2026: „Saft kauft man in Flaschen“): [Ware, Packung auf dem Zettel, eine …, bei einer …, Mehrzahl] */
+  const U = {Malstifte:['1 Packung (12 Stück)', 'eine Packung', 'einer Packung', 'Packungen'], Seifenblasen:['1 Flasche', 'eine Flasche', 'einer Flasche', 'Flaschen'], Sticker:['1 Bogen', 'ein Bogen', 'einem Bogen', 'Bogen'],
+    Saft:['1 Flasche (1 Liter)', 'eine Flasche', 'einer Flasche', 'Flaschen'], Schokolade:['1 Tafel (100 g)', 'eine Tafel', 'einer Tafel', 'Tafeln'], Knete:['1 Dose', 'eine Dose', 'einer Dose', 'Dosen'],
+    'Äpfel':['1 Beutel (1 kg)', 'ein Beutel', 'einem Beutel', 'Beutel'], Tiefkühlpizza:['1 Pizza', 'eine Pizza', 'einer Pizza', 'Pizzen'], Shampoo:['1 Flasche (250 ml)', 'eine Flasche', 'einer Flasche', 'Flaschen'],
+    Kaffee:['1 Packung (500 g)', 'eine Packung', 'einer Packung', 'Packungen'], Waschmittel:['1 Packung', 'eine Packung', 'einer Packung', 'Packungen']};
+  const [n, old, now] = pick(W3([['Malstifte', 4, 3], ['Seifenblasen', 2, 1.5], ['Sticker', 1.5, 1], ['Saft', 2.5, 1.5], ['Schokolade', 1.5, 1], ['Knete', 3, 2]], [['Äpfel', 3, 2], ['Tiefkühlpizza', 4, 2.5], ['Saft', 2.5, 1.5], ['Schokolade', 1.5, 1], ['Shampoo', 3.5, 2.5]], [['Äpfel', 3, 2], ['Tiefkühlpizza', 4, 2.5], ['Saft', 2.5, 1.5], ['Kaffee', 7, 5], ['Waschmittel', 9, 6], ['Shampoo', 3.5, 2.5]])), k = rnd(2, 3), [pack, ein, einer, mz] = U[n];
+  const html = dcBox('Angebot', 'Nur diese Woche!', `<div class="dc-offer"><b>${n}</b><span class="dc-unit">${pack}</span><span class="dc-old">statt ${euro(old)}</span><span class="dc-new">nur ${euro(now)}</span></div>`);
+  return {title:'Angebot', html, qs:[['info', `Was kostet ${ein} jetzt im Angebot?`, opt3(euro(now), [euro(old), euro(old - now), euro(now + .5)])], ['rechnen', `Wie viel sparst du bei ${einer}?`, opt3(euro(old - now), [euro(old), euro(now), euro(old - now + .5)])], ['rechnen', `Du kaufst ${k} ${mz} im Angebot. Was zahlst du?`, opt3(euro(k*now), [euro(k*old), euro(now), euro(k*now + 1)])]]};
 }
 function docTag(){
   const [n, cnt, price] = pick([['Brötchen', 4, 2], ['Bananen', 5, 2.5], ['Joghurt', 4, 2], ['Kiwis', 3, 1.5], ['Brezeln', 2, 1.5], ['Muffins', 4, 6]]), one = price/cnt;
@@ -7282,7 +7293,7 @@ const PRACT_ITEMS = {
 const Z_ITEMS = {
   Z1: [
     () => { const n = rnd(1, 9); return {kern:true, type:'input', inl:true, svg: fieldSvg(n, 10), text:`${n} + ? = 10`, prompt:'Wie viele fehlen bis 10?', fields:[10 - n], label:`Zehnerfeld: ${n} + _ = 10`, tip:'Noch nicht. Zähle die leeren Felder.'}; },
-    () => { const n = rnd(1, 9); return mkChoice({layout:'row', svg: fieldSvg(n, 10), prompt:`Hier sind ${n} Punkte. Wie viele fehlen bis 10?`, label:`Zehnerfeld: Partner von ${n} wählen`, tip:'Noch nicht. Zähle die leeren Felder.'}, zOther(10 - n, n)); },
+    () => { const n = rnd(1, 9); return mkChoice({layout:'row', svg: fieldSvg(n, 10), prompt:`${ptsHier(n)} Wie viele fehlen bis 10?`, label:`Zehnerfeld: Partner von ${n} wählen`, tip:'Noch nicht. Zähle die leeren Felder.'}, zOther(10 - n, n)); },
     () => { const n = rnd(2, 8); return {type:'input', svg: fieldSvg(n, 10), prompt:'Wie viele Felder sind noch leer?', fields:[10 - n], label:`Zehnerfeld: ${n} Punkte, leere Felder`, tip:`Noch nicht. Zähle die leeren Felder.`}; }],
   Z2: [
     () => { const n = rnd(1, 9); return {kern:true, type:'input', text:`${n} + ? = 10`, prompt:'Ergänze bis 10.', fields:[10 - n], label:`${n} + _ = 10`, tip:`Noch nicht. Wie viele fehlen von ${n} bis 10?`}; },
@@ -7641,7 +7652,7 @@ function fmtCheck(it, vals){
 /* Zwilling ohne Platzhalter: dieselben Zahlen als Frage „Wie viele fehlen?“, bis 10 und 20 mit Zehner- bzw. Zwanzigerfeld */
 function fmtTwin(it, f){
   const pic = f.b === 10 ? fieldSvg(f.a, 10) : f.b === 20 ? fieldSvg(f.a, 20) : '';
-  return {type:'input', twin:true, kern: !!it.kern, ta: f.a, tb: f.b, ...(pic ? {svg: pic} : {}), prompt: pic ? `Hier sind ${f.a} Punkte. Wie viele fehlen bis ${f.b}?` : `Du hast ${f.a}. Wie viele fehlen bis ${f.b}?`, fields:[f.b - f.a], label:`ohne Platzhalter: von ${f.a} bis ${f.b}`, tip:''};
+  return {type:'input', twin:true, kern: !!it.kern, ta: f.a, tb: f.b, ...(pic ? {svg: pic} : {}), prompt: pic ? `${ptsHier(f.a)} Wie viele fehlen bis ${f.b}?` : `Du hast ${f.a}. Wie viele fehlen bis ${f.b}?`, fields:[f.b - f.a], label:`ohne Platzhalter: von ${f.a} bis ${f.b}`, tip:''};
 }
 /* Nachprüfung (TR2): ohne Vorrang der Kernaufgabe; nach 2 Aufgaben bei klarem Bild, sonst nach 3 */
 function rkDecision(ans){
@@ -12436,7 +12447,7 @@ const SHEET_CSS = document.getElementById('font-css').textContent + TX_CSS + PK_
 .ab-ic{display:inline-block;vertical-align:middle}.ab-ic svg{width:100%;height:auto;display:block}
 .ab-pw{display:flex;align-items:center;gap:4mm;justify-content:center}
 .ab-word{font-size:24pt;font-weight:700;letter-spacing:1px;text-align:center;margin:0}.ab-sylc{display:inline-flex;gap:3mm;margin-left:3mm;vertical-align:middle}.ab-sylc i{width:9mm;height:9mm;border:.5mm solid #222;border-radius:50%;display:block}.ab-pics{display:flex;align-items:center;justify-content:space-around;gap:4mm;width:100%}.ab-sep{width:.6mm;height:18mm;background:#222}.ab-sent{font-size:17pt;font-weight:600;margin:0;text-align:center}.ab-words span{display:inline-block;padding:0 1.2mm}.ab-grid.gross>.ab-task:has(.ab-long)>.ab-body{zoom:.7407}.ab-long .dc-p{font-size:11.5pt;line-height:1.42;margin:0 0 1.6mm}.ab-hint{font-weight:400;font-size:13pt;color:#555}.ab-text{font-size:14pt;line-height:1.6;margin:0 0 1mm;padding:2mm 3mm;background:#f6f6f6;border-radius:2mm;align-self:stretch}
-.dc-bon{font-family:Menlo,Consolas,monospace;font-size:11pt;border-top:1px dashed #555;border-bottom:1px dashed #555;padding:1.5mm 0;max-width:80mm}.dc-bon>div{display:flex;justify-content:space-between}.dc-bon .dc-bon-sum{font-weight:700;border-top:1px solid #333}.dc-offer{display:inline-flex;flex-direction:column;border:2px solid #333;border-radius:3mm;padding:2mm 4mm}.dc-offer b{font-size:14pt}.dc-old{text-decoration:line-through}.dc-new{font-size:16pt;font-weight:700}.dc-tag{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #333;border-radius:2mm;padding:2mm 6mm}.dc-tag b{font-size:16pt}.ab-trace{display:block;margin:1mm 0 2mm;align-self:flex-start;max-width:100%;height:auto;overflow:visible}.ab-q{align-self:stretch;font-size:12.5pt}.ab-q div{display:flex;gap:1.5mm 6mm;flex-wrap:wrap;margin-top:1mm}.ab-doc{align-self:stretch;font-size:13pt;line-height:1.5;border:1px solid #bbb;border-radius:2mm;padding:3mm 4mm}.ab-doc .dc-g{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555}.ab-doc .dc-h{font-size:14pt;margin:1mm 0 2mm}.ab-doc .dc-p{margin:0 0 1.6mm}.ab-doc .dc-pn{display:inline-block;width:5mm;font-size:9pt;font-weight:700;color:#777}.ab-doc .dc-head{font-size:10pt;color:#555;margin:0 0 2mm}.dc-t{border-collapse:collapse;width:100%;font-size:11.5pt}.dc-t th,.dc-t td{border:1px solid #999;padding:1.2mm 2mm;text-align:left;vertical-align:top}.dc-t thead th{background:#eee}.dc-note{font-size:10.5pt;margin:1.5mm 0 0}.dc-veg{display:inline-block;border:1px solid #333;border-radius:50%;width:5mm;text-align:center;font-size:8pt;font-weight:700}.dc-msg{border:1px solid #bbb;border-radius:3mm;padding:1mm 3mm;margin:1.2mm 0;max-width:85%}.dc-msg.me{margin-left:auto;background:#f2f2f2}.dc-msg b{display:block;font-size:9pt;color:#555}.dc-rec{display:grid;grid-template-columns:1fr 1.6fr;gap:4mm}.cal{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12pt}.cal th{font-size:10pt;padding:1mm 0}.cal td{border:1px solid #999;height:10mm;vertical-align:top;padding:1mm}.cal td.cal-x{border:none}.cal td.cal-we{background:#eee}.cal .cal-d{font-weight:700}.cal .cal-t{display:block;font-size:8pt;line-height:1.1;border:1px solid #333;border-radius:1mm;padding:0 1mm;margin-top:1mm}.dc-rec ul,.dc-rec ol{margin:1mm 0 0;padding-left:5mm}
+.dc-bon{font-family:Menlo,Consolas,monospace;font-size:11pt;border-top:1px dashed #555;border-bottom:1px dashed #555;padding:1.5mm 0;max-width:80mm}.dc-bon>div{display:flex;justify-content:space-between}.dc-bon .dc-bon-sum{font-weight:700;border-top:1px solid #333}.dc-offer{display:inline-flex;flex-direction:column;border:2px solid #333;border-radius:3mm;padding:2mm 4mm}.dc-offer b{font-size:14pt}.dc-offer .dc-unit{font-size:11pt;color:#444}.dc-old{text-decoration:line-through}.dc-new{font-size:16pt;font-weight:700}.dc-tag{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #333;border-radius:2mm;padding:2mm 6mm}.dc-tag b{font-size:16pt}.ab-trace{display:block;margin:1mm 0 2mm;align-self:flex-start;max-width:100%;height:auto;overflow:visible}.ab-q{align-self:stretch;font-size:12.5pt}.ab-q div{display:flex;gap:1.5mm 6mm;flex-wrap:wrap;margin-top:1mm}.ab-doc{align-self:stretch;font-size:13pt;line-height:1.5;border:1px solid #bbb;border-radius:2mm;padding:3mm 4mm}.ab-doc .dc-g{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555}.ab-doc .dc-h{font-size:14pt;margin:1mm 0 2mm}.ab-doc .dc-p{margin:0 0 1.6mm}.ab-doc .dc-pn{display:inline-block;width:5mm;font-size:9pt;font-weight:700;color:#777}.ab-doc .dc-head{font-size:10pt;color:#555;margin:0 0 2mm}.dc-t{border-collapse:collapse;width:100%;font-size:11.5pt}.dc-t th,.dc-t td{border:1px solid #999;padding:1.2mm 2mm;text-align:left;vertical-align:top}.dc-t thead th{background:#eee}.dc-note{font-size:10.5pt;margin:1.5mm 0 0}.dc-veg{display:inline-block;border:1px solid #333;border-radius:50%;width:5mm;text-align:center;font-size:8pt;font-weight:700}.dc-msg{border:1px solid #bbb;border-radius:3mm;padding:1mm 3mm;margin:1.2mm 0;max-width:85%}.dc-msg.me{margin-left:auto;background:#f2f2f2}.dc-msg b{display:block;font-size:9pt;color:#555}.dc-rec{display:grid;grid-template-columns:1fr 1.6fr;gap:4mm}.cal{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12pt}.cal th{font-size:10pt;padding:1mm 0}.cal td{border:1px solid #999;height:10mm;vertical-align:top;padding:1mm}.cal td.cal-x{border:none}.cal td.cal-we{background:#eee}.cal .cal-d{font-weight:700}.cal .cal-t{display:block;font-size:8pt;line-height:1.1;border:1px solid #333;border-radius:1mm;padding:0 1mm;margin-top:1mm}.dc-rec ul,.dc-rec ol{margin:1mm 0 0;padding-left:5mm}
 .ab-wline{height:13mm;border-bottom:1.5px solid #444;background:linear-gradient(#fff 0 60%, #ddd 60% 62%, #fff 62%);align-self:stretch}
 /* Linien als Ränder statt Farbverlauf (Fehler 14.12.2026: im Druck wirkten einzelne Linien dicker; Ränder setzt der Browser überall gleich dick) */
 .ab-wline.lin-haus,.ab-wline.lin-zwei,.ab-wline.lin-eins{position:relative;background:none}.ab-wline.lin-haus:before,.ab-wline.lin-zwei:before,.ab-wline.lin-eins:before{content:"";position:absolute;left:0;right:0}
@@ -13837,7 +13848,9 @@ function sheetChange(e){
 }
 
 /* ---------- Zifferntastatur auf dem Bildschirm (iPad: ersetzt die Systemtastatur) ---------- */
-const NP = {el:null, target:null, side:'right'};
+const NP = {el:null, side:'right'};
+/* Das Feld, in das die Zifferntastatur schreibt, trägt .np-cur – auch wenn ein Tipp auf die Tastatur den Fokus wegnimmt (Fehler 14.12.2026) */
+{ let t = null; Object.defineProperty(NP, 'target', {get: () => t, set: v => { if(t && t !== v) t.classList?.remove('np-cur'); t = v; v?.classList?.add('np-cur'); }}); }
 const npWanted = () => settings.numpad === 'on' || (settings.numpad !== 'off' && matchMedia('(pointer: coarse)').matches);
 const npEligible = el => el && el.tagName === 'INPUT' && (el.dataset.np === '1' || (!el.readOnly && (el.type === 'number' || el.getAttribute('inputmode') === 'numeric')));
 /* Manche Geräte (z. B. Smartboards) zeigen ihre Systemtastatur trotz inputmode="none". Solange die eigene
