@@ -5,6 +5,8 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Fehler behoben (Arbeitsheft, Stefan 14.12.2026): Schreibzeilen ganz und gleichmäßig.** Bei der Haus-Lineatur (Grundstufe) war auf der Aufgabenseite der Fortsetzungsgeschichte das unterste Haus abgeschnitten (Rand ohne untere Linie, manchmal nur ein halbes Haus). Die Zeilen füllten einfach den Rest der Seite. Jetzt stehen dort nur ganze Häuser bzw. ganze Zeilen; der Rest bleibt frei. Dazu: Im eigenen PDF (iPad, „Drucken (PDF)“) war der Rand der Häuser ein grauer Verlauf, und im Druck wirkten einzelne Linien dicker als andere. Alle Schreiblinien (Haus, zwei Linien, eine Linie) sind jetzt echte Ränder statt Farbverläufe und deshalb überall gleich dick. Gilt auch für die Schreibzeilen bei „Texte schreiben“ (W7–W11).
+
 ## 0.46.2 – 11.12.2026
 
 Freigegeben auf Stefans Wahl (11.12.2026, 00:3x: Variante B, „Bauen und freigeben“).

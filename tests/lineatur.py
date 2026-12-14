@@ -68,6 +68,23 @@ async def main():
         check('Heft: Seitenzahl stimmt, nichts läuft über', r['total'] == r['N'] == 24 and r['over'] == 0, str(r))
         check('Einzelblatt danach wieder „passend zur Stufe“', await pg.evaluate("app.sheet.lin") == 'auto')
 
+        # Fehler 14.12.2026 (Stefan): Im Heft war bei der Haus-Lineatur die unterste Zeile abgeschnitten, Linien unterschiedlich dick,
+        # im eigenen PDF (iPad) ein grauer Verlauf statt Rand. Jetzt: ganze Zeilen als echte Schreibzeilen, Linien als Ränder.
+        for v, P, G in [('haus', 22, 6), ('zwei', 16, 0), ('eins', 15, 0)]:
+            await pg.evaluate("([pid, v]) => { app.heft = {title:'Mein Arbeitsheft', pid, items:[], toc:true, fach:'D', pages:24, vor:'zone', lin:v}; saveHeft(); }", [gs, v])
+            await pg.evaluate("async pid => { await heftMake(pid); }", gs)
+            d = await br.new_page(viewport={'width': 900, 'height': 1200})
+            await d.set_content(await pg.evaluate("buildHeft().html")); await d.wait_for_timeout(1200)
+            r = await d.evaluate("""([P, G]) => { const mm = 96/25.4; return [...document.querySelectorAll('.hf-lines')].map(e => { const n = e.querySelectorAll(':scope > .ab-wline').length, h = e.getBoundingClientRect().height/mm;
+              const last = e.lastElementChild?.getBoundingClientRect(), box = e.getBoundingClientRect();
+              return {lf: e.classList.contains('lf'), n, h: +h.toFixed(1), ganz: Math.abs(h - (n*P - G)) < .5, drin: !!last && last.bottom <= box.bottom + .5, bg: getComputedStyle(e).backgroundImage}; }); }""", [P, G])
+            check(f'Heft {v}: Schreibzeilen der Geschichte ganz, keine abgeschnitten', len(r) > 0 and all(x['lf'] and x['n'] >= 1 and x['ganz'] and x['drin'] and x['bg'] == 'none' for x in r), str(r[:2]))
+            if v == 'haus':
+                ln = await d.evaluate("""() => { const w = document.querySelector('.hf-lines .ab-wline'), b = getComputedStyle(w, '::before'); return {bg: getComputedStyle(w).backgroundImage, top: b.borderTopWidth, bot: b.borderBottomWidth, rand: getComputedStyle(w).borderLeftWidth}; }""")
+                check('Haus: alle Linien als Ränder (gleich dick), kein Farbverlauf', ln['bg'] == 'none' and ln['top'] == ln['bot'] != '0px' and ln['rand'] != '0px', str(ln))
+            await d.close()
+        await pg.evaluate("app.heft.lin = 'zwei'; saveHeft()")
+
         # Deckblatt: Zwanzigerfeld zeilenweise (8 blau, dann 3 orange: oben 8 + 2, unten 1)
         f = await pg.evaluate("""() => { const d = document.createElement('div'); d.innerHTML = zfSvg(8, 3, '#b', '#o'); return [...d.querySelectorAll('circle')].map(c => c.getAttribute('fill')).map(x => x === '#b' ? 'b' : x === '#o' ? 'o' : '.').join(''); }""")
         check('Deckblatt: Zwanzigerfeld zeilenweise gefüllt', f == 'bbbbbbbboo' + 'o.........', f)

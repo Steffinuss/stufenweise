@@ -47,7 +47,7 @@ async def main():
                         await doc.set_content(h); await doc.wait_for_timeout(80); n += 1
                         k = await doc.evaluate("""() => { const ps = [...document.querySelectorAll('.page:not(.sol)')], f = [...document.querySelectorAll('.tx-fill')];
                           return {pages: ps.length, over: ps.some(p => p.dataset.over), z: ps[0].dataset.fit || '', t: document.querySelector('.tx-t')?.textContent || '',
-                            fill: f.map(x => x.className), whole: f.every(x => { const P = parseFloat(x.dataset.p)*96/25.4; return Math.abs(x.clientHeight/P - Math.round(x.clientHeight/P)) < .05; }),
+                            fill: f.map(x => x.className), whole: f.every(x => { const P = parseFloat(x.dataset.p)*96/25.4, G = x.classList.contains('lin-haus') ? 3*96/25.4 : 0, q = (x.clientHeight + G)/P; return Math.abs(q - Math.round(q)) < .05 && x.querySelectorAll(':scope > .ab-wline').length === Math.round(q); }),   /* Haus: nach dem letzten Haus kein Abstand (14.12.2026) */
                             check: !!document.querySelector('.tx-check'), box: document.querySelector('.ab-task').getBoundingClientRect().bottom, foot: document.querySelector('.hf-foot').getBoundingClientRect().top}; }""")
                         tag = f'{lv} {w} „{t}“ Schritt {st}'
                         if k['pages'] != 1 or k['over'] or (k['z'] and float(k['z']) < .97): bad.append(f"{tag}: {k['pages']} S., über {k['over']}, verkleinert {k['z']}")
