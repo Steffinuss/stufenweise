@@ -160,7 +160,7 @@ Die Startseite führt in drei Stufen zur Übung. Oben rechts zeigt eine Treppe, 
 Beim Üben sehen die Kinder nur die Aufgabe. Die Leiste links, die Einstellungen oben (Zahlenraum, Darstellung, Geld bis …), der Name und das Menü **⋯** sind ausgeblendet. Oben stehen nur:
 
 - **Aufgabe 3 von 10** mit Punkten: grün heißt gleich richtig, gelb nach einem zweiten Versuch, grau übersprungen. Daneben steht, was geübt wird, zum Beispiel „Plus bis 20 mit dem Zwanzigerfeld“.
-- Ist die Aufgabe gelöst, bleibt die Rückmeldung kurz stehen und nach etwa 1,5 Sekunden kommt **von selbst** die nächste Aufgabe – wie im Test. Ausnahme: Bei der schriftlichen Addition bleibt das Ergebnis stehen, bis das Kind auf **Weiter** tippt. **Weiter** (links bei den Punkten) gibt es nur noch zum Überspringen nach zwei Fehlversuchen, wo die App keinen Rechenweg zeigt.
+- Ist die Aufgabe gelöst, bleibt die Rückmeldung kurz stehen und nach etwa 1,5 Sekunden kommt **von selbst** die nächste Aufgabe – wie im Test. Ausnahme: Beim schriftlichen Rechnen (Plus und Minus) bleibt das Ergebnis stehen, bis das Kind auf **Weiter** tippt. **Weiter** (links bei den Punkten) gibt es nur noch zum Überspringen nach zwei Fehlversuchen, wo die App keinen Rechenweg zeigt.
 - **Pause**: zurück zur Startseite. Dort wählt das Kind über die Kacheln ein anderes Fach oder einen anderen Bereich.
 - Das **Zahnrad** ist für dich: Mit der PIN siehst du alles (Leiste und Einstellungen). Zurück zur Ansicht für das Kind geht es oben mit **Kinderansicht** (oder wenn das Kind auf „Pause“ tippt).
 

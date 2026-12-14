@@ -54,9 +54,9 @@ async def main():
         a0 = await pg.evaluate("[task().a, task().b]")
         await pg.wait_for_timeout(1800)
         check('Plus: nächste Aufgabe kommt von selbst, Runde zählt', await pg.evaluate("[task().a, task().b]") != a0 and 'Aufgabe 2 von 10' in await pg.evaluate("$('#fokus-bar').innerText"))
-        # Stefan 14.12.2026: nur bei schriftlicher Addition wartet die App auf „Weiter“
+        # Stefan 14.12.2026: nur beim schriftlichen Rechnen (Plus und Minus) wartet die App auf „Weiter“
         man = await pg.evaluate("(() => { const m = app.mode, o = app.written.op, r = []; for (const [mo, op] of [['written','add'], ['written','sub'], ['add','add'], ['money','add']]) { app.mode = mo; app.written.op = op; r.push(fkManual()); } app.mode = m; app.written.op = o; return r; })()")
-        check('Weiter von Hand nur bei schriftlicher Addition', man == [True, False, False, False], str(man))
+        check('Weiter von Hand nur beim schriftlichen Rechnen', man == [True, True, False, False], str(man))
         check('Plus: oben steht, was geübt wird', 'Plus bis' in await pg.evaluate("$('#fokus-bar').innerText"))
 
         # Zahnrad: alles sichtbar bis zur Pause

@@ -4592,9 +4592,9 @@ function fkTitle(){
 }
 /* Gelöst → nach 1,5 s von selbst die nächste Aufgabe, wie im Test (Stefan 07.12.2026). Nicht, solange ein Rückblick,
    ein Angebot („Schwerer“) oder ein Fenster offen ist. Neue Antwort im Protokoll = andere Aufgabe → kein doppeltes Weiter. */
-/* Stefan 14.12.2026: Bei der schriftlichen Addition geht es nach einer gelösten Aufgabe nicht von selbst weiter – das Kind
+/* Stefan 14.12.2026: Beim schriftlichen Rechnen (Plus und Minus) geht es nach einer gelösten Aufgabe nicht von selbst weiter – das Kind
    soll das Ergebnis in Ruhe sehen und tippt selbst auf „Weiter“. Alles andere bleibt beim automatischen Weiter. */
-const fkManual = () => app.mode === 'written' && app.written.op === 'add';   /* Stefan 14.12.2026: erst nur bei schriftlicher Addition auf „Weiter“ warten */
+const fkManual = () => app.mode === 'written';   /* Stefan 14.12.2026: bei schriftlicher Addition und Subtraktion auf „Weiter“ warten */
 const fkTok = () => `${app.mode}|${(data.log[data.current || 'guest'] || []).length}`;
 function fkAuto(st, ready){
   const tok = fkTok();
@@ -4623,7 +4623,7 @@ function fokusSync(){
   const inCtl = [...ctl.querySelectorAll('#m-next, #w-next, #t-next, #r-next, #b-next, #r-up, #r-art-up, #r-try, #b-go, #c-findnext')].some(b => !b.hidden);
   const blitzShow = app.mode === 'blitz' && (!app.blitz.ready || app.blitz.phase === 'show');
   const ready = app.mode === 'read' ? !!app.read.item && !app.read.demo : app.mode === 'blitz' ? true : app.mode === 'written' ? app.written.ready : app.mode === 'times' ? app.times.ready : app.mode === 'money' ? app.money.ready : task().ready;
-  const showNext = ready && allow && (!st.solved || fkManual()) && !inCtl && !blitzShow;   /* gelöst: sonst kommt die nächste Aufgabe von selbst (fkAuto), bei schriftlicher Addition mit „Weiter“ */
+  const showNext = ready && allow && (!st.solved || fkManual()) && !inCtl && !blitzShow;   /* gelöst: sonst kommt die nächste Aufgabe von selbst (fkAuto), beim schriftlichen Rechnen mit „Weiter“ */
   fkAuto(st, ready && !blitzShow && !fkManual());
   let prog = '';
   if(roundOn()){ roundSync(); const n = roundLen(), R = app.round, i = Math.min(R.res.length + 1, n);
