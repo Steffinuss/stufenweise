@@ -12376,7 +12376,7 @@ const PAGE_FIT_JS = `<script>(function(){
     var t = document.createElement('div'); t.style.cssText = 'position:absolute;width:100mm;height:0;visibility:hidden'; document.body.appendChild(t);
     var mm = t.getBoundingClientRect().width/100; t.remove(); if(!mm) return;
     var max = 294*mm, fills = document.querySelectorAll('.tx-fill, .hf-lines');
-    [].forEach.call(fills, function(f){ if(f.dataset.mh === undefined) f.dataset.mh = f.style.minHeight; f.style.height = ''; f.style.flex = ''; f.style.minHeight = f.dataset.mh; f.classList.remove('lf'); f.innerHTML = ''; });
+    [].forEach.call(fills, function(f){ if(!('mh' in f.dataset)) f.dataset.mh = f.style.minHeight; f.style.height = ''; f.style.flex = ''; f.style.minHeight = f.dataset.mh; f.classList.remove('lf'); f.innerHTML = ''; });
     [].forEach.call(document.querySelectorAll('.page'), function(p){
       if(p.classList.contains('lg') || p.classList.contains('rp')) return;
       /* Hülle nur, solange verkleinert wird: sonst bliebe z. B. das Deckblatt (flex, Fußzeile unten) nicht erhalten.
@@ -14321,7 +14321,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.46.2 · 11.12.2026';
+const APP_VERSION = '0.46.3 · 14.12.2026';
 /* Danke-Seite: Namen nur mit Einverständnis eintragen, z. B. 'Vorname Nachname (Schule)' */
 const THANKS = [];
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
