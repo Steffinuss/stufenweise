@@ -5,6 +5,14 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+## 0.46.4 – 14.12.2026
+
+Freigegeben auf Stefans Auftrag vom 14.12.2026, 15:15 („Ja, bitte freigeben“). Fehler aus dem iPad-Test:
+
+- **Fehler behoben: „Hier ist ein Punkt.“** statt „Hier sind 1 Punkte.“ (Test und Zehnerpartner).
+- **Fehler behoben: Lücken in der Hundertertafel.** Das Feld, in das gerade getippt wird, ist durchgehend umrandet und hinterlegt – auch, wenn man auf die Zifferntastatur tippt.
+- **Fehler behoben: Angebote mit Packung.** Der Zettel nennt die Packung („Saft – 1 Flasche (1 Liter)“), die Fragen fragen danach („Wie viel sparst du bei einer Flasche?“, „Du kaufst 2 Flaschen …“). Auch auf dem Arbeitsblatt „Einkaufen“.
+
 ## 0.46.3 – 14.12.2026
 
 Freigegeben auf Stefans Auftrag vom 14.12.2026 (10:16: „Ist alles klar, direkt bauen und als 0.46.3 freigeben“). Eine Fehlerbehebung.
