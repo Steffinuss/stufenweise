@@ -66,7 +66,7 @@ Das neue Kind ist jetzt ausgewählt (dunkel hinterlegt).
 - **Basis** Teil 1 bis 3, nur wenn bei dem Kind „Basis“ angehakt ist, es schon Basis-Ergebnisse hat oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 nicht erreicht ist (dann mit Hinweis „Vorgeschlagen“)
 - **Mathe** Teil 1: Zahlen und Rechnen, Teil 2: Uhr, Größen, Hundertertafel
 - **Deutsch:** Lese-Test, Schreib-Test
-- **Wiederholung:** testet nur die offenen Stufen eines Tests noch einmal; „empfohlen“, wenn seit dem letzten Test viel geübt wurde
+- **Nachtest:** testet nur die offenen Stufen eines Tests noch einmal; „empfohlen“, wenn seit dem letzten Test viel geübt wurde
 
 ![Testauswahl für ein Kind: Mathe Teil 1 und 2, Lese- und Schreib-Test](bilder/04_tests.png)
 
@@ -119,7 +119,7 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
 
-**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein einen Kurztest zur nächsten Stufe gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst. Ein **gestrichelter Rand** heißt Widerspruch: Die Stufe gelang nicht, obwohl eine schwerere (teilweise) erreicht ist. Diese Stufen stehen unter **Widersprüche – bitte prüfen**. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Arbeitsheft. Klären kannst du sie mit der Re-Diagnose, einem Kurztest oder durch Antippen.
+**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein „Nächste Stufe probieren“ gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst. Ein **gestrichelter Rand** heißt Widerspruch: Die Stufe gelang nicht, obwohl eine schwerere (teilweise) erreicht ist. Diese Stufen stehen unter **Widersprüche – bitte prüfen**. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Arbeitsheft. Klären kannst du sie mit der Re-Diagnose, einem Kurztest oder durch Antippen.
 
 **Besonderer Befund: Gleichheitszeichen:** Rechnet das Kind im Test mehrmals die sichtbaren Zahlen zusammen, erscheint dieser Kasten mit Beispielen. Das Gleichheitszeichen wird noch als „rechne aus“ gelesen, nicht als „ist gleich viel wie“. Der Befund steht auch im ILEB-Vorschlag und im Lernstandsbericht. **Arbeitsblatt: Zerlegen** öffnet Blätter mit Zahlenhaus, Schüttelbox und n = a + ☐. **Befund erledigt** nimmt ihn heraus; zeigt ein späterer Test Platzhalteraufgaben sicher, fällt er von selbst weg.
 
@@ -150,7 +150,7 @@ Nach dem Test findet das Kind seine Übungen selbst. Das Stufen-Zeichen links ob
 Die Startseite führt in drei Stufen zur Übung. Oben rechts zeigt eine Treppe, wo das Kind gerade ist. Jede Stufe zeigt mit Bild und Wort, was schon gewählt ist (Üben, das Bild und der Name des Kindes, Mathe oder Deutsch). Die Stufe, die gerade dran ist, ist orange mit einem Fragezeichen. Oben wartet die Fahne „Los geht’s“: Dort beginnt das Üben. Mit einem Tipp auf eine grüne Stufe geht es zurück zu diesem Schritt.
 
 1. **Wer übt?** Das Kind tippt auf seinen Namen. Nach jedem Neuladen oder Neustart der App kommt diese Frage wieder, damit nicht aus Versehen unter dem Namen des letzten Kindes geübt wird. Soll an einem Gerät immer dasselbe Kind angemeldet bleiben, stellst du unter **Allgemein → Name beim Start** „letztes Kind bleibt ausgewählt“ ein.
-2. **Fach:** Groß oben steht eine Karte **Weiter mit …** mit der passenden Übung aus der Förderzone (Basis zuerst, sonst das Fach, das zuletzt geübt wurde). Ein Tipp darauf startet sie sofort. Darunter stehen klein die Übung im anderen Fach, Mathe und Deutsch zum Selbstwählen, die Startrunde und die Lernlandkarte.
+2. **Fach:** Groß oben steht eine Karte **Weiter mit …** mit der passenden Übung aus der Förderzone (Basis zuerst, sonst das Fach, das zuletzt geübt wurde). Ein Tipp darauf startet sie sofort. Darunter stehen klein die Übung im anderen Fach, Mathe und Deutsch zum Selbstwählen, das Aufwärmen und die Lernlandkarte.
 3. **Übung:** Das Kind wählt einen Bereich, zum Beispiel Plus oder Hundertertafel. Oben steht wieder „Für dich“ mit der passenden Übung.
 
 **Vormachen („Schau zu“):** Kommt beim Üben eine Aufgabenart zum ersten Mal, zeigt Stufenweise sie einmal vor: erst die Aufgabe, dann ist die Lösung eingesetzt. Mit **Jetzt du** kommt eine neue Aufgabe derselben Art. Das passiert einmal je Kind, Stufe und Sitzung; der Knopf **Vormachen** zeigt es jederzeit noch einmal. Gilt für Lesen, Schreiben, Hören, Uhr, Größen, Hundertertafel und Zehnerpartner. Abschalten kannst du es unter **Einstellungen → Kinder & Daten → Vormachen** für alle Kinder oder je Kind. In Basis wird immer vorgemacht.
@@ -207,7 +207,7 @@ Die vierte Kachel auf der Startseite heißt **Materialkiste**. Sie ist für den 
 
 Links wechselt das Kind das Werkzeug, **Kiste zu** führt zurück zur Auswahl. Alle Kinder sehen die Materialkiste, auch in der geführten Oberfläche. Es gibt keine Bewertung, keine Runden und keine Vorschläge „Schwerer/Leichter“. Gespeichert wird nur, wie oft ein Kind welches Werkzeug geöffnet hat (bei „Gast“ nichts). Das steht im Lernstand unter „Materialkiste (selbst genutzt)“ (auch beim Kopieren des Lernstands, nicht in der Elterninfo) und im ILEB-Vorschlag für Mathe (Mathe-Werkzeuge) und Lesen/Schreiben (Deutsch-Werkzeuge) als Satz unter „Lernstand“.
 
-Die **Startrunde** (3 Aufgaben) eignet sich zum Aufwärmen, die **Lernlandkarte** zeigt, was das Kind schon kann.
+**Aufwärmen** (3 Aufgaben aus den Förderzonen) eignet sich für den Stundenbeginn, die **Lernlandkarte** zeigt, was das Kind schon kann.
 
 ![Startseite mit „Heute für dich“](bilder/11_heute.png)
 
@@ -241,7 +241,7 @@ Geübt wird in Runden zu 10 Aufgaben. Oben links zeigen Punkte (im Konzentration
 - **Leichter**, wenn weniger als die Hälfte gleich richtig war.
 - **Noch eine Runde** und **Pause** (zurück zum Start).
 
-Die App wechselt nie von selbst die Stufe; das Kind oder die Lehrkraft entscheidet. In der geführten Oberfläche geht „Schwerer“ nur bis zu den freigegebenen Stufen. Ist das Kind am Rand seiner Förderzone angekommen, bietet der Rückblick nach einer sehr guten Runde stattdessen „Nächste Stufe probieren“ an, einen Kurztest mit 2 bis 3 Aufgaben. Die Rundenlänge stellst du in den Einstellungen unter **Hilfen → Übungsrunde** ein (5, 10, 15 Aufgaben oder ohne Ende). Frei legen und Zahlen zeigen sind Werkzeuge und haben keine Runden.
+Die App wechselt nie von selbst die Stufe; das Kind oder die Lehrkraft entscheidet. In der geführten Oberfläche geht „Schwerer“ nur bis zu den freigegebenen Stufen. Ist das Kind am Rand seiner Förderzone angekommen, bietet der Rückblick nach einer sehr guten Runde stattdessen „Nächste Stufe probieren“ an: 2 bis 3 Aufgaben der nächsten Stufe. Die Rundenlänge stellst du in den Einstellungen unter **Hilfen → Übungsrunde** ein (5, 10, 15 Aufgaben oder ohne Ende). Frei legen und Zahlen zeigen sind Werkzeuge und haben keine Runden.
 
 Bei Lesetexten steht die Frage zwischen Text und Antworten, damit das Kind sie direkt vor dem Antworten liest.
 

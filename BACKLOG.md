@@ -30,7 +30,7 @@ Anlass: Komplettcheck vom 14.12.2026 (claude.ai/artifact/HAzNi2xK8988qQ8jGnMvMx,
 - [x] **KC-F3 Auftrags-Symbole** (Stefan 14.12., 17:04: „Variante B“; gebaut: `OP_GLYPH`, `opOf`, `opOfMath`, `opSet`, `#prompt[data-op]`) (schau, tippe, lege, schreibe … vor dem Auftrag, überall): Entwürfe zeigen, Stefan prüft, erst dann einbauen.
 
 **Im Doc (Vorschlag/Konzept, gebaut wird erst nach OK):**
-- [ ] **KC-F11 Begriffe für kurze Prüfungen** (Startrunde, Kurztest, Wiederholung, Re-Diagnose): Vorschlag im Doc.
+- [x] **KC-F11 Begriffe für kurze Prüfungen** (Stefan 14.12., 17:04: „A“ – Nachtest, Aufwärmen, Nächste Stufe probieren; gebaut) (Startrunde, Kurztest, Wiederholung, Re-Diagnose): Vorschlag im Doc.
 - [ ] **KC-F12 Bildungsplan-Lücke Mathe „Daten lesen“** (Strichliste, Tabelle, Säulendiagramm; BP GENT 2.1.4): Konzept im Doc wie Basis/PS – Stufen, Arbeitsblätter, Material fürs Arbeitsheft, eigener Test. Körper, Temperatur, Volumen später (Ideen-Parkplatz).
 
 - [x] **KC-Geld Beobachtung „mehr Teile als nötig“** (Stefan 14.12., 15:15: „aber nur wenn nur mit 100ern, 10ern und 1ern Scheinen/Münzen gearbeitet wird“): im Test (`evalItem` money, `moneyMin`), Lernstand-Kasten, ILEB (`zoneReport` → `out.geld`). Wertung bleibt.
