@@ -49,13 +49,14 @@ async def main():
             bar = await pg.evaluate("$('#fokus-bar').innerText")
             check(f'Plus: nach {i} Fehlversuch(en) Weiter {"da" if i == 2 else "noch nicht"}', ('Weiter' in bar) == (i == 2), bar.replace('\n', ' | '))
         await pg.evaluate("v=>{const e=document.querySelector('#guess'); e.focus(); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}))}", str(res)); await pg.click('#c-check'); await pg.wait_for_timeout(300)
-        # Stefan 14.12.2026 (ersetzt 07.12.): in Mathe geht es nicht mehr von selbst weiter – „Weiter“ wartet auf das Kind
+        # Stefan 07.12.2026: gelöst → kein „Weiter“ neben „Pause“, die nächste Aufgabe kommt nach 1,5 s von selbst
+        check('Plus: gelöst, kein Weiter-Knopf', await pg.locator('#fk-next').count() == 0)
         a0 = await pg.evaluate("[task().a, task().b]")
-        await pg.wait_for_timeout(1900)
-        nxt = await pg.evaluate("[...document.querySelectorAll('#fk-next, #controls #m-next')].filter(b => !b.hidden && b.offsetParent).map(b => b.id)")
-        check('Plus: gelöst – Aufgabe bleibt stehen, „Weiter“ ist da', await pg.evaluate("[task().a, task().b]") == a0 and len(nxt) >= 1, str(nxt))
-        await pg.evaluate(f"document.querySelector('#{nxt[0]}').click()" if nxt else "0"); await pg.wait_for_timeout(300)
-        check('Plus: nach „Weiter“ neue Aufgabe, Runde zählt', await pg.evaluate("[task().a, task().b]") != a0 and 'Aufgabe 2 von 10' in await pg.evaluate("$('#fokus-bar').innerText"))
+        await pg.wait_for_timeout(1800)
+        check('Plus: nächste Aufgabe kommt von selbst, Runde zählt', await pg.evaluate("[task().a, task().b]") != a0 and 'Aufgabe 2 von 10' in await pg.evaluate("$('#fokus-bar').innerText"))
+        # Stefan 14.12.2026: nur bei schriftlicher Addition wartet die App auf „Weiter“
+        man = await pg.evaluate("(() => { const m = app.mode, o = app.written.op, r = []; for (const [mo, op] of [['written','add'], ['written','sub'], ['add','add'], ['money','add']]) { app.mode = mo; app.written.op = op; r.push(fkManual()); } app.mode = m; app.written.op = o; return r; })()")
+        check('Weiter von Hand nur bei schriftlicher Addition', man == [True, False, False, False], str(man))
         check('Plus: oben steht, was geübt wird', 'Plus bis' in await pg.evaluate("$('#fokus-bar').innerText"))
 
         # Zahnrad: alles sichtbar bis zur Pause
