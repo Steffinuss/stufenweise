@@ -4592,6 +4592,9 @@ function fkTitle(){
 }
 /* Gelöst → nach 1,5 s von selbst die nächste Aufgabe, wie im Test (Stefan 07.12.2026). Nicht, solange ein Rückblick,
    ein Angebot („Schwerer“) oder ein Fenster offen ist. Neue Antwort im Protokoll = andere Aufgabe → kein doppeltes Weiter. */
+/* Stefan 14.12.2026: In Mathe geht es nach einer gelösten Aufgabe nicht mehr von selbst weiter – das Kind soll das Ergebnis
+   in Ruhe sehen und tippt selbst auf „Weiter“. Deutsch bleibt beim automatischen Weiter. */
+const fkManual = () => subjOfMode(app.mode) === 'M';
 const fkTok = () => `${app.mode}|${(data.log[data.current || 'guest'] || []).length}`;
 function fkAuto(st, ready){
   const tok = fkTok();
@@ -4620,14 +4623,14 @@ function fokusSync(){
   const inCtl = [...ctl.querySelectorAll('#m-next, #w-next, #t-next, #r-next, #b-next, #r-up, #r-art-up, #r-try, #b-go, #c-findnext')].some(b => !b.hidden);
   const blitzShow = app.mode === 'blitz' && (!app.blitz.ready || app.blitz.phase === 'show');
   const ready = app.mode === 'read' ? !!app.read.item && !app.read.demo : app.mode === 'blitz' ? true : app.mode === 'written' ? app.written.ready : app.mode === 'times' ? app.times.ready : app.mode === 'money' ? app.money.ready : task().ready;
-  const showNext = ready && allow && !st.solved && !inCtl && !blitzShow;   /* gelöst: die nächste Aufgabe kommt von selbst (fkAuto) */
-  fkAuto(st, ready && !blitzShow);
+  const showNext = ready && allow && (!st.solved || fkManual()) && !inCtl && !blitzShow;   /* gelöst: in Deutsch kommt die nächste Aufgabe von selbst (fkAuto), in Mathe mit „Weiter“ */
+  fkAuto(st, ready && !blitzShow && !fkManual());
   let prog = '';
   if(roundOn()){ roundSync(); const n = roundLen(), R = app.round, i = Math.min(R.res.length + 1, n);
     prog = `<div class="fk-dots" aria-hidden="true">${Array.from({length:n}, (_, k) => `<i class="${R.res[k] === true ? 'ok' : R.res[k] === false ? 'late' : R.res[k] === 'skip' ? 'skip' : k === R.res.length ? 'now' : ''}"></i>`).join('')}</div><span>Aufgabe ${i} von ${n}</span>`; }
   const what = fkTitle();
   /* „Weiter“ (Überspringen nach zwei Fehlversuchen) steht links bei den Punkten, weit weg von „Pause“ (Stefan 07.12.2026) */
-  const html = `<div class="fk-prog">${prog}${what ? `<span class="fk-what">${escHtml(what)}</span>` : ''}</div>${showNext ? `<button id="fk-next" class="${free ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<span class="fk-sp"></span><button id="fk-pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
+  const html = `<div class="fk-prog">${prog}${what ? `<span class="fk-what">${escHtml(what)}</span>` : ''}</div>${showNext ? `<button id="fk-next" class="${free || st.solved ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<span class="fk-sp"></span><button id="fk-pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
   if(bar.dataset.h !== html){ bar.innerHTML = html; bar.dataset.h = html; }
 }
 document.addEventListener('click', e => {
