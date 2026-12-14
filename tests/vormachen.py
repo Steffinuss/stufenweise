@@ -72,10 +72,20 @@ async def main():
         check('Auswahl je Kind wird gespeichert', await pg.evaluate("data.profiles[0].demo") == 'off')
         await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
 
+        # Auftrags-Symbole (Komplettcheck F3, Variante B): Zeichen vor dem Auftrag, Basis behält ihr eigenes Zeichen
+        ops = {}
+        for lvl in ['L6', 'U2', 'W3']:
+            await pg.evaluate(GO, lvl); await pg.wait_for_timeout(200)
+            ops[lvl] = await pg.evaluate("[document.querySelector('#prompt').dataset.op || '', getComputedStyle(document.querySelector('#prompt .dg-prompt'), '::before').backgroundImage.slice(0, 20)]")
+        await pg.evaluate("() => { setCtx('practice'); app.kiste = false; settings.subject = 'M'; app.mode = 'add'; render(); }"); await pg.wait_for_timeout(300)
+        ops['Plus'] = await pg.evaluate("[document.querySelector('#prompt').dataset.op || '', document.querySelector('#prompt').textContent.slice(0, 30)]")
+        check('Auftrags-Symbole: lies, tippe, schreibe, Plus mit Material lege/rechne', ops['L6'][0] == 'lies' and ops['U2'][0] == 'tippe' and ops['W3'][0] == 'schreibe' and ops['L6'][1].startswith('url(') and ops['Plus'][0] in ('lege', 'rechne', 'tippe'), str(ops))
+
         # Basis macht weiter wie bisher vor (eigene Mechanik)
         await pg.evaluate("() => { data.profiles[0].demo = 'off'; data.current = data.profiles[0].id; }")
         await pg.evaluate(GO, 'V1'); await pg.wait_for_timeout(300)
         check('Basis: Vormachen unabhängig vom Schalter', await pg.evaluate("app.read.demo"))
+        check('Basis: kein zusätzliches Auftrags-Symbol', await pg.evaluate("!document.querySelector('#prompt').dataset.op"))
         await br.close()
     print('FEHLER:', ERR) if ERR else print('alles ok')
 

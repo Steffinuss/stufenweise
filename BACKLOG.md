@@ -27,7 +27,7 @@ Anlass: Komplettcheck vom 14.12.2026 (claude.ai/artifact/HAzNi2xK8988qQ8jGnMvMx,
 - [x] **KC-F14 Profil-Symbole ergänzen** (altersneutral, z. B. Kopfhörer, Fußball, Gitarre); die bisherigen bleiben.
 
 **Erst zeigen, dann bauen:**
-- [ ] **KC-F3 Auftrags-Symbole** (schau, tippe, lege, schreibe … vor dem Auftrag, überall): Entwürfe zeigen, Stefan prüft, erst dann einbauen.
+- [x] **KC-F3 Auftrags-Symbole** (Stefan 14.12., 17:04: „Variante B“; gebaut: `OP_GLYPH`, `opOf`, `opOfMath`, `opSet`, `#prompt[data-op]`) (schau, tippe, lege, schreibe … vor dem Auftrag, überall): Entwürfe zeigen, Stefan prüft, erst dann einbauen.
 
 **Im Doc (Vorschlag/Konzept, gebaut wird erst nach OK):**
 - [ ] **KC-F11 Begriffe für kurze Prüfungen** (Startrunde, Kurztest, Wiederholung, Re-Diagnose): Vorschlag im Doc.

@@ -1979,7 +1979,7 @@ function testLock(){
   document.body.classList.toggle('testing', on);
   for(const el of document.querySelectorAll('aside.rail, #btn-rail-show, .top-tools')) el.inert = on;
 }
-function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('m-task', !app.kiste && !classMode() && MATH_RAIL.includes(app.mode)); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); roleMenuSync(); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
+function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('m-task', !app.kiste && !classMode() && MATH_RAIL.includes(app.mode)); opSet(document.body.classList.contains('m-task') ? opOfMath($('#prompt')?.textContent) : ''); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); roleMenuSync(); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
 /* Passt die Einstellungsleiste nicht neben die Knöpfe oben rechts, rückt sie in eine eigene Zeile (sonst verschwinden z. B. die 10er-Reihe oder „Kalender“) */
 function fitTop(){
   const tb = document.querySelector('.topbar'), t = tb?.querySelector('.toolbar'); if(!t) return;
@@ -5419,6 +5419,46 @@ const T = s => ({h: escHtml(s), a: String(s)});
 const qBelow = it => it.type === 'choice' && it.textCls === 'rd-text' && it.layout !== 'side' && /\?\s*$/.test(it.prompt || '');
 /* Aufgabe mit eigener Frage im Bild (unter dem Text oder rechts neben Angebot/Kalender): Die Frage trägt das Band, die Zeile oben ist nur ein Hinweis */
 const qOwn = it => qBelow(it) || (it.type === 'choice' && it.layout === 'side' && !!it.q);
+/* Auftrags-Symbole (Komplettcheck F3, Stefan 14.12.2026: Variante B – weißes Zeichen im dunklen Kreis) vor jedem Auftrag in Üben
+   und Test. Dieselben Zeichen wie auf den Arbeitsblättern (lies, schreibe, rechne, kreuze an), dazu schau, tippe an, lege, hör zu.
+   Das Zeichen sitzt als ::before am Auftrag (#prompt[data-op]) und ändert den Text nicht. */
+const OP_GLYPH = {
+  schau:'<path d="M1.5 12q10.5-11 21 0q-10.5 11-21 0z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#fff"/>',
+  tippe:'<path d="M9.5 21.5v-10a1.7 1.7 0 0 1 3.4 0v5.2l4.3.9q2.1.5 1.7 2.7l-.5 1.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 8.2a5.3 5.3 0 0 1 9.9-2.2M4 6.2a8.3 8.3 0 0 1 14-2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  lege:'<rect x="3" y="15" width="18" height="5.5" rx="1" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="8.5" y="3" width="7" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M12 10.5v3M10 11.8l2 2 2-2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  lies:'<path d="M2 6q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1zM12 7v13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>',
+  schreibe:'<path d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8zM14 6.6l3.4 3.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 22h18" stroke="#fff" stroke-width="1.4"/>',
+  rechne:'<path d="M3 7h7M6.5 3.5v7M14 7h7M3 17h7M14 15h7M14 19h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+  kreuze:'<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="1.8"/>',
+  hoere:'<path d="M7 9a5 5 0 0 1 10 0c0 3-2.2 4-3.2 5.6-.8 1.4-.4 3.4-2.3 4.6-1.6 1-3.5.2-4-1.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1.2 1.6-1.2 2.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'};
+const opUrl = k => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#2b3a55"/><g transform="translate(6 6) scale(.8333)">${OP_GLYPH[k]}</g></svg>`)}")`;
+document.head.insertAdjacentHTML('beforeend', `<style id="op-css">#prompt[data-op]>.dg-prompt::before,body.m-task #prompt[data-op]:not(:empty)::before{content:"";display:inline-block;width:1.45em;height:1.45em;margin:0 .4em .12em 0;vertical-align:middle;background:center/contain no-repeat}#prompt[data-op]>.dg-prompt.dg-lead::before{width:1.7em;height:1.7em}${Object.keys(OP_GLYPH).map(k => `#prompt[data-op="${k}"]>.dg-prompt::before,body.m-task #prompt[data-op="${k}"]:not(:empty)::before{background-image:${opUrl(k)}}`).join('')}</style>`);
+/* Welches Zeichen? Erst nach dem Verb am Anfang des Auftrags, sonst nach der Bedienung der Aufgabe */
+function opOf(text, it){
+  const t = String(text || '').trim();
+  if(/^(Lies|Lest)\b/.test(t)) return 'lies';
+  if(/^(Hör)/.test(t)) return 'hoere';
+  if(/^(Schau|Sieh|Merk)/.test(t)) return 'schau';
+  if(/^(Schreib|Ergänze|Fülle|Trag)/.test(t)) return 'schreibe';
+  if(/^(Leg|Hol|Schieb|Ordne|Sortier|Bring|Bau)/.test(t)) return 'lege';
+  if(/^(Rechne)/.test(t)) return 'rechne';
+  if(/^(Kreuz|Wähle)/.test(t)) return 'kreuze';
+  if(/^(Tipp|Zeig|Stell|Klick)/.test(t)) return 'tippe';
+  if(it && ['write', 'sent'].includes(it.type)) return 'schreibe';
+  if(it && it.type === 'build') return 'lege';
+  if(it && (it.type === 'input' || (it.type === 'board' && it.mode === 'fill'))) return /[+−·:=]/.test(t) ? 'rechne' : 'schreibe';
+  return 'tippe';
+}
+const opOfMode = m => m === 'number' ? (task()?.find ? 'tippe' : 'lege') : m === 'money' ? 'lege' : m === 'blitz' ? 'schau' : 'rechne';
+/* Mathe mit Material: das erste Verb im Auftrag zählt („Hier liegt 80. Lege 20 dazu“ → lege), sonst die Übung */
+function opOfMath(text){
+  const m = String(text || '').match(/\b(Leg|Tipp|Rechne|Schreib|Zähl|Schau|Such|Find|Spring|Stell)\w*/);
+  const v = m?.[1];
+  return v === 'Leg' ? 'lege' : v === 'Tipp' || v === 'Such' || v === 'Find' || v === 'Spring' || v === 'Stell' ? 'tippe' : v === 'Rechne' ? 'rechne' : v === 'Schreib' ? 'schreibe' : v === 'Zähl' || v === 'Schau' ? 'schau' : opOfMode(app.mode);
+}
+/* Der Auftrag in den Mathe-Übungen wechselt ohne render() → Zeichen bei jeder Änderung neu bestimmen */
+addEventListener('DOMContentLoaded', () => { const p = document.getElementById('prompt'); if(p) new MutationObserver(() => { if(document.body.classList.contains('m-task')) opSet(opOfMath(p.textContent)); }).observe(p, {childList:true, characterData:true, subtree:true}); });
+function opSet(k){ const p = document.getElementById('prompt'); if(!p) return; if(k && OP_GLYPH[k]) p.dataset.op = k; else delete p.dataset.op; }
 /* Hinweiszeile „Lies genau …“ (Komplettcheck F4, Stefan 14.12.2026): bis Lesestufe L7 immer derselbe Satz – ein fester Satz wird schneller
    wiedererkannt; ab „L7 erreicht“ darf er je Aufgabe passen. Ohne Lernstand (Gast) einheitlich. */
 const LEAD_ONE = 'Lies genau. Dann wähle.';
@@ -8170,7 +8210,7 @@ function renderDiag(){
   /* Vormachen: Bewegung nur innerhalb derselben Aufgabe (wie beim Üben) */
   const pre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? bzRects() : null; app.bzFlipItem = it;
   $('#equation').innerHTML = d.warm ? `<span class="screen-step">${title} · Aufgabe ${d.nItems + 1} von ${d.items.length}</span>` : `<span class="screen-step">${title}${d.re ? ' · Wiederholung' : ''}</span>${dgProgressHtml(d)}`;
-  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${demo ? '<b class="bz-demo-l">Schau zu: </b>' : d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, d.pid).replace('„Prüfen“', '„Weiter“'))}</span>`; /* im Test heißt der Knopf „Weiter“ */
+  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${demo ? '<b class="bz-demo-l">Schau zu: </b>' : d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, d.pid).replace('„Prüfen“', '„Weiter“'))}</span>`; opSet(B_SYM[lvl] ? '' : opOf(leadText(it, d.pid), it)); /* im Test heißt der Knopf „Weiter“ */
   /* Antwortfelder gehören zur Aufgabe: im „?“ der Rechnung oder direkt darunter – nicht unten in der Leiste */
   const ans = needsFields(it, r) && !inlineQ(it) ? `<div class="dg-ans">${fieldsHtml(it)}</div>` : '';
   const badge = demo ? `<div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div>` : '';
@@ -9169,7 +9209,7 @@ function renderRead(){
   $('#words').hidden = true;
   const isW = R.lvl[0] === 'W';
   $('#equation').innerHTML = ''; /* Stufe steht schon oben in der Leiste */
-  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}${R.demo ? '<b class="bz-demo-l">Schau zu: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, data.current))}</span>`;
+  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}${R.demo ? '<b class="bz-demo-l">Schau zu: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, data.current))}</span>`; opSet(B_SYM[R.lvl] ? '' : opOf(leadText(it, data.current), it));
   /* In Mathe keine Silbenfarben für kurze Angaben (1 m = 100 cm, 8 Uhr): Blau und Rot stehen dort für Zehner und Hunderter. Sachtexte ab 4 Wörtern dürfen gefärbt werden. */
   const colored = R.colored && (!/^[UGHZ]/.test(R.lvl) || (String(it.text || '').match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).length >= 3);
   const bzPre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? {...bzRects(), ...(app.bzFlipFrom || {})} : null; app.bzFlipItem = it; /* Bewegung nur innerhalb derselben Aufgabe */
