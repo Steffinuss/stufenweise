@@ -1064,6 +1064,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 @keyframes bzYou{0%{opacity:0;transform:translateX(-50%) scale(.7)}15%{opacity:1;transform:translateX(-50%) scale(1.1)}25%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 .bz [data-bzd],.bz-yn button,.bz-c{position:relative}
 .bz-hand{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-4px 0 0 -4px;z-index:8;pointer-events:none;filter:drop-shadow(0 3px 4px #2b293055);animation:bzTap 1.1s ease-in-out infinite}.bz-hand svg{display:block}
+.bz-hand.rd-hand{z-index:9;transition:left .45s ease,top .45s ease}.demo-check{pointer-events:none}
 @keyframes bzTap{0%,100%{transform:translate(0,0)}40%{transform:translate(4px,6px) scale(.9)}}
 .tool.bz-go:not(:disabled){animation:bzPulse 1.2s ease-in-out infinite}
 .bz-zone{width:min(900px,100%);border-radius:22px;padding:16px 18px;display:flex;justify-content:center}
@@ -7131,7 +7132,8 @@ function clockSvg(h, m, {size = 220, ring = false, hands = true, cls = ''} = {})
 }
 const clockOpt = (h, m) => ({h: clockSvg(h, m, {size:130}), a: dig(H12(h), m)});
 const wordOpt2 = t => ({h:`<span class="rd-word" style="font-size:26px">${escHtml(t)}</span>`, a: t});
-const clockSet = (h, m, step, kern) => ({kern, type:'clockset', target:{h: h % 12, m}, step, prompt:`Stelle die Uhr auf ${step >= 60 ? `${H12(h)} Uhr` : step === 30 || step === 15 ? timeWords(h, m) : dig(h > 12 ? h : H12(h), m)}.`, label:`Uhr stellen: ${dig(h > 12 ? h : H12(h), m)}`});
+/* Startstellung: eine andere volle Stunde, nie schon die Lösung (Stefan 15.12.2026: „Die Uhr steht auf 12 und ich kann nicht prüfen …“) */
+const clockSet = (h, m, step, kern) => ({kern, type:'clockset', target:{h: h % 12, m}, start:{h: (h % 12 + rnd(2, 9)) % 12, m:0}, step, prompt:`Stelle die Uhr auf ${step >= 60 ? `${H12(h)} Uhr` : step === 30 || step === 15 ? timeWords(h, m) : dig(h > 12 ? h : H12(h), m)}.`, label:`Uhr stellen: ${dig(h > 12 ? h : H12(h), m)}`});
 /* digitale Uhrzeit: manchmal am Nachmittag oder Abend (13–23 Uhr) */
 const pmH = h => h < 12 && Math.random() < .4 ? h + 12 : h;
 const dayPart = h => h >= 18 ? 'Es ist Abend. ' : h >= 13 ? 'Es ist Nachmittag. ' : '';
@@ -7652,7 +7654,7 @@ const U_INFO = {
 for(const [k, v] of Object.entries(U_INFO)){ v.offer = {text:`Uhr: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, M 2.1.3.5 Zeitliche Orientierung'; }
 /* Uhr stellen */
 function clockSetStage(it, r){
-  r.h ??= 0; r.m ??= 0;
+  r.h ??= it.start?.h ?? 0; r.m ??= it.start?.m ?? 0;
   return `<div class="it-wrap"><div class="cs-wrap">${clockSvg(r.h, r.m, {size:240, ring: it.step <= 5, cls:'drag-clock'})}
     <div class="cs-btns"><div><span>Stunden</span><button data-cs="h-">−</button><button data-cs="h+">+</button></div>${it.step === 1 ? `<div><span>Minuten</span><button data-cs="m5-">−5</button><button data-cs="m-">−1</button><button data-cs="m+">+1</button><button data-cs="m5+">+5</button></div>` : it.step < 60 ? `<div><span>Minuten</span><button data-cs="m-">−</button><button data-cs="m+">+</button></div>` : ''}</div></div></div>`;
 }
@@ -7664,7 +7666,7 @@ function clockCtx(){
   if(app.mode === 'tclock') return {st: app.tc, step: app.tc.step, ring: app.tc.step < 5, redraw: renderTclock, size:420};
   const it = app.mode === 'read' ? app.read.item : app.mode === 'diag' ? app.diag?.items?.[app.diag.idx] : null;
   if(it?.type !== 'clockset') return null;
-  const r = app.mode === 'read' ? app.read.r : app.diag.resp; r.h ??= 0; r.m ??= 0;
+  const r = app.mode === 'read' ? app.read.r : app.diag.resp; r.h ??= it.start?.h ?? 0; r.m ??= it.start?.m ?? 0;
   return {st: r, step: Math.min(it.step, 60), ring: it.step <= 5, redraw: () => app.mode === 'read' ? renderRead() : renderDiag(), size:240, item:it};
 }
 document.addEventListener('pointerdown', e => {
@@ -7698,7 +7700,7 @@ const clockUp = e => { const d = CD.on; if(!d || e.pointerId !== d.id) return; C
 document.addEventListener('pointerup', clockUp); document.addEventListener('pointercancel', clockUp);
 function clockSetClick(e, it, r){
   const b = e.target.closest('[data-cs]'); if(!b) return false;
-  r.h ??= 0; r.m ??= 0; let k = b.dataset.cs, st = Math.min(it.step, 30);
+  r.h ??= it.start?.h ?? 0; r.m ??= it.start?.m ?? 0; let k = b.dataset.cs, st = Math.min(it.step, 30);
   if(k === 'm5+' || k === 'm5-'){ st = 5; k = k.replace('5', ''); }
   if(k === 'h+') r.h = (r.h + 1) % 12; if(k === 'h-') r.h = (r.h + 11) % 12;
   if(k === 'm+'){ r.m += st; if(r.m >= 60){ r.m -= 60; r.h = (r.h + 1) % 12; } }
@@ -7706,7 +7708,7 @@ function clockSetClick(e, it, r){
   r.moved = true; return true;
 }
 function evalClockSet(it, r){
-  if(!r.moved) return null;
+  r.h ??= it.start?.h ?? 0; r.m ??= it.start?.m ?? 0;   /* „Prüfen“ geht immer; die Uhr steht am Anfang nie auf der Lösung */
   const ok = (r.h % 12) === (it.target.h % 12) && r.m === it.target.m;
   const obs = ok ? [] : [`gestellt: ${dig(H12(r.h), r.m)}`];
   if(!ok && r.m === it.target.m && r.h !== it.target.h) obs.push('Stunde falsch');
@@ -9340,7 +9342,7 @@ function renderRead(){
   /* Basis: erst einpassen, dann Hand und Bewegung – sonst zählen verschobene Dinge beim Einpassen mit und die Aufgabe springt */
   const hbAgain = () => { if(it.type === 'board' || it.html?.includes('class="hb')){ hbFit(); requestAnimationFrame(() => { if(app.read.item === it) hbFit(); }); } };   /* auch nach dem Fortschrittskopf (roundBar), der erst nach renderRead kommt */   /* nach den Knöpfen noch einmal einpassen: sie verändern die Höhe der Fläche (Fehler 14.12.2026) */
   const bzAfter = () => { hbAgain(); itFit(); if(R.demo && R.r.hand) $('#stage').querySelector(R.r.hand)?.insertAdjacentHTML('beforeend', BZ_HAND); if(bzPre) bzFlip(bzPre, R.demo ? 900 : 260); };
-  if(R.demo){ $('#controls').innerHTML = toolBtn({id:'r-demo', ic:'eye', label:'Nochmal vormachen', disabled: !R.demoEnd}) + toolBtn({id:'r-try', ic:'next', label:'Jetzt du', primary:true, disabled: !R.demoEnd, cls: R.demoEnd ? 'bz-go' : ''}); bzAfter(); return; }
+  if(R.demo){ $('#controls').innerHTML = (!arts && !R.demoEnd ? toolBtn({id:'r-democheck', ic:'check', label:'Prüfen', primary:true, cls:'demo-check'}) : toolBtn({id:'r-demo', ic:'eye', label:'Nochmal vormachen', disabled: !R.demoEnd}) + toolBtn({id:'r-try', ic:'next', label:'Jetzt du', primary:true, disabled: !R.demoEnd, cls: R.demoEnd ? 'bz-go' : ''})); bzAfter(); if(!arts) rdHandSync(); return; }
   if(arts){ const m = bzMem(), nx = m.art < arts.length - 1 ? 'Nächste Aufgabe' : li >= 0 && li < lv.length - 1 && !guideOn() ? 'Nächste Stufe' : '', up = R.fb?.ok && m.ok >= bzNextAt(arts[m.art]) && nx && !roundOn();
     $('#controls').innerHTML = (up ? toolBtn({id:'r-art-up', ic:'next', label:nx, primary:true}) : '') + (R.fb?.ok ? toolBtn({id:'r-next', ic:'next', label: up ? 'Hier weiter' : 'Weiter', primary:!up}) : toolBtn({id:'r-check', ic:'check', label:'Prüfen', primary:true, disabled: !evalItem(it, R.r, [])})) +
       (R.fb && !R.fb.ok && R.tries >= 2 ? toolBtn({id:'r-show', ic:'eye', label:'Lösung zeigen'}) : '') + '<span class="sep"></span>' + toolBtn({id:'r-demo', ic:'eye', label:'Vormachen'});
@@ -9365,10 +9367,83 @@ function readSolve(R){
    die Aufgabe stammt (gleicher Baustein = gleiche Art), und Bedienung. Einmal je Kind, Stufe, Art und Sitzung; je Kind abschaltbar (Einstellungen). */
 const demoWanted = () => { const p = curProfile(); return (p?.demo || settings.vormachen || 'on') === 'on'; };
 const rdArtKey = it => `${it.type}|${it.mode || ''}|${it._gi ?? ''}`;
+/* Vormachen mit Hand (Stefan 15.12.2026: „Der Zeiger springt nur plötzlich, ohne dass man wirklich sieht, was zu tun ist … eine Hand, die Zeiger zieht“):
+   Die Hand aus Basis macht jede Handlung einzeln vor – Antwort antippen, Buchstaben tippen, Zahl eintragen, Feld antippen, Wörter legen,
+   Zeiger ziehen – und tippt zum Schluss auf „Prüfen“. Schritt = {r: Zustand danach, hand: Ziel (Selektor oder Funktion), ms}. */
+function rdDemoSteps(it){
+  const S = [], at = (hand, r, ms = 650) => { S.push({hand, ms}); if(r) S.push({hand, r, ms: 380}); };
+  if(it.type === 'choice') at(`[data-dgc="${it.correct}"]`, {choice: it.correct});
+  else if(it.type === 'board' && it.mode === 'tap') at(`[data-hb="${it.target}"]`, {sel: it.target});
+  else if(it.type === 'board' && it.mode === 'multi'){ const set = []; for(const n of it.set){ set.push(n); at(`[data-hb="${n}"]`, {set:[...set]}, set.length > 3 ? 420 : 650); } }   /* nach 3 Feldern schneller */
+  else if((it.type === 'board' && it.mode === 'fill') || it.type === 'input'){
+    const vals = it.fields.map(() => ''), sel = i => it.type === 'board' ? `[data-bdin="${i}"]` : () => document.querySelectorAll('#stage .dg-in')[i];
+    it.fields.forEach((v, i) => { at(sel(i)); for(const d of String(v)){ vals[i] += d; S.push({hand: sel(i), r:{vals:[...vals], wrong: new Set()}, ms: 420}); } });
+  }
+  else if(it.type === 'sent'){ const order = []; it.words.forEach((_, i) => { order.push(i); at(`[data-wword="${i}"]`, {order:[...order]}); }); }
+  else if(it.type === 'write'){
+    let r = {text:'', used:[]};
+    if(it.memo){ at('[data-wmemo]', r = {...r, hidden:true}); }
+    const T = String(it.target), fast = T.length > 12 ? 300 : 0;
+    if(it.tiles){ while(r.text.length < T.length){ const i = it.tiles.findIndex((t, j) => !r.used.includes(j) && T.startsWith(r.text + t)); if(i < 0) break; r = {...r, used:[...r.used, i], text: r.text + it.tiles[i]}; at(`[data-wtile="${i}"]`, r, fast || 650); } }
+    else for(const c of T){
+      const lo = c.toLowerCase(), key = `[data-wkey="${CSS.escape(lo)}"]`;
+      if(c !== lo){ at('[data-wshift]', r = {...r, shift:true}, fast || 600); }
+      r = {...r, text: r.text + c, shift:false}; at(key, r, fast || 600);
+    }
+  }
+  S.push({hand:'#r-democheck', ms: 900});
+  return S;
+}
+/* Hand über die Aufgabe legen (absolut in der Fläche, gleitet vom letzten Ziel zum neuen) */
+function rdHandSync(){
+  const R = app.read, st = $('#stage .dg-stage'), h0 = R.dHand; if(!st || !h0) return;
+  const el = typeof h0 === 'function' ? h0() : document.querySelector(h0.startsWith('#r-') ? h0 : '#stage ' + h0);
+  if(!el) return;
+  if(el.closest('#controls')){ if(getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.insertAdjacentHTML('beforeend', BZ_HAND); R.dHandXY = null; return; }
+  rdHandPut(st, el.getBoundingClientRect(), R);
+}
+function rdHandPut(st, b, R, instant){
+  const a = st.getBoundingClientRect(), k = a.width / (st.offsetWidth || a.width) || 1;
+  const x = (b.left + b.width/2 - a.left)/k + st.scrollLeft, y = (b.top + b.height/2 - a.top)/k + st.scrollTop, p = R.dHandXY;
+  let h = st.querySelector(':scope > .rd-hand');
+  if(!h){ st.insertAdjacentHTML('beforeend', BZ_HAND.replace('class="bz-hand"', 'class="bz-hand rd-hand"')); h = st.lastElementChild; if(p && !instant){ h.style.left = p[0] + 'px'; h.style.top = p[1] + 'px'; } }
+  h.style.transition = instant ? 'none' : '';
+  if(p && !instant) requestAnimationFrame(() => requestAnimationFrame(() => { h.style.left = x + 'px'; h.style.top = y + 'px'; })); else { h.style.left = x + 'px'; h.style.top = y + 'px'; }
+  R.dHandXY = [x, y];
+}
+/* Uhr: Die Hand fasst erst den kurzen Zeiger und zieht ihn zur Stunde, dann den langen Zeiger zu den Minuten (der kurze wandert mit) */
+function rdClockDemo(it){
+  const R = app.read, s = it.start || {h:0, m:0}, T = it.target, live = () => app.mode === 'read' && R.demo && R.item === it;
+  R.r = {h: s.h, m: s.m}; R.dHand = null; renderRead();
+  const dh = ((T.h - s.h + 18) % 12) - 6, phases = [];
+  if(dh) phases.push({hand:'h', ms: 500 + Math.abs(dh)*170, f: t => ({h: (s.h + dh*t + 12) % 12, m:0})});
+  if(T.m) phases.push({hand:'m', ms: Math.max(900, T.m*45), f: t => ({h: T.h, m: T.m*t})});
+  const tip = (hand, st) => { const svg = $('#stage .drag-clock'); if(!svg) return null; const b = svg.getBoundingClientRect(), sc = b.width/240, ang = hand === 'h' ? ((st.h % 12) + st.m/60)*30 : st.m*6, L = hand === 'h' ? 44 : 72;
+    return {left: b.left + b.width/2 + Math.sin(ang*Math.PI/180)*L*sc, top: b.top + b.height/2 - Math.cos(ang*Math.PI/180)*L*sc, width:0, height:0}; };
+  const draw = st => { const el = $('#stage .drag-clock'); if(!el) return; const tmp = document.createElement('div'); tmp.innerHTML = clockSvg(st.h % 12, st.m, {size:240, ring: it.step <= 5, cls:'drag-clock'}); el.replaceWith(tmp.firstElementChild); };
+  const put = (hand, st) => { const S = $('#stage .dg-stage'), b = tip(hand, st); if(S && b) rdHandPut(S, b, R); };
+  let i = 0;
+  const run = () => {
+    if(!live()) return;
+    if(i >= phases.length){ R.r = {h: T.h, m: T.m, moved:true}; R.dHand = '#r-democheck'; R.dHandXY = null; renderRead(); app.demoT = setTimeout(() => { if(live()) rdDemoEnd(it); }, 1000); return; }
+    const P = phases[i]; put(P.hand, P.f(0));   /* Hand gleitet zum Zeiger */
+    app.demoT = setTimeout(() => { const t0 = performance.now();
+      const frame = now => { if(!live()) return; const t = Math.min(1, (now - t0)/P.ms), e = t < .5 ? 2*t*t : 1 - (2 - 2*t)**2/2, st = P.f(e); R.r = {h: Math.floor(st.h) % 12, m: Math.round(st.m) % 60}; draw(st); const S = $('#stage .dg-stage'), b = tip(P.hand, st); if(S && b) rdHandPut(S, b, R, true);
+        if(t < 1) app.demoRaf = requestAnimationFrame(frame); else { i++; app.demoT = setTimeout(run, 450); } };
+      app.demoRaf = requestAnimationFrame(frame); }, 600);
+  };
+  app.demoT = setTimeout(run, 900);
+}
+function rdDemoEnd(it){ const R = app.read; readSolve(R); R.dHand = null; R.dHandXY = null; R.fb = {choice: it.correct, ok:true}; R.demoEnd = true; renderRead(); }
 function rdDemoStart(){
-  const R = app.read, it = R.item; clearTimeout(app.demoT);
-  Object.assign(R, {demo:true, demoEnd:false, r:{}, fb:null, tries:0});
-  app.demoT = setTimeout(() => { if(app.mode !== 'read' || !R.demo || R.item !== it) return; readSolve(R); R.fb = {choice: it.correct, ok:true}; R.demoEnd = true; renderRead(); }, 1800);
+  const R = app.read, it = R.item; clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf);
+  Object.assign(R, {demo:true, demoEnd:false, r:{}, fb:null, tries:0, dHand:null, dHandXY:null});
+  if(it.type === 'clockset'){ app.demoT = setTimeout(() => rdClockDemo(it), 50); return; }
+  const steps = rdDemoSteps(it); let i = -1;
+  const tick = () => { if(app.mode !== 'read' || !R.demo || R.item !== it) return; i++;
+    if(i >= steps.length) return rdDemoEnd(it);
+    const s = steps[i]; if(s.r) R.r = {...R.r, ...s.r}; R.dHand = s.hand; renderRead(); app.demoT = setTimeout(tick, s.ms); };
+  app.demoT = setTimeout(tick, 900);
 }
 function readCheck(){
   const R = app.read, it = R.item, isFill = it.type === 'board' && it.mode === 'fill', isIn = it.type === 'input';
@@ -9404,8 +9479,8 @@ function readControl(btn){
   const R = app.read;
   switch(btn.id){
     case 'r-check': return readCheck();
-    case 'r-try': clearTimeout(app.demoT); R.demo = false; setHint(''); if(!bzArts(R.lvl)){ R.nextGi = R.gi; R.nextArt = rdArtKey(R.item); } readNew(); if(!R.demo){ R.showYou = true; renderRead(); } return;
-    case 'r-demo': clearTimeout(app.demoT); setHint(''); R.fb = null; R.tries = 0; if(bzArts(R.lvl)) bzDemoStart(); else rdDemoStart(); return renderRead();
+    case 'r-try': clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf); R.demo = false; setHint(''); if(!bzArts(R.lvl)){ R.nextGi = R.gi; R.nextArt = rdArtKey(R.item); } readNew(); if(!R.demo){ R.showYou = true; renderRead(); } return;
+    case 'r-demo': clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf); setHint(''); R.fb = null; R.tries = 0; if(bzArts(R.lvl)) bzDemoStart(); else rdDemoStart(); return renderRead();
     case 'r-art-up': { const arts = bzArts(R.lvl), m = bzMem(); if(m.art < arts.length - 1) Object.assign(m, {art: m.art + 1, ok:0}); else { const lv = rdLevels(R.lvl); R.lvl = lv[lv.indexOf(R.lvl) + 1]; } Object.assign(R, {item:null, streak:0, miss:0}); setHint(''); return render(); }
     case 'r-next': skipMark(); setHint(''); return readNew();
     case 'r-unk': if(!wUnkOk(R.item)) return; R.item = {...R.item, memo:true, word: R.item.icon, unkWord: R.item.icon}; Object.assign(R, {r:{}, fb:null}); setHint(''); return renderRead();

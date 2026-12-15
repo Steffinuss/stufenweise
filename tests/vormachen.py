@@ -33,7 +33,13 @@ async def main():
             a = await pg.evaluate(STATE)
             check(f'{lvl}: neue Art → „Schau zu“, nichts antippbar, „Jetzt du“ noch aus', a['demo'] and a['watch'] and not a['end'] and not a['tryOn'] and a['pe'] == 'none', str(a))
             if lvl in ('L6', 'U2'): await pg.screenshot(path=f'vormachen_{lvl}_1.png')
-            await pg.wait_for_timeout(2100)
+            # Hand macht jede Handlung einzeln vor (Stefan 15.12.2026); am Ende tippt sie auf „Prüfen“
+            hand = False
+            for _ in range(60):
+                await pg.wait_for_timeout(250)
+                hand = hand or await pg.evaluate("!!document.querySelector('#stage .rd-hand, #controls .bz-hand')")
+                if await pg.evaluate("app.read.demoEnd"): break
+            check(f'{lvl}: beim Vormachen zeigt eine Hand die Handlung', hand)
             b = await pg.evaluate(STATE)
             check(f'{lvl}: dann Lösung eingesetzt, „Jetzt du“ an', b['demo'] and b['end'] and b['solved'] and b['tryOn'], str(b))
             if lvl in ('L6', 'U2'): await pg.screenshot(path=f'vormachen_{lvl}_2.png')
@@ -47,9 +53,25 @@ async def main():
         await pg.evaluate(GO, 'H1'); await pg.wait_for_timeout(500)
         ov = await pg.evaluate("() => { const a = document.querySelector('#stage .hb').getBoundingClientRect(), b = document.querySelector('#controls').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(b.top), app.read.demo]; }")
         check('H1 (iPad): Tafel beim Vormachen über den Knöpfen, nicht darunter', ov[2] and ov[0] <= ov[1], str(ov))
-        await pg.wait_for_timeout(2100); await pg.evaluate("document.querySelector('#r-try').click()"); await pg.wait_for_timeout(400)
+        for _ in range(60):
+            await pg.wait_for_timeout(250)
+            if await pg.evaluate("app.read.demoEnd"): break
+        await pg.evaluate("document.querySelector('#r-try').click()"); await pg.wait_for_timeout(400)
         ov = await pg.evaluate("() => { const a = document.querySelector('#stage .hb').getBoundingClientRect(), b = document.querySelector('#controls').getBoundingClientRect(); return [Math.round(a.bottom), Math.round(b.top)]; }")
         check('H1 (iPad): Tafel nach „Jetzt du“ über den Knöpfen', ov[0] <= ov[1], str(ov))
+
+        # Uhr (Stefan 15.12.2026): Startstellung nie die Lösung, „Prüfen“ geht sofort; beim Vormachen bewegt sich der Zeiger schrittweise
+        st = await pg.evaluate("Array.from({length:200}, () => { const it = clockSet(rnd(1, 12), pick([0, 30]), 30, false); return it.start.h !== it.target.h && it.start.m === 0; }).every(Boolean)")
+        check('Uhr stellen: Startstellung ist nie die Lösung', st)
+        ev = await pg.evaluate("(() => { const it = clockSet(12, 0, 60, false); return evalClockSet(it, {}); })()")
+        check('Uhr stellen: „Prüfen“ ohne Drehen gibt eine Antwort (falsch)', ev is not None and ev['ok'] is False, str(ev))
+        await pg.evaluate("() => { app.read.lvl = 'U2'; app.read.item = CLOCK.U2[2](); app.read.r = {}; rdDemoStart(); renderRead(); }")
+        seen = set()
+        for _ in range(40):
+            await pg.wait_for_timeout(150)
+            seen.add(await pg.evaluate("[app.read.r.h, app.read.r.m].join(':')"))
+            if await pg.evaluate("app.read.demoEnd"): break
+        check('Uhr vormachen: Zeiger laufen über viele Zwischenstellungen', len(seen) >= 6, str(len(seen)))
 
         # dieselbe Art später in der Sitzung: nicht noch einmal
         await pg.evaluate("() => { app.read.lvl = 'L6'; app.read.item = null; render(); }"); await pg.wait_for_timeout(200)
