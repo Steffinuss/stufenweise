@@ -37,6 +37,10 @@ Anlass: Komplettcheck vom 14.12.2026 (claude.ai/artifact/HAzNi2xK8988qQ8jGnMvMx,
 
 **Offen (nicht bauen):** F1 Mischen in Blöcken (Stefan braucht noch Zeit). Redundanz-Tabelle: keine Änderungen.
 
+**Optimierungen aus der Testversion (Stefan 15.12.2026, 07:35: „Folgendes bitte in Entwicklung optimieren“) – gebaut in `entwicklung`, kommt mit 0.47.0:**
+- [x] 1. Wenige Übungs-Kacheln mittig. – [x] 2. Förderzone auf den Kacheln markiert („Alles sichtbar“, auch „Förderzone und Geschafftes“). – [x] 3. Montessori: Dazugelegtes heller. – [x] 4. Kein Springen (Test `bild_bleibt`). – [x] 5. Im Kopf rechnen geht immer, nach falscher Antwort „Nutze das Material …“. – [x] 6. Frage beantwortet: „Zusammenlegen“ gibt es nur noch in der Rechenhilfe der Materialkiste. – [x] 7. Auswahlrahmen einheitlich. – [x] 8. Zeichen „lege“ = Hand.
+- Offen: Handy (390 px) – lange Aufträge/Hinweise brechen dort um, das Bild kann dabei noch springen (Unterricht ohne Handys, nicht behoben).
+
 ## Arbeitspaket Test robust (TR) (Stefan, 10.12.2026, 13:05: „TR1-5 ja“) – freigegeben in 0.46.0 (10.12.2026)
 
 Anlass (Stefan 10.12., 11:27): Ein Schüler rechnet 73 − 31 sicher, schreibt bei „10 = 4 + ?“ aber 14 (liest „=“ als „rechne aus“). Er fiel im Test in R1, Z1, Z2 und „Ergänzen bis 10“ durch; sein Heft hieß „Rechnen bis 10“ (ab 1 + 1). Analyse und Vorschläge: Claude Doc „Testlogik Stufenweise“ (claude.ai/artifact/1yXfeknUGXbfAYTrzGwPDF), Abschnitt „Schwachstelle“.

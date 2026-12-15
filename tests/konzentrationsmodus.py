@@ -41,8 +41,8 @@ async def main():
         check('Plus: Fortschritt und Pause', 'Aufgabe 1 von 10' in bar and 'Pause' in bar and 'Weiter' not in bar, bar.replace('\n', ' | '))
         # Material zusammenlegen, dann zweimal falsch
         await pg.evaluate("task().view !== 'material' || !$('#c-join') || $('#c-join').click()"); await pg.wait_for_timeout(300)
-        # Arbeitspaket PS: Material dazulegen bzw. am Zahlenstrahl selbst springen
-        await pg.evaluate("(()=>{const t=task(); if(jumpOn(t)){ t.jp=[]; for(const [v,k] of lineParts(t.b)){ const u={h:100,z:10,e:1}[k]; for(let i=0;i<v/u;i++) t.jp.push((app.mode==='add'?1:-1)*u); } t.ask=null; } if(!document.querySelector('#guess')) t.done=true; renderWork(); })()"); await pg.wait_for_timeout(200)
+        # Arbeitspaket PS: Material dazulegen bzw. am Zahlenstrahl selbst springen (seit 15.12.2026 ist das Ergebnisfeld immer da; Fehlversuche zählen nach dem Legen)
+        await pg.evaluate("(()=>{const t=task(); if(jumpOn(t)){ t.jp=[]; for(const [v,k] of lineParts(t.b)){ const u={h:100,z:10,e:1}[k]; for(let i=0;i<v/u;i++) t.jp.push((app.mode==='add'?1:-1)*u); } t.ask=null; } if(t.view==='material') t.done=true; if(t.view==='board') t.bpath=[t.a, resultOf(app.mode,t.a,t.b)]; renderWork(); })()"); await pg.wait_for_timeout(200)
         res = await pg.evaluate("resultOf(app.mode, task().a, task().b)")
         for i in (1, 2):
             await pg.evaluate("v=>{const e=document.querySelector('#guess'); e.focus(); e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}))}", str(res + i)); await pg.click('#c-check'); await pg.wait_for_timeout(200)

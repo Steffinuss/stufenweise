@@ -23,6 +23,16 @@ Arbeitspaket Komplettcheck (KC), Stefan 14.12.2026 (Antworten im Doc „Komplett
 - **Fehler behoben (Testversion, Stefan 14.12.2026): Hundertertafel lief über die Knöpfe.** Beim Vormachen und danach war die Tafel zu groß und lag über „Prüfen“/„Jetzt du“; erst nach dem Antippen wurde sie kleiner. Die Fläche bleibt jetzt fest, die Tafel wird nach dem Aufbau der Knöpfe noch einmal eingepasst.
 - **Neue Profil-Symbole (F14):** Kopfhörer, Gitarre, Basketball, Skateboard, Controller, Turnschuh, Note, Stern und Kamera; die bisherigen bleiben.
 
+Optimierungen aus der Testversion (Stefan 15.12.2026, 07:35):
+
+- **Übungs-Kacheln mittig:** Bei „Was möchtest du üben?“ stehen wenige Kacheln mittig statt links; lange Namen („Hundertertafel“) werden getrennt statt über den Rand zu laufen.
+- **Förderzone auf den Kacheln markiert:** Bei „Alles sichtbar (Förderzone markiert)“ und „Förderzone und Geschafftes“ tragen die Kacheln der Förderzone einen orangefarbenen Rahmen und ★ (bisher nur in der Leiste, die im Konzentrationsmodus fehlt). Rechen-Stufen der Förderzone markieren jetzt auch Plus, Minus bzw. Einmaleins.
+- **Montessori-Farben: Dazugelegtes ist heller.** Die Teile der zweiten Zahl haben dieselbe Stellenwertfarbe, aber heller – man sieht, was schon dazugelegt ist (auch nach dem Tauschen).
+- **Kein Springen mehr:** Das Bild bleibt stehen, wenn das Ergebnisfeld erscheint, ein Ergebnis geprüft wird oder die Rückmeldung oben steht (Plus/Minus, Einmaleins, Zahlen, Blitzblick; geprüft auch in Uhr, Größen, Hundertertafel, Zehnerpartner und Deutsch). Dass das Stellenwert-Bild mit mehr Material kleiner wird, bleibt. Neuer Test `bild_bleibt` (iPad quer und hoch).
+- **Plus/Minus üben: im Kopf rechnen geht immer.** Das Ergebnisfeld ist in jeder Darstellung von Anfang an da (Material, Hundertertafel, Zahlenstrahl, Zwanzigerfeld). Ist die Antwort falsch, kommt „Noch nicht. Nutze das Material: Lege 60 dazu.“ (bzw. Hundertertafel, Zahlenstrahl, Zwanzigerfeld); die nächste Antwort zählt erst, wenn die Darstellung benutzt ist. Nach zwei Fehlversuchen wie bisher der Rechenweg. Rechenhilfe in der Materialkiste unverändert.
+- **Auswahl einheitlich:** Ausgewählte Teile (Material, Frei legen, Geld) haben überall denselben orangefarbenen Rahmen, immer 3 px dick. Der dicke Fokusrahmen des Browsers nach dem Antippen ist weg; mit der Tastatur bleibt ein gestrichelter Rahmen.
+- **Zeichen „lege“ ist eine Hand,** die einen Würfel ablegt (Auftrags-Symbole in Üben und Test; die Arbeitsblätter behalten ihr Zeichen).
+
 ## 0.46.4 – 14.12.2026
 
 Freigegeben auf Stefans Auftrag vom 14.12.2026, 15:15 („Ja, bitte freigeben“). Fehler aus dem iPad-Test:

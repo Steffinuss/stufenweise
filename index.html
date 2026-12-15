@@ -109,7 +109,7 @@ html{overscroll-behavior:none;touch-action:manipulation}
 .nl-zoom button:disabled{opacity:.35}
 .hint{font-size:17px;text-align:center;line-height:28px;min-height:28px;margin:6px 0 4px;color:var(--ink);font-weight:700}
 .hint.warn{color:var(--warn)}
-/* Rückmeldung oben: der Auftrag räumt seinen Platz nicht, er tauscht ihn mit der (leeren) Hinweiszeile unten – das Bild bleibt gleich groß (Stefan 07.12.2026) */.workspace.fb-top>#prompt{visibility:hidden;order:3;height:28px;overflow:hidden;margin:6px 0 4px}body.pic-mode .workspace.fb-top>#prompt{height:48px}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:38px;font-size:20px}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:4}
+/* Rückmeldung oben: der Auftrag räumt seinen Platz nicht, er tauscht ihn mit der (leeren) Hinweiszeile unten – das Bild bleibt gleich groß (Stefan 07.12.2026) */.workspace.fb-top>#prompt{visibility:hidden;order:3;height:28px;min-height:0;overflow:hidden;margin:6px 0 4px}body.pic-mode .workspace.fb-top>#prompt{height:48px}.workspace.fb-top>#hint{order:1;margin:4px 0 6px;min-height:38px;font-size:20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}.workspace.fb-top>#stage{order:2}.workspace.fb-top>#controls{order:4}
 .workspace.fb-top>#hint.warn::before,.workspace.fb-top>#hint.bad::before{content:'↻';margin-right:8px;font-size:24px}.workspace.fb-top>#hint.good::before,.workspace.fb-top>#hint.ok::before{content:'✓';margin-right:8px;font-size:24px}
 .hint.good{color:var(--ok)}
 .controls{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;min-height:66px;padding-top:6px}
@@ -141,10 +141,12 @@ html{overscroll-behavior:none;touch-action:manipulation}
 .pc{cursor:pointer}
 .pc .hit{fill:transparent}
 .pc.sel .outline{display:block}
-.pc .outline{display:none;fill:none;stroke:var(--focus);stroke-width:1.6;stroke-opacity:.9}
+/* Auswahl überall gleich: orangefarbener Rahmen, immer 3 px dick (unabhängig von der Größe des Bildes); kein Fokusrahmen des Browsers nach dem Antippen.
+   Tastatur-Fokus nur, wenn wirklich mit der Tastatur gearbeitet wird (body.kbd): dunkel gestrichelt (Stefan 15.12.2026) */
+.pc .outline,.sel-ring{display:none;fill:none;stroke:var(--focus);stroke-width:3px;vector-effect:non-scaling-stroke}.sel-ring{display:block}
 .pc.rm{opacity:.28}
-.pc:focus-visible{outline:none}
-.pc:focus-visible .hit{stroke:var(--focus);stroke-width:2;stroke-dasharray:4 3}
+.pc:focus,.pc:focus-visible,svg [tabindex]:focus,svg [tabindex]:focus-visible{outline:none}
+body.kbd .pc:focus .hit,body.kbd #board [data-p]:focus>rect:first-child{stroke:var(--dark);stroke-width:2px;vector-effect:non-scaling-stroke;stroke-dasharray:5 4}
 [data-cell]{transform-box:fill-box;transform-origin:0 0}
 .static .pc{cursor:default}
 
@@ -277,6 +279,10 @@ body.screening .toolbar{visibility:hidden}
 #prompt:has(.dg-prompt){margin:24px 0 12px}
 /* Mathe-Üben: der Auftrag unter der Rechnung groß und fett wie im Test (Komplettcheck F5, Stefan 14.12.2026) */
 body.m-task #prompt{font-size:clamp(20px,2.3vw,27px);font-weight:700;color:var(--ink);line-height:1.3;margin:6px 0 10px}
+/* Kein Springen (Stefan 15.12.2026): Die Rechnung ist immer so hoch wie mit Ergebnisfeld – das Bild darunter bleibt stehen, wenn das Feld erscheint oder verschwindet */
+body.m-task .equation:not(:empty)::before{content:'';display:inline-block;width:0;height:1.3em;vertical-align:middle}
+body.m-task #prompt{min-height:1.6em}   /* auch ohne Auftrag (Blitzblick zeigt gerade) so hoch wie eine Zeile mit Zeichen */
+body.m-task #controls{min-height:74px}   /* Knopfzeile gleich hoch, auch wenn gerade kein Knopf da ist */
 .dg-prompt.dg-lead{background:none;padding:0;font-size:clamp(18px,1.8vw,21px);color:#5f5a64}
 .dg-ask{padding:0 6px;font-size:clamp(22px,2.6vw,31px);font-weight:700;line-height:1.3}
 .side-q.dg-ask{font-size:clamp(22px,2.6vw,31px)}.it-q.dg-ask{display:table;margin:2px auto 4px}
@@ -1023,10 +1029,11 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .wz-body h2{font-size:clamp(26px,3.2vw,38px)}
 .home.wz .home-subj button{width:210px;min-height:150px;gap:8px;font-size:24px}.home.wz .home-subj svg{width:140px;height:auto}.home.wz .home-cards+.home-sub+.home-subj button{min-height:110px;width:180px;font-size:20px}.home.wz .home-cards+.home-sub+.home-subj svg{width:96px}
 @media(hover:hover){.home.wz .home-subj button:hover{transform:translateY(-2px)}}
-.wz-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;width:min(900px,100%)}
+.wz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,150px));justify-content:center;gap:10px;width:min(900px,100%)}   /* wenige Übungen: Kacheln mittig statt links (Stefan 15.12.2026) */
 .wz-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:92px;font-size:17px;font-weight:700;padding:10px 6px}
 .wz-tile b{font-size:30px;line-height:1;min-height:32px;display:flex;align-items:center}.wz-tile b small{font-size:15px;font-weight:800}.wz-tile .rail-tafel{width:32px;height:32px}
 .wz-tile:hover{transform:translateY(-2px)}
+.wz-tile{position:relative}.wz-tile[data-zone]{box-shadow:inset 0 0 0 2.5px #e8962e,var(--shadow);background:#fffaf2}.wz-tile[data-zone]::after{content:'★';position:absolute;top:5px;right:8px;font-size:16px;color:#e8890c;line-height:1}   /* Förderzone (Stefan 15.12.2026) */
 .wz-gh{margin-top:4px}
 .wz-fy{width:min(560px,100%);min-height:0;flex-direction:row;align-items:center;gap:14px}.wz-fy .hc-title{font-size:19px}
 /* Fehler (Stefan 07.12.2026): Auf der einzeiligen Karte lag das Zeichen oben rechts über „Los geht's“ – hier steht es in der Reihe vor dem Titel */
@@ -1583,7 +1590,8 @@ const resultsOn = () => settings.allowResults;
 const montessori = () => settings.colors === 'montessori';
 const colorA = () => settings.colors === 'green' ? '#1f7a5c' : '#c9414a';
 function fillOf(kind, c){
-  if(montessori()) return PLACE[kind];
+  /* Montessori: Farbe nach Stelle; was dazugelegt wurde (zweite Zahl), ist heller – so sieht man, was schon dazugekommen ist (Stefan 15.12.2026) */
+  if(montessori()) return c === 'b' ? shadeHex(PLACE[kind], .5) : PLACE[kind];
   if(c === 'a') return colorA();
   if(c === 'b') return '#346bc3';
   return c;
@@ -1647,7 +1655,7 @@ async function flip(root, before){
 function setHint(text, tone=''){
   if(typeof fokusSync === 'function') queueMicrotask(fokusSync);
   const h = $('#hint'); h.className = 'hint' + (tone ? ' ' + tone : '');
-  h.closest('.workspace')?.classList.remove('fb-top');   /* nur Antwort-Rückmeldungen stehen oben (fbTop) */
+  h.closest('.workspace')?.classList.remove('fb-top'); h.style.minHeight = ''; $('#prompt').style.height = '';   /* nur Antwort-Rückmeldungen stehen oben (fbTop) */
   if(typeof picMode === 'function' && picMode() && !['diag', 'home', 'map'].includes(app.mode)){
     /* Bildmodus: ein großes Zeichen; der Satz steht klein darunter für Erwachsene */
     const sym = tone === 'ok' || tone === 'good' ? '<span class="pic-fb ok" aria-hidden="true">✓</span>' : tone === 'bad' ? '<span class="pic-fb bad" aria-hidden="true">↻</span>' : '';
@@ -1899,6 +1907,12 @@ function railDeutschHtml(g, lvOk){
     if(HL.length) h += open !== 'P' ? fold('P', 'Hören', HL.length) : `<span class="rail-h">Hören</span>` + HL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${L_INFO[l].short}</button>`).join('');
   return h;
 }
+/* Übungen (Modi) der Förderzone: aus Zahlenraum- und Sachstufen (Angebot) und aus den Rechen-Stufen (R7 Einmaleins, sonst Plus/Minus) */
+function zoneModes(zk){
+  const zm = new Set(zk.filter(k => /^[MS]\|/.test(k)).map(k => cellInfo(k).offer?.set?.mode).filter(Boolean));
+  for(const k of zk) if(k.startsWith('R|')){ if(k === 'R|R7') zm.add('times'); else { zm.add('add'); zm.add('sub'); } }
+  return zm;
+}
 function railHtml(){
   if(app.kiste || (app.mode === 'home' && app.wz?.kiste && app.wz.step === 'tools')) return kisteRailHtml();
   if(classMode()) return classRailHtml();
@@ -1912,7 +1926,7 @@ function railHtml(){
   // Förderzone in der Leiste markieren (in jeder Ansicht)
   const p = curProfile();
   if(p){
-    const zk = guideZones(p.id, subj), zm = new Set(zk.filter(k => /^[MS]\|/.test(k)).map(k => cellInfo(k).offer?.set?.mode).filter(Boolean));
+    const zk = guideZones(p.id, subj), zm = zoneModes(zk);
     h = h.replace(/<button data-mode="([a-z]+)"( data-lvl="([A-Z]\d)")?/g, (all, mode, _, lvl) => (lvl ? zk.includes(`${lvl[0]}|${lvl}`) : zm.has(mode)) ? all.replace('<button ', '<button data-zone="1" ') : all);
     h = h.replace(/<button class="rail-fold" data-railgrp="([A-Z])"/g, (all, gp) => zk.some(k => k[0] === gp) ? all.replace('<button ', '<button data-zone="1" ') : all);
   }
@@ -2055,18 +2069,21 @@ const nfName = () => app.range === 10 ? 'Zehnerfeld' : 'Zwanzigerfeld';
 const nfHtml = n => `<div class="tf-wrap nf-wrap">${tfSvg({cap: app.range, dots: Array(Math.min(n, app.range)).fill('b'), cross: 0}).replace(/ data-tfi="\d+"/g, '').replace('id="tf-svg"', 'class="nf-svg"')}</div>`;
 const countOn = t => app.mode === 'number' && typeof fokusTask === 'function' && fokusTask() && t.view === 'material' && !t.find && t.ready;
 function countCheck(){
-  const t = task(), g = $('#guess'); if(!g || g.value.trim() === ''){ g?.focus(); return; }
+  const t = task(), g = $('#guess'), keep = stageKeep(); if(!g || g.value.trim() === ''){ g?.focus(); return; }
   t.tries = (t.tries || 0) + 1; const v = Number(g.value);
   if(v === t.a){
     logAttempt({mode:'count', range:app.range, task:String(t.a), ok: t.tries === 1, tries:t.tries});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); fbTop(); celebrate($('#equation'));
+    t.check = 'ok'; renderWork(); setHint(`Richtig! Es sind ${t.a}.`, 'good'); fbTop(keep); celebrate($('#equation'));
   } else {
     const et = errorType(v, t.a); noteError('count', et); t.check = 'no';
     if(t.tries >= 2){ const h = Math.floor(t.a/100), z = Math.floor(t.a % 100/10), e = t.a % 10; showWay(nfOn(t) ? (t.a > 10 ? `Oben 10, unten ${t.a - 10}: ${t.a}` : t.a === 10 ? 'Eine volle Reihe: 10' : t.a > 5 ? `5 und ${t.a - 5} sind ${t.a}` : `Es sind ${t.a}`) : [h && `${h} Hunderter`, z && `${z} Zehner`, `${e} Einer`].filter(Boolean).join(', ') + ` sind ${t.a}`, t.a); }
-    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); } fbTop();
+    else { setHint(et === 'eins' ? 'Ganz knapp! Zähle noch einmal genau.' : 'Noch nicht. Zähle noch einmal nach.', 'warn'); g.select(); } fbTop(keep);
   }
 }
 
+/* Tastatur oder Finger/Maus? Den Fokusrahmen auf dem Material gibt es nur bei Bedienung mit der Tastatur (Stefan 15.12.2026) */
+addEventListener('keydown', e => { if(/^(Tab|Arrow)/.test(e.key)) document.body.classList.add('kbd'); }, true);
+addEventListener('pointerdown', () => document.body.classList.remove('kbd'), true);
 function pieceSvg(p, x, y, pickable, restorable){
   const w = p.kind === 'h' ? 100 : 10, h = p.kind === 'e' ? 10 : 100;
   const cells = p.cells.map((c,i) => `<rect data-cell="${c.id}" x="${p.kind==='h' ? i%10*10 : 0}" y="${p.kind==='h' ? Math.floor(i/10)*10 : p.kind==='z' ? i*10 : 0}" width="10" height="10" fill="${fillOf(p.kind, c.c)}" stroke="#0000004d" stroke-width=".8" rx="1.6"/>`).join('');
@@ -2077,7 +2094,7 @@ function pieceSvg(p, x, y, pickable, restorable){
   return `<g class="pc${sel ? ' sel' : ''}${p.removed ? ' rm' : ''}${restorable ? ' restorable' : ''}" data-id="${p.id}" transform="translate(${x} ${y})"${p.removed ? '' : ' filter="url(#sh)"'}${focusable ? ` tabindex="0" role="button" aria-pressed="${sel}"` : ' role="img"'} aria-label="${label}">
     <rect class="hit" x="${-pad}" y="${-pad}" width="${w+2*pad}" height="${h+2*pad}"/>${cells}
     ${p.removed ? `<path class="strike" d="M1 ${h-1}L${w-1} 1" pathLength="1" stroke-dasharray="1" stroke="#2b2930" stroke-width="${p.kind === 'h' ? 5 : p.kind === 'z' ? 3 : 2.4}" stroke-linecap="round"/>` : ''}
-    ${p.kind === 'e' ? `<rect class="outline" x="-.8" y="-.8" width="11.6" height="11.6" rx="2" style="stroke-width:1.1"/>` : `<rect class="outline" x="-3" y="-3" width="${w+6}" height="${h+6}" rx="3"/>`}</g>`;
+    ${p.kind === 'e' ? `<rect class="outline" x="-1" y="-1" width="12" height="12" rx="2.2"/>` : `<rect class="outline" x="-1.6" y="-1.6" width="${w+3.2}" height="${h+3.2}" rx="2.6"/>`}</g>`;
 }
 
 function drawTask(t){
@@ -2363,7 +2380,25 @@ function checkBox(t){
   return `<div class="check"><label for="guess">Ergebnis</label><input id="guess" type="number" inputmode="numeric" min="0" ${t.check==='ok' ? 'disabled' : ''}><button id="c-check" class="primary" aria-label="Prüfen">${icon('check','ic')}</button></div>`;
 }
 /* Ergebnis direkt oben in die Rechnung schreiben (statt in ein Feld unten) */
-const guessHere = t => app.mode === 'times' || (app.mode !== 'number' && (t.view === 'board' || t.view === 'line' || t.view === 'field' || t.view === 'none' || t.done));
+/* Üben Plus/Minus: Das Ergebnisfeld ist in jeder Darstellung von Anfang an da – im Kopf rechnen geht immer; erst nach einer falschen Antwort
+   muss das Kind das Material (Tafel, Zahlenstrahl, Feld) nutzen (Stefan 15.12.2026). Rechenhilfe der Materialkiste: Feld erst nach dem Legen. */
+const guessHere = t => app.mode === 'times' || (app.mode !== 'number' && (t.view === 'board' || t.view === 'line' || t.view === 'field' || t.view === 'none' || t.done || (pmPractice() && t.view === 'material')));
+/* Hat das Kind die Darstellung schon zu Ende benutzt? (Material gelegt, auf der Tafel angekommen, am Ziel gesprungen, Punkte gelegt) */
+function pmUsed(t){
+  if(t.view === 'material') return !!t.done;
+  if(t.view === 'field') return fieldInfo(t).done;
+  if(t.view === 'board') return (t.bpath || []).length > 1 && tbPos(t) === resultOf(app.mode, t.a, t.b);
+  if(t.view === 'line') return !jumpOn(t) || (jumpState(t).done && t.ask == null);
+  return true;
+}
+function pmUseHint(t){
+  const add = app.mode === 'add', n = t.b;
+  if(t.view === 'material') return add ? `Nutze das Material: Lege ${n} dazu.` : `Nutze das Material: Nimm ${n} weg.`;
+  if(t.view === 'field') return `Nutze das ${pmName('field')}: ${add ? `Lege ${n} Punkte dazu.` : `Streiche ${n} Punkte weg.`}`;
+  if(t.view === 'board') return `Nutze die Hundertertafel: Gehe ${n} ${add ? 'weiter' : 'zurück'}.`;
+  if(t.view === 'line') return `Nutze den Zahlenstrahl: Springe ${n} ${add ? 'weiter' : 'zurück'}.`;
+  return '';
+}
 function eqGuess(t, maxDigits){
   const w = Math.max(2, maxDigits);
   return `<span class="res eq-slot"><input id="guess" class="eq-in" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="${w}" aria-label="Ergebnis" style="--w:${w}" value="${escHtml(t.guessVal || '')}"></span><button id="c-check" class="primary eq-check" aria-label="Prüfen">${icon('check','ic')}</button>`;
@@ -2511,7 +2546,7 @@ function selectionHelp(ps){
 function pushHist(t){ t.hist.push(structuredClone({rows:t.rows, done:t.done})); if(t.hist.length > 50) t.hist.shift(); }
 function setupRows(t){
   t.rows = app.mode === 'add' && !matOn(t) ? [build(t.a,'a',app.range), build(t.b,'b',app.range)] : [build(t.a,'a',app.range)];
-  t.done = false; t.reveal = false; t.hist = []; t.check = null; t.tries = 0; t.guessVal = ''; t.findGuess = null; t.bpath = null; t.bview = null; t.lz = null; t.jp = []; t.marks = []; t.ask = null; app.sel.clear();
+  t.done = false; t.reveal = false; t.hist = []; t.check = null; t.tries = 0; t.useMat = false; t.guessVal = ''; t.findGuess = null; t.bpath = null; t.bview = null; t.lz = null; t.jp = []; t.marks = []; t.ask = null; app.sel.clear();
 }
 function commitTask(){
   const t = task(), a = t.draft[0].trim() === '' ? NaN : Number(t.draft[0]), b = app.mode === 'number' ? 0 : t.draft[1].trim() === '' ? NaN : Number(t.draft[1]);
@@ -2691,7 +2726,23 @@ function tbJump(t, d){ const p = tbPos(t), q = p + d; if(q < (app.mode === 'sub'
    das Kind tippt es selbst ein, so endet jede Aufgabe mit einem richtigen Schritt (zählt nicht als „gleich richtig“).
    Prüfung 05.12.2026, Ü2 (Stefan 06.12.: bauen). */
 /* Rechnen mit Feld oben: Rückmeldung zur Antwort direkt unter der Rechnung statt unten (Prüfung 05.12.2026, Ü1) */
-function fbTop(){ if(['add', 'sub', 'number', 'times'].includes(app.mode) && $('#hint').textContent) $('#hint').closest('.workspace')?.classList.add('fb-top'); }
+/* Kein Springen (Stefan 15.12.2026): Die Rückmeldung oben bekommt genau die Höhe des Auftrags, der leere Platz unten die Höhe der Hinweiszeile –
+   so bleibt das Bild stehen, auch seit der Auftrag groß ist (Komplettcheck F5) */
+/* Lage des Bildes merken (vor der Prüfung) – fbTop gleicht danach oben und unten so aus, dass es genau dort bleibt */
+function stageKeep(){ const st = $('#stage'), r = st?.getBoundingClientRect(); return r && r.height ? {top: r.top, bottom: r.bottom} : null; }
+function fbTop(keep){
+  const h = $('#hint'), pr = $('#prompt'), st = $('#stage'), w = h?.closest('.workspace');
+  if(!w || !['add', 'sub', 'number', 'times'].includes(app.mode) || !h.textContent) return;
+  w.classList.add('fb-top');
+  if(!keep || !st) return;
+  h.style.minHeight = ''; pr.style.height = '';
+  /* Anzeigegröße (zoom): Bildschirm-Pixel in CSS-Pixel des Elements umrechnen */
+  const z = e => { const r = e.getBoundingClientRect().height, c = parseFloat(getComputedStyle(e).height); return r > 0 && c > 0 ? r / c : 1; };
+  const d1 = keep.top - st.getBoundingClientRect().top;   /* > 0: Bild ist nach oben gerutscht → Rückmeldung oben höher */
+  if(Math.abs(d1) >= .5) h.style.minHeight = Math.max(0, (h.getBoundingClientRect().height + d1) / z(h)) + 'px';
+  const d2 = st.getBoundingClientRect().bottom - keep.bottom;   /* > 0: Bild reicht weiter nach unten → Platz unten größer */
+  if(Math.abs(d2) >= .5) pr.style.height = Math.max(0, (pr.getBoundingClientRect().height + d2) / z(pr)) + 'px';
+}
 function wayText(mode, a, b){
   const res = mode === 'add' ? a + b : mode === 'sub' ? a - b : a*b, steps = [];
   if(mode === 'times') return a <= 10 ? `${Array(a).fill(b).join(' + ')} = ${res}` : `${a} · ${b} = ${res}`;   /* 6 · 5 = 5 + 5 + 5 + 5 + 5 + 5 */
@@ -2709,17 +2760,24 @@ function showWay(text, res){
 }
 function checkGuess(){
   if(app.mode === 'number') return countCheck();
-  const t = task(), g = $('#guess'); if(!g || g.value.trim() === '') { g?.focus(); return; }
+  const t = task(), g = $('#guess'), keep = stageKeep(); if(!g || g.value.trim() === '') { g?.focus(); return; }
   const res = resultOf(app.mode, t.a, t.b);
-  if(jumpOn(t) && t.check !== 'ok'){ const S = jumpState(t); if(t.ask != null || !S.done){ setHint(t.ask != null ? 'Schreibe zuerst unten, wo du jetzt bist.' : S.over ? 'Du bist zu weit gesprungen. Tippe auf „Zurück“.' : 'Springe zuerst mit den Pfeil-Knöpfen bis zum Ziel.', 'warn'); return; } }
+  const pmMat = pmPractice() && t.view !== 'none' && t.check !== 'ok';
+  if(pmMat && jumpOn(t) && t.ask != null){ setHint('Schreibe zuerst unten, wo du jetzt bist.', 'warn'); return; }
+  /* Nach einer falschen Kopf-Antwort zählt die nächste Antwort erst, wenn die Darstellung benutzt ist */
+  if(pmMat && t.useMat && !pmUsed(t)){ const S = jumpOn(t) ? jumpState(t) : null; setHint(S?.over ? 'Du bist zu weit gesprungen. Tippe auf „Zurück“.' : pmUseHint(t), 'warn'); fbTop(keep); return; }
   t.tries = (t.tries || 0) + 1;
+  if(pmMat && Number(g.value) !== res && !pmUsed(t)){
+    const ctx = {mode:app.mode, a:t.a, b:t.b}; noteError(app.mode, errorType(Number(g.value), res, ctx));
+    t.useMat = true; t.guessVal = ''; g.value = ''; setHint(`Noch nicht. ${pmUseHint(t)}`, 'warn'); fbTop(keep); return;
+  }
   if(Number(g.value) === res){
     const tr = transitions(app.mode, t.a, t.b);
     logAttempt({mode:app.mode, range:app.range, task:`${t.a} ${MODES[app.mode].sym} ${t.b}`, ok: t.tries === 1, tries:t.tries, ten:tr.ten, hundred:tr.hundred, view:t.view});
-    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); fbTop(); celebrate($('#equation .res'));
+    t.check = 'ok'; renderWork(); setHint(`Richtig! ${t.a} ${MODES[app.mode].sym} ${t.b} = ${res}`, 'good'); fbTop(keep); celebrate($('#equation .res'));
   } else {
     const ctx = {mode:app.mode, a:t.a, b:t.b}, et = errorType(Number(g.value), res, ctx); noteError(app.mode, et);
-    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); } fbTop();
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText(app.mode, t.a, t.b), res); else { setHint(errHint(et, ctx), 'warn'); g.select(); } fbTop(keep);
   }
 }
 
@@ -2822,7 +2880,7 @@ function drawBoard(){
     s += `<g data-p="${p.id}" filter="url(#sh)" transform="translate(${p.x} ${p.y})" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${NAME[p.kind]}. Antippen wählt aus, Pfeiltasten verschieben, Entfernen löscht.">
       <rect x="-2" y="-2" width="${w+4}" height="${h+4}" fill="transparent"/>` +
       (p.kind === 't' ? cubeArt(0, 0, 120, freeFill(p, p.cells[0].c)) : p.cells.map((c,i) => `<rect data-cell="${c.id}" x="${p.kind==='h' ? i%10*12 : 0}" y="${p.kind==='h' ? Math.floor(i/10)*12 : p.kind==='z' ? i*12 : 0}" width="12" height="12" fill="${freeFill(p, c.c)}" stroke="#0000004d" stroke-width=".8" rx="1.6"/>`).join('')) +
-      (sel ? `<rect x="-3" y="-3" width="${w+6}" height="${h+6}" rx="3" fill="none" stroke="#e8890c" stroke-width="1.8" pointer-events="none"/>` : '') + '</g>';
+      (sel ? `<rect class="sel-ring" x="-2" y="-2" width="${w+4}" height="${h+4}" rx="3" pointer-events="none"/>` : '') + '</g>';
   }
   svg.innerHTML = s;
   $('.board-empty').hidden = b.pieces.length > 0;
@@ -3049,7 +3107,7 @@ function mbSvg(b){
   }
   for(const it of b.money){
     const [w, h] = itemSize(it.c), sel = b.msel.has(it.id), bad = b.mcheck && mbColOf(it) !== moneyCol(it.c);
-    s += `<g data-mi="${it.id}" class="mitem" transform="translate(${it.x} ${it.y})" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${denomLabel(it.c)}">${moneySvg(it.c, 0, 0)}${bad ? `<rect x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="${isNote(it.c) ? 9 : w/2 + 5}" fill="none" stroke="#c9414a" stroke-width="3" stroke-dasharray="6 4"/>` : ''}${sel ? `<rect x="-4" y="-4" width="${w + 8}" height="${h + 8}" rx="${isNote(it.c) ? 9 : w/2 + 4}" fill="none" stroke="#e8890c" stroke-width="2.5"/>` : ''}</g>`;
+    s += `<g data-mi="${it.id}" class="mitem" transform="translate(${it.x} ${it.y})" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${denomLabel(it.c)}">${moneySvg(it.c, 0, 0)}${bad ? `<rect x="-5" y="-5" width="${w + 10}" height="${h + 10}" rx="${isNote(it.c) ? 9 : w/2 + 5}" fill="none" stroke="#c9414a" stroke-width="3" stroke-dasharray="6 4"/>` : ''}${sel ? `<rect class="sel-ring" x="-4" y="-4" width="${w + 8}" height="${h + 8}" rx="${isNote(it.c) ? 9 : w/2 + 4}"/>` : ''}</g>`;
   }
   return s;
 }
@@ -3905,15 +3963,15 @@ function renderTimes(){
   else setHint('Tippe ins Feld, um eine eigene Aufgabe zu legen.');
 }
 function timesCheck(){
-  const t = app.times, g = $('#guess'); if(!g || g.value.trim() === ''){ g?.focus(); return; }
+  const t = app.times, g = $('#guess'), keep = stageKeep(); if(!g || g.value.trim() === ''){ g?.focus(); return; }
   t.tries = (t.tries || 0) + 1;
   if(Number(g.value) === t.a*t.b){
     logAttempt({mode:'times', task:`${t.a} · ${t.b}`, row:t.b, ok: t.tries === 1, tries:t.tries, help: !!(t.help || t.bundle || t.pic), view: tmKopf() && !t.pic ? 'kopf' : 'bild'});
     tmTrack(t.tries === 1);
-    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); fbTop(); celebrate($('#equation .res'));
+    t.check = 'ok'; renderTimes(); setHint(`Richtig! ${t.a} · ${t.b} = ${t.a*t.b}`, 'good'); fbTop(keep); celebrate($('#equation .res'));
   } else { const v = Number(g.value), res = t.a*t.b, ctx = {mode:'times', a:t.a, b:t.b}, et = errorType(v, res, ctx); noteError('times', et);
     const near = et === 'rechenart' ? errHint(et, ctx) : v === res - t.b || v === res + t.b ? `Fast! Das ist eine Reihe zu ${v < res ? 'wenig' : 'viel'}. Zähle die Reihen.` : et === 'dreher' ? ERR_HINT.dreher : 'Noch nicht. Zähle die Reihen noch einmal.';
-    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } fbTop(); }
+    t.check = 'no'; if(t.tries >= 2) showWay(wayText('times', t.a, t.b), res); else { setHint(near, 'warn'); g.select(); } fbTop(keep); }
 }
 function timesControl(btn){
   const t = app.times;
@@ -5422,10 +5480,11 @@ const qOwn = it => qBelow(it) || (it.type === 'choice' && it.layout === 'side' &
 /* Auftrags-Symbole (Komplettcheck F3, Stefan 14.12.2026: Variante B – weißes Zeichen im dunklen Kreis) vor jedem Auftrag in Üben
    und Test. Dieselben Zeichen wie auf den Arbeitsblättern (lies, schreibe, rechne, kreuze an), dazu schau, tippe an, lege, hör zu.
    Das Zeichen sitzt als ::before am Auftrag (#prompt[data-op]) und ändert den Text nicht. */
+/* „lege“: Hand legt einen Würfel ab (Stefan 15.12.2026: „eine Hand wäre hier besser“) */
 const OP_GLYPH = {
   schau:'<path d="M1.5 12q10.5-11 21 0q-10.5 11-21 0z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#fff"/>',
   tippe:'<path d="M9.5 21.5v-10a1.7 1.7 0 0 1 3.4 0v5.2l4.3.9q2.1.5 1.7 2.7l-.5 1.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 8.2a5.3 5.3 0 0 1 9.9-2.2M4 6.2a8.3 8.3 0 0 1 14-2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
-  lege:'<rect x="3" y="15" width="18" height="5.5" rx="1" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="8.5" y="3" width="7" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M12 10.5v3M10 11.8l2 2 2-2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  lege:'<g transform="translate(1.7 -1.8) scale(.8)"><path d="M4.5 13.5V7.5a1.5 1.5 0 0 1 3 0v4M7.5 11.5V5a1.5 1.5 0 0 1 3 0v6.5M10.5 11V4.5a1.5 1.5 0 0 1 3 0V11M13.5 11.5V6a1.5 1.5 0 0 1 3 0v8.5l2.3-2.6a1.5 1.5 0 0 1 2.3 1.9l-3.9 5.2a5 5 0 0 1-4 2H9.5a5 5 0 0 1-5-5z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="8" y="16.4" width="8" height="4.8" rx="1" fill="#fff"/><path d="M3 22.6h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
   lies:'<path d="M2 6q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1zM12 7v13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>',
   schreibe:'<path d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8zM14 6.6l3.4 3.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 22h18" stroke="#fff" stroke-width="1.4"/>',
   rechne:'<path d="M3 7h7M6.5 3.5v7M14 7h7M3 17h7M14 15h7M14 19h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
@@ -9392,9 +9451,12 @@ function renderHome(){
       ${p ? `<div class="home-row">${cards.length ? `<button class="home-map" data-home-warm>${icon('next')} Aufwärmen (3 Aufgaben)</button>` : ''}<button class="home-map" data-home-map>${icon('target')} Meine Lernlandkarte</button></div>` : ''}`;
   } else {
     const groups = homeAreas(W.subj), fy = p ? forYouFor(W.subj) : null;
+    /* Förderzone auf den Kacheln markieren (wie ★ in der Leiste), außer bei „Nur die Förderzone“ – dort ist alles Förderzone (Stefan 15.12.2026) */
+    const zk = p && guideMode(p) !== 'zone' ? guideZones(p.id, W.subj) : [], zm = zoneModes(zk);
+    const inZone = t => t.lvl ? (/^[LW]/.test(t.lvl) ? zk.includes(`${t.lvl[0]}|${t.lvl}`) || (t.lvl === 'LS' && (zk.includes('L|L5') || zk.includes('L|L6'))) : zk.some(k => k.startsWith(t.lvl[0] + '|'))) : zm.has(t.mode);
     body = `<h2>${subjName(W.subj)}: Was möchtest du üben?</h2>
       ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span>${kidCardHead(fy.z.key, fy.z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
-      ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${t.label}</span></button>`).join('')}</div>`).join('')}
+      ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${inZone(t) ? 'data-zone="1" title="Förderzone"' : ''} ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${tileName(t.label)}</span></button>`).join('')}</div>`).join('')}
       <button class="linkish wz-back" data-wz-step="subj">← anderes Fach</button>`;
   }
   /* Namenswechsel steht auf der Fach-Seite gleich unter „Hallo …!“ (auf dem iPad sonst unter dem Rand; Prüfung 05.12.2026, Ü6) */

@@ -2,8 +2,8 @@
 - Schritte nach Stellenwerten (bis 20, 100, 1000), erst ohne, dann mit Übergang; jede Aufgabe passt zu ihrem Schritt.
 - Leiter je Schritt: Darstellungen mit Bild → Mischrunde → im Kopf (Stefan 15:49: Mischrunde vor „im Kopf“), je 5 richtige; dann der nächste Schritt.
   Erreichter Schritt und Stufe bleiben im Profil (p.ladder).
-- Zahlenstrahl: Das Kind springt selbst (Knöpfe ±100/±10/±1), Zwischenstand bei mehreren Stellen selbst eintragen, zu weit → Hinweis,
-  Antwort erst nach den Sprüngen.
+- Zahlenstrahl: Das Kind springt selbst (Knöpfe ±100/±10/±1), Zwischenstand bei mehreren Stellen selbst eintragen, zu weit → Hinweis.
+  Im Kopf rechnen geht immer; nach einer falschen Antwort zählt die nächste erst nach den Sprüngen (Stefan 15.12.2026).
 - Material: nur die erste Zahl liegt; Knöpfe legen dazu bzw. nehmen weg; fehlt ein Teil → Tausch-Hinweis."""
 import asyncio
 from playwright.async_api import async_playwright
@@ -25,7 +25,7 @@ GEN = """(()=>{ const bad = [];
 
 SET = """(r, m, id, view) => { app.ctx='practice'; settings.subject='M'; settings.ten='any'; app.range=r; app.mode=m; render();
   const M = pmMem(); M.s = psList().findIndex(x => x[0] === id); M.v = pmStages().indexOf(view); M.next = null; M.nextStep = null; M.ok = 0; M.miss = 0; startRandom(); }"""
-ACT = "(()=>{const t=task(); if(jumpOn(t)){ t.jp=[]; for(const [v,k] of lineParts(t.b)){ const u={h:100,z:10,e:1}[k]; for(let i=0;i<v/u;i++) t.jp.push((app.mode==='add'?1:-1)*u); } t.ask=null; } if(!document.querySelector('#guess')) t.done=true; renderWork(); })()"
+ACT = "(()=>{const t=task(); if(jumpOn(t)){ t.jp=[]; for(const [v,k] of lineParts(t.b)){ const u={h:100,z:10,e:1}[k]; for(let i=0;i<v/u;i++) t.jp.push((app.mode==='add'?1:-1)*u); } t.ask=null; } if(t.view==='material') t.done=true; if(t.view==='board') t.bpath=[t.a, resultOf(app.mode,t.a,t.b)]; renderWork(); })()"
 SOLVE = "(()=>{" + ACT + "; const t=task(); const g=document.querySelector('#guess'); g.value=String(resultOf(app.mode,t.a,t.b)); t.tries=0; checkGuess(); })()"
 
 
@@ -67,8 +67,11 @@ async def main():
         await pg.evaluate("(()=>{const t=task(); Object.assign(t,{a:567,b:240}); setupRows(t); render();})()")
         if await pg.locator('[data-pj]').count() != 3: errs.append('Zahlenstrahl bis 1000: drei Sprung-Knöpfe')
         if await pg.evaluate("document.querySelectorAll('#stage .nl-svg path[stroke-linecap]').length") != 0: errs.append('Zahlenstrahl: Pfeile schon da')
+        # Stefan 15.12.2026: im Kopf rechnen geht immer; nach einer falschen Antwort erst den Zahlenstrahl nutzen
+        await pg.evaluate("(()=>{const g=$('#guess'); g.value='337'; checkGuess();})()")
+        if await pg.evaluate("[task().tries || 0, !!task().useMat, task().check]") != [1, True, None] or 'Nutze den Zahlenstrahl' not in await pg.evaluate("$('#hint').textContent"): errs.append('falsche Kopf-Antwort: Hinweis „Nutze den Zahlenstrahl“')
         await pg.evaluate("(()=>{const g=$('#guess'); g.value='327'; checkGuess();})()")
-        if await pg.evaluate("task().tries || 0") != 0 or 'Springe zuerst' not in await pg.evaluate("$('#hint').textContent"): errs.append('Antwort vor den Sprüngen')
+        if await pg.evaluate("[task().tries, task().check]") != [1, None] or 'Nutze den Zahlenstrahl' not in await pg.evaluate("$('#hint').textContent"): errs.append('nach falscher Kopf-Antwort: Antwort erst nach den Sprüngen')
         await pg.click('[data-pj="-100"]'); await pg.click('[data-pj="-100"]')
         if await pg.evaluate("task().ask") != 367 or not await pg.locator('#pj-in').count(): errs.append('Zwischenstand wird nicht gefragt')
         if not await pg.evaluate("$('[data-pj=\"-10\"]').disabled"): errs.append('Knöpfe während der Frage nicht gesperrt')
