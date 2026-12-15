@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.47.0 – 15.12.2026
+
+Freigegeben auf Stefans Auftrag vom 15.12.2026, 10:20 („freigeben“). Enthält alles aus `entwicklung`: Komplettcheck KC, Optimierungen aus der Testversion, Arbeitspaket ME und die Basis-Zeichen. Anleitungsbilder neu.
+
 Arbeitspaket Komplettcheck (KC), Stefan 14.12.2026 (Antworten im Doc „Komplettcheck Stufenweise 0.46.2 – sonderpädagogisch“):
 
 - **Vormachen auch in Mathe und Deutsch (F2):** Kommt beim Üben eine Aufgabenart zum ersten Mal, zeigt Stufenweise sie einmal vor („Schau zu“: erst die Aufgabe, dann die Lösung eingesetzt), dann kommt mit „Jetzt du“ eine neue Aufgabe derselben Art. Einmal je Kind, Stufe, Art und Sitzung; Knopf „Vormachen“ zeigt es noch einmal. Gilt für alle Stufen in Lesen, Schreiben, Hören, Uhr, Größen, Hundertertafel und Zehnerpartner. Einstellung „Vormachen“ (Kinder & Daten): Standard für alle Kinder (an) und je Kind.
