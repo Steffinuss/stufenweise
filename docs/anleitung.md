@@ -13,7 +13,7 @@ Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) 
    - **Rückmeldung geben:** Fehler, Ideen und Lob melden.
    - **Anleitung:** Hilfe zu allen Bereichen und „Über Stufenweise“ mit Lizenz und Danke.
    - **Vollbild:** blendet die Leisten des Browsers aus.
-   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung, Ergebnisse), **Mathe** (Material, Zehnerübergang, Uhr), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (geführte Oberfläche, PIN, Datensicherung, Geräteumzug).
+   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung), **Mathe** (Farben, Wortwahl, Ziffern, Zahlwort, Knopf „Ergebnis“ in Materialkiste und Unterricht), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (Vormachen, Material tauschen, geführte Oberfläche, PIN, Datensicherung, Geräteumzug). Was ein Kind übt (Zahlenraum, Zehnerübergang, Einmaleins-Reihen, Übertrag, Uhr), steht nicht in den Einstellungen: Es richtet sich nach dem Lernstand und gilt nur für dieses Kind (siehe „Mathe-Einstellungen: was wo gilt“).
 
 Das Stufen-Zeichen links oben führt immer zur Startseite. Darunter liegen die Übungsbereiche.
 
@@ -180,7 +180,7 @@ Bei Plus, Minus und dem Einmaleins schreibt das Kind das Ergebnis direkt oben in
 - bis 100: 1 Zehner und Zehner (80 + 10) · 2 Zahl und Zehner (67 + 30) · 3 Zahl und Einer (43 + 5) · 4 Zahl und Zahl (45 + 32) · 5 Zahl und Einer über den Zehner (47 + 5) · 6 Zahl und Zahl über den Zehner (47 + 35)
 - bis 1000: 1 Hunderter und Hunderter · 2 Zahl und Hunderter (675 − 200) · 3 Zahl und Zehner (567 + 30) · 4 Zahl und Einer (563 + 4) · 5 Zahl und Hunderter mit Zehnern (567 − 240) · 6 Zahl und dreistellige Zahl (567 + 231) · 7–10 dieselben mit Übergang
 
-Steht „Zehnerübergang“ auf „ohne“ oder „mit“ (z. B. durch die Stufe R4 oder R5 im Lernstand), kommen nur die passenden Schritte. Jeder Schritt läuft durch die Darstellungen, dann eine **gemischte Runde** und zuletzt **Im Kopf**:
+Ist im Lernstand des Kindes R2 oder R4 die Förderzone, kommen nur die Schritte ohne Übergang, bei R3 oder R5 nur die mit Übergang. Ohne Lernstand (und beim Gast) kommen alle Schritte der Reihe nach. Mit der PIN siehst du oben unter **Schritt** alle Schritte, auch die mit Übergang, und kannst für dieses Kind einen anderen wählen. Das gilt bis zum nächsten Mathe-Test des Kindes. Jeder Schritt läuft durch die Darstellungen, dann eine **gemischte Runde** und zuletzt **Im Kopf**:
 
 - bis 10 und bis 20: Zehner- bzw. Zwanzigerfeld → Zahlenstrahl → Gemischt → Im Kopf
 - bis 100: Material → Hundertertafel → Zahlenstrahl → Gemischt → Im Kopf
@@ -217,7 +217,18 @@ Die Übung stellt sich selbst ein, hier zum Beispiel Wechselgeld bis 20 €. Ohn
 
 ### Zehnerübergang als eigene Stufe
 
-Bei Plus und Minus steigt die App in diesen Schritten auf (und bei vielen Fehlern wieder ab): bis 10 → bis 20 **ohne** Zehnerübergang → bis 20 **mit** Zehnerübergang → bis 100 ohne → bis 100 mit → bis 1000. Oben neben den Zahlen steht dann ein Hinweis wie „ohne Zehnerübergang“. Tippst du selbst auf einen Zahlenraum, ist das wieder aufgehoben. Hast du in den Einstellungen beim Zehnerübergang „mit“ oder „ohne“ festgelegt, gilt immer deine Einstellung.
+Bei Plus und Minus steigt die App in diesen Schritten auf (und bei vielen Fehlern wieder ab): bis 10 → bis 20 **ohne** Zehnerübergang → bis 20 **mit** Zehnerübergang → bis 100 ohne → bis 100 mit → bis 1000. Am Ende eines Zahlenraums schlägt die App „Schwerer“ vor, zum Beispiel „Bis 100 mit Zehnerübergang“. Das gilt nur für dieses Kind.
+
+### Mathe-Einstellungen: was wo gilt
+
+Ein Kind verändert nie etwas für andere Kinder.
+
+- **Für die ganze Schule (Einstellungen → Mathe):** Farben des Materials (Stellenwertfarben H rot · Z blau · E grün oder einfarbig wie Holzmaterial; Dazugelegtes ist heller), Wortwahl (Umtauschen oder Bündeln), Ziffern unter der Stellenwerttafel, Zahlwort, Knopf „Ergebnis“ in Materialkiste und Unterricht. Beim Üben gibt es den Knopf „Ergebnis“ nie.
+- **Je Kind, aus dem Lernstand:** Zahlenraum, Zehnerübergang (Schritte bei Plus und Minus), Übertrag beim schriftlichen Rechnen (erst ohne, nach 5 richtigen mit Übertrag), Einmaleins-Reihen (am Anfang 2, 5 und 10), Uhr-Stufe. Mit der PIN änderst du das oben in der Übung (**Schritt**, **Übertrag**, **Reihen**). Es wird beim Kind gespeichert. Der Gast übt ohne Einschränkung, seine Wahl gilt nur bis zum Schließen.
+- **Je Kind, unter Kinder & Daten:** Vormachen und **Material tauschen**: antippen oder mit Tausch-Knöpfen (für Kinder, denen das Antippen von 10 Teilen schwerfällt). Dazu gibt es jeweils einen Standard für alle Kinder.
+- **Im Werkzeug:** Farbe beim Frei legen (bei einfarbigem Material), eigene Aufgabe in der Rechenhilfe.
+
+Minus geht überall gleich: Teile antippen und **Wegnehmen** (oder die Knöpfe −100, −10, −1). „Auf Knopfdruck abziehen“ gibt es nicht mehr.
 
 ### Zehnerpartner
 
@@ -289,9 +300,9 @@ Im Tausenderbuch zeigt links eine Seitenleiste alle zehn Seiten (1–100 bis 901
 
 ## Uhr auf die Minute genau
 
-Auf der Stufe „Minuten genau“ übt die App normalerweise in 5-Minuten-Schritten. In den Einstellungen unter **Mathe → Uhr** kannst du auf **auf die Minute genau** umstellen. Dann kommen Uhrzeiten wie 6:37, und beim Uhr-Stellen gibt es Knöpfe für −5, −1, +1 und +5 Minuten. Der Test bleibt bei 5-Minuten-Schritten, damit die Ergebnisse vergleichbar sind.
+Die Stufe **U4 „Auf 5 Minuten genau“** übt in 5-Minuten-Schritten. Danach kommt die Stufe **U4b „Auf die Minute genau“** mit Uhrzeiten wie 6:37 (ablesen, stellen, Uhr zur Digitalzeit finden). Beim Uhr-Stellen gibt es dort Knöpfe für −5, −1, +1 und +5 Minuten. U4b hat eine eigene Zeile im Lernstand, eigene Arbeitsblätter und kommt im Mathe-Test (Teil 2) nach U4.
 
-Die Zeiger lassen sich auch mit dem Finger ziehen, beim Uhr-Stellen und im Unterricht an der Tafel: außen am Minutenzeiger die Minuten (über die 12 hinweg wandert die Stunde mit), innen am kurzen Zeiger die Stunde. Uhrzeiten in Worten folgen dem Alltag: „20 nach 2“, „4 vor halb 3“, „8 nach halb 3“, „20 vor 3“. Digitale Uhrzeiten kommen auch nachmittags und abends vor (z. B. 19:38 mit dem Hinweis „Es ist Abend“).
+Die Zeiger lassen sich mit dem Finger ziehen, beim Uhr-Stellen und im Unterricht an der Tafel: außen am Minutenzeiger die Minuten (über die 12 hinweg wandert die Stunde mit), innen am kurzen Zeiger die Stunde. Der Minutenzeiger läuft dabei immer in Minuten, so wie man eine echte Uhr stellt, und springt nicht in halben oder Viertelstunden. Beim Üben und im Test rutscht er erst beim Loslassen auf die nächste halbe oder Viertelstunde (U2, U3, bis 2 Minuten daneben) bzw. die nächste 5er-Zahl (U4, 1 Minute daneben). Im Unterricht bleibt er genau dort stehen; die Auswahl 1/5/15 min gilt dort nur für die Knöpfe − und +. Uhrzeiten in Worten folgen dem Alltag: „20 nach 2“, „4 vor halb 3“, „8 nach halb 3“, „20 vor 3“. Digitale Uhrzeiten kommen auch nachmittags und abends vor (z. B. 19:38 mit dem Hinweis „Es ist Abend“).
 
 ## Mehr Platz auf dem Bildschirm
 

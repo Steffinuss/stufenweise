@@ -79,6 +79,7 @@ main{padding:12px 18px 12px 10px;height:100%;min-height:0;min-width:0;display:fl
 .equation{font-size:44px;font-weight:700;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:.5px}
 .equation .op{color:var(--muted);font-weight:400;margin:0 .15em}
 .equation .ca{color:var(--ca,#c9414a)}.equation .cb{color:#346bc3}
+body:not(.montessori) .equation :is(.ca,.cb){color:inherit}   /* einfarbig wie Holz (ME F1): Zahlen ohne Farbe */
 .equation .dh{color:var(--h)}.equation .dz{color:var(--z)}.equation .de{color:var(--e)}
 .total .dh{color:var(--h)}.total .dz{color:var(--z)}.total .de{color:var(--e)}
 .equation .res{display:inline-block;min-width:1.2em;padding:0 .2em;border-bottom:4px dotted #cfc6b4}
@@ -1242,10 +1243,6 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
     <label class="row">Zifferntastatur auf dem Bildschirm <select data-key="numpad"><option value="auto">automatisch (Tablet)</option><option value="on">immer</option><option value="off">nie</option></select></label>
     <label class="row">Übungsrunde <select data-key="roundLen"><option value="5">5 Aufgaben</option><option value="10">10 Aufgaben</option><option value="15">15 Aufgaben</option><option value="0">ohne Ende</option></select></label>
   </fieldset>
-  <fieldset><legend>Ergebnisse</legend>
-    <label class="row cb"><input type="checkbox" data-key="allowResults"> Ergebnisse und Mengen anzeigen erlauben</label>
-    <p class="note">Aus: Die Kinder rechnen selbst. Ergebnis, Gesamtmenge und Ziffern unter der Tafel bleiben verborgen. „Ergebnis prüfen“ geht trotzdem.</p>
-  </fieldset>
   <fieldset><legend>Rückmeldung zur App</legend>
     <label class="row cb"><input type="checkbox" data-key="fbOn"> Knopf „Rückmeldung“ anzeigen</label>
     <label class="row">Rückmeldungen zusätzlich per E-Mail an <input type="email" data-key="fbMail" placeholder="leer = nur über GitHub" autocomplete="off" style="flex:1;max-width:260px"></label>
@@ -1258,20 +1255,18 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   </div>
   <div class="set-panel" data-stab-panel="math" role="tabpanel" hidden>
   <fieldset><legend>Material</legend>
-    <label class="row">Farben <select data-key="colors"><option value="red">Rot – Blau</option><option value="green">Grün – Blau</option><option value="montessori">Montessori: H rot · Z blau · E grün</option></select></label>
+    <label class="row">Farben <select data-key="colors"><option value="montessori">Stellenwertfarben: H rot · Z blau · E grün</option><option value="wood">Einfarbig wie Holzmaterial</option></select></label>
+    <p class="note">Was beim Rechnen dazugelegt wird, ist heller.</p>
     <label class="row">Wortwahl <select data-key="words"><option value="exchange">Umtauschen</option><option value="bundle">Bündeln / Entbündeln</option></select></label>
-    <label class="row">Umtauschen <select data-key="exchangeMode"><option value="select">Material antippen</option><option value="buttons">Mit Tausch-Knöpfen</option></select></label>
-    <label class="row">Minus <select data-key="subMode"><option value="self">Selbst wegnehmen (antippen)</option><option value="auto">Auf Knopfdruck abziehen</option></select></label>
     <label class="row cb"><input type="checkbox" data-key="digits"> Ziffern unter der Stellenwerttafel</label>
-    <label class="row cb"><input type="checkbox" data-key="numberWords"> Zahlwort zeigen (Zahlen-Modus)</label>
+    <label class="row cb"><input type="checkbox" data-key="numberWords"> Zahlwort zeigen (Zahlen)</label>
   </fieldset>
-  <fieldset><legend>Zufallsaufgaben (Plus und Minus)</legend>
-    <label class="row">Zehnerübergang <select data-key="ten"><option value="any">egal</option><option value="without">ohne</option><option value="with">mit</option></select></label>
-    <label class="row">Hunderterübergang <select data-key="hundred"><option value="any">egal</option><option value="without">ohne</option><option value="with">mit</option></select></label>
-    <p class="note">Bei „egal“ übt die App den Zehnerübergang als eigene Stufe: erst ohne, dann mit Übergang.</p>
+  <fieldset><legend>Materialkiste und Unterricht</legend>
+    <label class="row cb"><input type="checkbox" data-key="allowResults"> Knopf „Ergebnis“ zeigen</label>
+    <p class="note">An: In der Materialkiste (Rechenhilfe, Frei legen) und im Unterricht kann man das Ergebnis, die Menge und die Ziffern unter der Tafel aufdecken. Beim Üben gibt es diesen Knopf nie: Dort rechnen die Kinder selbst. Nach zwei Fehlversuchen zeigt Stufenweise den Rechenweg.</p>
   </fieldset>
-  <fieldset><legend>Uhr</legend>
-    <label class="row">Uhr „Minuten genau“ <select data-key="clockMin"><option value="5">in 5-Minuten-Schritten</option><option value="1">auf die Minute genau</option></select></label>
+  <fieldset><legend>Was ein Kind übt</legend>
+    <p class="note">Zahlenraum, Zehnerübergang, Schritte bei Plus und Minus, Übertrag beim schriftlichen Rechnen, Einmaleins-Reihen und Uhr richten sich nach dem Lernstand jedes Kindes. Sie werden beim Kind gespeichert und gelten nie für andere Kinder. Ändern kannst du sie mit der PIN direkt in der Übung oben (zum Beispiel „Schritt“, „Übertrag“, „Reihen“) oder im Lernstand des Kindes. Ob ein Kind Material antippt oder Tausch-Knöpfe nutzt, stellst du unter „Kinder &amp; Daten“ ein.</p>
   </fieldset>
   </div>
   <div class="set-panel" data-stab-panel="german" role="tabpanel" hidden>
@@ -1301,6 +1296,11 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
     <p class="note">Vor der ersten Aufgabe einer neuen Aufgabenart zeigt Stufenweise einmal, wie es geht („Schau zu“), dann ist das Kind dran („Jetzt du“). Einmal je Kind, Stufe und Sitzung. In Basis immer.</p>
     <label class="row">Standard für alle Kinder <select data-key="vormachen"><option value="on">an</option><option value="off">aus</option></select></label>
     <div id="demo-list"></div>
+  </fieldset>
+  <fieldset><legend>Material tauschen (Mathe)</legend>
+    <p class="note">Beim Umtauschen tippen die Kinder die Teile an, zum Beispiel 10 Einer, und tauschen sie gegen 1 Zehner. Kindern, denen das Antippen schwerfällt, helfen Tausch-Knöpfe.</p>
+    <label class="row">Standard für alle Kinder <select data-key="exchangeMode"><option value="select">Material antippen</option><option value="buttons">mit Tausch-Knöpfen</option></select></label>
+    <div id="exch-list"></div>
   </fieldset>
   <fieldset><legend>Konzentrationsmodus</legend>
     <p class="note">Beim Üben sehen die Kinder nur die Aufgabe, wie viele Aufgaben noch kommen, was geübt wird, und „Pause“. Leiste, Zahlenraum und Darstellung sind ausgeblendet. Nach einer richtigen Lösung kommt die nächste Aufgabe von selbst; „Weiter“ erscheint nur zum Überspringen nach zwei Fehlversuchen. Das Zahnrad oben rechts zeigt mit der PIN alles; „Kinderansicht“ oben schaltet zurück. Den Bereich wählen die Kinder auf der Startseite.</p>
@@ -1402,11 +1402,13 @@ const FREE_COLORS = ['#c9414a','#346bc3','#27834b','#bd7618','#8054ad','#b0477c'
 const FREE_COLOR_NAMES = ['Rot','Blau','Grün','Orange','Lila','Pink'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', subMode:'self', help:true, vormachen:'on', anhoeren:'off', wHide:[], labels:true, ten:'any', hundred:'any', timesRows:[2,5,10], wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', clockMin:'5', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', uiSize:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
+const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', help:true, vormachen:'on', anhoeren:'off', wHide:[], labels:true, wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', uiSize:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
 const STORE = 'stufenweise.settings';
 /* Übernahme aus dem alten Arbeitstitel: vorhandene Daten einmalig in die neuen Schlüssel kopieren */
 try { for(const [n, o] of [['stufenweise.settings', 'zahlenraum-werkstatt.v2'], ['stufenweise.data', 'zahlenraum-werkstatt.data']]){ if(localStorage.getItem(n) == null && localStorage.getItem(o) != null){ localStorage.setItem(n, localStorage.getItem(o)); localStorage.removeItem(o); } } } catch {}
-const settings = (() => { try { const st = JSON.parse(localStorage.getItem(STORE) || '{}'); if(!st.v3){ delete st.colors; st.v3 = true; } if(!st.v4){ delete st.speech; st.v4 = true; } if(!st.v5){ if(String(st.fbMail || '').includes('posteo.de')) st.fbMail = ''; st.v5 = true; } return {...DEFAULTS, ...st}; } catch { return {...DEFAULTS}; } })();
+const settings = (() => { try { const st = JSON.parse(localStorage.getItem(STORE) || '{}'); if(!st.v3){ delete st.colors; st.v3 = true; } if(!st.v4){ delete st.speech; st.v4 = true; } if(!st.v5){ if(String(st.fbMail || '').includes('posteo.de')) st.fbMail = ''; st.v5 = true; }
+  /* Mathe-Einstellungen überarbeitet (Arbeitspaket ME, Stefan 15.12.2026): Übergang und Einmaleins-Reihen je Kind, Rot–Blau/Grün–Blau, „Minus auf Knopfdruck“ und „Uhr Minuten genau“ entfallen */
+  if(!st.v6){ if(!['montessori', 'wood'].includes(st.colors)) delete st.colors; for(const k of ['ten', 'hundred', 'timesRows', 'subMode', 'clockMin']) delete st[k]; st.v6 = true; } return {...DEFAULTS, ...st}; } catch { return {...DEFAULTS}; } })();
 settings.v3 = true; settings.v4 = true;
 if(!['0.7', '0.85', '1'].includes(String(settings.rate))) settings.rate = '0.85';
 const saveSettings = () => { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch(e){ storeHint(e); } };
@@ -1586,14 +1588,19 @@ function canTakeExactly(ps, n){
 const app = {mode:'number', range:100, tasks:{}, boards:new Map(), sel:new Set(), busy:false};
 const blankTask = () => ({a:null, b:null, ready:false, done:false, reveal:false, rows:[], draft:['',''], hist:[], check:null, view:'material'});
 const task = () => app.tasks[app.mode] ??= blankTask();
-const resultsOn = () => settings.allowResults;
-const montessori = () => settings.colors === 'montessori';
-const colorA = () => settings.colors === 'green' ? '#1f7a5c' : '#c9414a';
+/* Knopf „Ergebnis“ nur in Materialkiste und Unterricht, nie beim Üben (Arbeitspaket ME, F7/V8, Stefan 15.12.2026) */
+const resultsOn = () => !!settings.allowResults && (!!app.kiste || !!app.calc || classMode());
+/* Farben (ME F1): Stellenwertfarben (Standard) oder einfarbig wie Holzmaterial; Rot–Blau und Grün–Blau entfallen */
+const montessori = () => settings.colors !== 'wood';
+const WOOD = '#c8955a';
+const colorA = () => montessori() ? '#c9414a' : WOOD;
+/* Tauschen: Material antippen oder Tausch-Knöpfe – je Kind (ME F4/V5), sonst Standard; im Unterricht der Standard */
+const exchMode = () => curProfile()?.exch || settings.exchangeMode || 'select';
 function fillOf(kind, c){
   /* Montessori: Farbe nach Stelle; was dazugelegt wurde (zweite Zahl), ist heller – so sieht man, was schon dazugekommen ist (Stefan 15.12.2026) */
   if(montessori()) return c === 'b' ? shadeHex(PLACE[kind], .5) : PLACE[kind];
-  if(c === 'a') return colorA();
-  if(c === 'b') return '#346bc3';
+  if(c === 'a') return WOOD;
+  if(c === 'b') return shadeHex(WOOD, .45);
   return c;
 }
 
@@ -1850,11 +1857,11 @@ function autoConf(mode){
   const zs = guideZones(p.id, 'M'), mz = zs.find(k => k.startsWith('M|')), zr = mz ? +mz.split('|')[1] : Math.max(10, ...Object.keys(m).filter(k => k.startsWith('M|') && m[k].status === 'erreicht').map(k => +k.split('|')[1]));
   const rz = zs.find(k => k.startsWith('R|') && k !== 'R|R7') || [...R_LEVELS.slice(0, 6)].reverse().map(l => 'R|' + l).find(k => m[k]?.status === 'erreicht');
   const reset = () => { for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask(); };
-  if(mode === 'add' || mode === 'sub'){ if(rz){ const c = R_CONF[rz.slice(2)]; if(app.range !== c.range){ app.range = c.range; reset(); } settings.ten = c.ten; saveSettings(); } }
+  if(mode === 'add' || mode === 'sub'){ if(rz){ const c = R_CONF[rz.slice(2)]; if(app.range !== c.range){ app.range = c.range; reset(); } } }   /* Übergang: curTen() aus dem Lernstand, nichts Globales (ME V1) */
   else if(mode === 'number'){ if(RANGES.includes(zr) && app.range !== zr){ app.range = zr; reset(); } }
   else if(mode === 'blitz'){ const r = zr <= 10 ? 10 : zr <= 20 ? 20 : 100; if(app.blitz.range !== r){ app.blitz.range = r; app.blitz.phase = 'idle'; } }
   else if(mode === 'money'){ const g = app.money, r = zr <= 10 ? 10 : zr <= 20 ? 20 : 100; if(g.range !== r){ g.range = r; g.ready = false; } g.cents = zr >= 1000; if(!g.cents) g.exact = false; }
-  else if(mode === 'times'){ if(!(m['R|R7']?.status === 'erreicht')){ settings.timesRows = [2, 5, 10]; saveSettings(); } }
+  else if(mode === 'times') timesRows();   /* Reihen je Kind (ME V2): ohne eigene Wahl 2, 5, 10 – nichts Globales */
 }
 /* Blitzblick: Anzeigezeit passt sich pro Kind an (kürzer nach 3 richtigen, länger nach Fehlern) */
 const BLITZ_MS = {6:1500, 10:2000, 20:2500, 100:3000};
@@ -1927,7 +1934,7 @@ function railHtml(){
   const p = curProfile();
   if(p){
     const zk = guideZones(p.id, subj), zm = zoneModes(zk);
-    h = h.replace(/<button data-mode="([a-z]+)"( data-lvl="([A-Z]\d)")?/g, (all, mode, _, lvl) => (lvl ? zk.includes(`${lvl[0]}|${lvl}`) : zm.has(mode)) ? all.replace('<button ', '<button data-zone="1" ') : all);
+    h = h.replace(/<button data-mode="([a-z]+)"( data-lvl="([A-Z]\d+[a-z]?)")?/g, (all, mode, _, lvl) => (lvl ? zk.includes(`${lvl[0]}|${lvl}`) : zm.has(mode)) ? all.replace('<button ', '<button data-zone="1" ') : all);
     h = h.replace(/<button class="rail-fold" data-railgrp="([A-Z])"/g, (all, gp) => zk.some(k => k[0] === gp) ? all.replace('<button ', '<button data-zone="1" ') : all);
   }
   return h + guideRailBtn();
@@ -1976,7 +1983,6 @@ function renderTop(){
   rb.hidden = free || !!app.calc; /* Rechenhilfe: „Ich habe eine Aufgabe“ – keine Zufallsaufgabe */
   rb.innerHTML = icon('random') + `<span>${app.mode === 'number' ? 'Zufallszahl' : 'Zufallsaufgabe'}</span>`;
   rb.setAttribute('aria-label', app.mode === 'number' ? 'Zufallszahl' : 'Zufallsaufgabe');
-  if(carryFilter() !== settings) $('#inputs').insertAdjacentHTML('beforeend', `<span class="auto-chip" title="Die App übt den Zehnerübergang als eigene Stufe. Ein Tipp auf den Zahlenraum hebt das auf.">${app.carry === 'with' ? 'mit' : 'ohne'} Zehnerübergang</span>`);
 }
 
 /* ---------- Haupt-Rendern ---------- */
@@ -2057,8 +2063,8 @@ function arrange(kind, n, ghost=0){
   return {pos, w, h};
 }
 function canPick(t){
-  if(settings.exchangeMode !== 'select' && !(app.mode === 'sub' && settings.subMode === 'self')) return false;
-  if(app.range < 10) return app.mode === 'sub' && !t.done && settings.subMode === 'self';
+  if(exchMode() !== 'select' && app.mode !== 'sub') return false;
+  if(app.range < 10) return app.mode === 'sub' && !t.done;
   return app.mode === 'number' || (app.mode === 'add' && t.done) || (app.mode === 'sub' && !t.done);
 }
 function showDigits(){ return settings.digits && (app.mode === 'number' ? !(countOn(task()) && task().check !== 'ok') : resultsOn()); }
@@ -2112,7 +2118,7 @@ function drawTask(t){
   const colX = {}; let x = 0;
   for(const k of cols){ colX[k] = x; x += colW[k] + 2*PAD; }
   const W = x, H = HEAD + rowH.reduce((a,b) => a+b, 0);
-  const pick = canPick(t), restore = app.mode === 'sub' && !t.done && settings.subMode === 'self';
+  const pick = canPick(t), restore = app.mode === 'sub' && !t.done;
   // Nach Zusammenlegen/Wegnehmen keine Ziffern: sonst steht das Ergebnis schon da
   const hideDig = app.mode !== 'number' && t.done && !((resultsOn() && t.reveal) || t.check === 'ok');
   let s = '';
@@ -2175,7 +2181,7 @@ const PS_STEPS = {
          ['5m', 'Zahl und Hunderter mit Zehnern, über den Hunderter', '385 + 260', '524 − 180'], ['6m', 'Zahl und dreistellige Zahl, mit Übergang', '567 + 238', '623 − 158']]
 };
 /* welche Schritte gelten: Zehnerübergang „ohne“ → nur Schritte ohne Übergang, „mit“ → nur die mit Übergang (wie R4 → R5) */
-const psTen = () => (['add', 'sub'].includes(app.mode) && [20, 100].includes(app.range) ? carryFilter() : settings).ten || 'any';
+const psTen = () => carryFilter().ten;
 function psList(range = app.range, ten = psTen()){
   const L = PS_STEPS[range]; if(!L) return [];
   if(ten === 'with') return L.filter(s => s[0].endsWith('m'));
@@ -2296,7 +2302,9 @@ function pmTrack(e){
 function pmSetCalc(on){ if(!!app.calc === !!on) return; app.calc = !!on; app.tasks.add = blankTask(); app.tasks.sub = blankTask(); }
 const pmChips = () => { const M = pmMem(), vs = pmStages(), t = teacherOn(), L = psOn() ? psList() : [];
   const tip = t ? 'Lehrkraft: Darstellung wählen' : `Kommt von selbst nach ${PM_NEXT} richtigen Aufgaben`;
-  const steps = L.length ? `<label class="pm-step"><span class="pm-l">Schritt</span><select data-pms ${t ? '' : 'disabled'} title="${t ? 'Lehrkraft: Schritt wählen' : 'Kommt von selbst'}">${L.map((x, i) => `<option value="${i}" ${i === M.s ? 'selected' : ''}>${escHtml(psName(x))}</option>`).join('')}</select></label>` : '';
+  /* Lehrkraft sieht alle Schritte des Zahlenraums, auch die mit/ohne Übergang (ME V1): die Wahl gilt nur für dieses Kind */
+  const LL = t && L.length ? PS_STEPS[app.range] : L, cur = L[M.s]?.[0];
+  const steps = L.length ? `<label class="pm-step"><span class="pm-l">Schritt</span><select data-pms ${t ? '' : 'disabled'} title="${t ? 'Lehrkraft: Schritt wählen (nur für dieses Kind)' : 'Kommt von selbst'}">${LL.map(x => `<option value="${x[0]}" ${x[0] === cur ? 'selected' : ''}>${escHtml(psName(x))}</option>`).join('')}</select></label>` : '';
   return `<div class="pm-views" role="group" aria-label="Darstellung">${steps}<span class="pm-l">Darstellung</span>${vs.map((v, i) => `<button data-pmv="${i}" aria-pressed="${i === M.v}" ${t ? '' : 'disabled'} title="${tip}">${pmName(v)}</button>`).join('<span class="pm-arr" aria-hidden="true">›</span>')}</div>`; };
 function fieldState(t){
   const cap = app.range <= 10 ? 10 : 20;
@@ -2336,7 +2344,7 @@ function taskPrompt(t){
   if(app.mode === 'add') return t.done ? (countKind(t.rows[0],'e') >= 10 ? `Wie viele sind es zusammen? Du kannst vorher 10 Einer ${ex ? 'zu 1 Zehner bündeln' : 'gegen 1 Zehner tauschen'}: Tippe sie an.` : countKind(t.rows[0],'z') >= 10 && app.range >= 100 ? `Wie viele sind es zusammen? Du kannst vorher 10 Zehner ${ex ? 'zu 1 Hunderter bündeln' : 'gegen 1 Hunderter tauschen'}: Tippe sie an.` : 'Wie viele sind es zusammen?') : matOn(t) ? `Hier liegt ${t.a}. Lege ${t.b} dazu: Tippe auf die Knöpfe unten.` : 'Zwei Mengen. Lege sie zusammen.';
   if(t.done) return 'Die durchgestrichenen Teile sind weg. Wie viele bleiben übrig?';
   if(matOn(t)) return `Hier liegt ${t.a}. Nimm ${t.b} weg: Tippe auf die Knöpfe unten.`;
-  return settings.subMode === 'self' ? `Nimm ${t.b} weg. Tippe die Teile an und drücke „Wegnehmen“.` : `Nimm ${t.b} weg.`;
+  return `Nimm ${t.b} weg. Tippe die Teile an und drücke „Wegnehmen“.`;
 }
 function removedSum(t){ return t.rows[0].filter(p => p.removed).reduce((n,p) => n + SIZE[p.kind], 0); }
 
@@ -2446,7 +2454,7 @@ function renderTaskControls(t){
   if(matOn(t)) c.push(jumpBtns('data-pm', jumpKinds(), t.done || t.check === 'ok', app.mode === 'add' ? 1 : -1));
   else if(app.mode === 'add' && !t.done) c.push(toolBtn({id:'c-join', ic:'join', label:'Zusammenlegen', primary:true}));
   if(canExchange){
-    if(settings.exchangeMode === 'select'){
+    if(exchMode() === 'select'){
       const lab = mv ? exchangeVerb() + ': ' + exchangeText(mv).replace(/ (getauscht|gebündelt|entbündelt)$/, '') : `Teile antippen, dann ${exchangeVerb().toLowerCase()}`;
       c.push(toolBtn({id:'c-trade', label:lab, cls:'trade', disabled:!mv, html: tradePicture(mv, colorA()), primary: !!mv}));
     } else {
@@ -2457,8 +2465,7 @@ function renderTaskControls(t){
     }
   }
   if(app.mode === 'sub' && !t.done){
-    if(settings.subMode === 'self') c.push(toolBtn({id:'c-take', ic:'take', label:'Wegnehmen', primary: app.sel.size > 0, disabled: !app.sel.size}));
-    else if(!matOn(t)) c.push(toolBtn({id:'c-auto', ic:'minus', label:`${t.b} abziehen`, primary:true, disabled: !canTakeExactly(t.rows[0], t.b)}));
+    c.push(toolBtn({id:'c-take', ic:'take', label:'Wegnehmen', primary: app.sel.size > 0, disabled: !app.sel.size}));
   }
   if(pick) c.push(toolBtn({id:'c-clear', ic:'clear', label:'Abwählen', disabled: !app.sel.size}));
   if(t.view === 'dice'){ c.splice(2); }
@@ -2504,7 +2511,7 @@ function taskHint(t){
   if(matOn(t) && !t.done){ const left = t.b - matDone(t); return setHint(settings.help && left < t.b ? `Noch ${left} ${app.mode === 'add' ? 'dazulegen' : 'wegnehmen'}.` : ''); }
   if(app.mode === 'sub' && !t.done){
     const left = t.b - removedSum(t);
-    if(settings.subMode === 'self'){
+    {
       const selSum = selectedPieces(t).filter(p => !p.removed).reduce((n,p) => n + SIZE[p.kind], 0);
       if(selSum > left) return setHint(`Das ist zu viel. Du musst nur noch ${left} wegnehmen.`, 'warn');
       if(!canTakeExactly(t.rows[0], left)) return setHint(needExchangeText(t.rows[0], left), 'warn');
@@ -2562,7 +2569,7 @@ function startRandom(){
   const t = task();
   let pair = null;
   for(let i=0;i<12;i++){ pair = pmPractice() ? pmPair() : randomTask(app.mode, app.range, carryFilter()); if(!pair) break; if(!t.ready || pair[0] !== t.a || pair[1] !== t.b) break; }
-  if(!pair){ $('#error').textContent = 'Mit diesen Übergangs-Filtern gibt es hier keine Aufgabe. Ändere sie in den Einstellungen.'; $('#error').hidden = false; return; }
+  if(!pair){ $('#error').textContent = 'Hier gibt es gerade keine passende Aufgabe. Wähle einen anderen Zahlenraum.'; $('#error').hidden = false; return; }
   $('#error').hidden = true;
   Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), app.mode === 'number' ? '' : String(pair[1])]});
   if(pmPractice()){ t.view = pmView(); t.reveal = false; }
@@ -2623,16 +2630,6 @@ function matGo(t, v){
   if(matDone(t) === t.b) t.done = true;
   renderWork();
   if(t.done){ const m = app.mode === 'add' ? `${t.b} dazugelegt. Wie viele sind es zusammen?` : `${t.b} weggenommen. Wie viele bleiben übrig?`; setHint(m, 'good'); }
-}
-function autoSubtract(){
-  const t = task(), row = t.rows[0]; let n = t.b;
-  if(!canTakeExactly(row, n)) return;
-  pushHist(t);
-  const H = live(row).filter(p => p.kind==='h'), Z = live(row).filter(p => p.kind==='z'), E = live(row).filter(p => p.kind==='e'), taken = [];
-  let h = Math.min(H.length, Math.floor(n/100));
-  while(h >= 0){ const r = n - h*100, z = Math.min(Z.length, Math.floor(r/10)); if(r - z*10 <= E.length){ taken.push(...H.slice(H.length-h), ...Z.slice(Z.length-z), ...E.slice(E.length-(r - z*10))); break; } h--; }
-  taken.forEach(p => p.removed = true); t.done = true; app.sel.clear();
-  renderWork(); fadeRemoved(taken);
 }
 function fadeRemoved(ps){
   if(reduced()) return;
@@ -3542,16 +3539,30 @@ function wrValid(a, b, op, range){
   if(![a,b].every(Number.isInteger) || a < 0 || b < 0 || a > range || b > range) return false;
   return op === 'add' ? a + b <= range : b <= a;
 }
+/* Schriftlich: erst ohne, dann mit Übertrag – als Stufen je Kind (Arbeitspaket ME, F3, Stefan 15.12.2026).
+   Nach 5 richtigen ohne Übertrag kommt „mit Übertrag“; gespeichert beim Kind (p.ladder['written|add|1000'] = {carry}). Lehrkraft wählt mit PIN oben. */
+function wrMem(){
+  const w = app.written, lk = `written|${w.op}|${w.range}`, k = `${data.current || 'guest'}|${lk}`;
+  let M = (app.wrMem ||= {})[k];
+  if(!M){ const st = curProfile()?.ladder?.[lk]; M = app.wrMem[k] = {carry: st?.carry === 'with' ? 'with' : 'without', ok:0}; }
+  return M;
+}
+function wrSave(M){ const p = curProfile(); if(!p) return; const w = app.written; (p.ladder ||= {})[`written|${w.op}|${w.range}`] = {carry: M.carry}; saveData(); }
+function wrTrack(e){
+  const M = wrMem(); if(M.carry === 'with' || !e.ok){ if(!e.ok) M.ok = 0; return false; }
+  M.ok++; if(M.ok >= PM_NEXT){ M.carry = 'with'; M.ok = 0; wrSave(M); toast('Gut gemacht! Ab jetzt mit Übertrag.'); }
+  return true;
+}
 function wrRandom(){
   const w = app.written, r = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
-  const lo = w.range / 10;
+  const lo = w.range / 10, want = wrMem().carry;
   for(let i=0;i<4000;i++){
     let a = r(lo, w.range - 1), b = r(Math.max(10, lo/10), w.range - 1);
     if(w.op === 'sub' && b > a) [a, b] = [b, a];
     if(!wrValid(a, b, w.op, w.range) || (w.a === a && w.b === b)) continue;
     const carry = wrCompute(a, b, w.op).cols.some(c => c.cout);
-    if(settings.ten === 'with' && !carry) continue;
-    if(settings.ten === 'without' && carry) continue;
+    if(want === 'with' && !carry) continue;
+    if(want === 'without' && carry) continue;
     return wrStart(a, b);
   }
 }
@@ -3871,8 +3882,11 @@ function timesStart(a, b, quiet){
   Object.assign(app.times, {a, b, ready:true, check:null, reveal:false, tries:0, guessVal:'', draft:[String(a), String(b)], pic:false});
   render();
 }
+/* Einmaleins-Reihen je Kind (Arbeitspaket ME, V2, Stefan 15.12.2026): beim Kind gespeichert, ohne eigene Wahl 2, 5, 10; Gast nur in dieser Sitzung */
+function timesRows(){ const p = curProfile(); if(p) return p.timesRows ||= [2, 5, 10]; return app.guestRows ||= [2, 5, 10]; }
+function timesRowsSet(rs){ const p = curProfile(); if(p){ p.timesRows = rs; saveData(); } else app.guestRows = rs; }
 function timesRandom(){
-  const rows = settings.timesRows.length ? settings.timesRows : [2,5,10], t = app.times;
+  const rows = timesRows(), t = app.times;
   for(let i=0;i<30;i++){ const b = rows[Math.floor(Math.random()*rows.length)], a = 1 + Math.floor(Math.random()*10); if(a !== t.a || b !== t.b) return timesStart(a, b); }
 }
 function timesCommit(){
@@ -3995,13 +4009,15 @@ function renderTopExtra(){
     const w = app.written;
     $('#range-label').textContent = 'Zahlenraum bis';
     $('#ranges').innerHTML = WR_RANGES.map(n => `<button data-wrange="${n}" aria-pressed="${w.range === n}" aria-label="Zahlenraum bis ${n}">${n}</button>`).join('');
-    $('#inputs').innerHTML = `<label><span>Zahl</span><input id="in-a" type="number" min="0" max="${w.range}" inputmode="numeric" value="${w.draft[0]}"></label>
+    const tOn = teacherOn(), wc = wrMem().carry;
+    $('#inputs').innerHTML = `<label class="pm-step"><span class="pm-l">Übertrag</span><select data-wrc ${tOn ? '' : 'disabled'} title="${tOn ? 'Lehrkraft: nur für dieses Kind' : 'Kommt von selbst'}"><option value="without" ${wc === 'without' ? 'selected' : ''}>ohne Übertrag</option><option value="with" ${wc === 'with' ? 'selected' : ''}>mit Übertrag</option></select></label>
+      <label><span>Zahl</span><input id="in-a" type="number" min="0" max="${w.range}" inputmode="numeric" value="${w.draft[0]}"></label>
       <div class="opsel seg" role="group" aria-label="Rechenart"><button data-op="add" aria-pressed="${w.op === 'add'}" aria-label="Plus">+</button><button data-op="sub" aria-pressed="${w.op === 'sub'}" aria-label="Minus">−</button></div>
       <label><span>Zahl</span><input id="in-b" type="number" min="0" max="${w.range}" inputmode="numeric" value="${w.draft[1]}"></label><button id="btn-commit" class="primary">Rechnen</button>`;
   } else {
     const t = app.times;
     $('#range-label').textContent = 'Reihen';
-    $('#ranges').innerHTML = Array.from({length:10}, (_, i) => i + 1).map(n => `<button data-row="${n}" aria-pressed="${settings.timesRows.includes(n)}" aria-label="${n}er-Reihe">${n}</button>`).join('');
+    $('#ranges').innerHTML = Array.from({length:10}, (_, i) => i + 1).map(n => `<button data-row="${n}" aria-pressed="${timesRows().includes(n)}" aria-label="${n}er-Reihe">${n}</button>`).join('');
     $('#inputs').innerHTML = `<label><span>Anzahl</span><input id="in-a" type="number" min="1" max="10" inputmode="numeric" value="${t.draft[0]}"></label><span class="sign" aria-hidden="true">·</span><label><span>je</span><input id="in-b" type="number" min="1" max="10" inputmode="numeric" value="${t.draft[1]}"></label><button id="btn-commit" class="primary">Zeigen</button>`;
   }
   return true;
@@ -4713,35 +4729,62 @@ function logAttempt(e){
 app.adapt = {key:null, ok:0, miss:0};
 const TIMES_ORDER = [2, 5, 10, 1, 3, 4, 9, 6, 7, 8];
 function adaptKey(e){ const m = e.mode === 'find' ? 'number' : e.mode; return ['number', 'add', 'sub', 'written', 'times', 'money', 'blitz'].includes(m) ? m : null; }
-/* Didaktische Leiter für Plus/Minus: Der Zehnerübergang ist eine eigene Stufe.
-   bis 10 → bis 20 ohne Übergang → bis 20 mit Übergang → bis 100 ohne → bis 100 mit → bis 1000.
-   Gilt nur, solange die Lehrkraft in den Einstellungen „Zehnerübergang: egal“ gelassen hat. */
-app.carry = null;
-const carryFilter = () => settings.ten === 'any' && app.carry && [20, 100].includes(app.range) && ['add', 'sub'].includes(app.mode) ? {...settings, ten: app.carry} : settings;
+/* Zehnerübergang je Kind (Arbeitspaket ME, V1/F2, Stefan 15.12.2026): kein Menüpunkt mehr, nichts Globales.
+   Üben: aus dem Lernstand (Förderzone R2/R4 → ohne, R3/R5 → mit; sonst alle Schritte der Reihe nach, „egal“).
+   Die Lehrkraft ändert es mit PIN über „Schritt“ oben; das gilt beim Kind bis zum nächsten Mathe-Test (p.carry[Zahlenraum] = {ten, ts}).
+   Gast: nur in dieser Sitzung. Rechenhilfe und Unterricht: egal (eigene Aufgaben, alle Schritte). Ein Kind verändert nie etwas für andere. */
+function lernTen(pid, range){
+  const m = matrixOf(pid); if(!Object.keys(m).some(k => k.startsWith('R|'))) return 'any';
+  const zs = guideZones(pid, 'M'), rz = zs.find(k => k.startsWith('R|') && k !== 'R|R7') || [...R_LEVELS.slice(0, 6)].reverse().map(l => 'R|' + l).find(k => m[k]?.status === 'erreicht');
+  const c = rz && R_CONF[rz.slice(2)];
+  return c && c.range === range ? c.ten : 'any';
+}
+function kidTen(p, range){
+  const o = p.carry?.[range];
+  if(o && o.ts >= (p.lastDiagM || 0)) return o.ten;
+  return lernTen(p.id, range);
+}
+function curTen(range = app.range){
+  if(app.calc || classMode()) return 'any';
+  const p = curProfile();
+  return p ? kidTen(p, range) : app.guestTen?.[range] || 'any';
+}
+function setTen(range, v){
+  const p = curProfile();
+  if(!p){ (app.guestTen ||= {})[range] = v; return; }
+  p.carry ||= {};
+  if(v === lernTen(p.id, range)) delete p.carry[range]; else p.carry[range] = {ten: v, ts: Date.now()};
+  saveData();
+}
+/* Filter für Zufallsaufgaben (Hunderterübergang nur noch über die Schritte bis 1000) */
+const carryFilter = () => ({ten: ['add', 'sub'].includes(app.mode) && [20, 100].includes(app.range) ? curTen() : 'any', hundred:'any'});
+/* Didaktische Leiter für Plus/Minus: bis 10 → bis 20 ohne Übergang → bis 20 mit → bis 100 ohne → bis 100 mit → bis 1000 */
 const CARRY_LADDER = [[10, null], [20, 'without'], [20, 'with'], [100, 'without'], [100, 'with'], [1000, null]];
 function carryStep(mode, dir){
-  if(settings.ten !== 'any') return null;
-  let i = CARRY_LADDER.findIndex(([r, c]) => r === app.range && c === app.carry);
+  const t = curTen();
+  let i = CARRY_LADDER.findIndex(([r, c]) => r === app.range && (c || 'any') === t);
   if(i < 0) i = CARRY_LADDER.findIndex(([r, c]) => r === app.range && c === 'with');   /* gemischt zählt wie „mit Übergang“ */
   if(i < 0) return null;
   const nx = CARRY_LADDER[i + dir]; if(!nx) return null;
   const [r, c] = nx, word = 'Zehnerübergang';
-  return {text: `Bis ${r}${c === 'with' ? ` mit ${word}` : c === 'without' ? ` ohne ${word}` : ''}`, apply(){ app.range = r; app.carry = c; for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask(); app.mode = mode; startRandom(); }};
+  return {text: `Bis ${r}${c === 'with' ? ` mit ${word}` : c === 'without' ? ` ohne ${word}` : ''}`, apply(){ app.range = r; setTen(r, c || 'any'); for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask(); app.mode = mode; startRandom(); }};
 }
 function adaptStep(mode, dir){
-  if(['add', 'sub'].includes(mode)){ const cs = carryStep(mode, dir); if(cs || settings.ten === 'any') return cs; }
+  if(['add', 'sub'].includes(mode)) return carryStep(mode, dir);
   const nextIn = (list, v) => { const i = list.indexOf(v); const j = i + dir; return i >= 0 && j >= 0 && j < list.length ? list[j] : null; };
   if(['number', 'add', 'sub'].includes(mode)){ const r = nextIn([10, 20, 100, 1000], app.range); return r && {text: `Zahlenraum bis ${r}`, apply(){ const keepFind = mode === 'number' && app.tasks.number?.find; app.range = r; for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask(); app.mode = mode; if(keepFind) Object.assign(app.tasks.number, {find:true, view:'line'}); startRandom(); }}; }
+  if(mode === 'written' && dir < 0 && wrMem().carry === 'with') return {text:'Schriftlich ohne Übertrag', apply(){ const M = wrMem(); M.carry = 'without'; M.ok = 0; wrSave(M); app.written.ready = false; wrRandom(); }};
   if(mode === 'written'){ const w = app.written, r = nextIn([100, 1000, 10000], w.range); return r && {text: `Schriftlich bis ${r}`, apply(){ w.range = r; w.ready = false; wrRandom(); }}; }
   if(mode === 'money'){ const g = app.money; if(dir > 0 && g.range === 100 && !g.cents) return {text:'Geld mit Cent', apply(){ g.cents = true; moneyNew(); }}; if(dir > 0 && g.cents && !g.exact) return {text:'Geld auf den Cent genau (mit 1, 2 und 5 Cent)', apply(){ g.exact = true; moneyNew(); }}; if(dir < 0 && g.exact) return {text:'Geld in 10-Cent-Schritten', apply(){ g.exact = false; moneyNew(); }}; if(dir < 0 && g.cents) return {text:'Geld ohne Cent', apply(){ g.cents = false; moneyNew(); }}; const r = nextIn([10, 20, 100], g.range); return r && {text:`Geld bis ${r} €`, apply(){ g.range = r; moneyNew(); }}; }
   if(mode === 'blitz'){ const b = app.blitz; if(blitzAdaptive() && dir > 0) return null; if(dir > 0 && b.range === 100 && b.dur > 1) return {text:'Blitzblick kürzer zeigen', apply(){ b.dur--; render(); }}; const r = nextIn([6, 10, 20, 100], b.range); return r && {text:`Mengen bis ${r}`, apply(){ b.range = r; b.phase = 'idle'; render(); }}; }
-  if(mode === 'times' && dir > 0){ const rs = settings.timesRows, n = TIMES_ORDER.find(x => !rs.includes(x)); return n && {text:`${n}er-Reihe dazunehmen`, apply(){ rs.push(n); rs.sort((a, b) => a - b); saveSettings(); timesRandom(); }}; }
+  if(mode === 'times' && dir > 0){ const rs = timesRows(), n = TIMES_ORDER.find(x => !rs.includes(x)); return n && {text:`${n}er-Reihe dazunehmen`, apply(){ timesRowsSet([...rs, n].sort((a, b) => a - b)); timesRandom(); }}; }
   return null;
 }
 function adaptTrack(e){
   const k = adaptKey(e); if(!k) return;
   if(app.calc && ['add', 'sub'].includes(e.mode)) return; /* Rechenhilfe: eigene Aufgaben, kein Vorschlag „Schwerer/Leichter“ */
   if(['add', 'sub'].includes(e.mode) && !app.calc && e.mode === app.mode && pmTrack(e)) return;
+  if(e.mode === 'written' && app.mode === 'written' && wrTrack(e)) return;
   const A = app.adapt; if(A.key !== k){ Object.assign(A, {key:k, ok:0, miss:0}); }
   if(e.ok){ A.ok++; A.miss = 0; } else { A.miss++; A.ok = 0; }
   const st = A.ok >= 5 ? (guideOn() || roundOn() ? null : adaptStep(k, 1)) : A.miss >= 3 ? adaptStep(k, -1) : null;
@@ -5066,10 +5109,10 @@ function screenAnswer(skip){
 }
 function applyRec(i){
   const rec = REC[i]; if(!rec) return;
-  app.range = rec.range; settings.ten = rec.ten; settings.hundred = 'any';
+  app.range = rec.range; if(curProfile() && rec.ten) setTen(rec.range, rec.ten);   /* nur beim Kind (ME V1) */
   app.blitz.range = rec.blitz; app.money.range = rec.money[0]; app.money.cents = rec.money[1]; if(!app.money.cents) app.money.exact = false;
   app.written.range = rec.range >= 1000 ? 1000 : 100;
-  if(rec.rows) settings.timesRows = [...rec.rows];
+  if(rec.rows) timesRowsSet([...rec.rows]);
   for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask();
   saveSettings();
 }
@@ -7050,10 +7093,12 @@ function evalWrite(it, r){
 /* =====================================================================
    Uhrzeit U1–U5 (BP GENT M 2.1.3.5 Zeitliche Orientierung)
    ===================================================================== */
-const U_LEVELS = ['U1','U2','U3','U4','U5','U6'];
-/* Minuten für „Minuten genau“: 5er-Schritte oder (Einstellung) jede einzelne Minute */
-const uMin = () => settings.clockMin === '1' ? pick(Array.from({length:59}, (_, i) => i + 1).filter(m => m % 15)) : pick([5, 10, 20, 25, 35, 40, 50, 55]);
-const uStep = () => settings.clockMin === '1' ? 1 : 5;
+/* U4b „Auf die Minute genau“ nach U4 (Arbeitspaket ME, F6, Stefan 15.12.2026); eigener Schlüssel, damit gespeicherte Lernstände U5/U6 gleich bleiben */
+const U_LEVELS = ['U1','U2','U3','U4','U4b','U5','U6'];
+/* Minuten: U4 in 5er-Schritten, U4b jede einzelne Minute (keine 5er-Zahl) */
+const uMin = () => pick([5, 10, 20, 25, 35, 40, 50, 55]);
+const uStep = () => 5;
+const uMin1 = () => pick(Array.from({length:59}, (_, i) => i + 1).filter(m => m % 5));
 const H12 = h => ((h + 11) % 12) + 1;
 const dig = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
 function timeWords(h, m){
@@ -7103,6 +7148,10 @@ const CLOCK = {
   U4: [() => { const h0 = rh(), h = pmH(h0), m = uMin(), sh = x => h > 12 ? H12(x) + 12 : H12(x); const set = [...new Set([dig(h, m), m % 5 ? dig(h, (m + 5) % 60) : dig(h, m/5), m > 30 ? dig(sh(h0 + 1), m) : dig(sh(h0 - 1), m), dig(h, (m + 30) % 60)])].slice(0, 3); return mkChoice({kern:true, layout:'row', svg: clockSvg(h0, m), prompt:`${dayPart(h)}Wie spät ist es? Lies genau ab.`, label:`Minuten ablesen: ${dig(h, m)}`}, set.map(t => ({h:`<span class="dig-time">${t}</span>`, a:t}))); },
        () => clockSet(pmH(rh()), uMin(), uStep(), false),
        () => { const h = rh(), m = uMin(); return mkChoice({layout:'side', q:'Wie sagt man dazu?', svg: clockSvg(h, m), prompt:'Lies die Uhr ab.', label:`Minuten in Worten: ${dig(h, m)}`}, [timeWords(h, m), timeWords(h, 60 - m === 60 ? 0 : 60 - m), timeWords(h + 1, m)].filter((x, i, a) => a.indexOf(x) === i).map(wordOpt2)); }],
+  /* U4b: auf die Minute genau – Fehler beim Weiterzählen ab der 5er-Zahl (± 5) und beim Stundenzeiger */
+  U4b: [() => { const h0 = rh(), h = pmH(h0), m = uMin1(), sh = x => h > 12 ? H12(x) + 12 : H12(x), m5 = m % 5 < 3 ? m + 5 : m - 5; const set = [...new Set([dig(h, m), dig(h, (m5 + 60) % 60), m > 30 ? dig(sh(h0 + 1), m) : dig(sh(h0 - 1), m)])]; return mkChoice({kern:true, layout:'row', svg: clockSvg(h0, m), prompt:`${dayPart(h)}Wie spät ist es? Lies auf die Minute genau ab.`, label:`auf die Minute ablesen: ${dig(h, m)}`}, set.map(t => ({h:`<span class="dig-time">${t}</span>`, a:t}))); },
+       () => clockSet(pmH(rh()), uMin1(), 1, false),
+       () => { const h = rh(), m = uMin1(), m5 = m % 5 < 3 ? m + 5 : m - 5; return mkChoice({layout:'row', text: dig(h, m), textCls:'rd-letter', prompt:'Welche Uhr zeigt diese Zeit?', label:`Uhr zu ${dig(h, m)}`}, [clockOpt(h, m), clockOpt(h, (m5 + 60) % 60), clockOpt(h + 1, m)]); }],
   U5: [() => { const h = rnd(6, 16), m = pick([30, 40, 45, 50]), d = pick([15, 20, 30]), e = h*60 + m + d; const at = t => dig(Math.floor(t/60), t % 60), right = at(e), naive = m + d >= 60 ? dig(h, m + d - 60) : at(e + 10); const set = [...new Set([right, naive, at(e - 10), at(e + 60)])].slice(0, 3); return mkChoice({kern:true, layout:'col', text:`Der Bus fährt um ${dig(h, m)} ab. Die Fahrt dauert ${d} Minuten.`, textCls:'rd-text', prompt:'Wann kommt der Bus an?', label:`Endzeit: ${dig(h, m)} + ${d} min`}, set.map(t => ({h:`<span class="dig-time">${t}</span>`, a:t}))); },
        () => { const h = rnd(8, 14), m = pick([45, 50, 40]), d = pick([15, 20, 25]); const e = h*60 + m + d; return mkChoice({layout:'col', text:`Die Pause beginnt um ${dig(h, m)}. Sie endet um ${dig(Math.floor(e/60), e % 60)}.`, textCls:'rd-text', prompt:'Wie lange dauert die Pause?', label:`Zeitspanne ${d} min`}, [...new Set([d, Math.abs(e % 60 - m), d + 10, 60 - m, d - 5].filter(x => x > 0))].slice(0, 3).map(x => `${x} Minuten`).map(wordOpt2)); },
        () => { const h = rnd(14, 19), d = pick([[1, 30], [2, 0], [1, 15]]); const e = h*60 + d[0]*60 + d[1]; return mkChoice({layout:'col', text:`Der Film beginnt um ${dig(h, 0)}. Er dauert ${d[0]} Stunde${d[0] > 1 ? 'n' : ''}${d[1] ? ` ${d[1]} Minuten` : ''}.`, textCls:'rd-text', prompt:'Wann ist der Film zu Ende?', label:`Endzeit Film ${h}:00 + ${d[0]}:${String(d[1]).padStart(2, '0')}`}, [dig(Math.floor(e/60), e % 60), dig(h + d[0], 0) === dig(Math.floor(e/60), e % 60) ? dig(h + d[0] + 1, 0) : dig(h + d[0], 0), dig(h, d[1] || 30)].map(t => ({h:`<span class="dig-time">${t}</span>`, a:t}))); }]
@@ -7594,7 +7643,8 @@ const U_INFO = {
   U1:{name:'Volle Stunden', short:'Volle Stunden', kann:'liest volle Stunden an der Uhr ab und stellt sie ein', ziel:'liest volle Stunden an der Zeigeruhr ab und unterscheidet kurzen und langen Zeiger', analog:'Lernuhr mit farbigen Zeigern; Tagesplan mit Uhrzeiten (8 Uhr Schulbeginn, 12 Uhr Mittagessen)'},
   U2:{name:'Halbe Stunden', short:'Halbe Stunden', kann:'liest halbe Stunden ab und sagt „halb …“ richtig', ziel:'liest halbe Stunden ab und versteht „halb 8“ als 7:30', analog:'„Halb“ heißt: halber Weg zur nächsten Stunde – mit der Lernuhr zeigen; Busplan mit halben Stunden'},
   U3:{name:'Viertelstunden', short:'Viertel', kann:'liest Viertelstunden ab (Viertel nach, Viertel vor)', ziel:'liest Viertelstunden ab und unterscheidet „Viertel nach“ und „Viertel vor“', analog:'Uhr in vier Viertel teilen (wie eine Pizza); Pausenzeiten im Stundenplan ablesen'},
-  U4:{name:'Minuten genau', short:'Minuten', kann:'liest die Uhr auf 5 Minuten genau ab, auch digital', ziel:'liest Uhrzeiten auf 5 Minuten genau ab und übersetzt zwischen Zeigeruhr und Digitaluhr', analog:'Minutenkranz in 5er-Schritten an der Lernuhr; Handy-Uhr und Wanduhr vergleichen'},
+  U4:{name:'Auf 5 Minuten genau', short:'5 Minuten', kann:'liest die Uhr auf 5 Minuten genau ab, auch digital', ziel:'liest Uhrzeiten auf 5 Minuten genau ab und übersetzt zwischen Zeigeruhr und Digitaluhr', analog:'Minutenkranz in 5er-Schritten an der Lernuhr; Handy-Uhr und Wanduhr vergleichen'},
+  U4b:{name:'Auf die Minute genau', short:'1 Minute', kann:'liest und stellt die Uhr auf die Minute genau, auch digital (7:42)', ziel:'liest Uhrzeiten auf die Minute genau ab, stellt sie an der Zeigeruhr ein und übersetzt in die Digitaluhr, z. B. Abfahrtszeiten im Fahrplan', analog:'Von der 5er-Zahl aus die Minutenstriche weiterzählen (40, 41, 42); Abfahrtszeiten aus dem Fahrplan an der Lernuhr stellen; Handy-Uhr und Wanduhr vergleichen'},
   U5:{name:'Zeitspannen im Alltag', short:'Zeitspannen', kann:'berechnet Zeitspannen im Alltag (Busfahrt, Pause, Film)', ziel:'bestimmt Anfang, Ende und Dauer von Alltagszeitspannen', analog:'Fahrplan lesen und Abfahrts- und Ankunftszeiten bestimmen; Timer beim Kochen oder in der Werkstatt stellen'},
   U6:{name:'Kalender und Termine', short:'Kalender', kann:'kennt Wochentage und Monate, liest das Kalenderblatt und plant Termine', ziel:'nutzt einen Kalender: Wochentag zu einem Datum finden, Tage bis zu einem Termin zählen, Datum kurz schreiben (TT.MM.JJJJ)', analog:'Wandkalender in der Klasse führen (Datum jeden Morgen eintragen); Geburtstage und Praktikumstage eintragen; eigenen Wochenplan oder Terminkalender (Heft oder Handy) führen'}
 };
@@ -7605,7 +7655,9 @@ function clockSetStage(it, r){
   return `<div class="it-wrap"><div class="cs-wrap">${clockSvg(r.h, r.m, {size:240, ring: it.step <= 5, cls:'drag-clock'})}
     <div class="cs-btns"><div><span>Stunden</span><button data-cs="h-">−</button><button data-cs="h+">+</button></div>${it.step === 1 ? `<div><span>Minuten</span><button data-cs="m5-">−5</button><button data-cs="m-">−1</button><button data-cs="m+">+1</button><button data-cs="m5+">+5</button></div>` : it.step < 60 ? `<div><span>Minuten</span><button data-cs="m-">−</button><button data-cs="m+">+</button></div>` : ''}</div></div></div>`;
 }
-/* Zeiger ziehen: außen (und in Richtung des Minutenzeigers) die Minuten, innen in Richtung des Stundenzeigers die Stunde */
+/* Zeiger ziehen: außen (und in Richtung des Minutenzeigers) die Minuten, innen in Richtung des Stundenzeigers die Stunde.
+   Der Minutenzeiger läuft beim Ziehen immer in Minuten, ohne Springen – „so stellt man eine Uhr“ (Arbeitspaket ME, F6, Stefan 15.12.2026).
+   Beim Üben und im Test rutscht er erst beim Loslassen auf den Schritt der Stufe, wenn er knapp daneben liegt (U2/U3: 2 Minuten, U4: 1 Minute). */
 const CD = {on:null};
 function clockCtx(){
   if(app.mode === 'tclock') return {st: app.tc, step: app.tc.step, ring: app.tc.step < 5, redraw: renderTclock, size:420};
@@ -7628,7 +7680,7 @@ document.addEventListener('pointermove', e => {
   const d = CD.on; if(!d || e.pointerId !== d.id) return;
   const st = d.c.st, a = d.ang(e.clientX, e.clientY);
   if(d.hand === 'm'){
-    const stp = Math.min(d.c.step, 30), nm = Math.round(a/6/stp)*stp % 60;
+    const nm = Math.round(a/6) % 60;
     if(nm !== st.m){ if(st.m >= 45 && nm <= 15) st.h = (st.h + 1) % (d.c.item ? 12 : 13) || (d.c.item ? 0 : 1); else if(st.m <= 15 && nm >= 45) st.h = d.c.item ? (st.h + 11) % 12 : (st.h + 10) % 12 + 1; st.m = nm; }
   } else { const nh = ((Math.round((a - st.m*0.5)/30) % 12) + 12) % 12; st.h = d.c.item ? nh : (nh || 12); }
   if(d.c.item) st.moved = true;
@@ -7636,7 +7688,12 @@ document.addEventListener('pointermove', e => {
   const el = document.querySelector('.drag-clock'); if(el) el.replaceWith(tmp.firstElementChild);
   e.preventDefault();
 }, {passive:false});
-const clockUp = e => { const d = CD.on; if(!d || e.pointerId !== d.id) return; CD.on = null; d.c.redraw(); };
+const clockSnap = (st, step) => {
+  const tol = step >= 15 ? 2 : step >= 5 ? 1 : 0; if(!tol || step >= 60) return;
+  const t = st.h*60 + st.m, s = Math.round(t/step)*step; if(s === t || Math.abs(s - t) > tol) return;
+  const u = ((s % 720) + 720) % 720; st.h = Math.floor(u/60); st.m = u % 60;
+};
+const clockUp = e => { const d = CD.on; if(!d || e.pointerId !== d.id) return; CD.on = null; if(d.c.item && d.hand === 'm') clockSnap(d.c.st, d.c.step); d.c.redraw(); };
 document.addEventListener('pointerup', clockUp); document.addEventListener('pointercancel', clockUp);
 function clockSetClick(e, it, r){
   const b = e.target.closest('[data-cs]'); if(!b) return false;
@@ -8160,7 +8217,7 @@ function itemStage(it, r, opt = {}){
       return `<div class="money"><div class="mtable">${laid.length ? moneyRowSvg(laid, true) : '<p class="board-empty" style="inset:40% 0 auto">Tippe oder ziehe Scheine und Münzen hierher. Zum Zurücklegen tippst du sie an oder ziehst sie weg.</p>'}</div><div class="mtray">${it.denoms.map(c => { const [w, h] = itemSize(c); return `<button class="mden" data-dgden="${c}" aria-label="${denomLabel(c)}"><svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${isNote(c) ? 74 : 40}" aria-hidden="true">${moneySvg(c, 0, 0)}</svg></button>`; }).join('')}<button class="mden dg-undo" data-dgundo aria-label="Letztes zurücklegen" ${r.items.length ? '' : 'disabled'}>${icon('undo')}<span>zurück</span></button></div></div>`;
     }
     case 'build': {
-      r.mat ||= [...it.start]; const [Z, E] = r.mat, sel = it.allowTrade && settings.exchangeMode === 'select' ? (r.bsel ||= new Set()) : null;
+      r.mat ||= [...it.start]; const [Z, E] = r.mat, sel = it.allowTrade && exchMode() === 'select' ? (r.bsel ||= new Set()) : null;
       /* Tauschen wie beim Üben (Stefan 04.12.2026): Teile antippen und ein Tausch-Knopf mit Bild – oder, je nach Einstellung „Umtauschen“, feste Tausch-Knöpfe mit Bild */
       const tb = (mv, k, ok, lab) => toolBtn({label: lab || exchangeText(mv).replace(/ (getauscht|gebündelt|entbündelt)$/, ''), cls:'trade', disabled:!ok, primary: !!sel && ok, html: tradePicture(mv, colorA())}).replace('<button', `<button data-bld="${k}"`);
       const mv = sel ? bldMove(r) : null;
@@ -8346,7 +8403,7 @@ function matrixHtml(pid, subj){
     <tr class="mx-gap"><th>Uhr und Kalender</th>${U_LEVELS.map(l => cellChip(m, `U|${l}`)).join('')}</tr><tr class="mx-sub"><th></th>${U_LEVELS.map(l => `<td><small>${U_INFO[l].short}</small></td>`).join('')}</tr>
     <tr class="mx-gap"><th>Größen</th>${G_LEVELS.map(l => cellChip(m, `G|${l}`)).join('')}</tr><tr class="mx-sub"><th></th>${G_LEVELS.map(l => `<td><small>${G_INFO[l].short}</small></td>`).join('')}</tr>
     <tr class="mx-gap"><th>Hundertertafel</th>${H_LEVELS.map(l => cellChip(m, `H|${l}`)).join('')}</tr><tr class="mx-sub"><th></th>${H_LEVELS.map(l => `<td><small>${H_INFO[l].short}</small></td>`).join('')}</tr>
-  </tbody></table></div><p class="note mx-legend">Niveaus nach Fritz & Ricken, Zahlenräume nach Krajewski, Stellenwert S1–S4 nach Herzog, Ehlert & Fritz, Rechnen R1–R7 und Zehnerpartner Z1–Z3 nach BP GENT M 2.1.1.3, Uhr und Kalender U1–U6 nach M 2.1.3.5, Größen G1–G4 nach M 2.1.3, Hundertertafel und Tausenderbuch H1–H7 nach M 2.1.1.2. ${legend}</p>`;
+  </tbody></table></div><p class="note mx-legend">Niveaus nach Fritz & Ricken, Zahlenräume nach Krajewski, Stellenwert S1–S4 nach Herzog, Ehlert & Fritz, Rechnen R1–R7 und Zehnerpartner Z1–Z3 nach BP GENT M 2.1.1.3, Uhr und Kalender U1–U6 (mit U4b: auf die Minute) nach M 2.1.3.5, Größen G1–G4 nach M 2.1.3, Hundertertafel und Tausenderbuch H1–H7 nach M 2.1.1.2. ${legend}</p>`;
   if(subj === 'W') return `<div class="mx-scroll"><table class="mx-table"><thead><tr><th></th>${W_LEVELS.map(l => `<th title="${W_INFO[l].name}">${l}<small>${W_INFO[l].short}</small></th>`).join('')}</tr></thead><tbody><tr><th>Schreiben</th>${W_LEVELS.map(l => cellChip(m, `W|${l}`)).join('')}</tr></tbody></table></div><p class="note mx-legend">Schreibstufen nach dem Bildungsplan GENT (Deutsch 2.1.2.4–2.1.2.7). Bis W4 zählt lautgetreues Schreiben als richtig, ab W5 die richtige Schreibweise. ${legend}</p>`;
   return `<div class="mx-scroll"><table class="mx-table"><thead><tr><th></th>${L_LEVELS.map(l => `<th title="${L_INFO[l].name}">${l}<small>${L_INFO[l].short}</small></th>`).join('')}</tr></thead><tbody>
     <tr><th>Lesen</th>${L_LEVELS.map(l => cellChip(m, `L|${l}`)).join('')}</tr>
@@ -8396,6 +8453,7 @@ const MAT_WAY = {
   U2: MW('Mit der Lernuhr zeigen: Der lange Zeiger läuft einen halben Weg herum, der kurze steht dann zwischen zwei Zahlen.', 'Auf dem Zifferblatt halbe Stunden legen und die halbe Uhr farbig anmalen.', ['Lernuhr', 'Holzstäbchen oder Zeiger aus Pappe'], 'K:uhr'),
   U3: MW('Einen Papierkreis zweimal falten: vier Viertel. Auf die Lernuhr legen und „Viertel nach“, „halb“, „Viertel vor“ zeigen.', 'Auf dem Zifferblatt Viertelstunden legen und die Viertel anmalen.', ['Lernuhr', 'Papierkreise'], 'K:uhr'),
   U4: MW('Den Minutenkranz an der Lernuhr in 5er-Schritten abgehen: 5, 10, 15 …', 'Auf dem Zifferblatt mit Minutenkranz Uhrzeiten legen und die Zeit digital daneben schreiben.', ['Lernuhr'], 'K:uhrm'),
+  U4b: MW('An der Lernuhr von der 5er-Zahl aus die kleinen Minutenstriche weiterzählen: 40, 41, 42 …', 'Abfahrtszeiten aus einem echten Fahrplan an der Lernuhr stellen und digital daneben schreiben.', ['Lernuhr', 'Fahrplan'], 'K:uhrm'),
   U5: MW('Sanduhr, Küchenwecker oder Timer stellen: Wie lange dauert das? Die Zeitspanne an der Lernuhr nachdrehen.', 'Die Anfangszeit auf dem Zifferblatt legen, den langen Zeiger bis zur Endzeit schieben und die Minuten zählen.', ['Lernuhr', 'Timer'], 'K:uhrm'),
   U6: MW('Wandkalender der Klasse: jeden Morgen das Datum mit einer Wäscheklammer markieren, die Tage bis zum Ausflug zählen.', 'Auf dem Kalenderblatt Termine mit Plättchen markieren.', ['Wandkalender', 'Wäscheklammer', 'Plättchen'], 'U:U6'),
   G1: MW('Gegenstände mit 1-cm-Würfeln auslegen und die Würfel zählen. Danach mit dem Lineal nachmessen: Das Lineal beginnt bei 0.', 'Auf dem Arbeitsblatt messen: das Lineal an der 0 anlegen.', ['Einerwürfel (1 cm)', 'Lineal'], 'G:G1'),
@@ -9157,15 +9215,15 @@ function applyOffer(set){
   settings.subject = set.mode === 'read' ? subjOfLvl(set.lvl) || 'D' : 'M'; if(set.mode !== 'read') settings.lastMath = set.mode; saveSettings();
   if(set.mode === 'read'){ app.read.lvl = set.lvl; app.read.item = null; app.mode = 'read'; $('#stage').innerHTML = ''; render(); return; }
   if(set.range) app.range = set.range;
-  if(set.ten) settings.ten = set.ten;
-  if(set.rows){ settings.timesRows = [...set.rows]; saveSettings(); }
+  { const p = curProfile(), r = set.range || app.range; if(set.ten && p && ['add', 'sub'].includes(set.mode) && set.ten !== kidTen(p, r)) setTen(r, set.ten); }   /* nur beim Kind, nie global (ME V1) */
+  if(set.rows && !curProfile()?.timesRows) timesRowsSet([...set.rows]);   /* Reihen je Kind; eine eigene Wahl bleibt (ME V2) */
   if(set.blitz){ app.blitz.range = set.blitz; app.blitz.phase = 'idle'; }
   if(set.mode === 'money'){ Object.assign(app.money, {sub: set.msub || 'pay', range: set.mrange || 20, cents: !!set.cents, exact: !!set.exact}); app.mode = 'money'; saveSettings(); $('#stage').innerHTML = ''; moneyNew(); return; }
   pmSetCalc(false); app.mode = set.mode;
   if(['number','add','sub'].includes(set.mode)){
     const t = task(); t.view = set.view || 'material'; t.find = !!set.find;
     if(pmPractice()){ const M = pmMem(), i = pmStages().indexOf(t.view); if(i >= 0){ M.v = i; M.ok = 0; M.miss = 0; M.next = null; pmSave(M); } else t.view = pmView(); }
-    if(!t.ready || !validTask(set.mode, t.a, t.b, app.range) || pmPractice()){ const pair = pmPractice() ? pmPair() : randomTask(set.mode, app.range, settings); if(pair){ Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), set.mode === 'number' ? '' : String(pair[1])]}); setupRows(t); } }
+    if(!t.ready || !validTask(set.mode, t.a, t.b, app.range) || pmPractice()){ const pair = pmPractice() ? pmPair() : randomTask(set.mode, app.range, carryFilter()); if(pair){ Object.assign(t, {a:pair[0], b:pair[1], ready:true, draft:[String(pair[0]), set.mode === 'number' ? '' : String(pair[1])]}); setupRows(t); } }
   }
   saveSettings(); $('#stage').innerHTML = ''; render();
 }
@@ -11900,7 +11958,8 @@ const U_SHEETS = {
   U1: {name:'Uhr: volle Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 0)}<p class="ab-row">${box(14)} Uhr</p>`, `${h} Uhr`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: ${h} Uhr.`, abClock(h, 0, false), `${h} Uhr`); }]},
   U2: {name:'Uhr: halbe Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 30)}<p class="ab-row">halb ${box(14)}</p>`, `halb ${H12(h + 1)} (${dig(h, 30)})`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: halb ${H12(h + 1)}.`, abClock(h, 30, false), dig(h, 30)); }]},
   U3: {name:'Uhr: Viertelstunden', cols:2, gens:[() => { const h = rnd(1, 12), m = pick([15, 30, 45]); return T_('schreibe', 'Wie spät ist es? Schreibe in Worten.', `${abClock(h, m)}${lineW()}`, timeWords(h, m)); }, () => { const h = rnd(1, 12), m = pick([15, 45]); return T_('zeichne', `Zeichne die Zeiger: ${timeWords(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
-  U4: {name:'Uhr: Minuten genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox()}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
+  U4: {name:'Uhr: auf 5 Minuten genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox()}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
+  U4b: {name:'Uhr: auf die Minute genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin1(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox()}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin1(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
   U5: {name:'Uhr: Zeitspannen im Alltag', cols:1, gens:[
     () => { const h = rnd(6, 16), m = pick([30, 40, 45, 50]), d = pick([15, 20, 30]), e = h*60 + m + d; const who = fresh(['Lea','Tom','Ali','Mia','Ben','Sara','Jonas','Nina']); return T_(['lies', 'rechne'], `${who.endsWith('s') ? who + '’' : who + 's'} Bus fährt um ${dig(h, m)} ab. Die Fahrt dauert ${d} Minuten. Wann kommt der Bus an?`, `<p class="ab-row big">Um ${box(12)}<b>:</b>${box(12)} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); },
     () => { const h = rnd(8, 14), m = pick([40, 45, 50]), d = pick([15, 20, 25]), e = h*60 + m + d; return T_(['lies', 'rechne'], `Die Pause beginnt um ${dig(h, m)} und endet um ${dig(Math.floor(e/60), e % 60)}. Wie lange dauert die Pause?`, `<p class="ab-row big">${box(14)} Minuten</p>`, `${d} Minuten`); },
@@ -12642,7 +12701,7 @@ function zoneToSheet(key){
   if(ax === 'R') return a === 'R7' ? {topic:'M:einmaleins'} : {topic:'M:plus', zr: R_CONF[a].range, ue: ({without:'ohne', with:'mit'})[R_CONF[a].ten] || 'egal'};
   return null;
 }
-const sheetRows = () => { const r = app.sheet.rows || (settings.timesRows.length ? settings.timesRows : [2, 5, 10]); return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
+const sheetRows = () => { const r = app.sheet.rows || curProfile()?.timesRows || [2, 5, 10]; return r.length ? [...r].sort((a, b) => a - b) : [2, 5, 10]; };
 app.sheet = {bsim:0, bart:{}, pid:null, topic:'M:plus', zr:20, n:'fill', sol:true, mat:true, ue:'egal', paket:'einzeln', pschritt:'alle', zstep:1, pstufe:1, sart:'mix', tart:'alle', eart:'alle', wart:'rechnen', wop:'both', wzr:1000, lcase:false, wbank:true, htp:'all', gross:false, taf:false, tausch:false, draw:false, gcent:'euro', rows:null, mstrich:'gezeigt', bw:false, recent:[], stufe:null, lin:'auto', texts:{}};   /* lin: Lineatur (Backlog L); stufe: nur im Heft (0 leicht … 1 schwer), nicht gemerkt */
 /* Grundeinstellungen der Blätter: Das Heft baut damit, nicht mit den Einstellungen des letzten Einzelblatts (Backlog N, Stefan 26.11.2026) */
 const SHEET_BASE = Object.freeze({...app.sheet, recent:undefined});
@@ -14035,7 +14094,7 @@ document.addEventListener('focusout', () => setTimeout(() => {
    ===================================================================== */
 const ICH = {
   S1:'Ich kenne Zehner und Einer.', S2:'Ich kann 10 Einer in 1 Zehner tauschen.', S3:'Ich verstehe Zehner und Einer auch ohne Material.', S4:'Ich verstehe Hunderter, Zehner und Einer.',
-  U1:'Ich lese volle Stunden ab.', U2:'Ich lese halbe Stunden ab.', U3:'Ich kenne „Viertel nach“ und „Viertel vor“.', U4:'Ich lese die Uhr auf 5 Minuten genau.', U5:'Ich weiß, wie lange etwas dauert.', U6:'Ich finde mich im Kalender zurecht.', R1:'Ich rechne Plus und Minus bis 10.', R2:'Ich rechne bis 20 ohne Zehnerübergang.', R3:'Ich rechne bis 20 über den Zehner.', R4:'Ich rechne bis 100 mit Zehnern und Einern.', R5:'Ich rechne bis 100 über den Zehner.', R6:'Ich rechne bis 1000.', R7:'Ich kann das kleine Einmaleins mit 2, 5 und 10.', G1:'Ich messe mit dem Lineal.', G2:'Ich kenne cm, m und km.', G3:'Ich lese die Waage ab und kenne g und kg.', G4:'Ich lese Kassenbon und Angebote und rechne damit.',
+  U1:'Ich lese volle Stunden ab.', U2:'Ich lese halbe Stunden ab.', U3:'Ich kenne „Viertel nach“ und „Viertel vor“.', U4:'Ich lese die Uhr auf 5 Minuten genau.', U4b:'Ich lese die Uhr auf die Minute genau.', U5:'Ich weiß, wie lange etwas dauert.', U6:'Ich finde mich im Kalender zurecht.', R1:'Ich rechne Plus und Minus bis 10.', R2:'Ich rechne bis 20 ohne Zehnerübergang.', R3:'Ich rechne bis 20 über den Zehner.', R4:'Ich rechne bis 100 mit Zehnern und Einern.', R5:'Ich rechne bis 100 über den Zehner.', R6:'Ich rechne bis 1000.', R7:'Ich kann das kleine Einmaleins mit 2, 5 und 10.', G1:'Ich messe mit dem Lineal.', G2:'Ich kenne cm, m und km.', G3:'Ich lese die Waage ab und kenne g und kg.', G4:'Ich lese Kassenbon und Angebote und rechne damit.',
   L1:'Ich verstehe Schilder mit Bildern.', L2:'Ich erkenne Wörter wie STOP und WC.', L3:'Ich kenne die Buchstaben.', L4:'Ich lese kurze Wörter.', L5:'Ich lese auch lange Wörter genau.', L6:'Ich lese und verstehe Sätze.', L7:'Ich finde Infos in kurzen Texten.', L8:'Ich lese Pläne und Tabellen.', L9:'Ich verstehe auch lange Texte.', L10:'Ich verstehe schwierige Wörter.', L11:'Ich kann Sätze untersuchen und umstellen.', L12:'Ich verstehe anspruchsvolle Sachtexte.',
   W1:'Ich schreibe Wörter ab.', W2:'Ich höre und schreibe den ersten Buchstaben.', W3:'Ich schreibe kurze Wörter.', W4:'Ich schreibe lange Wörter in Silben.', W5:'Ich schreibe Wörter mit ss, nn oder mm richtig.', W6:'Ich schreibe Sätze mit großem Anfang und Punkt.'
 };
@@ -14216,12 +14275,12 @@ $('#ranges').addEventListener('click', e => {
   const mr = e.target.closest('[data-mrange]'); if(mr){ app.money.range = +mr.dataset.mrange; app.money.ready = false; render(); return; }
   const br = e.target.closest('[data-brange]'); if(br){ app.blitz.range = +br.dataset.brange; app.blitz.phase = 'idle'; clearTimeout(app.blitz.timer); render(); return; }
   const row = e.target.closest('[data-row]');
-  if(row){ const n = +row.dataset.row, rs = settings.timesRows; if(rs.includes(n)){ if(rs.length > 1) rs.splice(rs.indexOf(n), 1); } else rs.push(n); rs.sort((x,y) => x-y); saveSettings(); renderTop(); return; }
+  if(row){ const n = +row.dataset.row, rs = [...timesRows()]; if(rs.includes(n)){ if(rs.length > 1) rs.splice(rs.indexOf(n), 1); } else rs.push(n); rs.sort((x,y) => x-y); timesRowsSet(rs); renderTop(); return; }
   const wr = e.target.closest('[data-wrange]');
   if(wr){ const w = app.written; w.range = +wr.dataset.wrange; if(w.ready && !wrValid(w.a, w.b, w.op, w.range)) w.ready = false; $('#error').hidden = true; render(); return; }
   const el = e.target.closest('[data-range]'); if(!el || app.busy) return;
   const keepFind = app.mode === 'number' && task().find;
-  app.range = Number(el.dataset.range); app.carry = null;
+  app.range = Number(el.dataset.range);
   for(const [mode, t] of Object.entries(app.tasks)){
     if(t.ready && !validTask(mode, t.a, t.b, app.range)) app.tasks[mode] = blankTask();
     else if(t.ready){ const cur = app.mode; app.mode = mode; setupRows(t); app.mode = cur; }
@@ -14255,10 +14314,17 @@ document.addEventListener('click', e => {
   const op = e.target.closest('[data-calcop]');
   if(op && app.calc && op.dataset.calcop !== app.mode){ const d = [$('#in-a')?.value || '', $('#in-b')?.value || '']; app.mode = op.dataset.calcop; settings.lastMath = app.mode; saveSettings(); const t = task(); if(!t.ready) t.draft = d; render(); }
 });
+/* Lehrkraft wählt den Übertrag beim schriftlichen Rechnen (ME F3) */
+document.addEventListener('change', e => {
+  const wc = e.target.closest('[data-wrc]'); if(!wc || app.mode !== 'written' || !teacherOn()) return;
+  const M = wrMem(); M.carry = wc.value === 'with' ? 'with' : 'without'; M.ok = 0; wrSave(M); app.written.ready = false; wrRandom();
+});
 /* Lehrkraft wählt den Schritt (Arbeitspaket PS) */
 document.addEventListener('change', e => {
   const ps = e.target.closest('[data-pms]'); if(!ps || !pmPractice() || !teacherOn()) return;
-  const M = pmMem(); M.s = +ps.value; M.v = 0; M.ok = 0; M.miss = 0; M.next = null; M.nextStep = null; pmSave(M); startRandom();
+  const id = ps.value; if(!psList().some(x => x[0] === id)) setTen(app.range, 'any');   /* Schritt außerhalb ohne/mit: alle Schritte der Reihe nach, nur für dieses Kind */
+  const M = pmMem(), i = psList().findIndex(x => x[0] === id); if(i < 0) return;
+  M.s = i; M.v = 0; M.ok = 0; M.miss = 0; M.next = null; M.nextStep = null; pmSave(M); startRandom();
 });
 $('#stage').addEventListener('input', e => { if(app.mode === 'written' && e.target.matches('.wr input')) wrInput(e.target); });
 $('#stage').addEventListener('focusin', e => {
@@ -14287,7 +14353,7 @@ $('#stage').addEventListener('click', e => {
   }
   const g = e.target.closest('[data-id]'); if(!g || app.busy) return;
   const t = task(), id = Number(g.dataset.id), p = t.rows.flat().find(p => p.id === id); if(!p) return;
-  if(p.removed){ if(app.mode === 'sub' && !t.done && settings.subMode === 'self') restorePiece(id); return; }
+  if(p.removed){ if(app.mode === 'sub' && !t.done) restorePiece(id); return; }
   if(!canPick(t)) return;
   app.sel.has(id) ? app.sel.delete(id) : app.sel.add(id);
   renderWork();
@@ -14349,7 +14415,6 @@ $('#controls').addEventListener('click', e => {
     case 'c-join': return doJoin();
     case 'c-trade': return tradeSelected();
     case 'c-take': return takeSelected();
-    case 'c-auto': return autoSubtract();
     case 'c-clear': app.sel.clear(); return renderWork();
     case 'c-check': return checkGuess();
     case 'c-reveal': t.reveal = !t.reveal; renderWork(); return;
@@ -14389,6 +14454,10 @@ function fillVoices(){
 function demoSettingsHtml(){
   return data.profiles.length ? `<table class="guide-tbl">${data.profiles.map(p => `<tr><th>${escHtml(p.name)}</th><td><select data-demo-pid="${p.id}"><option value="">Standard</option><option value="on" ${p.demo === 'on' ? 'selected' : ''}>an</option><option value="off" ${p.demo === 'off' ? 'selected' : ''}>aus</option></select></td></tr>`).join('')}</table>` : '';
 }
+/* Material tauschen je Kind (p.exch: 'select' | 'buttons' | fehlt = Standard; Arbeitspaket ME F4, Stefan 15.12.2026) */
+function exchSettingsHtml(){
+  return data.profiles.length ? `<table class="guide-tbl">${data.profiles.map(p => `<tr><th>${escHtml(p.name)}</th><td><select data-exch-pid="${p.id}"><option value="">Standard</option><option value="select" ${p.exch === 'select' ? 'selected' : ''}>Material antippen</option><option value="buttons" ${p.exch === 'buttons' ? 'selected' : ''}>mit Tausch-Knöpfen</option></select></td></tr>`).join('')}</table>` : '';
+}
 /* Anhören je Kind (p.say: 'on' | 'off' | fehlt = Standard) */
 function saySettingsHtml(){
   return data.profiles.length ? `<table class="guide-tbl">${data.profiles.map(p => `<tr><th>${escHtml(p.name)}</th><td><select data-say-pid="${p.id}"><option value="">Standard</option><option value="on" ${p.say === 'on' ? 'selected' : ''}>an</option><option value="off" ${p.say === 'off' ? 'selected' : ''}>aus</option></select></td></tr>`).join('')}</table>` : '';
@@ -14400,6 +14469,7 @@ function wHideHtml(){
 }
 document.addEventListener('change', e => {
   const dp = e.target.closest('[data-demo-pid]'); if(dp){ const p = data.profiles.find(x => x.id === dp.dataset.demoPid); if(p){ if(dp.value) p.demo = dp.value; else delete p.demo; saveData(); } return; }
+  const xp = e.target.closest('[data-exch-pid]'); if(xp){ const p = data.profiles.find(x => x.id === xp.dataset.exchPid); if(p){ if(xp.value) p.exch = xp.value; else delete p.exch; saveData(); app.sel.clear(); render(); } return; }
   const sp = e.target.closest('[data-say-pid]'); if(sp){ const p = data.profiles.find(x => x.id === sp.dataset.sayPid); if(p){ if(sp.value) p.say = sp.value; else delete p.say; saveData(); render(); } return; }
   const wh = e.target.closest('[data-whide]'); if(wh){ const h = wHidden(); if(wh.checked) h.delete(wh.dataset.whide); else h.add(wh.dataset.whide); settings.wHide = [...h]; saveSettings(); wh.closest('.whide-it')?.classList.toggle('off', !wh.checked); }
 });
@@ -14409,8 +14479,6 @@ function syncSettingsForm(){
   for(const el of dlgSet.querySelectorAll('[data-key]')){
     const k = el.dataset.key;
     if(el.type === 'checkbox') el.checked = !!settings[k]; else el.value = settings[k];
-    if(k === 'ten') el.disabled = app.range < 20;
-    if(k === 'hundred') el.disabled = app.range < 100;
   }
 }
 dlgSet.addEventListener('change', e => {
@@ -14418,7 +14486,7 @@ dlgSet.addEventListener('change', e => {
   settings[el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
   saveSettings();
   if(el.dataset.key === 'allowResults') for(const t of Object.values(app.tasks)) t.reveal = false;
-  if(['exchangeMode','subMode'].includes(el.dataset.key)) app.sel.clear();
+  if(el.dataset.key === 'exchangeMode') app.sel.clear();
   if(el.dataset.key === 'uiSize') applyUiSize();
   render();
 });
@@ -14427,7 +14495,7 @@ let holdTimer = null;
 let setTab = 'general';
 function showSetTab(k){ setTab = k; for(const b of dlgSet.querySelectorAll('[data-stab]')) b.setAttribute('aria-selected', b.dataset.stab === k); for(const p of dlgSet.querySelectorAll('[data-stab-panel]')) p.hidden = p.dataset.stabPanel !== k; }
 dlgSet.addEventListener('click', e => { const b = e.target.closest('[data-stab]'); if(b) showSetTab(b.dataset.stab); });
-const openSettings = () => { showSetTab(setTab); syncSettingsForm(); $('#guide-list').innerHTML = guideSettingsHtml(); $('#subjon-list').innerHTML = subjOnHtml(); $('#demo-list').innerHTML = demoSettingsHtml(); $('#say-list').innerHTML = saySettingsHtml(); $('#whide-list').innerHTML = wHideHtml(); pinSettingsHtml(); $('#data-text').hidden = true; $('#data-text-note').hidden = true; $('#import-ask').hidden = true; dlgSet.showModal(); };
+const openSettings = () => { showSetTab(setTab); syncSettingsForm(); $('#guide-list').innerHTML = guideSettingsHtml(); $('#subjon-list').innerHTML = subjOnHtml(); $('#demo-list').innerHTML = demoSettingsHtml(); $('#exch-list').innerHTML = exchSettingsHtml(); $('#say-list').innerHTML = saySettingsHtml(); $('#whide-list').innerHTML = wHideHtml(); pinSettingsHtml(); $('#data-text').hidden = true; $('#data-text-note').hidden = true; $('#import-ask').hidden = true; dlgSet.showModal(); };
 $('#btn-settings').addEventListener('click', () => requireTeacher(openSettings));
 document.addEventListener('change', e => {
   const t = e.target, pid = t.dataset?.pworld || t.dataset?.ppic; if(!pid || !teacherOn()) return;
@@ -14452,7 +14520,7 @@ function fbContext(){
   try{
     if(app.mode === 'read'){ const info = rdInfo(R.lvl); area = /^U/.test(R.lvl) ? 'Uhr und Kalender' : /^G/.test(R.lvl) ? 'Größen' : /^H/.test(R.lvl) ? 'Hundertertafel' : /^W/.test(R.lvl) ? 'Schreiben' : 'Lesen'; detail = `${R.lvl} ${info?.name || ''}${R.item ? ` · Aufgabe: ${R.item.label}` : ''}`; }
     else if(app.mode === 'diag' && d){ const it = d.items?.[d.idx]; detail = `${d.kurz ? 'Nächste Stufe probieren' : d.warm ? 'Aufwärmen' : `Test ${d.subj}${d.part ? ' Teil ' + d.part : ''}`} · Aufgabe ${d.nItems + 1}${it ? ` · ${it.label}` : ''}${d.key ? ` · Stufe ${cellLabel(d.key)}` : ''}`; }
-    else if(['number', 'add', 'sub'].includes(app.mode)){ const t = task(); detail = `Zahlenraum ${app.range} · Zehnerübergang ${({any:'egal', with:'mit', without:'ohne'})[settings.ten] || settings.ten}${t && t.a != null ? ` · Aufgabe ${t.a}${t.b != null ? (app.mode === 'sub' ? ' − ' : ' + ') + t.b : ''}` : ''} · Ansicht ${t?.view || ''}`; }
+    else if(['number', 'add', 'sub'].includes(app.mode)){ const t = task(); detail = `Zahlenraum ${app.range} · Zehnerübergang ${({any:'egal', with:'mit', without:'ohne'})[curTen()]}${t && t.a != null ? ` · Aufgabe ${t.a}${t.b != null ? (app.mode === 'sub' ? ' − ' : ' + ') + t.b : ''}` : ''} · Ansicht ${t?.view || ''}`; }
     else if(app.mode === 'blitz') detail = `Menge bis ${app.blitz.range}, ${app.blitz.dur} s`;
     else if(app.mode === 'money') detail = `Geld bis ${app.money.range} €`;
     else if(app.mode === 'written') detail = `Schriftlich ${app.written.op} bis ${app.written.range}${app.written.a != null ? ` · ${app.written.a} und ${app.written.b}` : ''}`;
@@ -14653,10 +14721,10 @@ function thanksHtml(){ return 'Danke an alle, die Stufenweise testen und verbess
 $('#help-content').innerHTML = [
   ['h','So ist Stufenweise aufgebaut'],
   ['target','Testen – Üben – Prüfen','Stufenweise folgt einem Kreislauf: Ein kurzer adaptiver Test findet heraus, was ein Kind schon kann (Lernstand). Daraus ergibt sich die Förderzone – die erste Stufe, die noch nicht sicher ist. Dazu passende Übungen und Arbeitsblätter folgen. Nach etwa 5 Übungseinheiten zeigt ein Nachtest, ob die nächste Stufe erreicht ist.'],
-  ['chart','Die Stufen','Mathe: Zahlenräume 10, 20, 100, 1000 mit den Niveaus I–V (Fritz & Ricken, Krajewski), Stellenwert S1–S4 (Herzog, Ehlert & Fritz) Rechnen R1–R7 (Plus und Minus bis 10, 20, 100, 1000, Einmaleins), Zehnerpartner Z1–Z3 (Zahlen, die zusammen 10 ergeben, und Rechnen über die 10), Zeit U1–U6 (Uhr und Kalender) und Hundertertafel H1–H7 (bis zum Tausenderbuch). Der Mathe-Test hat zwei Teile: Teil 1 Zahlen und Rechnen, Teil 2 Uhr, Größen und Hundertertafel – so bleibt jede Sitzung kurz. Deutsch: Lesen L1–L9 und Schreiben W1–W6 nach dem Bildungsplan GENT. Dazu Größen G1–G4 (Messen, cm/m/km, g/kg, Einkaufen). Jede Stufe hat einen „Ich kann“-Satz in einfacher Sprache.'],
+  ['chart','Die Stufen','Mathe: Zahlenräume 10, 20, 100, 1000 mit den Niveaus I–V (Fritz & Ricken, Krajewski), Stellenwert S1–S4 (Herzog, Ehlert & Fritz) Rechnen R1–R7 (Plus und Minus bis 10, 20, 100, 1000, Einmaleins), Zehnerpartner Z1–Z3 (Zahlen, die zusammen 10 ergeben, und Rechnen über die 10), Zeit U1–U6 mit U4b (Uhr und Kalender) und Hundertertafel H1–H7 (bis zum Tausenderbuch). Der Mathe-Test hat zwei Teile: Teil 1 Zahlen und Rechnen, Teil 2 Uhr, Größen und Hundertertafel – so bleibt jede Sitzung kurz. Deutsch: Lesen L1–L9 und Schreiben W1–W6 nach dem Bildungsplan GENT. Dazu Größen G1–G4 (Messen, cm/m/km, g/kg, Einkaufen). Jede Stufe hat einen „Ich kann“-Satz in einfacher Sprache.'],
   ['h','Für Schüler*innen'],
   ['home','Startseite','Das Stufen-Zeichen links oben führt zur Startseite. Dort tippst du deinen Namen an. Groß oben steht „Weiter mit …“: Ein Tipp darauf, und es geht los. „Aufwärmen“ sind 3 kurze Aufgaben aus deinen Übungen. „Meine Lernlandkarte“ zeigt, was du schon kannst (✓) und woran du gerade arbeitest (★).'],
-  ['edit','Mathe','Links wählst du: Zahlen legen, Hundertertafel, Plus, Minus, Zehnerpartner, Schriftlich, Einmaleins, Geld, Blitzblick, Uhr und Größen. Frei legen findest du in der Materialkiste. Nach deinem Test stellt sich jede Übung selbst passend ein (Zahlenraum, Zehnerübergang). Bei Plus und Minus kommen die Aufgaben in Schritten: erst glatte Zehner oder Hunderter, dann Zahl plus Zehner, Zahl plus Einer, dann Zahl plus Zahl – erst ohne, dann mit Übergang. In jedem Schritt kommt die Darstellung von selbst nacheinander (bis 100: Material → Hundertertafel → Zahlenstrahl → gemischt → im Kopf; nach 5 richtigen Aufgaben ab der nächsten Runde die nächste). Am Zahlenstrahl springst du selbst: rot 100, blau 10, grün 1. Beim Material legst du mit denselben Knöpfen dazu oder nimmst weg. Nach einer richtigen Lösung kommt die nächste Aufgabe von selbst. Eigene Aufgaben rechnest du mit der Rechenhilfe in der Materialkiste. Beim Blitzblick wird die Zeit kürzer, wenn es gut klappt, und länger, wenn es schwer ist. Material kannst du antippen oder ziehen. Bei einem Fehler bekommst du einen Tipp, zum Beispiel: „Zehner und Einer sind vertauscht.“'],
+  ['edit','Mathe','Links wählst du: Zahlen legen, Hundertertafel, Plus, Minus, Zehnerpartner, Schriftlich, Einmaleins, Geld, Blitzblick, Uhr und Größen. Frei legen findest du in der Materialkiste. Nach deinem Test stellt sich jede Übung selbst passend ein (Zahlenraum, Zehnerübergang, Einmaleins-Reihen, Übertrag beim schriftlichen Rechnen). Das gilt nur für dich, nie für andere Kinder. Bei Plus und Minus kommen die Aufgaben in Schritten: erst glatte Zehner oder Hunderter, dann Zahl plus Zehner, Zahl plus Einer, dann Zahl plus Zahl – erst ohne, dann mit Übergang. In jedem Schritt kommt die Darstellung von selbst nacheinander (bis 100: Material → Hundertertafel → Zahlenstrahl → gemischt → im Kopf; nach 5 richtigen Aufgaben ab der nächsten Runde die nächste). Am Zahlenstrahl springst du selbst: rot 100, blau 10, grün 1. Beim Material legst du mit denselben Knöpfen dazu oder nimmst weg. Nach einer richtigen Lösung kommt die nächste Aufgabe von selbst. Eigene Aufgaben rechnest du mit der Rechenhilfe in der Materialkiste. Beim Blitzblick wird die Zeit kürzer, wenn es gut klappt, und länger, wenn es schwer ist. Material kannst du antippen oder ziehen. Bei einem Fehler bekommst du einen Tipp, zum Beispiel: „Zehner und Einer sind vertauscht.“'],
   ['blocks','Materialkiste','Startseite → „Materialkiste“ → Name → Werkzeug. Hier rechnest und legst du mit Hilfe, wenn du eine Aufgabe hast, zum Beispiel vom Arbeitsblatt: Rechenhilfe (eigene Plus- und Minusaufgaben mit Material, Feld, Tafel oder Zahlenstrahl), Taschenrechner (plus, minus, mal, geteilt mit Zahlen bis 10 000; das Ergebnis auf Wunsch als Material; geteilt mit Rest), Frei legen, Zwanzigerfeld, Hundertertafel, Zahlenstrahl und Uhr. Links wechselst du das Werkzeug, „Fertig“ führt zur Auswahl zurück. Nichts wird bewertet. Die Lehrkraft sieht im Lernstand nur, wie oft du welches Werkzeug geöffnet hast.'],
   ['target','Zahlenstrahl vergrößern','Tippe auf einen Sprung (zum Beispiel +7), dann wird er groß. Noch einmal tippen: zurück. Mit + und − vergrößerst und verkleinerst du. Mit zwei Fingern kannst du auch zoomen und mit einem Finger verschieben. Unten zeigt der kleine Zahlenstrahl, wo du gerade bist – tippe dort, um hinzuspringen.'],
   ['line','Deutsch','Lesen in 9 Stufen (Bilder, Signalwörter, Buchstaben, Wörter, genau lesen, Sätze, kurze Texte, Pläne und Tabellen, lange Texte) und Schreiben in 6 Stufen (abschreiben, Anlaute, kurze und lange Wörter, Merkstellen, Sätze). Unter „Meine Wörter“ übst du Wörter, die deine Lehrkraft eingetragen hat: anschauen, merken, abdecken, auswendig schreiben, vergleichen. „Silben färben“ hilft bei langen Wörtern. Beim Schreiben gibt es Buchstaben auf dem Bildschirm.'],
@@ -14670,7 +14738,7 @@ $('#help-content').innerHTML = [
   ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung; gestrichelt = Widerspruch zu einer schwereren Stufe, siehe „Widersprüche – bitte prüfen“), Förderzone an der Grenze über dem sicheren Können mit Begründung und Beobachtungen, der Befund „Gleichheitszeichen“, wenn das Kind bei Platzhalteraufgaben die sichtbaren Zahlen zusammenrechnet, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und das letzte Aufwärmen, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
   ['print','Arbeitsblätter und Berichte','Das Drucker-Symbol oben öffnet den Arbeitsblatt-Generator (Mathe mit Material, Uhr, Lesen, Schreiben – passend zur Förderzone oder frei, mit Lösungsblatt). Wählbar sind unter anderem „Große Aufgaben“ und bei Mathe „Materialbilder: 1. Aufgabe vorgegeben, dann selbst zeichnen“; die Einstellungen bleiben auf diesem Gerät gespeichert. Mit „Zur Blattsammlung“ sammelst du mehrere Blätter und druckst sie zusammen, jedes mit seinem Lösungsblatt. Ein Arbeitsheft mit Deckblatt, Kapiteln und Seitenzahlen stellt der Heft-Assistent zusammen: für ein Kind passend zur Förderzone oder für einen Bereich (Stufen von … bis …) ohne Kind und Test; Übungsseiten lassen sich danach austauschen. Unter „Basis“ stehen Blätter für Kinder, die noch nicht sicher zählen: Gleiches finden, Sortieren, eins zu eins zuordnen, mehr und weniger, Größen, Muster, Formen, Richtungen; die erste Aufgabe jeder Art ist vorgemacht, auf Wunsch mit Mustern statt Farben für den Schwarz-Weiß-Drucker. Gewählt wird in drei Schritten: Fach, Bereich, Blatt; „Zuletzt benutzt“ hilft beim Wiederfinden. Beim Bereich „Legeblätter“ jedes Fachs gibt es Blätter in Originalgröße zum Drauflegen: Zehner- und Zwanzigerfeld, Zahlenstrahl, Hunderterfeld, Stellentafel, Zifferblatt, Preise, Sortierunterlage, Zuordnungsleiste, Musterstreifen, Anlaute, Wörter, Silben und Buchstabenkarten. Im Lernstand druckt „Bericht drucken“ einen Lernstandsbericht für die ILEB, eine Elterninfo in einfacher Sprache oder die Lernlandkarte zum Ankreuzen im Schülergespräch.'],
   ['target','Geführte Oberfläche','Nach dem Test sieht jedes Kind nur seine Bereiche und Stufen (★ = Förderzone). In den Einstellungen wählst du für alle oder für einzelne Kinder: nur die Förderzone, Förderzone und Geschafftes oder alles. Übt ein Kind 10 Aufgaben mit mindestens 9 richtig, bietet die App „Nächste Stufe probieren“ an; klappt es, öffnet sich die nächste Stufe. „Alles zeigen“ unten in der Leiste blendet mit PIN alle Bereiche ein.'],
-  ['settings','Einstellungen','Eigene Wörter (Namen der Klasse, Praktikumswörter) für „Schreiben → Meine Wörter“ und Arbeitsblätter zum Nachspuren. Ergebnisse anzeigen erlauben, Montessori-Farben, Wortwahl Umtauschen oder Bündeln, Zifferntastatur auf dem Bildschirm (auf dem iPad automatisch), Zehner- und Hunderterübergang bei Zufallsaufgaben. „Daten sichern“ speichert alles als Datei – wichtig, weil die Daten nur in diesem Browser liegen.'],
+  ['settings','Einstellungen','Eigene Wörter (Namen der Klasse, Praktikumswörter) für „Schreiben → Meine Wörter“ und Arbeitsblätter zum Nachspuren. Mathe: Farben (Stellenwertfarben oder einfarbig wie Holz), Wortwahl Umtauschen oder Bündeln, Knopf „Ergebnis“ in Materialkiste und Unterricht. Was ein Kind übt (Zehnerübergang, Reihen, Übertrag, Uhr), richtet sich nach seinem Lernstand und wird beim Kind gespeichert; mit der PIN änderst du es oben in der Übung. Unter Kinder & Daten: Vormachen und Tausch-Knöpfe je Kind. Zifferntastatur auf dem Bildschirm (auf dem iPad automatisch). „Daten sichern“ speichert alles als Datei – wichtig, weil die Daten nur in diesem Browser liegen.'],
   ['blocks','Material in Mathe','Stellenwerttafel mit Hundertern, Zehnern und Einern; Umtauschen durch Antippen von 10 Einern oder 1 Zehner. Plus: „Zusammenlegen“, dann bündeln. Minus: Teile antippen und „Wegnehmen“. Zahlenstrahl mit Sprüngen. Bis 100 und 1000 gibt es die Ansicht „Tafel“ bzw. „Tausenderbuch“: Das Kind springt mit +10 und +1 (bis 1000 auch +100, mit Seitenleiste zum Blättern), der Weg bleibt sichtbar. Schriftlich mit Ergänzungsverfahren und mitlaufendem Material. Frei legen mit Würfeln (wahlweise mit Hundertern oder Tausendern) oder Geld: Bei den Würfeln zeigt erst „Ordnen“ die Stellenwerttafel. Beim Geld gibt es auch Cent-Münzen; „Raster“ blendet die Spalten Euro-Scheine, Euro-Münzen und Cent-Münzen ein, damit die Schüler*innen selbst sortieren. „Raster prüfen“ markiert falsch liegende Teile, „Ordnen“ sortiert alles automatisch. Gemeinsam ausprobieren: dieselbe Menge auch mit echtem Material legen – beim Umtauschen bleibt die Menge gleich.'],
   ['h','Über Stufenweise'],
   ['target','Die Idee','Stufenweise zeigt jedem Kind, was als Nächstes dran ist: seine Förderzone. Das schafft Klarheit und Sicherheit. Es gibt keine Klassenstufen, nur Stufen. So arbeiten Jugendliche nicht an Aufgaben „für die 1. Klasse“, sondern an altersgerechten Aufgaben aus ihrer Lebenswelt, genau auf ihrem Lernstand.'],

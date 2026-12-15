@@ -104,7 +104,7 @@ async def main():
         if await pg.locator('.pj-btns [data-tbj]').count() != 2: errs.append('Hundertertafel: farbige Knöpfe')
         # Lehrkraft wählt den Schritt
         await pg.evaluate(f"({SET})(100, 'add', '1', 'line')")
-        await pg.select_option('[data-pms]', '3')
+        await pg.select_option('[data-pms]', '4o')   # Wert = Kennung des Schritts (ME 15.12.2026: Lehrkraft sieht alle Schritte)
         if await pg.evaluate("[psList()[pmMem().s][0], pmStage(pmMem())]") != ['4o', 'material']: errs.append('Schritt wählen')
         # Blätter (PS5): „Schrittweise rechnen“ und „Rechenstrich“ – jeder Kasten hat seine Lösung, die Teilschritte stimmen
         bad = await pg.evaluate("""(()=>{ const bad = [];

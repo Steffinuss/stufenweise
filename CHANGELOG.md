@@ -33,6 +33,21 @@ Optimierungen aus der Testversion (Stefan 15.12.2026, 07:35):
 - **Auswahl einheitlich:** Ausgewählte Teile (Material, Frei legen, Geld) haben überall denselben orangefarbenen Rahmen, immer 3 px dick. Der dicke Fokusrahmen des Browsers nach dem Antippen ist weg; mit der Tastatur bleibt ein gestrichelter Rahmen.
 - **Zeichen „lege“ ist eine Hand,** die einen Würfel ablegt (Auftrags-Symbole in Üben und Test; die Arbeitsblätter behalten ihr Zeichen).
 
+Arbeitspaket ME – Mathe-Einstellungen überarbeitet (Stefan 15.12.2026; Antworten F1–F8 im Doc „Mathe-Einstellungen überarbeiten – Vorschläge“, F6 im Chat):
+
+- **Fehler behoben: Ein Kind verstellte den Zehnerübergang und die Einmaleins-Reihen für alle.** Öffnete ein Kind mit Förderzone R5 „Plus“, stand der Zehnerübergang danach für Gast und alle Kinder auf „mit“; dasselbe bei den Einmaleins-Reihen. Beides gilt jetzt nur noch je Kind.
+- **Zehnerübergang je Kind (V1/F2):** kommt aus dem Lernstand (R2/R4 ohne, R3/R5 mit Übergang, sonst alle Schritte der Reihe nach) und wird beim Kind gespeichert. Kein Menüpunkt mehr (auch kein Hunderterübergang). Mit der PIN zeigt „Schritt“ oben alle Schritte, auch die mit Übergang; die Wahl gilt für dieses Kind bis zum nächsten Mathe-Test. Gast: alle Schritte, Wahl nur in der Sitzung. Die Rechenhilfe hat keine Zufallsaufgaben – dort braucht es keinen Schalter.
+- **Einmaleins-Reihen je Kind (V2):** beim Kind gespeichert, am Anfang 2, 5 und 10. „Für dich“ setzt eine eigene Wahl nicht mehr zurück.
+- **Schriftlich: erst ohne, dann mit Übertrag (F3):** als Stufen je Kind; nach 5 richtigen Aufgaben ohne Übertrag kommt „mit Übertrag“. Mit der PIN oben „Übertrag“ wählen.
+- **Farben (F1):** Stellenwertfarben (H rot · Z blau · E grün, Dazugelegtes heller) oder neu **einfarbig wie Holzmaterial**. Rot–Blau und Grün–Blau entfallen.
+- **Tausch-Knöpfe je Kind (F4/V5):** unter Kinder & Daten → **Material tauschen**: Standard für alle Kinder und je Kind (antippen oder Tausch-Knöpfe).
+- **„Minus auf Knopfdruck abziehen“ entfällt (F5/V6):** Minus geht überall durch Antippen und „Wegnehmen“ (oder −100/−10/−1).
+- **Knopf „Ergebnis“ nur in Materialkiste und Unterricht (F7/V8):** Die Einstellung steht jetzt im Reiter Mathe. Beim Üben gibt es den Knopf nie.
+- **Reiter „Mathe“ neu:** Material (Farben, Wortwahl, Ziffern, Zahlwort), Materialkiste und Unterricht (Knopf „Ergebnis“) und ein Hinweis, was je Kind gilt. Alte Einstellungen werden beim ersten Start aufgeräumt.
+- **Uhr: Zeiger ziehen in Minuten (F6):** Der Minutenzeiger springt beim Ziehen nicht mehr in halben oder Viertelstunden. Im Unterricht bleibt er auf der Minute stehen (1/5/15 min gilt nur für die Knöpfe). Beim Üben und im Test rutscht er erst beim Loslassen auf den Schritt der Stufe, wenn er knapp daneben liegt (U2/U3: 2 Minuten, U4: 1 Minute).
+- **Neue Stufe U4b „Auf die Minute genau“ (F6):** nach U4 („Auf 5 Minuten genau“): ablesen, stellen, Uhr zur Digitalzeit; im Mathe-Test, im Lernstand, mit Kann-Satz, ILEB-Zielen, Arbeitsblatt und Heft-Kapitel. Die Einstellung „Uhr Minuten genau“ entfällt. Gespeicherte Lernstände mit U5 und U6 bleiben gültig.
+- Test `einstellungen_je_kind` (im schnellen Lauf).
+
 ## 0.46.4 – 14.12.2026
 
 Freigegeben auf Stefans Auftrag vom 14.12.2026, 15:15 („Ja, bitte freigeben“). Fehler aus dem iPad-Test:
