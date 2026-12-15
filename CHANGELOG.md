@@ -48,6 +48,8 @@ Arbeitspaket ME – Mathe-Einstellungen überarbeitet (Stefan 15.12.2026; Antwor
 - **Neue Stufe U4b „Auf die Minute genau“ (F6):** nach U4 („Auf 5 Minuten genau“): ablesen, stellen, Uhr zur Digitalzeit; im Mathe-Test, im Lernstand, mit Kann-Satz, ILEB-Zielen, Arbeitsblatt und Heft-Kapitel. Die Einstellung „Uhr Minuten genau“ entfällt. Gespeicherte Lernstände mit U5 und U6 bleiben gültig.
 - Test `einstellungen_je_kind` (im schnellen Lauf).
 
+- **Basis-Zeichen wie die Auftrags-Symbole (Stefan 15.12.2026):** Das Zeichen der Aufgabenart vor dem Auftrag in Basis (Üben und Test) ist jetzt auch weiß im dunklen Kreis und genauso groß wie die anderen Auftrags-Symbole.
+
 ## 0.46.4 – 14.12.2026
 
 Freigegeben auf Stefans Auftrag vom 14.12.2026, 15:15 („Ja, bitte freigeben“). Fehler aus dem iPad-Test:
