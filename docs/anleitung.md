@@ -61,12 +61,14 @@ Jedes Kind bekommt ein eigenes Profil. Nimm Vornamen oder Kürzel.
 
 Das neue Kind ist jetzt ausgewählt (dunkel hinterlegt).
 
-**Test starten:** Auf der Startseite gibt es neben „Üben“, „Unterricht“ und „Materialkiste“ die Kachel **Testen** (mit Lehrkraft-PIN, falls eine eingestellt ist). Dann wählst du das Kind und danach den Test. Die Tests stehen nach Fach geordnet, jeweils mit dem Stand („noch nicht gemacht“ oder „gemacht · zuletzt am …“):
+**Test starten:** Auf der Startseite gibt es neben „Üben“, „Unterricht“ und „Materialkiste“ die Kachel **Testen** (mit Lehrkraft-PIN, falls eine eingestellt ist). Dann wählst du das Kind und danach den Test. Die Tests stehen nach Fach geordnet, jeweils mit dem Stand („noch nicht gemacht“, „gemacht · zuletzt …“ oder „unvollständig · zuletzt …“). Das Datum gilt nur für diesen einen Test (Mathe Teil 1 und Teil 2 haben je ihr eigenes Datum):
 
 - **Basis** Teil 1 bis 3, nur wenn bei dem Kind „Basis“ angehakt ist, es schon Basis-Ergebnisse hat oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 nicht erreicht ist (dann mit Hinweis „Vorgeschlagen“)
 - **Mathe** Teil 1: Zahlen und Rechnen, Teil 2: Uhr, Größen, Hundertertafel
 - **Deutsch:** Lese-Test, Schreib-Test
 - **Nachtest:** testet nur die offenen Stufen eines Tests noch einmal; „empfohlen“, wenn seit dem letzten Test viel geübt wurde
+
+**Abgebrochenen Test fortsetzen:** Wurde ein Test unterbrochen (zum Beispiel weil das Kind erschöpft war), steht beim Test „unvollständig“. Tippst du ihn an, fragt Stufenweise: **Fortsetzen** (es geht nach den schon getesteten Stufen weiter, keine Stufe kommt doppelt) oder **Neu beginnen** (alle Stufen dieses Teils von vorn). Was schon getestet ist, steht in beiden Fällen schon im Lernstand.
 
 ![Testauswahl für ein Kind: Mathe Teil 1 und 2, Lese- und Schreib-Test](bilder/04_tests.png)
 
@@ -95,7 +97,7 @@ Während des Tests sind die Leiste links und das Menü oben gesperrt. So kann ni
 
 Jede Aufgabe passt auf den Bildschirm, auch auf kleinere iPads mit Safari-Leisten: Ist wenig Platz, wird die Aufgabe etwas kleiner. Nur sehr lange Lesetexte muss man schieben; dann steht unten „Weiter unten“.
 
-**So testen alle gleich:** Damit Ergebnisse von verschiedenen Lehrkräften vergleichbar sind, gelten bei jedem Test dieselben Regeln. Aufgaben dürfen vorgelesen werden – im Mathe-Test wird Lesen nicht geprüft. Nicht erklären, nicht vormachen und kein eigenes Material geben; Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert. Diese Regeln stehen auch auf der Seite „Welcher Test?“.
+**So testen alle gleich:** Damit Ergebnisse von verschiedenen Lehrkräften vergleichbar sind, gelten bei jedem Test dieselben Regeln. Aufgaben dürfen vorgelesen werden – im Mathe-Test wird Lesen nicht geprüft. Nicht erklären, nicht vormachen und kein eigenes Material geben; Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert, und ihr könnt später fortsetzen. Diese Regeln stehen auch auf der Seite „Welcher Test?“.
 
 Zuerst sieht das Kind eine ermutigende Begrüßung. Lies sie bei Bedarf vor und tippe dann auf **Los geht’s**.
 

@@ -14,6 +14,8 @@ Rückmeldung Stefan 16.12.2026, 12:45 (Fehler-Chat, Bildschirmfotos aus 0.47.0):
 
 - **Fehler behoben: Geld legen – Antippen legte ein Teil zurück.** Kinder tippen beim Nachzählen oft auf schon gelegte Scheine und Münzen; dann verschwanden sie wieder. Jetzt legt Antippen nichts mehr zurück, in Geld üben und im Test („Lege … €“). Zurück geht nur durch Wegziehen vom Tisch oder mit „Zurück“ (letztes Teil). In „Frei legen“ (Materialkiste, Unterricht) wählt Antippen weiter nur aus.
 - **Fehler behoben: Fahrplan mit unrealistischem Schulbeginn.** Die Frage „Du musst um 7:28 in der Schule sein …“ nannte minutengenaue Zeiten. Der Schulbeginn endet jetzt immer auf 0 oder 5 (z. B. 7:30); die Buszeiten bleiben minutengenau. Weiterhin ist genau ein Bus der letzte pünktliche (Lese-Werkstatt, Test und Arbeitsblätter).
+- **Fehler behoben: Datum beim Testen galt für ganz Mathe.** Nach Mathe Teil 1 stand auch bei Teil 2 „zuletzt heute“. Jetzt hat jeder Einzeltest sein eigenes Datum (Mathe Teil 1, Teil 2, Lese-Test, Schreib-Test, Basis Teil 1–3). Für ältere Daten nimmt Stufenweise das Datum aus dem Verlauf der Testergebnisse dieses Teils; Nachtest und „Nächste Stufe probieren“ zählen dabei nicht.
+- **Abgebrochenen Test fortsetzen (Stefan 16.12.2026):** Wird ein Test abgebrochen, steht er auf „Welcher Test?“ als „unvollständig · zuletzt …“ (orange umrandet). Antippen fragt: **Fortsetzen** (es geht nach den schon getesteten Stufen weiter, keine Stufe kommt doppelt; das Kind sieht „Wir machen da weiter, wo wir aufgehört haben.“) oder **Neu beginnen** (alle Stufen dieses Teils von vorn). Der Test sucht beim Fortsetzen vom selben Ausgangsstand aus wie beim Start. Neuer Test `test_fortsetzen`.
 
 ## 0.47.0 – 15.12.2026
 

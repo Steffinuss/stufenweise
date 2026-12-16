@@ -1049,7 +1049,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .tst-list{display:flex;flex-direction:column;gap:14px;width:min(860px,100%);text-align:left}.tst-subj h3{margin:0 0 6px;font-size:20px}.tst-hint{margin:0 0 6px}
 .tst-btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .tst-btn{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;min-height:64px;border:3px solid #f6d6a8;background:#fffaf2}.tst-btn>svg,.tst-btn>.ic,.tst-btn>i{width:28px;height:28px;flex:none}.tst-btn svg{width:28px;height:28px;flex:none}.tst-btn>span{display:flex;flex-direction:column;gap:2px}.tst-btn small{color:var(--muted);font-weight:400}
-.tst-btn.done{border-color:#e6e0d4;background:#fff}.tst-btn.re{border-style:dashed;border-color:#cfc6b4;background:#fff}.tst-btn.re.rec{border-color:var(--focus)}
+.tst-btn.done{border-color:#e6e0d4;background:#fff}.tst-btn:is(.open,.go){border-color:var(--focus);background:#fff}.tst-btn.open small{color:#9a5a06;font-weight:700}.tst-ask{max-width:620px;margin:6px auto 0}.tst-btn.re{border-style:dashed;border-color:#cfc6b4;background:#fff}.tst-btn.re.rec{border-color:var(--focus)}
 .blitz.dg-stage.dg-t{position:absolute} /* Test: Bühne bleibt in ihrem Feld (Kopf mit Fortschritt ist höher) */
 .dg-t:not(.bz-demo) .it-wrap.bz{padding-top:6px} /* Test: Streifen für „Schau zu“ nur beim Vormachen; „Jetzt du“ steht vor dem Auftrag */
 .bz-you-l{color:var(--ok)}
@@ -7837,7 +7837,7 @@ function matHere(d){
 }
 function* tst(d, key){ if(!(key in d.res)) yield key; return d.res[key]; }
 function* mathPlan(d){
-  const m = matrixOf(d.pid);
+  const m = d.m0 || matrixOf(d.pid);   /* Ausgangsstand beim Start des Tests (gleich auch beim Fortsetzen) */
   // Teil 2: Uhr, Kalender und Größen (eigene, kurze Sitzung)
   if(d.part === 2){ yield* binary(d, U_LEVELS.map(l => `U|${l}`), 1); yield* binary(d, G_LEVELS.map(l => `G|${l}`), 1); yield* binary(d, H_LEVELS.map(l => `H|${l}`), hStart(d)); return; }
   // Start: höchster Zahlenraum, in dem schon etwas erreicht wurde, sonst ZR 20
@@ -7889,7 +7889,7 @@ function* mathPlan(d){
   if(iii(20)) yield* binary(d, H_LEVELS.map(l => `H|${l}`), hStart(d));
 }
 /* Hundertertafel: Start bei „Nachbarn“ (H3), wenn der Zahlenraum bis 100 sicher ist, sonst bei „Material“ (H2) */
-const hStart = d => { const m = matrixOf(d.pid), ok100 = ['M|100|III', 'M|1000|III'].some(k => isOk(d.res[k] || m[k]?.status)); return ok100 ? 2 : 1; };
+const hStart = d => { const m = d.m0 || matrixOf(d.pid), ok100 = ['M|100|III', 'M|1000|III'].some(k => isOk(d.res[k] || m[k]?.status)); return ok100 ? 2 : 1; };
 /* Re-Diagnose: an der Förderzone beginnen und nach oben gehen */
 function* walkUp(d, keys){
   const m = matrixOf(d.pid); let i = keys.findIndex(k => m[k] && !isOk(m[k].status));
@@ -7925,7 +7925,7 @@ function* binary(d, keys, start){
    getestet, wenn L10 erreicht ist (Prüfung 05.12.2026, T7). */
 const L_LINE = () => L_LEVELS.filter(l => l !== 'L11');
 function* readPlan(d){
-  const m = matrixOf(d.pid), keys = L_LINE().map(l => `L|${l}`);
+  const m = d.m0 || matrixOf(d.pid), keys = L_LINE().map(l => `L|${l}`);
   const z = keys.findIndex(k => !isOk(m[k]?.status));
   const hi = yield* binary(d, keys, z > 0 ? z : 3);
   if(['L|L10', 'L|L12'].some(k => isOk(d.res[k] ?? m[k]?.status)) && !isOk(m['L|L11']?.status)) yield* tst(d, 'L|L11');
@@ -7933,17 +7933,40 @@ function* readPlan(d){
   if(hi <= L_LINE().indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
   return hi;
 }
-function* writePlan(d){ const m = matrixOf(d.pid), keys = W_LEVELS.map(l => `W|${l}`); const z = keys.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, keys, z > 0 ? z : 2); }
+function* writePlan(d){ const m = d.m0 || matrixOf(d.pid), keys = W_LEVELS.map(l => `W|${l}`); const z = keys.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, keys, z > 0 ? z : 2); }
 function* writeRePlan(d){ yield* walkUp(d, W_LEVELS.map(l => `W|${l}`)); }
 function* readRePlan(d){ yield* walkUp(d, L_LINE().map(l => `L|${l}`)); if(matrixOf(d.pid)['L|L11'] && !isOk(matrixOf(d.pid)['L|L11'].status)) yield* tst(d, 'L|L11'); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
 
 /* ---------- Testablauf ---------- */
 app.diag = null;
-function diagStart(subj = 'M', re = false){
+/* Datum je Einzeltest und unvollständige Tests (Stefan 16.12.2026). Kennung wie die Knöpfe beim Testen: M1, M2, L, W, B1 …
+   p.tstAt[Kennung] = Ende des letzten vollständigen Tests; p.runs[Kennung] = abgebrochener Lauf zum Fortsetzen.
+   Nachtest, „Nächste Stufe probieren“ und Aufwärmen zählen nicht. */
+const runId = d => !d.re && !d.kurz && !d.warm && TESTS[d.subj] ? d.subj + (d.part || '') : null;
+const mxSnap = pid => Object.fromEntries(Object.entries(matrixOf(pid)).map(([k, c]) => [k, {status: c.status, quelle: c.quelle}]));
+function runSave(d){
+  const rid = runId(d), p = data.profiles.find(x => x.id === d.pid); if(!rid || !p) return;
+  (p.runs ||= {})[rid] = {start: d.start || Date.now(), at: Date.now(), res: {...d.res}, tested: d.tested.map(t => ({...t})), nItems: d.nItems, m0: d.m0,
+    ...(d.rMatDone ? {rMatDone: true} : {}), ...(d.fmt ? {fmt: d.fmt} : {}), ...(d.phOk ? {phOk: d.phOk} : {})};
+  saveData();
+}
+/* Datum des letzten vollständigen Einzeltests; ältere Daten ohne tstAt: aus dem Verlauf der Testergebnisse dieses Teils */
+function tstDate(p, t){
+  if(p.tstAt?.[t]) return p.tstAt[t];
+  if(/^M\d$/.test(t) && p.tstAt?.M) return p.tstAt.M;
+  const h = (data.mhist?.[p.id] || []).filter(e => e.quelle === 'test' && PART_KEYS[t]?.(e.key));
+  return h.length ? Math.max(...h.map(e => e.date)) : !/\d$/.test(t) ? p['lastDiag' + t] || 0 : 0;
+}
+function diagStart(subj = 'M', re = false, resume = false){
   const pid = data.current || 'guest';
   let part = 0; const pm = /^([A-Z])(\d)$/.exec(subj); if(pm && TESTS[pm[1]]){ subj = pm[1]; part = +pm[2]; } /* „M1“ = Mathe Teil 1 */
   const d = {subj, pid, re, part, res:{}, tested:[], nItems:0, done:false, resp:null, key:null, items:[], answers:[], idx:0};
   if(!TESTS[subj]){ toast('Diesen Test gibt es nicht.'); return; }
+  /* Unvollständigen Test fortsetzen (Stefan 16.12.2026): Ergebnisse und Ausgangsstand des abgebrochenen Laufs übernehmen.
+     Die Suche läuft dieselben Schritte noch einmal ab (tst überspringt Getestetes) und macht dort weiter, wo aufgehört wurde. */
+  const p = data.profiles.find(x => x.id === pid), rid = runId(d), run = resume && rid ? p?.runs?.[rid] : null;
+  if(run) Object.assign(d, {res: {...run.res}, tested: run.tested.map(t => ({...t})), nItems: run.nItems || 0, m0: run.m0, start: run.start, resumed: true, ...(run.rMatDone ? {rMatDone: true} : {}), ...(run.fmt ? {fmt: {...run.fmt}} : {}), ...(run.phOk ? {phOk: run.phOk} : {})});
+  else if(rid){ d.m0 = mxSnap(pid); d.start = Date.now(); if(p?.runs?.[rid]){ delete p.runs[rid]; saveData(); } }
   d.gen = re ? TESTS[subj].rePlan(d) : TESTS[subj].plan(d);
   settings.subject = subjOfTest(subj); saveSettings();
   app.diag = d; app.mode = 'diag'; $('#stage').innerHTML = ''; $('#error').hidden = true;
@@ -8080,6 +8103,7 @@ function diagAnswer(skip){
       if(slow.length){ const sec = Math.round(Math.max(...slow.map(a => a.ms))/1000); obs = [...obs, lim === 15000 ? `richtig, aber langsam (bis ${sec} s) – vermutlich einzeln gezählt` : `richtig, aber langsam (bis ${sec} s)`]; } }
     setCell(d.pid, d.key, {status: st, quelle: d.kurz ? 'selbst' : d.re ? 're-diagnose' : 'test', sum,  /* Kurztest des Kindes ohne Lehrkraft: „selbst geprüft“ (Stefan 06.12.2026, T8) */ items: all, obs, ...(mat ? {mat} : {})});
     d.res[d.key] = st; d.tested.push({key: d.key, status: st, sum});
+    runSave(d);
     clearTimeout(d.timer);
     diagNextCell();
   } else { d.idx++; d.resp = null; d.t0 = performance.now(); d.spoken = false; }
@@ -8089,6 +8113,7 @@ function diagFinish(){
   const d = app.diag; if(d.done) return;
   d.done = true; inferCells(d.pid, d.subj);
   const p = data.profiles.find(x => x.id === d.pid); if(p) p['lastDiag' + d.subj] = Date.now();
+  const rid = runId(d); if(p && rid){ (p.tstAt ||= {})[rid] = Date.now(); if(p.runs){ delete p.runs[rid]; if(!Object.keys(p.runs).length) delete p.runs; } }
   /* TR4: Befund „Gleichheitszeichen“: mindestens 2 Formatfehler, oder einer und die Aufgabe ohne Platzhalter gelöst.
      Löst das Kind in einem späteren Test mindestens 2 Platzhalteraufgaben ohne Formatfehler, fällt der Befund weg. */
   if(p && !d.warm){ const f = d.fmt;
@@ -8307,7 +8332,7 @@ function renderDiag(){
   if(!d.started){
     $('#equation').innerHTML = `<span class="screen-step">${title}${d.re ? ' · Nachtest' : ''}</span>`;
     $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>Gleich kommen ein paar Aufgaben.</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Es gibt keine Noten. Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>${d.resumed ? 'Wir machen da weiter, wo wir aufgehört haben.' : 'Gleich kommen ein paar Aufgaben.'}</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Es gibt keine Noten. Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'d-start', ic:'next', label:'Los geht’s', primary:true}) + '<span class="sep"></span>' + toolBtn({id:'d-close', ic:'close', label:'Abbrechen'});
     setHint(''); return;
   }
@@ -9674,10 +9699,11 @@ function testChoices(p){
     const ids = [...new Set(tests.map(([t]) => t.replace(/\d$/, '')))];
     const re = ids.filter(t => zoneReport(p.id, t).zones.length).map(t => ({t, since: practiceSinceDiag(p.id, t)}));
     return {sj, hint: sj === 'B' && low && !ks.some(k => /^[VO]\|/.test(k)) ? 'Vorgeschlagen: Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 ist noch nicht erreicht.' : '',
-      tests: tests.map(([t, l]) => { const tid = t.replace(/\d$/, ''), done = ks.some(k => PART_KEYS[t]?.(k) && m[k].quelle !== 'abgeleitet'), at = p['lastDiag' + tid];
+      tests: tests.map(([t, l]) => { const done = ks.some(k => PART_KEYS[t]?.(k) && m[k].quelle !== 'abgeleitet'), at = tstDate(p, t), run = p.runs?.[t], day = x => new Date(x).toLocaleDateString('de-DE');
         /* Mathe Teil 2 (Uhr, Größen, Hundertertafel) erst, wenn der Zahlenraum bis 20 sicher ist – wie im Gesamttest (T2) */
         const wait = t === 'M2' && !done && !['M|20|III', 'M|100|III', 'M|1000|III'].some(k => isOk(m[k]?.status));
-        return {t, l, st: wait ? 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)' : done ? `gemacht${at ? ` · zuletzt ${new Date(at).toLocaleDateString('de-DE')}` : ''}` : 'noch nicht gemacht', done, wait}; }), re};
+        /* Datum nur für diesen Einzeltest; abgebrochen = „unvollständig“, beim Antippen: fortsetzen oder neu beginnen (Stefan 16.12.2026) */
+        return {t, l, st: run ? `unvollständig · zuletzt ${day(run.at)}` : wait ? 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)' : done ? `gemacht${at ? ` · zuletzt ${day(at)}` : ''}` : 'noch nicht gemacht', done, wait: wait && !run, run}; }), re};
   }).filter(Boolean);
 }
 function renderTestHome(p, W){
@@ -9689,9 +9715,13 @@ function renderTestHome(p, W){
   let body;
   if(step === 'none') body = `<h2>Noch keine Kinder angelegt</h2><p class="home-sub">Lege zuerst oben rechts unter „Wer übt?“ ein Kind an. Dann kannst du hier einen Test starten.</p>`;
   else if(step === 'who') body = `<h2>Wer macht den Test?</h2><div class="home-names">${data.profiles.map(q => `<button data-home-pick="${q.id}" class="${q.sym && ICON[q.sym] ? 'has-sym' : ''}">${q.sym && ICON[q.sym] ? `<i class="kid-sym">${iconSvg(q.sym, 64)}</i>` : `<b>${escHtml(q.name.slice(0, 1).toUpperCase())}</b>`}${escHtml(q.name)}</button>`).join('')}</div>`;
-  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.done ? ' done' : ''}" data-tstart="${x.t}" ${x.wait ? 'disabled' : ''}>${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Nachtest${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
+  else if(W.ask && p.runs?.[W.ask]){ const run = p.runs[W.ask], l = TESTS[W.ask.replace(/\d$/, '')]?.title({part: +W.ask.slice(1) || 0}) || 'Test', n = run.tested.length;
+    body = `<h2>${escHtml(l)} ist unvollständig</h2><p class="home-sub">Zuletzt am ${new Date(run.at).toLocaleDateString('de-DE')} – ${n === 1 ? 'eine Stufe ist' : `${n} Stufen sind`} schon getestet.</p>
+      <div class="tst-btns tst-ask"><button class="tst-btn go" data-tgo="${W.ask}">${icon('next')}<span><b>Fortsetzen</b><small>dort weiter, wo ihr aufgehört habt</small></span></button><button class="tst-btn" data-tnew="${W.ask}">${icon('redo')}<span><b>Neu beginnen</b><small>alle Stufen dieses Teils von vorn</small></span></button></div>
+      <button class="linkish wz-back" data-tback>← andere Auswahl</button>`; }
+  else body = `<h2>Welcher Test für ${escHtml(p.name)}?</h2><div class="tst-list">${testChoices(p).map(c => `<section class="tst-subj"><h3>${escHtml(subjName(c.sj))}</h3>${c.hint ? `<p class="note tst-hint">${escHtml(c.hint)}</p>` : ''}<div class="tst-btns">${c.tests.map(x => `<button class="tst-btn${x.run ? ' open' : x.done ? ' done' : ''}" data-tstart="${x.t}" ${x.wait ? 'disabled' : ''}>${icon('target')}<span><b>${escHtml(x.l)}</b><small>${escHtml(x.st)}</small></span></button>`).join('')}${c.re.map(r => `<button class="tst-btn re${r.since >= 25 ? ' rec' : ''}" data-tre="${r.t}">${icon('redo')}<span><b>Nachtest${c.re.length > 1 ? ` ${escHtml(TESTS[r.t].name)}` : ''}</b><small>nur offene Stufen${r.since >= 25 ? ' · empfohlen' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>
     ${testChoices(p).some(c => c.sj === 'B') ? '' : '<p class="note">Basis (Grundlagen vor Zählen und Lesen) erscheint hier, wenn du es bei dem Kind unter „Wer übt?“ anhakst.</p>'}
-    <p class="note tst-rules"><b>So testen alle gleich:</b> Aufgaben dürfen vorgelesen werden. Nicht erklären, nicht vormachen und kein eigenes Material geben – Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert.</p>`;
+    <p class="note tst-rules"><b>So testen alle gleich:</b> Aufgaben dürfen vorgelesen werden. Nicht erklären, nicht vormachen und kein eigenes Material geben – Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert, und ihr könnt später fortsetzen.</p>`;
   const switchBtn = step === 'tst' ? `<button class="linkish home-switch" data-home-pick-again>Anderes Kind</button>` : '';
   $('#stage').innerHTML = `<div class="home wz"><div class="wz-top">${hero}${stair}</div><section class="wz-body">${body}</section>${switchBtn}<button class="linkish home-legal" data-legal>Impressum und Datenschutz</button></div>`;
 }
@@ -10722,7 +10752,9 @@ function homeClick(e){
   const cx = e.target.closest('[data-ctx]'); if(cx){ setCtx(cx.dataset.ctx); return; }
   if(e.target.closest('[data-ctx-kiste]')){ setCtx('practice'); app.wz = {kiste:true, step: data.profiles.length ? 'who' : 'tools'}; render(); return; }
   if(e.target.closest('[data-ctx-test]')){ requireTeacher(() => { setCtx('practice'); app.wz = {test:true, step:'who'}; render(); }); return; }
-  const ts = e.target.closest('[data-tstart],[data-tre]'); if(ts){ requireTeacher(() => ts.dataset.tre ? diagStart(ts.dataset.tre, true) : diagStart(ts.dataset.tstart, false)); return; }
+  const ts = e.target.closest('[data-tstart],[data-tre]'); if(ts){ requireTeacher(() => ts.dataset.tre ? diagStart(ts.dataset.tre, true) : curProfile()?.runs?.[ts.dataset.tstart] ? (app.wz = {...app.wz, ask: ts.dataset.tstart}, render()) : diagStart(ts.dataset.tstart, false)); return; }
+  const tg = e.target.closest('[data-tgo],[data-tnew]'); if(tg){ requireTeacher(() => { const t = tg.dataset.tgo || tg.dataset.tnew; delete app.wz.ask; diagStart(t, false, !!tg.dataset.tgo); }); return; }
+  if(e.target.closest('[data-tback]')){ delete app.wz.ask; render(); return; }
   if(e.target.closest('[data-ctx-reset]')){ setCtx(null); return; }
   const ct = e.target.closest('[data-ctool]'); if(ct){ setTool(ct.dataset.ctool); return; }
   const cw = e.target.closest('[data-ctworld]'); if(cw){ settings.world = cw.dataset.ctworld; saveSettings(); renderHome(); return; }
@@ -14812,7 +14844,7 @@ $('#help-content').innerHTML = [
   ['settings','Dieses Gerät','Beim ersten Start fragt Stufenweise einmal: Tafel (nur Unterricht, nichts wird gespeichert), Lehrergerät (alle Funktionen) oder Schülergerät (Üben, Testen, Materialkiste; PIN Pflicht, im Menü ⋯ sehen Kinder nur „Vollbild“ und „Lehrkraft“). Ändern: Einstellungen → Allgemein → Dieses Gerät → „Rolle ändern“. Die Rolle gehört zum Gerät und kommt nicht mit in Sicherung oder QR-Umzug.'],
   ['settings','Anzeigegröße','Im Menü ⋯ mit A− und A+ (80 bis 120 %) oder unter Einstellungen → Allgemein → Dieses Gerät. Standard 100 %. Gilt nur für dieses Gerät, auch in der App vom Home-Bildschirm. Arbeitsblätter und Ausdrucke bleiben gleich.'],
   ['lock','Lehrkraft-PIN','In den Einstellungen eine 4-stellige PIN festlegen. Dann sind Lernstand, Tests, Arbeitsblätter, Berichte, Einstellungen und das Anlegen von Kindern geschützt. Nach der Eingabe bleibt der Bereich 20 Minuten offen.'],
-  ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind; der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz. So testen alle gleich: Aufgaben dürfen vorgelesen werden (im Mathe-Test wird Lesen nicht geprüft); nicht erklären, nicht vormachen, kein eigenes Material. Wirkt ein Kind erschöpft, brecht ab – Getestetes bleibt gespeichert.'],
+  ['target','Tests','Startseite → „Testen“ → Kind → Test (mit Lehrkraft-PIN). Dort steht je Fach, welche Teile schon gemacht sind (Datum je Teil); der Basis-Test erscheint, wenn Basis beim Kind eingeschaltet ist oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 noch nicht erreicht ist. Mathe-, Lese- und Schreib-Test sind adaptiv: gelöst → schwerer, nicht gelöst → leichter; in Mathe auch mit Sprüngen zwischen den Zahlenräumen. Meist 6–25 Aufgaben. Der Basis-Test hat drei kurze Teile; jede Aufgabenart wird zuerst vorgemacht, dann löst das Kind zwei bis drei Aufgaben, bei Erfolg noch die schwerere Form. Die Kinder sehen eine ermutigende Einleitung, während des Tests oben die Abschnitte und einen Balken, der nur vorwärts läuft (ohne richtig/falsch), und am Ende keine Ergebnisse. Während des Tests sind Leiste und Menü gesperrt; Beenden mit zweimal „Abbrechen“. Die Arbeitsaufträge sind kurz. So testen alle gleich: Aufgaben dürfen vorgelesen werden (im Mathe-Test wird Lesen nicht geprüft); nicht erklären, nicht vormachen, kein eigenes Material. Wirkt ein Kind erschöpft, brecht ab – Getestetes bleibt gespeichert. Der Test steht dann als „unvollständig“ da; antippen → „Fortsetzen“ (weiter nach den getesteten Stufen) oder „Neu beginnen“.'],
   ['chart','Lernstand','Kompetenzmatrix je Fach (antippen ändert eine Einstufung; gestrichelt = Widerspruch zu einer schwereren Stufe, siehe „Widersprüche – bitte prüfen“), Förderzone an der Grenze über dem sicheren Können mit Begründung und Beobachtungen, der Befund „Gleichheitszeichen“, wenn das Kind bei Platzhalteraufgaben die sichtbaren Zahlen zusammenrechnet, Lernangebot direkt starten, der Weg am Material (Handeln, Bild, Zahl) mit Legeblatt, Ideen für den Alltag, ILEB-Formulierungen, Verlauf, typische Fehler beim Üben und wie oft das Kind welches Werkzeug der Materialkiste geöffnet hat. „Ganze Klasse“ zeigt alle Förderzonen und das letzte Aufwärmen, schlägt Fördergruppen vor und speichert alles als Tabelle für Excel oder Numbers.'],
   ['print','Arbeitsblätter und Berichte','Das Drucker-Symbol oben öffnet den Arbeitsblatt-Generator (Mathe mit Material, Uhr, Lesen, Schreiben – passend zur Förderzone oder frei, mit Lösungsblatt). Wählbar sind unter anderem „Große Aufgaben“ und bei Mathe „Materialbilder: 1. Aufgabe vorgegeben, dann selbst zeichnen“; die Einstellungen bleiben auf diesem Gerät gespeichert. Mit „Zur Blattsammlung“ sammelst du mehrere Blätter und druckst sie zusammen, jedes mit seinem Lösungsblatt. Ein Arbeitsheft mit Deckblatt, Kapiteln und Seitenzahlen stellt der Heft-Assistent zusammen: für ein Kind passend zur Förderzone oder für einen Bereich (Stufen von … bis …) ohne Kind und Test; Übungsseiten lassen sich danach austauschen. Unter „Basis“ stehen Blätter für Kinder, die noch nicht sicher zählen: Gleiches finden, Sortieren, eins zu eins zuordnen, mehr und weniger, Größen, Muster, Formen, Richtungen; die erste Aufgabe jeder Art ist vorgemacht, auf Wunsch mit Mustern statt Farben für den Schwarz-Weiß-Drucker. Gewählt wird in drei Schritten: Fach, Bereich, Blatt; „Zuletzt benutzt“ hilft beim Wiederfinden. Beim Bereich „Legeblätter“ jedes Fachs gibt es Blätter in Originalgröße zum Drauflegen: Zehner- und Zwanzigerfeld, Zahlenstrahl, Hunderterfeld, Stellentafel, Zifferblatt, Preise, Sortierunterlage, Zuordnungsleiste, Musterstreifen, Anlaute, Wörter, Silben und Buchstabenkarten. Im Lernstand druckt „Bericht drucken“ einen Lernstandsbericht für die ILEB, eine Elterninfo in einfacher Sprache oder die Lernlandkarte zum Ankreuzen im Schülergespräch.'],
   ['target','Geführte Oberfläche','Nach dem Test sieht jedes Kind nur seine Bereiche und Stufen (★ = Förderzone). In den Einstellungen wählst du für alle oder für einzelne Kinder: nur die Förderzone, Förderzone und Geschafftes oder alles. Übt ein Kind 10 Aufgaben mit mindestens 9 richtig, bietet die App „Nächste Stufe probieren“ an; klappt es, öffnet sich die nächste Stufe. „Alles zeigen“ unten in der Leiste blendet mit PIN alle Bereiche ein.'],
