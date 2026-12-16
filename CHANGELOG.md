@@ -10,6 +10,10 @@ Rückmeldung Stefan 15.12.2026, 11:27/11:28 (Bildschirmfotos aus 0.47.0):
 - **Vormachen mit Hand (Mathe und Deutsch):** Bisher setzte das Vormachen nach 1,8 s die Lösung auf einmal ein („Der Zeiger springt nur plötzlich, ohne dass man wirklich sieht, was zu tun ist“). Jetzt macht dieselbe Hand wie in Basis jede Handlung einzeln vor und tippt zum Schluss auf „Prüfen“: Antwort antippen, Buchstabe für Buchstabe tippen (auch Großbuchstaben mit ⇧ und Buchstaben-Kärtchen), Zahlen Ziffer für Ziffer eintragen, Felder der Hundertertafel antippen oder Lücken füllen, Wörter zum Satz legen. **Uhr:** Die Hand fasst den kurzen Zeiger und zieht ihn zur Stunde, dann den langen Zeiger langsam zu den Minuten (der kurze wandert mit).
 - **Fehler behoben: Uhr stellen begann immer auf 12 Uhr,** und „Prüfen“ ging erst nach einer Bewegung – bei „Stelle die Uhr auf 12 Uhr“ musste man erst sinnlos drehen. Die Uhr beginnt jetzt auf einer anderen vollen Stunde, nie auf der Lösung, und „Prüfen“ geht jederzeit (Üben und Test).
 
+Rückmeldung Stefan 16.12.2026, 12:45 (Fehler-Chat, Bildschirmfotos aus 0.47.0):
+
+- **Fehler behoben: Geld legen – Antippen legte ein Teil zurück.** Kinder tippen beim Nachzählen oft auf schon gelegte Scheine und Münzen; dann verschwanden sie wieder. Jetzt legt Antippen nichts mehr zurück, in Geld üben und im Test („Lege … €“). Zurück geht nur durch Wegziehen vom Tisch oder mit „Zurück“ (letztes Teil). In „Frei legen“ (Materialkiste, Unterricht) wählt Antippen weiter nur aus.
+
 ## 0.47.0 – 15.12.2026
 
 Freigegeben auf Stefans Auftrag vom 15.12.2026, 10:20 („freigeben“). Enthält alles aus `entwicklung`: Komplettcheck KC, Optimierungen aus der Testversion, Arbeitspaket ME und die Basis-Zeichen. Anleitungsbilder neu.
