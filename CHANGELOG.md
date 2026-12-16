@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.47.1 – 16.12.2026
+
+Fehlerbehebungen, freigegeben auf Stefans Auftrag vom 16.12.2026, 12:45 („Ist alles klar, kannst du direkt bauen und freigeben“; Rückfragen per Auswahl 12:48). Enthält auch das Vormachen mit Hand und den Uhr-Start vom 15.12.
+
 Rückmeldung Stefan 15.12.2026, 11:27/11:28 (Bildschirmfotos aus 0.47.0):
 
 - **Vormachen mit Hand (Mathe und Deutsch):** Bisher setzte das Vormachen nach 1,8 s die Lösung auf einmal ein („Der Zeiger springt nur plötzlich, ohne dass man wirklich sieht, was zu tun ist“). Jetzt macht dieselbe Hand wie in Basis jede Handlung einzeln vor und tippt zum Schluss auf „Prüfen“: Antwort antippen, Buchstabe für Buchstabe tippen (auch Großbuchstaben mit ⇧ und Buchstaben-Kärtchen), Zahlen Ziffer für Ziffer eintragen, Felder der Hundertertafel antippen oder Lücken füllen, Wörter zum Satz legen. **Uhr:** Die Hand fasst den kurzen Zeiger und zieht ihn zur Stunde, dann den langen Zeiger langsam zu den Minuten (der kurze wandert mit).
