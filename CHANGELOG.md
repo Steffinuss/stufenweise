@@ -13,6 +13,7 @@ Rückmeldung Stefan 15.12.2026, 11:27/11:28 (Bildschirmfotos aus 0.47.0):
 Rückmeldung Stefan 16.12.2026, 12:45 (Fehler-Chat, Bildschirmfotos aus 0.47.0):
 
 - **Fehler behoben: Geld legen – Antippen legte ein Teil zurück.** Kinder tippen beim Nachzählen oft auf schon gelegte Scheine und Münzen; dann verschwanden sie wieder. Jetzt legt Antippen nichts mehr zurück, in Geld üben und im Test („Lege … €“). Zurück geht nur durch Wegziehen vom Tisch oder mit „Zurück“ (letztes Teil). In „Frei legen“ (Materialkiste, Unterricht) wählt Antippen weiter nur aus.
+- **Fehler behoben: Fahrplan mit unrealistischem Schulbeginn.** Die Frage „Du musst um 7:28 in der Schule sein …“ nannte minutengenaue Zeiten. Der Schulbeginn endet jetzt immer auf 0 oder 5 (z. B. 7:30); die Buszeiten bleiben minutengenau. Weiterhin ist genau ein Bus der letzte pünktliche (Lese-Werkstatt, Test und Arbeitsblätter).
 
 ## 0.47.0 – 15.12.2026
 

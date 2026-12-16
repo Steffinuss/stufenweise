@@ -3,7 +3,8 @@
   Sport als Doppelstunde, Antwort „Wie oft ist … in der Woche?“ stimmt
 - „Stimmt das?“: als falsch gemeinte Sätze sind wirklich falsch (nicht „Mit dem Messer kann man Papier schneiden“)
 - Was steht (Kerze, Tasse, Glas …), steht nicht unter dem Tisch
-- Angebot mit Packung, „Hier ist ein Punkt.“ (Stefan 14.12.2026)"""
+- Angebot mit Packung, „Hier ist ein Punkt.“ (Stefan 14.12.2026)
+- Fahrplan: Schulbeginn endet auf 0 oder 5, genau ein Bus ist der letzte pünktliche (Stefan 16.12.2026)"""
 import asyncio
 from common import URL, launch
 from playwright.async_api import async_playwright
@@ -54,6 +55,15 @@ async def main():
         check('Angebot: Packung auf dem Zettel, keine Frage nach „Stück“', all(u and 'Stück' not in q for u, q in o), str([q for u, q in o if not u or 'Stück' in q][:3]))
         tw = await pg.evaluate("[fmtTwin({kern:true}, {a:1, b:10}).prompt, fmtTwin({kern:true}, {a:4, b:10}).prompt]")
         check('Zwilling: Einzahl bei 1 Punkt', tw[0].startswith('Hier ist ein Punkt.') and tw[1].startswith('Hier sind 4 Punkte.'), str(tw))
+        # Stefan 16.12.2026: „Du musst um 7:28 in der Schule sein“ ist unrealistisch → Schulbeginn auf 0 oder 5; Antwort eindeutig
+        bus = await pg.evaluate(r"""() => { const out = []; for(let i = 0; i < 200; i++){ const d = docBus(), doc = new DOMParser().parseFromString(d.html, 'text/html');
+            const rows = [...doc.querySelectorAll('tbody tr')], cells = r => [...r.querySelectorAll('td')].map(td => td.textContent), min = t => { const [h, m] = t.split(':'); return +h*60 + +m; };
+            const dep = cells(rows[0]), arr = cells(rows[rows.length - 1]).map(min), q = d.qs.find(x => /in der Schule sein/.test(x[1]));
+            const t = q[1].match(/um (\d+:\d+) in der Schule/)[1], dl = min(t), ok = arr.map((a, k) => a <= dl ? k : -1).filter(k => k >= 0);
+            const last = ok[ok.length - 1], right = `der Bus um ${dep[last]}`;
+            out.push({t, five: dl % 5 === 0, right: q[2][0] === right, gap: arr[last] <= dl - 2 && (arr[last + 1] ?? 1e9) >= dl + 3}); } return out; }""")
+        check('Fahrplan: Schulbeginn endet auf 0 oder 5', all(x['five'] for x in bus), str([x['t'] for x in bus if not x['five']][:5]))
+        check('Fahrplan: richtige Antwort ist der letzte pünktliche Bus', all(x['right'] and x['gap'] for x in bus), str([x for x in bus if not (x['right'] and x['gap'])][:3]))
         print('Fehler:', ERR or 'keine')
         await br.close()
         if ERR: raise SystemExit(1)
