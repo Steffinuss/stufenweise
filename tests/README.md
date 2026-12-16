@@ -121,6 +121,7 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `raten.py` | Raten im Test (Backlog Q1): Auswahlstufen erst bei 3 von 3; Simulation eines ratenden Kindes |
 | `safari_tab.py` | Hinweis im Safari-Tab auf iPad/iPhone (Backlog P1) |
 | `speicher_voll.py` | Voller Speicher wird gemeldet (Backlog O1), Sicherung mit ungespeichertem Stand |
+| `anleitung_seite.py` | Arbeitspaket AN: Seite `anleitung/` passt zu `docs/anleitung.md` und `docs/bilder/` (sonst „--bauen“), ⋯ → Anleitung zeigt sie im Fenster, Inhaltsverzeichnis, Sprungmarken, Suche, alle Bilder, Esc schließt, ohne Internet (gespeichert bzw. Hinweis statt App), Handy-Ansicht |
 | `shot.py BILD.png "js" "CLICK selektor" …` | Hilfsprogramm: Schritte ausführen und Bildschirmfoto speichern |
 
 ## Bilder für die Anleitung
@@ -132,3 +133,13 @@ python3 tests/anleitung_markieren.py --uebernehmen    # kopiert die Bilder nach 
 ```
 
 Vorher die Bilder in `tests/out/anleitung/final/` ansehen. Ändert sich die Oberfläche stark, müssen die Klickschritte in `anleitung_bilder.py` angepasst werden.
+
+## Anleitung in der App (eine Quelle)
+
+Die einzige Quelle der Anleitung ist `docs/anleitung.md` mit den Bildern in `docs/bilder/`. Daraus entsteht die Seite `anleitung/index.html` (stufenweise.app/anleitung/, in der App unter ⋯ → Anleitung) mit Inhaltsverzeichnis, Suche und WebP-Bildern in `anleitung/bilder/`:
+
+```sh
+python3 tests/anleitung_seite.py --bauen    # nach jeder Änderung an docs/anleitung.md oder docs/bilder/
+```
+
+Die Seite nie von Hand ändern. Der Test `anleitung_seite` (im schnellen Lauf) meldet einen Fehler, wenn sie nicht zur Quelle passt. Neue Anleitungsbilder also immer so: `anleitung_bilder.py`, `anleitung_markieren.py --uebernehmen`, dann `anleitung_seite.py --bauen`.

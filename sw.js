@@ -14,6 +14,16 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('stufenweise-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+/* Ohne Netz: Nur die App selbst fällt auf die gespeicherte index.html zurück. Andere Seiten (Anleitung, Projektseite, Impressum),
+   die noch nie geöffnet wurden, zeigen einen kurzen Hinweis – sonst stünde die ganze App im Anleitungs-Fenster (Arbeitspaket AN, 17.12.2026). */
+const ROOT_PATH = new URL('./', self.location).pathname;
+const isApp = url => url.pathname === ROOT_PATH || url.pathname === ROOT_PATH + 'index.html';
+const offlinePage = () => new Response('<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ohne Internet</title></head>'
+  + '<body style="margin:0;padding:32px 20px;background:#f2ede3;color:#2b2930;font:18px/1.5 system-ui,-apple-system,Arial,sans-serif;text-align:center">'
+  + '<h1 style="font-size:24px">Diese Seite ist ohne Internet noch nicht gespeichert.</h1>'
+  + '<p>Öffne sie einmal mit Internet. Danach geht sie auch ohne Internet.</p><p><a href="' + ROOT_PATH + '" target="_top" style="color:#346bc3">Zur App</a></p></body></html>',
+  {headers: {'Content-Type': 'text/html; charset=utf-8'}});
+
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if(req.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -24,7 +34,7 @@ self.addEventListener('fetch', e => {
       if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(new Request(url.pathname), copy)).catch(() => {}); }
       return res;
     }).catch(async () => (await caches.match(new Request(url.pathname)))
-      || (req.mode === 'navigate' && (await caches.match('./index.html') || await caches.match('./')))
+      || (req.mode === 'navigate' && (isApp(url) ? (await caches.match('./index.html') || await caches.match('./')) : offlinePage()))
       || Response.error()));
     return;
   }

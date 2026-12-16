@@ -5,7 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-(nichts)
+Arbeitspaket AN – Anleitung in der App, eine Quelle (Stefan 17.12.2026, 00:33: „Es soll wirklich nur eine Quelle geben … So läuft nichts mehr auseinander.“):
+
+- **Die ausführliche Anleitung mit Bildern steht jetzt in der App:** Menü **⋯ → Anleitung** öffnet ein großes Fenster mit der ganzen Anleitung – mit Inhaltsverzeichnis (links, am Handy zum Aufklappen), Suche mit markierten Treffern und allen Bildschirmfotos. **Im Browser öffnen** zeigt sie in einem eigenen Fenster, etwa zum Drucken. Auch unter **stufenweise.app/anleitung** zu finden, auf der Projektseite und im README verlinkt.
+- **Eine Quelle:** Die bisherigen Hilfe-Texte in der App (eine eigene, kürzere Fassung) sind weg. Einziger Text ist `docs/anleitung.md`; die Seite entsteht daraus mit `python3 tests/anleitung_seite.py --bauen`, der neue Test `anleitung_seite` prüft, dass sie dazu passt. Was nur in der alten Hilfe stand (Überblick mit Kreislauf und Stufen, „Meine Wörter“, Zahlenstrahl vergrößern, Geld frei legen mit Raster, Die Idee, Lernort, Schrift, Impressum, Mitmachen, Danke), steht jetzt in der Anleitung. Veraltete Knopf-Hinweise („Oben auf Einstellungen (7)“ u. a.) zeigen jetzt ins Menü ⋯.
+- **Ohne Internet:** Einmal geöffnet, geht die Anleitung auch ohne Internet (Seite und Bilder werden gespeichert). Wurde sie noch nie geöffnet, steht ohne Internet ein kurzer Hinweis da (vorher hätte das Fenster die App selbst gezeigt). Die Bilder sind als WebP rund 0,8 MB groß (statt 4,2 MB PNG); geänderte Bilder bekommen einen neuen Namen und kommen nach einer Freigabe sicher an.
+- Anleitungsbild 15 zeigt jetzt das Fenster „Anleitung“ (statt „Über Stufenweise“ in der alten Hilfe).
 
 ## 0.47.1 – 16.12.2026
 

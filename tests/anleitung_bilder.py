@@ -89,9 +89,13 @@ async def main():
         await pg.evaluate("document.querySelector('#fb-gh').scrollIntoView({block:'center'})")
         await shot('14_rueckmeldung', 400, hl='#fb-gh')
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
-        await pg.click('#btn-more'); await pg.click('#btn-help'); await pg.wait_for_timeout(300)
-        await pg.evaluate("[...document.querySelectorAll('#dlg-help *')].filter(e=>e.textContent.trim().startsWith('Freie Software') && e.textContent.trim().length<20).pop().scrollIntoView({block:'start', behavior:'instant'})"); await pg.wait_for_timeout(500)
-        await shot('15_lizenz')
+        # Anleitung in der App (Arbeitspaket AN, 17.12.2026): Fenster mit der Seite anleitung/, oben Suche und Inhaltsverzeichnis
+        await pg.click('#btn-more'); await pg.click('#btn-help')
+        await pg.frame_locator('#help-frame').locator('h1').wait_for(timeout=8000)
+        await pg.wait_for_timeout(600)
+        await pg.frame_locator('#help-frame').locator('nav.toc >> nth=0 >> a[href="#schritt-1-lehrkraft-pin-festlegen"]').evaluate('a => a.click()')
+        await pg.wait_for_timeout(2200)   # weiches Scrollen
+        await shot('15_anleitung', hl='#help-open')
         # Materialkiste (seit 0.30.0): Startseite → Materialkiste → Kind → Taschenrechner mit Ergebnis als Material
         await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
         await pg.evaluate('goHome()'); await pg.wait_for_timeout(300)

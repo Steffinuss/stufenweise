@@ -2,6 +2,22 @@
 
 Diese Anleitung zeigt in sieben Schritten, wie du Stufenweise auf dem iPad einsetzt: von der PIN bis zur Rückmeldung. Die Bilder zeigen die App im Querformat, das ausgedachte Kind heißt „Testkind A“. **Orange umrandet** ist jeweils der Knopf, auf den es ankommt.
 
+Diese Anleitung steht auch in der App: im Menü **⋯ → Anleitung**, ohne Internet lesbar, sobald sie einmal geöffnet wurde. Im Browser findest du sie unter **stufenweise.app/anleitung**.
+
+![Die Anleitung in der App: links das Inhaltsverzeichnis, oben die Suche](bilder/15_anleitung.png)
+
+## Überblick: So ist Stufenweise aufgebaut
+
+**Testen – Üben – Prüfen:** Stufenweise folgt einem Kreislauf. Ein kurzer Test, der sich dem Kind anpasst, findet heraus, was es schon kann (Lernstand). Daraus ergibt sich die **Förderzone**: die erste Stufe, die noch nicht sicher ist. Dazu passen Übungen, Arbeitsblätter und Arbeitshefte. Nach etwa 5 Übungseinheiten zeigt ein **Nachtest**, ob die nächste Stufe erreicht ist.
+
+**Die Stufen:**
+
+- **Basis:** Grundlagen vor dem Zählen und Lesen, V1–V8 (Gleiches finden, Was passt nicht?, Sortieren, Eins zu eins, Mengen vergleichen, Der Größe nach, Muster, Auf einen Blick) und O2–O4 (Formen, Richtung, von links nach rechts)
+- **Mathe:** Zahlen in den Zahlenräumen 10, 20, 100 und 1000 mit den Niveaus I–V (nach Fritz & Ricken und Krajewski), Stellenwert S1–S4 (nach Herzog, Ehlert & Fritz), Rechnen R1–R7 (Plus und Minus bis 10, 20, 100, 1000 und das Einmaleins), Zehnerpartner Z1–Z3, Zeit U1–U6 mit U4b (Uhr und Kalender), Hundertertafel H1–H7 (bis zum Tausenderbuch) und Größen G1–G4 (Messen, cm/m/km, g/kg, Einkaufen)
+- **Deutsch:** Lesen L1–L9 (Bilder, Signalwörter, Buchstaben, Wörter, genau lesen, Sätze, kurze Texte, Pläne und Tabellen, lange Texte) und Schreiben W1–W6 (abschreiben, Anlaute, kurze und lange Wörter, Merkstellen, Sätze), dazu Texte schreiben W7–W11 ohne Test
+
+Die Stufen folgen dem Bildungsplan GENT Baden-Württemberg 2022. Jede Stufe hat einen „Ich kann“-Satz in einfacher Sprache; er steht auf der Lernlandkarte des Kindes. Der Mathe-Test hat zwei Teile (Teil 1 Zahlen und Rechnen, Teil 2 Uhr, Größen und Hundertertafel), damit jede Sitzung kurz bleibt.
+
 ## Die Knöpfe oben
 
 Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) und das Menü **⋯**. So bleibt für die Aufgabe mehr Platz.
@@ -11,7 +27,7 @@ Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) 
    - **Lernstand:** Kompetenzmatrix, Förderzone und ILEB-Formulierungen. Nur für die Lehrkraft.
    - **Material drucken:** Arbeitsblätter, Legeblätter, Blattsammlungen und Arbeitshefte (für ein Kind oder einen Bereich) erstellen und drucken.
    - **Rückmeldung geben:** Fehler, Ideen und Lob melden.
-   - **Anleitung:** Hilfe zu allen Bereichen und „Über Stufenweise“ mit Lizenz und Danke.
+   - **Anleitung:** diese Anleitung mit Bildern, Inhaltsverzeichnis und Suche. **Im Browser öffnen** zeigt sie in einem eigenen Fenster, etwa zum Drucken.
    - **Vollbild:** blendet die Leisten des Browsers aus.
    - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung), **Mathe** (Farben, Wortwahl, Ziffern, Zahlwort, Knopf „Ergebnis“ in Materialkiste und Unterricht), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (Vormachen, Material tauschen, geführte Oberfläche, PIN, Datensicherung, Geräteumzug). Was ein Kind übt (Zahlenraum, Zehnerübergang, Einmaleins-Reihen, Übertrag, Uhr), steht nicht in den Einstellungen: Es richtet sich nach dem Lernstand und gilt nur für dieses Kind (siehe „Mathe-Einstellungen: was wo gilt“).
 
@@ -43,7 +59,7 @@ Die Rolle gehört zum Gerät: Eine Sicherung oder der QR-Umzug nimmt sie nicht m
 
 Leg die PIN fest, bevor Kinder mit dem iPad arbeiten (auf einem Schülergerät hast du sie schon im Startassistenten festgelegt). Danach sind Lernstand, Tests, Arbeitsblätter und Einstellungen geschützt.
 
-1. Oben auf **Einstellungen** (7) tippen und die Registerkarte **Kinder & Daten** wählen.
+1. Im Menü **⋯** auf **Einstellungen** tippen und die Registerkarte **Kinder & Daten** wählen.
 2. Unter **Lehrkraft-PIN** vier Ziffern eingeben und **PIN festlegen** tippen.
 
 ![Einstellungen mit dem Feld Lehrkraft-PIN](bilder/02_pin.png)
@@ -54,7 +70,7 @@ Nach der Eingabe bleibt der Lehrkraft-Bereich 20 Minuten offen. Gleich darunter 
 
 Jedes Kind bekommt ein eigenes Profil. Nimm Vornamen oder Kürzel.
 
-1. Oben auf **Kind wählen** (1) tippen. Das Fenster „Wer übt?“ öffnet sich.
+1. Oben rechts auf den **Namen** tippen (am Anfang „Gast“). Das Fenster „Wer übt?“ öffnet sich.
 2. Den Namen eingeben und **Hinzufügen** tippen.
 
 ![Fenster „Wer übt?“ mit eingetragenem Namen](bilder/03_kind.png)
@@ -119,7 +135,7 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 **Platzhalter und Widersprüche:** Rechnet ein Kind bei einer Platzhalteraufgabe die sichtbaren Zahlen zusammen (4 + ? = 10 → 14 oder 10 = 4 + ? → 14), kommt gleich dieselbe Aufgabe ohne Platzhalter („Wie viele fehlen bis 10?“). Sie zählt an Stelle der ersten Antwort; der Formatfehler steht im Protokoll. Gelingt eine leichte Stufe nicht, obwohl eine schwerere schon (teilweise) erreicht ist, prüft der Test sie einmal nach – mit denselben Aufgabenarten in anderer Reihenfolge. Das bessere Ergebnis zählt.
 
-Der Knopf **Lernstand** (2) zeigt drei Dinge, untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
+Im Menü **⋯** zeigt **Lernstand** drei Dinge untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
 
 **Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein „Nächste Stufe probieren“ gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst. Ein **gestrichelter Rand** heißt Widerspruch: Die Stufe gelang nicht, obwohl eine schwerere (teilweise) erreicht ist. Diese Stufen stehen unter **Widersprüche – bitte prüfen**. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Arbeitsheft. Klären kannst du sie mit der Re-Diagnose, einem Kurztest oder durch Antippen.
 
@@ -262,11 +278,15 @@ Bei Lesetexten steht die Frage zwischen Text und Antworten, damit das Kind sie d
 
 Unter **Frei legen → Würfel** wählst du oben „Zehner und Einer“, „mit Hundertern“ oder „mit Tausendern“. Mit Tausendern kommen Tausenderwürfel dazu: 10 Hunderter lassen sich zu 1 Tausender bündeln und 1 Tausender wieder in 10 Hunderter tauschen. „Ordnen“ legt alles in die Stellenwerttafel T · H · Z · E.
 
+Unter **Frei legen → Geld** gibt es Scheine, Euro-Münzen und Cent-Münzen. **Raster** blendet die Spalten Euro-Scheine, Euro-Münzen und Cent-Münzen ein, damit die Kinder selbst sortieren. **Raster prüfen** markiert falsch liegende Teile, **Ordnen** sortiert alles automatisch. Gemeinsam ausprobieren: dieselbe Menge auch mit echtem Material legen – beim Umtauschen bleibt die Menge gleich.
+
 ### Wörter schreiben
 
 Die Buchstabentastatur ist wie am Handy angeordnet (QWERTZ). Wer lieber nach dem ABC sucht, stellt das in den Einstellungen unter **Deutsch → Buchstabentastatur** um. Mit **⇧ groß** wird der nächste Buchstabe groß; das ß bleibt dabei ein ß, weil kein Wort mit ß anfängt.
 
 Schreibt das Kind ein Wort fast richtig, markiert die App die einzelnen Buchstaben: grün stimmt, rot ist falsch, ein gestricheltes Kästchen zeigt einen fehlenden Buchstaben, durchgestrichen heißt zu viel. Stimmt mindestens die Hälfte, bleiben die grünen Buchstaben beim Verbessern stehen und das Kind füllt nur die roten Kästchen neu (aus „Prot“ wird _rot, das Kind tippt das B). Ist das Wort weit weg, gibt es keine Markierung, damit das Kind nicht rät, sondern neu ansetzt. Auf den Stufen „lautgetreu“ zählt ein Wort wie „Hunt“ schon als richtig; ab der Stufe Merkstellen wird es markiert.
+
+**Meine Wörter:** Unter **Einstellungen → Deutsch** trägst du eigene Wörter ein, zum Beispiel die Namen der Klasse oder Wörter aus dem Praktikum. Sie erscheinen unter **Lesen → Meine Wörter**, unter **Schreiben → Meine Wörter** (anschauen, merken, abdecken, auswendig schreiben, vergleichen) und als Arbeitsblatt zum Nachspuren. Für Tests werden sie nicht verwendet.
 
 ### Bilder beim Schreiben und Anhören
 
@@ -314,6 +334,8 @@ Ganz unten in der linken Leiste blendet **‹** die Leiste aus (für Kinder übe
 
 Beim Zahlenstrahl mit **Zahl suchen** bleibt die Übung an, wenn du den Zahlenraum wechselst; es kommt gleich eine neue Zahl im neuen Zahlenraum. **Mehr Zahlen** beschriftet jede Hauptmarke (bis 100 alle Zehnerzahlen, bis 1000 alle Hunderterzahlen) – eine Hilfe für Kinder, die sich am Strahl noch schwer orientieren.
 
+**Zahlenstrahl vergrößern:** Tippt das Kind auf einen Sprung (zum Beispiel +7), wird er groß; noch einmal tippen führt zurück. Mit + und − vergrößert und verkleinert es den Ausschnitt, mit zwei Fingern lässt sich auch zoomen und mit einem Finger verschieben. Unten zeigt ein kleiner Zahlenstrahl, wo der Ausschnitt gerade liegt; ein Tipp dort springt hin.
+
 ## Unterricht an der Tafel
 
 Beim Start fragt Stufenweise mit zwei Bildkacheln: **Üben** (mit Namen, Tests und Lernstand) oder **Unterricht** (an der Tafel zeigen). Im Unterricht gibt es keine Namen, keine Tests und keine Runden, und es wird nichts gespeichert. Auf großen Bildschirmen wie einer interaktiven Tafel ist alles etwas größer. Unten links in der Leiste führt **Üben** zurück; auf der Startseite tippst du dafür auf die erste Stufe „Üben“.
@@ -335,7 +357,7 @@ Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (
 
 ## Schritt 6: Arbeitsblätter drucken
 
-1. Im Menü **⋯** auf **Material drucken** (3) tippen.
+1. Im Menü **⋯** auf **Material drucken** tippen.
 2. Das Kind wählen. Unter „Passend zur Förderzone“ stehen seine Stufen, zum Beispiel „Rechnen R3“.
 3. Das Blatt wählst du in drei Schritten: **Fach** (Basis, Mathe, Deutsch), dann **Bereich** (zum Beispiel bei Mathe: Zahlen, Rechnen, Hundertertafel, Uhr, Größen und Geld, Legeblätter), dann **Blatt** aus einer kurzen Liste. Wechselst du zurück in ein Fach, ist das dort zuletzt gewählte Blatt wieder da. Unter „Zuletzt benutzt“ stehen die Blätter, die du zuletzt gedruckt, gespeichert oder ins Heft übernommen hast. Wählst du ein Kind mit Förderzone, stellt sich das passende Fach ein. Dann bei Bedarf Zahlenraum und Material anpassen. Bei „Aufgaben“ füllt „Blatt füllen“ die Seite mit vollen Reihen; du kannst auch eine feste Zahl wählen. Rechts siehst du die Vorschau.
 4. **Drucken** tippen. „Lösungsblatt anhängen“ legt eine Seite mit den Lösungen dazu.
@@ -527,7 +549,7 @@ Darunter steht die Liste der **Kapitel** mit ihren Seiten: jede Stufe ist ein Ka
 
 Melde dich am besten genau dann, wenn dir etwas auffällt. Die App schickt automatisch mit, wo du gerade bist, aber keinen Kindernamen.
 
-1. Oben auf **Rückmeldung** (4) tippen.
+1. Im Menü **⋯** auf **Rückmeldung geben** tippen.
 2. Auswählen: **Fehler**, **Passt nicht**, **Idee** oder **Gefällt mir**.
 3. Bei Fehlern und „Passt nicht“ angeben, wie schlimm es ist.
 4. In eigenen Worten schreiben, was passiert ist und was du erwartet hättest.
@@ -578,18 +600,27 @@ Stufenweise ist für Tablet und Computer gemacht. Zum schnellen Ausprobieren geh
 
 Quer gehalten ist zu wenig Platz; dann bittet die App, das Handy zu drehen. Für den Unterricht mit Kindern bleibt das iPad die bessere Wahl: Die Hundertertafel und kleines Material sind am Handy zum Antippen sehr klein.
 
-## Über Stufenweise: Lizenz und Danke
+## Über Stufenweise
 
-Stufenweise ist ein offenes Projekt: kostenlos, ohne Werbung und für alle Schulen. Unter **Anleitung (?)** steht ganz unten „Über Stufenweise“.
+**Die Idee:** Stufenweise zeigt jedem Kind, was als Nächstes dran ist: seine Förderzone. Das schafft Klarheit und Sicherheit. Es gibt keine Klassenstufen, nur Stufen. So arbeiten ältere Schüler*innen nicht an Aufgaben „für die 1. Klasse“, sondern an altersgerechten Aufgaben aus ihrer Lebenswelt, genau auf ihrem Lernstand.
 
-![Über Stufenweise mit Lizenz, KI-Hinweis und Danke](bilder/15_lizenz.png)
+**Ein Lernort unter vielen:** Kinder lernen mit Händen, Augen und Sprache: Sie legen Plättchen, bündeln Schrauben, fädeln Perlen, kneten Buchstaben. Stufenweise übernimmt nur den Teil, den ein Gerät gut kann: passende Aufgaben im Bild und in Zahlen, sofortige Rückmeldung, Übersicht für die Lehrkraft. Deshalb steht im Lernstand zu jeder Förderzone ein Weg vom Handeln über das Bild zur Zahl, mit Materialliste und einem Legeblatt zum Ausdrucken. Auf Legeblätter legen die Kinder echtes Material: Wendeplättchen, Einerwürfel, Zehnerstangen, Buchstabenkarten.
+
+**Freie Software und freie Inhalte:** Stufenweise ist kostenlos, ohne Werbung und für alle Schulen gedacht. © 2026 Stefan Hackl.
 
 | Was | Lizenz | Das bedeutet |
 | --- | --- | --- |
 | Programmcode | [EUPL-1.2](../LICENSE) | Nutzen, verändern und weitergeben erlaubt. Wer eine veränderte Fassung weitergibt, muss sie ebenfalls offen unter EUPL-1.2 weitergeben. |
-| Texte, Aufgaben, Arbeitsblätter, diese Anleitung | [CC BY-SA 4.0](../LIZENZ-INHALTE.md) | Nutzen, ausdrucken, anpassen und weitergeben erlaubt, mit Namensnennung „Stufenweise, Stefan Hackl, CC BY-SA 4.0“ und unter derselben Lizenz. |
+| Texte, Aufgaben, Arbeitsblätter, Formulierungsvorschläge, diese Anleitung | [CC BY-SA 4.0](../LIZENZ-INHALTE.md) | Nutzen, ausdrucken, anpassen und weitergeben erlaubt, mit Namensnennung „Stufenweise, Stefan Hackl, CC BY-SA 4.0“ und unter derselben Lizenz. |
+| Schrift „Stufenfibel“ | SIL Open Font License 1.1 | Abgeleitet aus der Leseschrift Andika von SIL International. Geändert: Das kleine l hat unten einen Bogen, damit es sich deutlich vom großen I unterscheidet; die Schrift ist auf die Zeichen für Deutsch reduziert. Sie steckt in der App selbst, es wird nichts aus dem Internet nachgeladen. |
 
-Stufenweise wurde mit Unterstützung der KI Claude (Anthropic) programmiert. Konzept, fachliche Entscheidungen und Prüfung liegen bei Stefan Hackl.
+**Mit KI entwickelt:** Stufenweise wurde mit Unterstützung der KI Claude (Anthropic) programmiert. Konzept, fachliche Entscheidungen und Prüfung liegen bei Stefan Hackl. Die Einstufungen sind begründete Vorschläge und ersetzen keine sonderpädagogische Diagnostik.
+
+**Impressum und Datenschutz:** Stufenweise ist ein privates, nicht kommerzielles Open-Source-Projekt von Stefan Hackl. Alle eingegebenen Daten bleiben nur auf dem Gerät. Die Angaben stehen unter [Impressum und Datenschutz](https://stufenweise.app/impressum.html) (in der App unten auf der Startseite).
+
+**Mitmachen:** Fehler, Ideen und Lob über **Rückmeldung** (siehe Schritt 7). Ohne GitHub-Konto gibst du die Rückmeldung an die Person, die Stufenweise an deiner Schule betreut. Eigene Texte oder Aufgaben übernimmt Stefan nur mit deinem Einverständnis; sie stehen dann ebenfalls unter CC BY-SA 4.0. Mehr zum Projekt: [Was ist Stufenweise?](https://stufenweise.app/projekt/)
+
+**Danke** an alle, die Stufenweise testen und verbessern. Wer hier genannt werden möchte, sagt Stefan Bescheid.
 
 ---
 

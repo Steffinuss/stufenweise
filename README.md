@@ -43,7 +43,7 @@ Nach dem ersten Öffnen funktioniert die App auch ohne Internet. Updates kommen 
 
 **Ohne Internet weitergeben:** Die ganze App steckt in einer einzigen Datei, [`index.html`](index.html) („Download raw file“). Sie lässt sich auch direkt im Browser öffnen, etwa vom USB-Stick oder aus dem Schulnetz.
 
-**[Anleitung mit Bildern](docs/anleitung.md)**: alle Schritte von der PIN bis zur Rückmeldung.
+**[Anleitung mit Bildern](https://stufenweise.app/anleitung/)**: alle Schritte von der PIN bis zur Rückmeldung, mit Inhaltsverzeichnis und Suche (in der App unter ⋯ → Anleitung). Quelle ist [`docs/anleitung.md`](docs/anleitung.md); die Seite entsteht daraus mit `python3 tests/anleitung_seite.py --bauen`.
 
 ## Datenschutz
 
@@ -55,7 +55,7 @@ Nach dem ersten Öffnen funktioniert die App auch ohne Internet. Updates kommen 
 
 ## Impressum
 
-Stefan Hackl, c/o Gustav-Werner-Schule, Böfinger Weg 28, 89075 Ulm. Stufenweise ist ein privates, nicht kommerzielles Projekt und kein Angebot der Schule. Ausführlich: [Impressum und Datenschutz](https://stufenweise.app/impressum.html) (auch in der App über die Startseite und die Anleitung erreichbar).
+Stefan Hackl, c/o Gustav-Werner-Schule, Böfinger Weg 28, 89075 Ulm. Stufenweise ist ein privates, nicht kommerzielles Projekt und kein Angebot der Schule. Ausführlich: [Impressum und Datenschutz](https://stufenweise.app/impressum.html) (auch in der App über die Startseite erreichbar).
 
 ## Lizenz
 
@@ -74,7 +74,7 @@ Stufenweise ist ein gemeinsames Projekt, kein Produkt.
 
 - Stufenweise ist Open Source und für alle Schulen kostenlos.
 - Eigene Texte oder Aufgaben von Testerinnen und Testern werden nur mit deren Einverständnis übernommen, dann unter derselben freien Lizenz.
-- Wer möchte, wird auf der Danke-Seite in der App genannt („Anleitung → Über Stufenweise“).
+- Wer möchte, wird in der Anleitung unter „Über Stufenweise“ genannt (Danke).
 
 Fehler, Ideen und Lob:
 
