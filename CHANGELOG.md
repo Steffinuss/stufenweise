@@ -5,7 +5,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-(nichts)
+- **Begrüßung vor jedem Test ohne „Es gibt keine Noten“** (Stefan 17.12.2026: Im Förderschwerpunkt geistige Entwicklung gibt es ohnehin keine Noten; der Hinweis wirkt, als kenne man den Förderschwerpunkt nicht). Es bleibt: „Wir wollen nur sehen, was du schon kannst.“ Anleitungsbild 5 neu. Im Steckbrief heißt es jetzt „Kurzer Test, der sich anpasst“ statt „Kurzer Test, ohne Noten“.
 
 ## 0.48.0 – 17.12.2026
 

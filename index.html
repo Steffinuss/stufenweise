@@ -8333,7 +8333,7 @@ function renderDiag(){
   if(!d.started){
     $('#equation').innerHTML = `<span class="screen-step">${title}${d.re ? ' · Nachtest' : ''}</span>`;
     $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>${d.resumed ? 'Wir machen da weiter, wo wir aufgehört haben.' : 'Gleich kommen ein paar Aufgaben.'}</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Es gibt keine Noten. Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>${escHtml(curName() === 'Gast' ? 'Hallo!' : 'Hallo ' + curName() + '!')}</h2><div class="intro-card"><p>${d.resumed ? 'Wir machen da weiter, wo wir aufgehört haben.' : 'Gleich kommen ein paar Aufgaben.'}</p><p>Manche sind leicht. Manche sind schwer.<br><b>Das ist ganz normal.</b></p><p>Kennst du eine Aufgabe nicht? Dann tippe auf <b>„Weiß ich nicht“</b>.</p><p>Wir wollen nur sehen, was du schon kannst.</p>${TESTS[d.subj]?.intro || ''}<p>Oben siehst du, wie weit du schon bist.</p></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'d-start', ic:'next', label:'Los geht’s', primary:true}) + '<span class="sep"></span>' + toolBtn({id:'d-close', ic:'close', label:'Abbrechen'});
     setHint(''); return;
   }
