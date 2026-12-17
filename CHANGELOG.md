@@ -5,6 +5,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.48.0 – 17.12.2026
+
 Arbeitspaket AN – Anleitung in der App, eine Quelle (Stefan 17.12.2026, 00:33: „Es soll wirklich nur eine Quelle geben … So läuft nichts mehr auseinander.“):
 
 - **Die ausführliche Anleitung mit Bildern steht jetzt in der App:** Menü **⋯ → Anleitung** öffnet ein großes Fenster mit der ganzen Anleitung – mit Inhaltsverzeichnis (links, am Handy zum Aufklappen), Suche mit markierten Treffern und allen Bildschirmfotos. **Im Browser öffnen** zeigt sie in einem eigenen Fenster, etwa zum Drucken. Auch unter **stufenweise.app/anleitung** zu finden, auf der Projektseite und im README verlinkt.
