@@ -5,7 +5,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-(nichts)
+- **Anleitung und Texte abgeglichen (Durchsicht 17.12.2026):** In der Anleitung fehlte der Knopf **Silben färben** beim Lesen (L1–L6, L10, L11; oben in der Einstellleiste, ohne Konzentrationsmodus) – ergänzt. Der Überblick nennt jetzt Lesen L1–L12 (der Lesetest geht bis L12). Alte Begriffe ersetzt, wie sie seit 0.47.0 in der App heißen: „Re-Diagnose“/„Kurztest“ → „Nachtest“/„Nächste Stufe probieren“; „Heute für dich“ → „Weiter mit …“/„Für dich“ (Anleitung, Hinweis zu vorrangigen Zonen im Lernstand, README, Projektseite). Das Impressum hat ein Seitensymbol (vorher meldete der Browser einen Fehler 404).
 
 ## 0.48.1 – 17.12.2026
 

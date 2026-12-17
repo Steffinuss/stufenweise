@@ -11,7 +11,7 @@ Kostenlos, ohne Anmeldung, ohne Download aus einem App-Store. Einfach den Link �
 Stufenweise richtet den Blick auf den Lernstand und die aktuelle Förderzone, also darauf, was als Nächstes dran ist. Das schafft Klarheit und Sicherheit.
 
 - **Stufen statt Klassenstufen:** Übliche Lern-Apps ordnen ihre Inhalte nach Klassenstufen. Jugendliche mit Förderschwerpunkt geistige Entwicklung arbeiten dort an Aufgaben für die 1. bis 3. Klasse, obwohl sie längst Teenager sind. Stufenweise kennt keine Klassen, nur Stufen.
-- **Klarheit statt Auswahlflut:** Nach dem Test sieht jedes Kind nur, was für es dran ist. „Heute für dich“ sagt, womit es weitergeht.
+- **Klarheit statt Auswahlflut:** Nach dem Test sieht jedes Kind nur, was für es dran ist. „Weiter mit …“ auf der Startseite sagt, womit es weitergeht.
 - **Sicherheit durch Passung:** Die Aufgaben liegen knapp über dem, was das Kind sicher kann. So entstehen Erfolgserlebnisse ohne Unterforderung.
 - **Altersgerecht:** keine kindliche Spielwelt, sondern Aufgaben aus der Lebenswelt Jugendlicher wie Geld, Einkaufen, Uhr, Kalender und Maße, in respektvoller, sachlicher Sprache.
 - **Ein Lernort unter vielen:** Kinder brauchen echtes Material: Plättchen legen, Schrauben bündeln, Perlen fädeln, Buchstaben kneten. Stufenweise übernimmt nur den Teil, den ein Gerät gut kann, und zeigt zu jeder Förderzone den Weg vom Handeln über das Bild zur Zahl, mit Legeblättern zum Ausdrucken. Siehe [Lernort Material](docs/material.md).

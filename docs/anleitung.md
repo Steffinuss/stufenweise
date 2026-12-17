@@ -14,7 +14,7 @@ Diese Anleitung steht auch in der App: im Menü **⋯ → Anleitung**, ohne Inte
 
 - **Basis:** Grundlagen vor dem Zählen und Lesen, V1–V8 (Gleiches finden, Was passt nicht?, Sortieren, Eins zu eins, Mengen vergleichen, Der Größe nach, Muster, Auf einen Blick) und O2–O4 (Formen, Richtung, von links nach rechts)
 - **Mathe:** Zahlen in den Zahlenräumen 10, 20, 100 und 1000 mit den Niveaus I–V (nach Fritz & Ricken und Krajewski), Stellenwert S1–S4 (nach Herzog, Ehlert & Fritz), Rechnen R1–R7 (Plus und Minus bis 10, 20, 100, 1000 und das Einmaleins), Zehnerpartner Z1–Z3, Zeit U1–U6 mit U4b (Uhr und Kalender), Hundertertafel H1–H7 (bis zum Tausenderbuch) und Größen G1–G4 (Messen, cm/m/km, g/kg, Einkaufen)
-- **Deutsch:** Lesen L1–L9 (Bilder, Signalwörter, Buchstaben, Wörter, genau lesen, Sätze, kurze Texte, Pläne und Tabellen, lange Texte) und Schreiben W1–W6 (abschreiben, Anlaute, kurze und lange Wörter, Merkstellen, Sätze), dazu Texte schreiben W7–W11 ohne Test
+- **Deutsch:** Lesen L1–L12 (Bilder, Signalwörter, Buchstaben, Wörter, genau lesen, Sätze, kurze Texte, Pläne und Tabellen, lange Texte, schwierige Wörter, Sätze untersuchen, anspruchsvolle Texte) und Schreiben W1–W6 (abschreiben, Anlaute, kurze und lange Wörter, Merkstellen, Sätze), dazu Texte schreiben W7–W11 ohne Test
 
 Die Stufen folgen dem Bildungsplan GENT Baden-Württemberg 2022. Jede Stufe hat einen „Ich kann“-Satz in einfacher Sprache; er steht auf der Lernlandkarte des Kindes. Der Mathe-Test hat zwei Teile (Teil 1 Zahlen und Rechnen, Teil 2 Uhr, Größen und Hundertertafel), damit jede Sitzung kurz bleibt.
 
@@ -137,7 +137,7 @@ Am Ende sieht das Kind keine Ergebnisse, nur ein Dankeschön. Für dich führt d
 
 Im Menü **⋯** zeigt **Lernstand** drei Dinge untereinander. Oben wählst du das Kind oder „Ganze Klasse“. Darunter springst du mit den Knöpfen (Mathematik, Lesen, Schreiben, …) direkt zum Fach.
 
-**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein „Nächste Stufe probieren“ gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst. Ein **gestrichelter Rand** heißt Widerspruch: Die Stufe gelang nicht, obwohl eine schwerere (teilweise) erreicht ist. Diese Stufen stehen unter **Widersprüche – bitte prüfen**. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Arbeitsheft. Klären kannst du sie mit der Re-Diagnose, einem Kurztest oder durch Antippen.
+**Die Kompetenzmatrix:** Dunkelgrünes ✓ heißt erreicht, hellgrünes ✓ abgeleitet (aus einer höheren Stufe geschlossen), ½ teilweise, rotes ✗ nicht erreicht, Strich nicht getestet. Ein kleines **ˢ** heißt „selbst geprüft“: Das Kind hat nach einer sehr guten Übungsrunde allein „Nächste Stufe probieren“ gemacht. Das Ergebnis zählt (die Förderzone rückt weiter), du siehst aber, dass du nicht dabei warst. Antippen ändert eine Einstufung, wenn du das Kind anders erlebst. Ein **gestrichelter Rand** heißt Widerspruch: Die Stufe gelang nicht, obwohl eine schwerere (teilweise) erreicht ist. Diese Stufen stehen unter **Widersprüche – bitte prüfen**. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Arbeitsheft. Klären kannst du sie mit einem **Nachtest**, mit **Nächste Stufe probieren** oder durch Antippen in der Matrix.
 
 **Besonderer Befund: Gleichheitszeichen:** Rechnet das Kind im Test mehrmals die sichtbaren Zahlen zusammen, erscheint dieser Kasten mit Beispielen. Das Gleichheitszeichen wird noch als „rechne aus“ gelesen, nicht als „ist gleich viel wie“. Der Befund steht auch im ILEB-Vorschlag und im Lernstandsbericht. **Arbeitsblatt: Zerlegen** öffnet Blätter mit Zahlenhaus, Schüttelbox und n = a + ☐. **Befund erledigt** nimmt ihn heraus; zeigt ein späterer Test Platzhalteraufgaben sicher, fällt er von selbst weg.
 
@@ -147,7 +147,7 @@ Im Menü **⋯** zeigt **Lernstand** drei Dinge untereinander. Oben wählst du d
 
 **Die Förderzone:** Darunter steht für jeden Bereich die erste offene Stufe über dem sicheren Können, mit Begründung und Bezug zum Bildungsplan. **Lernangebot starten** öffnet die passende Übung, **Arbeitsblatt** das passende Blatt.
 
-**Vorrangige Zonen:** Hat ein Kind mehrere Förderzonen, schlägt die App höchstens drei als **vorrangig** vor (Zahlen und Rechnen zuerst). Nur diese stehen im ILEB-Vorschlag (die anderen als „weitere offene Stufen für später“), unter „Heute für dich“ und im Arbeitsheft – so bekommt das Heft wenige Kapitel mit genug Übungsseiten. Mit dem Häkchen **vorrangig** wählst du selbst; solange du nichts änderst, gilt der Vorschlag der App. „Vorschlag der App nehmen“ stellt ihn wieder her.
+**Vorrangige Zonen:** Hat ein Kind mehrere Förderzonen, schlägt die App höchstens drei als **vorrangig** vor (Zahlen und Rechnen zuerst). Nur diese stehen im ILEB-Vorschlag (die anderen als „weitere offene Stufen für später“), auf der Startseite (**Weiter mit …**, **Für dich**) und im Arbeitsheft – so bekommt das Heft wenige Kapitel mit genug Übungsseiten. Mit dem Häkchen **vorrangig** wählst du selbst; solange du nichts änderst, gilt der Vorschlag der App. „Vorschlag der App nehmen“ stellt ihn wieder her.
 
 **Am Material:** Zu jeder Förderzone steht ein Weg in drei Schritten: erst **Handeln** mit echtem Material, dann **im Bild** auf einem Legeblatt, dann **Zahl und Schrift** in Stufenweise und im Heft. Dazu kommen eine Materialliste und der Knopf **Legeblatt drucken**. „Im Alltag“ nennt weitere Ideen ohne Gerät. Alle Wege stehen gesammelt in der Übersicht [Lernort Material](material.md).
 
@@ -172,6 +172,8 @@ Die Startseite führt in drei Stufen zur Übung. Oben rechts zeigt eine Treppe, 
 3. **Übung:** Das Kind wählt einen Bereich, zum Beispiel Plus oder Hundertertafel. Oben steht wieder „Für dich“ mit der passenden Übung.
 
 **Vormachen („Schau zu“):** Kommt beim Üben eine Aufgabenart zum ersten Mal, zeigt Stufenweise sie einmal vor: Eine Hand macht jede Handlung einzeln vor und tippt zum Schluss auf **Prüfen**. Sie tippt die richtige Antwort an, tippt Buchstabe für Buchstabe, trägt Ziffer für Ziffer ein, tippt Felder der Hundertertafel an oder legt Wörter der Reihe nach. Bei der Uhr fasst sie erst den kurzen Zeiger und zieht ihn zur Stunde, dann den langen Zeiger langsam zu den Minuten. Mit **Jetzt du** kommt eine neue Aufgabe derselben Art. Das passiert einmal je Kind, Stufe und Sitzung; der Knopf **Vormachen** zeigt es jederzeit noch einmal. Gilt für Lesen, Schreiben, Hören, Uhr, Größen, Hundertertafel und Zehnerpartner. Abschalten kannst du es unter **Einstellungen → Kinder & Daten → Vormachen** für alle Kinder oder je Kind. In Basis wird immer vorgemacht.
+
+**Silben färben:** Beim Lesen mit Wörtern und Sätzen (L1–L6, L10 und L11) steht oben in der Einstellleiste der Knopf **Silben färben** (ohne Konzentrationsmodus oder nach dem Zahnrad mit PIN). Er färbt die Silben abwechselnd ein; das hilft bei langen Wörtern. Bei Texten, Plänen und Tabellen (L7–L9, L12) gibt es ihn nicht. Auch im Unterricht an der Tafel (Wörter, Blitzlesen) lassen sich die Silben färben.
 
 ### Konzentrationsmodus
 
@@ -227,7 +229,7 @@ Links wechselt das Kind das Werkzeug, **Kiste zu** führt zurück zur Auswahl. A
 
 **Aufwärmen** (3 Aufgaben aus den Förderzonen) eignet sich für den Stundenbeginn, die **Lernlandkarte** zeigt, was das Kind schon kann.
 
-![Startseite mit „Heute für dich“](bilder/11_heute.png)
+![Startseite mit „Für dich“](bilder/11_heute.png)
 
 Die Übung stellt sich selbst ein, hier zum Beispiel Wechselgeld bis 20 €. Ohne Konzentrationsmodus sieht das Kind links nur die Bereiche, die für es dran sind, mit ★ für die Förderzone. Beim Wechselgeld steht oben nur „Lege das Wechselgeld.“; die Rechnung (zum Beispiel 10 € − 7 € = 3 €) erscheint, wenn das Wechselgeld richtig liegt. Der Tipp „Fange mit kleinen Münzen an …“ kommt erst nach einem Fehlversuch. Bei Fehlern gibt es einen konkreten Tipp. Wie viel ein Kind sehen darf, stellst du in den Einstellungen unter „Geführte Oberfläche“ ein.
 
