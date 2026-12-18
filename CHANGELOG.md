@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.48.3 – 18.12.2026
+
+Korrekturen am iPad, freigegeben auf Stefans „freigeben“ (18.12.2026, 11:01).
+
 - **Fehler behoben (Stefan 18.12.2026, iPad):** Beim Öffnen der Anleitung war „Aktualisieren“ immer orange umrandet; der Fokus-Rahmen erscheint jetzt nur noch, wenn jemand mit der Tastatur (Tab, Pfeiltasten) bedient. Im Menü ⋯ hat „Rückmeldung geben“ keinen eigenen orangen Rand mehr (war aus der Beta-Zeit).
 - **App vom Home-Bildschirm (iPad/iPhone):** Seit iPadOS 26 legt das System oben eine weiche Unschärfe über den Rand. Der Inhalt beginnt dort jetzt 22 px tiefer, damit Logo und Knöpfe nicht mehr verschwimmen; in der Testversion füllt dort eine rote Leiste „Testversion“ diesen freien Streifen, ohne Aufgaben zu verdecken. In Safari unverändert.
 
