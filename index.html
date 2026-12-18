@@ -38,6 +38,8 @@ button:disabled{opacity:.35;cursor:default;box-shadow:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 /* Fokus-Rahmen nur bei Bedienung mit der Tastatur (Tab/Pfeile → body.kbd). Safari auf dem iPad zeigt ihn sonst beim Öffnen von Fenster und Menü am ersten Knopf (z. B. „Aktualisieren“ in der Anleitung) – Stefan 18.12.2026. Eigene Feld-Markierungen (Rand statt outline) bleiben. */
 body:not(.kbd) :focus-visible{outline:none}
+/* iPad/iPhone-App vom Home-Bildschirm: Seit iPadOS 26 legt das System oben eine weiche Unschärfe über den Rand (unter und knapp unter der Statusleiste). Inhalt deshalb etwas tiefer beginnen lassen (Stefan 18.12.2026). */
+body.ios-app .shell{box-sizing:border-box;padding-top:var(--ios-top,22px)}
 [hidden]{display:none!important}
 select,input{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 input:focus{border-color:var(--ink);outline:none}
@@ -2004,7 +2006,7 @@ function testLock(){
   document.body.classList.toggle('testing', on);
   for(const el of document.querySelectorAll('aside.rail, #btn-rail-show, .top-tools')) el.inert = on;
 }
-function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('m-task', !app.kiste && !classMode() && MATH_RAIL.includes(app.mode)); opSet(document.body.classList.contains('m-task') ? opOfMath($('#prompt')?.textContent) : ''); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); roleMenuSync(); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
+function render(){ testLock(); if(guideFix()) return; fokusClass(); if(typeof UPD !== 'undefined') queueMicrotask(updSync); document.body.classList.toggle('rail-off', !!settings.railOff); document.body.classList.toggle('ios-app', iosApp()); queueMicrotask(picDecor); $('#btn-fb').hidden = settings.fbOn === false; document.body.classList.toggle('class-mode', classMode()); document.body.classList.toggle('m-task', !app.kiste && !classMode() && MATH_RAIL.includes(app.mode)); opSet(document.body.classList.contains('m-task') ? opOfMath($('#prompt')?.textContent) : ''); document.body.classList.toggle('role-tafel', settings.role === 'tafel'); roleMenuSync(); $('#btn-profile').hidden = $('#btn-stats').hidden = classMode(); renderTop(); renderWork(); fitTop(); roundBar(); fokusSync(); }
 /* Passt die Einstellungsleiste nicht neben die Knöpfe oben rechts, rückt sie in eine eigene Zeile (sonst verschwinden z. B. die 10er-Reihe oder „Kalender“) */
 function fitTop(){
   const tb = document.querySelector('.topbar'), t = tb?.querySelector('.toolbar'); if(!t) return;
