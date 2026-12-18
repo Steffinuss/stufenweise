@@ -14704,7 +14704,9 @@ async function checkUpdate(manual){
   try{ const r = await fetch(`version.json?t=${Date.now()}`, {cache:'no-store'}); if(r.ok) j = await r.json(); }catch{}
   if(!j?.version){ if(manual) toast('Die Version konnte gerade nicht geprüft werden (keine Verbindung?).'); return; }
   if(verNewer(j.version, APP_VERSION)){ UPD.found = j; if(manual || UPD.later !== j.version) showUpdateBar(manual); if(manual) doUpdate(); return; }
-  if(manual) toast(`Stufenweise ist aktuell (Version ${APP_VERSION}).`);
+  /* Von Hand gesucht und nichts Neues: trotzdem frisch laden (wie Cmd-R). Auf dem iPad gibt es als App vom Home-Bildschirm
+     keinen Neu-laden-Knopf; manchmal hält der Browser noch die alte Fassung (Stefan 18.12.2026). */
+  if(manual){ toast(`Version ${APP_VERSION.split(' ')[0]} ist aktuell. Die App wird frisch geladen …`); setTimeout(() => doUpdate(true), 1500); }
 }
 /* Der Hinweis erscheint nur auf dem Startbildschirm (Auswahl Üben/Unterricht, Namensauswahl, Werkzeugwahl an der Tafel).
    Beim Üben würde „Jetzt aktualisieren“ die App neu starten – Kinder sollen da nicht hineintippen. */
@@ -14721,13 +14723,13 @@ function showUpdateBar(force){
   d.innerHTML = `<span><b>Neue Version ${escHtml(UPD.found.version)}</b> von Stufenweise ist da.</span><button class="icon-btn primary" type="button" data-upd="go">Jetzt aktualisieren</button><button class="icon-btn" type="button" data-upd="later">Später</button>`;
   document.body.append(d);
 }
-async function doUpdate(){
-  toast('Neue Version wird geladen …');
+async function doUpdate(fresh){
+  if(!fresh) toast('Neue Version wird geladen …');
   /* nicht noch einmal speichern: Gespeichert wird nach jeder Änderung. Ein länger offenes Fenster hätte hier früher
      seinen alten Stand über den neueren eines anderen Fensters geschrieben (0.29.1). */
   const here = location.pathname;
   await Promise.all([here, 'manifest.webmanifest', 'version.json'].map(u => fetch(u, {cache:'reload'}).catch(() => null)));
-  const u = new URL(location.href); u.searchParams.set('v', (UPD.found?.version || String(Date.now())).split(' ')[0]);
+  const u = new URL(location.href); u.searchParams.set('v', fresh ? String(Date.now()) : (UPD.found?.version || String(Date.now())).split(' ')[0]);
   location.replace(u.toString());
 }
 document.addEventListener('click', e => {

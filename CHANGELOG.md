@@ -5,7 +5,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-(nichts)
+- **Aktualisieren von Hand lädt immer frisch (Stefan 18.12.2026):** „Nach neuer Version suchen“ (Einstellungen) und „Aktualisieren“ (Anleitung) laden die App jetzt auch dann neu, wenn keine neue Version gemeldet wird. Vorher stand dann nur „ist aktuell“, und am iPad ohne Tastatur gab es kein Neuladen (Cmd-R).
 
 ## 0.48.3 – 18.12.2026
 
