@@ -31,11 +31,11 @@ async def durchgang(p, ff):
         st = await pg.evaluate("app.nl.start")
         chk(f'{tag}: Klick auf {lab} setzt {lab}', st == int(lab), str(st))
     # Übersicht erscheint erst beim Vergrößern
-    chk(f'{tag}: ohne Vergrößern keine Übersicht', await pg.locator('.zs-ov').count() == 0)
+    chk(f'{tag}: ohne Vergrößern keine Übersicht', await pg.locator('#nl-svg [data-zsov]').count() == 0)
     await pg.evaluate("document.querySelector('[data-zsz=in]').click()"); await pg.wait_for_timeout(250)
-    chk(f'{tag}: vergrößert mit Übersicht', await pg.locator('.zs-ov').count() == 1)
-    r = await pg.locator('.zs-ov').bounding_box()
-    await pg.mouse.move(r['x'] + r['width'] * 0.8, r['y'] + r['height'] / 2); await pg.mouse.down(); await pg.mouse.up(); await pg.wait_for_timeout(250)
+    chk(f'{tag}: vergrößert mit Übersicht', await pg.locator('#nl-svg [data-zsov]').count() == 1)
+    r = await pg.evaluate("(()=>{const r=document.querySelector('#nl-svg [data-zsov]').getBoundingClientRect();return {x:r.left,y:r.top,width:r.width,height:r.height}})()")
+    await pg.mouse.click(r['x'] + 10 + (r['width'] - 20) * 0.8, r['y'] + r['height'] / 2); await pg.wait_for_timeout(250)
     w = await pg.evaluate("app.nl.win")
     chk(f'{tag}: Antippen der Übersicht verschiebt den Ausschnitt', w and w['L'] < 80 < w['H'], str(w))
     # Wortkarte ziehen: Kopie bleibt unter dem Zeiger
@@ -49,10 +49,41 @@ async def durchgang(p, ff):
     await b.close()
 
 
+async def finger(p):
+    """iPad: zwei Finger zoomen, danach ein Finger verschiebt nur (Stefan 18.12.: „scrollen mit einem Finger zoomte weiter“)."""
+    b = await launch(p)
+    ctx = await b.new_context(viewport={'width': 1180, 'height': 820}, is_mobile=True, has_touch=True,
+                              user_agent='Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')
+    pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script(FOKUS_AUS)
+    await pg.goto(URL); await pg.wait_for_timeout(600)
+    await pg.evaluate("setCtx('class'); app.mode='nline'; app.nl.range=100; render()"); await pg.wait_for_timeout(400)
+    # Finger als Pointer-Events nachgestellt (wie Safari sie schickt): zwei Finger auseinander, Finger 2 hebt ab, Finger 1 zieht weiter
+    w1, w2 = await pg.evaluate("""async () => {
+      const svg = document.querySelector('#nl-svg'), r = svg.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height*0.45;
+      const ev = (t, id, x) => svg.dispatchEvent(new PointerEvent(t, {pointerId:id, pointerType:'touch', clientX:x, clientY:cy, bubbles:true, isPrimary:id===1}));
+      const wait = ms => new Promise(f => setTimeout(f, ms));
+      ev('pointerdown', 1, cx - 60); ev('pointerdown', 2, cx + 60);
+      for(let k = 1; k <= 8; k++){ ev('pointermove', 1, cx - 60 - 25*k); ev('pointermove', 2, cx + 60 + 25*k); await wait(20); }
+      ev('pointerup', 2, cx + 260); await wait(50);
+      const a = {...app.nl.win};
+      for(let k = 1; k <= 8; k++){ ev('pointermove', 1, cx - 260 + 30*k); await wait(20); }
+      ev('pointerup', 1, cx - 20); await wait(100);
+      return [a, {...app.nl.win}];
+    }""")
+    chk('iPad: zwei Finger vergrößern', w1 and w1['H'] - w1['L'] < 50, str(w1))
+    chk('iPad: ein Finger danach verschiebt nur (Breite bleibt)', w2 and abs((w2['H'] - w2['L']) - (w1['H'] - w1['L'])) <= 1 and w2['L'] < w1['L'], f'{w1} → {w2}')
+    chk('iPad: Geste setzt keinen Startpunkt', await pg.evaluate("app.nl.start") is None)
+    chk('iPad: keine Fehler', not errs, '; '.join(errs[:3]))
+    await b.close()
+
+
 async def main():
     async with async_playwright() as p:
         await durchgang(p, False)
         await durchgang(p, True)
+        await finger(p)
     print(f'{sum(RES)}/{len(RES)} ok')
+    print('ERR', [] if all(RES) else ['siehe oben'])
 
 asyncio.run(main())

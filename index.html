@@ -693,9 +693,9 @@ body.class-mode #controls button{min-height:58px}
 .nl-tool{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px}
 .nl-tool svg{width:100%;height:100%;max-height:600px;font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,sans-serif;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
 .nl-tool .nl-zoom{top:6px;right:8px}
-/* Übersicht unter dem Zahlenstrahl an der Tafel (wie beim Üben): zeigt den Ausschnitt, Antippen/Ziehen verschiebt ihn (Stefan 18.12.2026) */
-.nl-tool{flex-direction:column}.nl-tool>#nl-svg{flex:1 1 0;min-height:0;height:auto}
-.zs-ovbox{flex:none;width:min(80%,820px);height:58px}.zs-ov{display:block;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.nl-tool .nl-zoom button{width:56px;height:56px;font-size:28px}
+/* Tafel-Zahlenstrahl wie beim Üben (Stefan 18.12.2026): Kinder des SVG fangen keine Finger (stabiles Ziel beim Neuzeichnen),
+   Antippen sucht das Element unter dem Finger (zsHit). */
+#nl-svg *{pointer-events:none}#nl-svg.hit *{pointer-events:auto}.nl-tool .nl-zoom button{width:56px;height:56px;font-size:28px}
 .nl-path{font-size:26px;font-weight:800;color:var(--ink);white-space:pre-wrap}
 .nl-jumps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .nl-jumps button{min-width:72px;min-height:58px;font-size:24px;font-weight:800;color:var(--c);border:2.5px solid var(--c);border-radius:16px;background:#fff}
@@ -10047,7 +10047,8 @@ function zsZoom(f, v){
 }
 /* Nach einem Sprung: Ziel ins Bild holen, falls es außerhalb liegt */
 function zsFollow(){ const c = zsCur(), w = app.nl.win; if(c == null || !w) return; const span = w.H - w.L, pad = span*0.12; if(c < w.L + pad) zsSetWin(c - pad, span); else if(c > w.H - pad) zsSetWin(c - span + pad, span); }
-function zsSvg(){
+function zsSvg(){ return zsSvgMain() + zsOverview(); }
+function zsSvgMain(){
   const n = app.nl, y = ZS.y, {L, H} = zsWin(), {lab, minor, mid} = zsSteps(); let s = '';
   s += `<defs><clipPath id="zs-clip"><rect x="${ZS.x0 - 46}" y="0" width="${ZS.x1 - ZS.x0 + 92}" height="400"/></clipPath></defs>`;
   s += `<rect x="0" y="0" width="${ZS.W}" height="400" fill="transparent"/>`;
@@ -10107,29 +10108,30 @@ function zsPathText(){
   const parts = []; for(const d of n.jumps){ const p = parts.at(-1); if(p && p.d === d) p.n++; else parts.push({d, n:1}); }
   return `${n.start}  ·  ${parts.map(p => p.n > 1 ? `${p.n}-mal ${sp(p.d)}` : sp(p.d)).join('  ·  ')}  ·  Ziel ${res}`;
 }
-/* Übersicht: ganzer Zahlenstrahl klein, Ausschnitt orange; nur, wenn vergrößert ist */
-const ZOV = {x0:30, x1:970, y:22};
-function zsOvHtml(){
-  const n = app.nl, w = n.win; if(!w) return '<div class="zs-ovbox"></div>';
-  const R = n.range, X = v => ZOV.x0 + (ZOV.x1 - ZOV.x0)*v/R, y = ZOV.y, st = R/10; let s = '';
-  s += `<rect x="${X(w.L) - 2}" y="${y - 13}" width="${X(w.H) - X(w.L) + 4}" height="26" rx="6" fill="#fdebd0" stroke="#e8890c" stroke-width="2.5"/>`;
-  s += `<path d="M${ZOV.x0} ${y}H${ZOV.x1}" stroke="#6b6672" stroke-width="2"/>`;
-  for(let v = 0; v <= R; v += st) s += `<path d="M${X(v)} ${y - 6}V${y + 6}" stroke="#6b6672" stroke-width="1.6"/><text x="${X(v)}" y="${y + 28}" text-anchor="middle" font-size="17" fill="#6b6672">${v}</text>`;
-  const c = zsCur(); if(n.start != null) s += `<circle cx="${X(n.start)}" cy="${y}" r="5" fill="#e8890c"/>`; if(c != null && n.jumps.length) s += `<circle cx="${X(c)}" cy="${y}" r="5" fill="#2b2930"/>`;
-  return `<div class="zs-ovbox"><svg class="zs-ov" viewBox="0 0 1000 56" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Übersicht: Ausschnitt ${Math.round(w.L)} bis ${Math.round(w.H)}">${s}</svg></div>`;
+/* Überblick mit Lupe wie beim Üben (drawLine): Trichter vom Ausschnitt zur kleinen Linie, Ausschnitt orange; Antippen verschiebt */
+const zsH = () => app.nl.win ? 510 : 400;
+const ZOV = {y: 470};
+function zsOverview(){
+  const n = app.nl, w = n.win; if(!w) return '';
+  const R = n.range, W = ZS.W, M = 50, oy = ZOV.y, OX = v => M + v/R*(W - 2*M), top = 405;
+  let s = `<path d="M${zsX(w.L)} ${top} L${zsX(w.H)} ${top} L${OX(w.H)} ${oy - 12} L${OX(w.L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
+  s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(R)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
+  s += `<rect x="${OX(w.L)}" y="${oy - 10}" width="${OX(w.H) - OX(w.L)}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
+  for(let v = 0; v <= R; v += R/10) s += `<line x1="${OX(v)}" y1="${oy - 7}" x2="${OX(v)}" y2="${oy + 7}" stroke="#6b6672" stroke-width="1.5"/><text x="${OX(v)}" y="${oy + 26}" text-anchor="middle" font-size="15" fill="#6b6672">${v}</text>`;
+  const c = zsCur(); if(n.start != null) s += `<circle cx="${OX(n.start)}" cy="${oy}" r="5" fill="#e8890c"/>`; if(c != null && n.jumps.length) s += `<circle cx="${OX(c)}" cy="${oy}" r="5" fill="#2b2930"/>`;
+  s += `<rect data-zsov x="${M - 10}" y="${oy - 22}" width="${W - 2*M + 20}" height="44" fill="transparent" style="cursor:pointer"/>`;
+  return s;
 }
-const zsOvVal = (svg, cx) => { const m = svg.getScreenCTM(); if(!m) return null; const x = new DOMPoint(cx, 0).matrixTransform(m.inverse()).x; return Math.max(0, Math.min(1, (x - ZOV.x0)/(ZOV.x1 - ZOV.x0)))*app.nl.range; };
 const zsZoomHtml = () => { const {L, H} = zsWin(), span = H - L; return `<div class="nl-zoom" role="group" aria-label="Zahlenstrahl vergrößern"><button data-zsz="in" aria-label="Vergrößern" ${span <= 10 ? 'disabled' : ''}>+</button><button data-zsz="out" aria-label="Verkleinern" ${app.nl.win ? '' : 'disabled'}>−</button><button data-zsz="all" aria-label="Ganzer Zahlenstrahl" ${app.nl.win ? '' : 'disabled'}>↔</button></div>`; };
 function zsRedraw(){
   const svg = $('#nl-svg'); if(!svg) return renderNline();
-  svg.innerHTML = zsSvg(); const z = document.querySelector('.nl-tool .nl-zoom'); if(z) z.outerHTML = zsZoomHtml();
-  const o = document.querySelector('.nl-tool .zs-ovbox'); if(o) o.outerHTML = zsOvHtml();
+  svg.setAttribute('viewBox', `0 0 ${ZS.W} ${zsH()}`); svg.innerHTML = zsSvg(); const z = document.querySelector('.nl-tool .nl-zoom'); if(z) z.outerHTML = zsZoomHtml();
 }
 function renderNline(){
   const n = app.nl;
   $('#equation').innerHTML = '';
   $('#prompt').innerHTML = `<span class="nl-path">${escHtml(zsPathText())}</span>`;
-  $('#stage').innerHTML = `<div class="nl-tool"><svg id="nl-svg" viewBox="0 0 ${ZS.W} 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl bis ${n.range}">${zsSvg()}</svg>${zsOvHtml()}${zsZoomHtml()}</div>`;
+  $('#stage').innerHTML = `<div class="nl-tool"><svg id="nl-svg" viewBox="0 0 ${ZS.W} ${zsH()}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl bis ${n.range}">${zsSvg()}</svg>${zsZoomHtml()}</div>`;
   const cur = zsCur(), J = zsJumpSet(n.range), ok = d => cur != null && cur + d >= 0 && cur + d <= n.range;
   $('#controls').innerHTML = `<div class="nl-jumps">${[...J].reverse().map(d => `<button data-nlj="${-d}" ${ok(-d) ? '' : 'disabled'} style="--c:${placeCol(d)}">−${d}</button>`).join('')}<span class="nl-sep"></span>${J.map(d => `<button data-nlj="${d}" ${ok(d) ? '' : 'disabled'} style="--c:${placeCol(d)}">+${d}</button>`).join('')}</div>`
     + toolBtn({id:'nl-undo', ic:'undo', label:'Zurück', disabled: !n.jumps.length && n.start == null}) + toolBtn({id:'nl-new', ic:'trash', label:'Neu', disabled: n.start == null});
@@ -10144,58 +10146,76 @@ function zsClick(e){
   const nb = e.target.closest('[data-nlb]'); if(nb) return zsControl(nb);
   const zb = e.target.closest('[data-zsz]'); if(zb){ const k = zb.dataset.zsz; if(k === 'in') zsZoom(0.5, zsCur() ?? undefined); if(k === 'out') zsZoom(2); if(k === 'all') n.win = null; return zsRedraw(); }
   if(ZSP.moved){ ZSP.moved = false; return; }
-  if(e.target.closest('[data-nl-reveal]')){ n.shown = true; return renderNline(); }
   const svg = e.target.closest('#nl-svg'); if(!svg) return;
+  const hit = zsHit(e);
+  if(hit.closest('[data-nl-reveal]')){ n.shown = true; return renderNline(); }
   const m = svg.getScreenCTM(); if(!m) return;
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-  if(p.y < 40) return;
+  if(hit.closest('[data-zsov]') && n.win){ const R = n.range, v = (p.x - 50)/(ZS.W - 100)*R, span = n.win.H - n.win.L; zsSetWin(Math.round(v - span/2), span); return zsRedraw(); }
+  if(p.y < 40 || p.y > 400) return;
   const {L, H} = zsWin(), sn = zsSnap(), raw = L + (p.x - ZS.x0)/(ZS.x1 - ZS.x0)*(H - L);
   const v = Math.max(0, Math.min(n.range, Math.round(raw/sn)*sn));
   if(n.start == null){ zsSnap0(); n.start = v; n.shown = false; }
   else { const c = zsCur(); if(v !== c){ zsSnap0(); n.jumps.push(v - c); n.shown = false; } }
   renderNline();
 }
-/* Ziehen und Zwei-Finger-Zoom */
-const ZSP = {pts:new Map(), g:null, moved:false, ov:null, raf:0};
-/* Neu zeichnen höchstens einmal je Bild – sonst ruckelt Ziehen und Zoomen auf dem iPad (Stefan 18.12.2026) */
-const zsRedrawSoon = () => { if(ZSP.raf) return; ZSP.raf = requestAnimationFrame(() => { ZSP.raf = 0; zsRedraw(); }); };
-const zsOvGo = (svg, cx) => { const w = app.nl.win, v = zsOvVal(svg, cx); if(!w || v == null) return; const span = w.H - w.L; zsSetWin(v - span/2, span); zsRedrawSoon(); };
-document.addEventListener('pointerdown', e => {
-  if(app.mode !== 'nline') return;
-  const ov = e.target.closest?.('.zs-ov'); if(ov){ ZSP.ov = e.pointerId; try{ ov.setPointerCapture(e.pointerId); }catch{} zsOvGo(ov, e.clientX); e.preventDefault(); return; }
-  if(!e.target.closest('#nl-svg')) return;
+/* Ziehen und Zwei-Finger-Zoom – 1:1 wie beim Üben (NLZ, Stefan 18.12.2026: „Übernimm es von dort zu Tafel“) */
+const ZSP = {pts:new Map(), g:null, moved:false, raf:0, ge:null};
+function zsHit(e){ const svg = e.target.closest?.('#nl-svg'); if(!svg) return e.target; svg.classList.add('hit'); const el = document.elementFromPoint(e.clientX, e.clientY); svg.classList.remove('hit'); return el || e.target; }
+const zsCap = id => { try{ $('#stage').setPointerCapture(id); }catch{} };
+const zsRedrawSoon = () => { if(!ZSP.raf) ZSP.raf = requestAnimationFrame(() => { ZSP.raf = 0; zsRedraw(); }); };
+const zsSet = (L, span) => { zsSetWin(L, span); zsRedrawSoon(); };
+function zsSnapWin(){ const w = app.nl.win; if(!w) return; const span = Math.round(w.H - w.L); zsSetWin(Math.round(w.L), span); zsRedraw(); }
+const zsXof = (svg, cx) => { const m = svg.getScreenCTM(); if(!m) return {x: 0, v: 0}; const x = new DOMPoint(cx, 0).matrixTransform(m.inverse()).x, {L, H} = zsWin(); return {x, v: L + (x - ZS.x0)/(ZS.x1 - ZS.x0)*(H - L)}; };
+const zsOn = () => app.mode === 'nline' && !!$('#nl-svg');
+$('#stage').addEventListener('pointerdown', e => {
   if(ZSP.pts.size === 0) ZSP.moved = false;
+  if(!zsOn() || !e.target.closest('#nl-svg')) return;
   ZSP.pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
   const svg = $('#nl-svg'), {L, H} = zsWin(), ps = [...ZSP.pts.values()];
-  if(ps.length === 2){ const mx = (ps[0].x + ps[1].x)/2; ZSP.g = {two:true, d0: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, span: H - L, v: zsVal(svg, mx), L}; ZSP.moved = true; }
-  else if(ps.length === 1) ZSP.g = {two:false, x0: e.clientX, L, span: H - L};
+  if(ps.length === 2){ for(const id of ZSP.pts.keys()) zsCap(id); const mx = (ps[0].x + ps[1].x)/2; ZSP.g = {two:true, d0: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, span: H - L, v: zsXof(svg, mx).v}; }
+  else if(ps.length === 1) ZSP.g = {two:false, x0: e.clientX, L, span: H - L, w: svg.getBoundingClientRect().width};
 });
-document.addEventListener('pointermove', e => {
-  if(app.mode === 'nline' && ZSP.ov === e.pointerId){ const ov = document.querySelector('.zs-ov'); if(ov) zsOvGo(ov, e.clientX); return; }
-  if(app.mode !== 'nline' || !ZSP.pts.has(e.pointerId) || !ZSP.g) return;
+window.addEventListener('pointermove', e => {
+  if(!ZSP.pts.has(e.pointerId) || !ZSP.g) return;
   ZSP.pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  const svg = $('#nl-svg'); if(!svg) return; const ps = [...ZSP.pts.values()];
+  const ps = [...ZSP.pts.values()], svg = $('#nl-svg'); if(!svg) return;
   if(ZSP.g.two && ps.length >= 2){
-    const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, span = ZSP.g.span*ZSP.g.d0/d;
-    const fv = (ZSP.g.v - ZSP.g.L)/ZSP.g.span; zsSetWin(ZSP.g.v - fv*Math.max(10, Math.min(app.nl.range, span)), span); zsRedrawSoon(); e.preventDefault();
-  } else if(!ZSP.g.two && app.nl.win){
-    const dx = e.clientX - ZSP.g.x0; if(Math.abs(dx) > 10) ZSP.moved = true;
-    if(ZSP.moved){ const r = svg.getBoundingClientRect(), m = svg.getScreenCTM(), pxPerUnit = (ZS.x1 - ZS.x0)*(m ? m.a : r.width/ZS.W)/ZSP.g.span; zsSetWin(ZSP.g.L - dx/pxPerUnit, ZSP.g.span); zsRedrawSoon(); e.preventDefault(); }
+    const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, span = ZSP.g.span*ZSP.g.d0/d, mx = (ps[0].x + ps[1].x)/2;
+    const fx = (zsXof(svg, mx).x - ZS.x0)/(ZS.x1 - ZS.x0); ZSP.moved = true; zsSet(ZSP.g.v - fx*span, span);
+  } else if(!ZSP.g.two && ZSP.g.span < app.nl.range){
+    const dx = e.clientX - ZSP.g.x0; if(Math.abs(dx) > 8 && !ZSP.moved){ ZSP.moved = true; zsCap(e.pointerId); }
+    if(ZSP.moved){ const vb = svg.viewBox.baseVal.width, scale = vb/(ZSP.g.w || vb); zsSet(ZSP.g.L - dx*scale/(ZS.x1 - ZS.x0)*ZSP.g.span, ZSP.g.span); }
   }
 });
-const zsUp = e => { if(ZSP.ov === e.pointerId){ ZSP.ov = null; return; } if(!ZSP.pts.delete(e.pointerId)) return; if(ZSP.pts.size === 0) ZSP.g = null; else if(ZSP.pts.size === 1){ const [p] = ZSP.pts.values(), {L, H} = zsWin(); ZSP.g = {two:false, x0:p.x, L, span:H - L}; } };
-document.addEventListener('pointerup', zsUp); document.addEventListener('pointercancel', zsUp);
-document.addEventListener('wheel', e => {
-  if(app.mode !== 'nline' || !e.target.closest?.('#nl-svg')) return;
-  const svg = $('#nl-svg');
-  if(e.ctrlKey || e.metaKey){ e.preventDefault(); zsZoom(Math.exp(e.deltaY*0.01), zsVal(svg, e.clientX)); zsRedrawSoon(); return; }
-  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  if(!app.nl.win || !d) return; e.preventDefault();
-  const {L, H} = zsWin(); zsSetWin(L + d/900*(H - L), H - L); zsRedrawSoon();
+const zsUp = e => { if(!ZSP.pts.delete(e.pointerId)) return; if(ZSP.pts.size === 0){ if(ZSP.moved) zsSnapWin(); ZSP.g = null; } else if(ZSP.pts.size === 1){ const [p] = ZSP.pts.values(), {L, H} = zsWin(), svg = $('#nl-svg'); ZSP.g = {two:false, x0:p.x, L, span:H - L, w: svg ? svg.getBoundingClientRect().width : 1000}; } };
+window.addEventListener('pointerup', zsUp); window.addEventListener('pointercancel', zsUp);
+$('#stage').addEventListener('wheel', e => {
+  if(!zsOn() || !e.target.closest('#nl-svg')) return;
+  const svg = $('#nl-svg'), {L, H} = zsWin(), span0 = H - L;
+  if(e.ctrlKey){ /* Pinch am Trackpad (Chrome, Firefox, Edge) */
+    e.preventDefault(); const {x, v} = zsXof(svg, e.clientX), span = span0*Math.exp(e.deltaY*.01);
+    zsSet(v - (x - ZS.x0)/(ZS.x1 - ZS.x0)*span, span);
+  } else if(Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey){ /* zwei Finger seitlich wischen: verschieben (nie Browser-Zurück) */
+    e.preventDefault(); if(span0 >= app.nl.range) return; const w = svg.getBoundingClientRect().width || 1, vb = svg.viewBox.baseVal.width || 1000, d = e.deltaX || e.deltaY;
+    zsSet(L + d/(w*(ZS.x1 - ZS.x0)/vb)*span0, span0);
+  } else return;
+  clearTimeout(ZSP.wt); ZSP.wt = setTimeout(zsSnapWin, 250);
 }, {passive:false});
-document.addEventListener('gesturestart', e => { if(app.mode === 'nline' && e.target.closest?.('#nl-svg, .zs-ov')) e.preventDefault(); });
-/* Safari/iPad: Während zwei Finger auf dem Zahlenstrahl liegen, keinen Seitenzoom zulassen (wie beim Üben) */
-document.addEventListener('gesturechange', e => { if(app.mode === 'nline' && (ZSP.pts.size || e.target.closest?.('#nl-svg, .zs-ov'))) e.preventDefault(); });
+/* Safari: Pinch am Mac-Trackpad kommt als Gesture-Event. Auf dem iPad laufen Finger über Pointer-Events; hier nur Seitenzoom verhindern. */
+$('#stage').addEventListener('gesturestart', e => {
+  if(!zsOn() || !e.target.closest?.('#nl-svg')) return; e.preventDefault();
+  if(ZSP.pts.size) return; const svg = $('#nl-svg'), {L, H} = zsWin();
+  ZSP.ge = {span: H - L, v: zsXof(svg, e.clientX).v, x: e.clientX};
+});
+$('#stage').addEventListener('gesturechange', e => {
+  if(!ZSP.ge){ if(zsOn()) e.preventDefault(); return; } e.preventDefault();
+  const svg = $('#nl-svg'); if(!svg) return; const span = ZSP.ge.span/(e.scale || 1), fx = (zsXof(svg, ZSP.ge.x).x - ZS.x0)/(ZS.x1 - ZS.x0);
+  zsSet(ZSP.ge.v - fx*span, span);
+});
+document.addEventListener('gesturestart', e => { if(ZSP.pts.size || e.target.closest?.('#nl-svg')) e.preventDefault(); });
+document.addEventListener('gesturechange', e => { if(ZSP.pts.size || ZSP.ge) e.preventDefault(); });
+$('#stage').addEventListener('gestureend', e => { if(ZSP.ge){ e.preventDefault(); ZSP.ge = null; zsSnapWin(); } });
 /* Zusammenfassen: gleiche Sprünge derselben Stelle werden gleich addiert (+10 +10 → +20, +1 +1 → +2).
    Zehner und Einer bleiben getrennt, damit der Weg „erst Zehner, dann Einer“ sichtbar bleibt. */
 const zsMerge = () => settings.zsMerge !== false;
