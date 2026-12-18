@@ -692,7 +692,10 @@ body.class-mode #controls button{min-height:58px}
 /* Zahlenstrahl */
 .nl-tool{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6px}
 .nl-tool svg{width:100%;height:100%;max-height:600px;font-family:Stufenfibel,"Atkinson Hyperlegible",Verdana,sans-serif;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
-.nl-tool .nl-zoom{top:6px;right:8px}.nl-tool .nl-zoom button{width:56px;height:56px;font-size:28px}
+.nl-tool .nl-zoom{top:6px;right:8px}
+/* Übersicht unter dem Zahlenstrahl an der Tafel (wie beim Üben): zeigt den Ausschnitt, Antippen/Ziehen verschiebt ihn (Stefan 18.12.2026) */
+.nl-tool{flex-direction:column}.nl-tool>#nl-svg{flex:1 1 0;min-height:0;height:auto}
+.zs-ovbox{flex:none;width:min(80%,820px);height:58px}.zs-ov{display:block;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.nl-tool .nl-zoom button{width:56px;height:56px;font-size:28px}
 .nl-path{font-size:26px;font-weight:800;color:var(--ink);white-space:pre-wrap}
 .nl-jumps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .nl-jumps button{min-width:72px;min-height:58px;font-size:24px;font-weight:800;color:var(--c);border:2.5px solid var(--c);border-radius:16px;background:#fff}
@@ -1402,6 +1405,27 @@ if(TEST_BUILD){ const P = 'test:', S = Storage.prototype, g = S.getItem, st = S.
 }
 /* ---------- Grundlagen ---------- */
 const $ = s => document.querySelector(s);
+/* CSS-zoom (Anzeigegröße, Unterricht auf großen Bildschirmen): Firefox und manche Tafel-Browser rechnen getScreenCTM ohne zoom –
+   Antippen im Zahlenstrahl lag dann neben dem Finger (Stefan 18.12.2026, iMac/Firefox und Smartboard). Stimmt die Matrix nicht
+   mit der sichtbaren Größe des SVG überein, wird sie aus getBoundingClientRect und viewBox neu gebildet. Chrome/Safari: unverändert. */
+(() => { const P = window.SVGGraphicsElement?.prototype, orig = P?.getScreenCTM; if(!orig || !window.DOMMatrix) return;
+  P.getScreenCTM = function(){
+    const m = orig.call(this); if(!m) return m;
+    try {
+      let root = this; while(root.ownerSVGElement) root = root.ownerSVGElement;
+      const vb = root.viewBox?.baseVal, r = root.getBoundingClientRect(); if(!vb || !vb.width || !vb.height || !r.width || !r.height) return m;
+      const rm = root === this ? m : orig.call(root); if(!rm) return m;
+      const par = root.preserveAspectRatio.baseVal, sx = r.width/vb.width, sy = r.height/vb.height; let a = sx, d = sy, ox = 0, oy = 0;
+      if(par.align !== 1){ const k = par.meetOrSlice === 2 ? Math.max(sx, sy) : Math.min(sx, sy), al = par.align - 2; a = d = k; ox = (r.width - vb.width*k)*(al % 3)/2; oy = (r.height - vb.height*k)*Math.floor(al/3)/2; }
+      const e = r.left + ox - vb.x*a, f = r.top + oy - vb.y*d;
+      if(Math.abs(rm.a - a) <= a*0.01 && Math.abs(rm.e - e) < 1.5 && Math.abs(rm.f - f) < 1.5) return m;
+      return new DOMMatrix([a, 0, 0, d, e, f]).multiply(DOMMatrix.fromMatrix(rm).inverse()).multiply(DOMMatrix.fromMatrix(m));
+    } catch { return m; }
+  };
+})();
+/* Wie viele Bildschirm-Pixel ein CSS-Pixel unter <body> belegt (CSS-zoom). Gezogene Kopien (position:fixed) werden damit
+   umgerechnet, sonst sitzen sie vergrößert neben dem Finger (Stefan 18.12.2026). */
+function zoomK(){ const t = document.createElement('div'); t.style.cssText = 'position:fixed;left:0;top:0;width:100px;height:1px;visibility:hidden;pointer-events:none'; document.body.append(t); const k = t.getBoundingClientRect().width/100; t.remove(); return k > 0.2 && k < 5 ? k : 1; }
 const SIZE = {t:1000, h:100, z:10, e:1};
 const NAME = {t:'Tausender', h:'Hunderter', z:'Zehner', e:'Einer'};
 const PLACE = {t:'#27834b', h:'#c9414a', z:'#346bc3', e:'#27834b'}; /* Montessori: Tausender wieder grün */
@@ -8190,7 +8214,7 @@ document.addEventListener('pointermove', e => {
   const d = dgDrag; if(!d || e.pointerId !== d.id) return;
   if(!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 8){ d.moved = true; const [w, h] = itemSize(d.c); d.ghost = document.createElement('div'); d.ghost.className = 'dg-ghost'; d.ghost.innerHTML = `<svg viewBox="-2 -2 ${w + 4} ${h + 4}" width="${(w + 4)*1.1}" height="${(h + 4)*1.1}">${moneySvg(d.c, 0, 0)}</svg>`; document.body.append(d.ghost); if(!d.add) d.src.style.opacity = .3; }
   if(!d.moved) return; e.preventDefault();
-  d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
+  const k = d.k ??= zoomK(); d.ghost.style.left = e.clientX/k + 'px'; d.ghost.style.top = e.clientY/k + 'px';
 });
 function dgDragEnd(e, cancel){
   const d = dgDrag; if(!d || e.pointerId !== d.id) return; dgDrag = null;
@@ -8875,9 +8899,9 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
   const D = app.bzDrag; if(!D || e.pointerId !== D.id) return;
   const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
-  if(!D.ghost){ if(Math.hypot(dx, dy) < 10) return; const b = D.src.getBoundingClientRect(); D.ghost = D.src.cloneNode(true); D.ghost.classList.add('bz-ghost'); D.ghost.removeAttribute('data-bzd');
-    Object.assign(D.ghost.style, {left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px'}); document.body.appendChild(D.ghost); D.src.classList.add('bz-dragging'); }
-  D.ghost.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`;
+  if(!D.ghost){ if(Math.hypot(dx, dy) < 10) return; const b = D.src.getBoundingClientRect(), k = D.k = zoomK(); D.ghost = D.src.cloneNode(true); D.ghost.classList.add('bz-ghost'); D.ghost.removeAttribute('data-bzd');
+    Object.assign(D.ghost.style, {left: b.left/k + 'px', top: b.top/k + 'px', width: b.width/k + 'px', height: b.height/k + 'px'}); document.body.appendChild(D.ghost); D.src.classList.add('bz-dragging'); }
+  D.ghost.style.transform = `translate(${dx/D.k}px,${dy/D.k}px) scale(1.08)`;
   const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('#stage [data-bzdrop]');
   if(over !== D.over){ D.over?.classList.remove('bz-over'); over?.classList.add('bz-over'); D.over = over; }
   e.preventDefault();
@@ -10083,16 +10107,29 @@ function zsPathText(){
   const parts = []; for(const d of n.jumps){ const p = parts.at(-1); if(p && p.d === d) p.n++; else parts.push({d, n:1}); }
   return `${n.start}  ·  ${parts.map(p => p.n > 1 ? `${p.n}-mal ${sp(p.d)}` : sp(p.d)).join('  ·  ')}  ·  Ziel ${res}`;
 }
+/* Übersicht: ganzer Zahlenstrahl klein, Ausschnitt orange; nur, wenn vergrößert ist */
+const ZOV = {x0:30, x1:970, y:22};
+function zsOvHtml(){
+  const n = app.nl, w = n.win; if(!w) return '<div class="zs-ovbox"></div>';
+  const R = n.range, X = v => ZOV.x0 + (ZOV.x1 - ZOV.x0)*v/R, y = ZOV.y, st = R/10; let s = '';
+  s += `<rect x="${X(w.L) - 2}" y="${y - 13}" width="${X(w.H) - X(w.L) + 4}" height="26" rx="6" fill="#fdebd0" stroke="#e8890c" stroke-width="2.5"/>`;
+  s += `<path d="M${ZOV.x0} ${y}H${ZOV.x1}" stroke="#6b6672" stroke-width="2"/>`;
+  for(let v = 0; v <= R; v += st) s += `<path d="M${X(v)} ${y - 6}V${y + 6}" stroke="#6b6672" stroke-width="1.6"/><text x="${X(v)}" y="${y + 28}" text-anchor="middle" font-size="17" fill="#6b6672">${v}</text>`;
+  const c = zsCur(); if(n.start != null) s += `<circle cx="${X(n.start)}" cy="${y}" r="5" fill="#e8890c"/>`; if(c != null && n.jumps.length) s += `<circle cx="${X(c)}" cy="${y}" r="5" fill="#2b2930"/>`;
+  return `<div class="zs-ovbox"><svg class="zs-ov" viewBox="0 0 1000 56" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Übersicht: Ausschnitt ${Math.round(w.L)} bis ${Math.round(w.H)}">${s}</svg></div>`;
+}
+const zsOvVal = (svg, cx) => { const m = svg.getScreenCTM(); if(!m) return null; const x = new DOMPoint(cx, 0).matrixTransform(m.inverse()).x; return Math.max(0, Math.min(1, (x - ZOV.x0)/(ZOV.x1 - ZOV.x0)))*app.nl.range; };
 const zsZoomHtml = () => { const {L, H} = zsWin(), span = H - L; return `<div class="nl-zoom" role="group" aria-label="Zahlenstrahl vergrößern"><button data-zsz="in" aria-label="Vergrößern" ${span <= 10 ? 'disabled' : ''}>+</button><button data-zsz="out" aria-label="Verkleinern" ${app.nl.win ? '' : 'disabled'}>−</button><button data-zsz="all" aria-label="Ganzer Zahlenstrahl" ${app.nl.win ? '' : 'disabled'}>↔</button></div>`; };
 function zsRedraw(){
   const svg = $('#nl-svg'); if(!svg) return renderNline();
   svg.innerHTML = zsSvg(); const z = document.querySelector('.nl-tool .nl-zoom'); if(z) z.outerHTML = zsZoomHtml();
+  const o = document.querySelector('.nl-tool .zs-ovbox'); if(o) o.outerHTML = zsOvHtml();
 }
 function renderNline(){
   const n = app.nl;
   $('#equation').innerHTML = '';
   $('#prompt').innerHTML = `<span class="nl-path">${escHtml(zsPathText())}</span>`;
-  $('#stage').innerHTML = `<div class="nl-tool"><svg id="nl-svg" viewBox="0 0 ${ZS.W} 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl bis ${n.range}">${zsSvg()}</svg>${zsZoomHtml()}</div>`;
+  $('#stage').innerHTML = `<div class="nl-tool"><svg id="nl-svg" viewBox="0 0 ${ZS.W} 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl bis ${n.range}">${zsSvg()}</svg>${zsOvHtml()}${zsZoomHtml()}</div>`;
   const cur = zsCur(), J = zsJumpSet(n.range), ok = d => cur != null && cur + d >= 0 && cur + d <= n.range;
   $('#controls').innerHTML = `<div class="nl-jumps">${[...J].reverse().map(d => `<button data-nlj="${-d}" ${ok(-d) ? '' : 'disabled'} style="--c:${placeCol(d)}">−${d}</button>`).join('')}<span class="nl-sep"></span>${J.map(d => `<button data-nlj="${d}" ${ok(d) ? '' : 'disabled'} style="--c:${placeCol(d)}">+${d}</button>`).join('')}</div>`
     + toolBtn({id:'nl-undo', ic:'undo', label:'Zurück', disabled: !n.jumps.length && n.start == null}) + toolBtn({id:'nl-new', ic:'trash', label:'Neu', disabled: n.start == null});
@@ -10119,9 +10156,14 @@ function zsClick(e){
   renderNline();
 }
 /* Ziehen und Zwei-Finger-Zoom */
-const ZSP = {pts:new Map(), g:null, moved:false};
+const ZSP = {pts:new Map(), g:null, moved:false, ov:null, raf:0};
+/* Neu zeichnen höchstens einmal je Bild – sonst ruckelt Ziehen und Zoomen auf dem iPad (Stefan 18.12.2026) */
+const zsRedrawSoon = () => { if(ZSP.raf) return; ZSP.raf = requestAnimationFrame(() => { ZSP.raf = 0; zsRedraw(); }); };
+const zsOvGo = (svg, cx) => { const w = app.nl.win, v = zsOvVal(svg, cx); if(!w || v == null) return; const span = w.H - w.L; zsSetWin(v - span/2, span); zsRedrawSoon(); };
 document.addEventListener('pointerdown', e => {
-  if(app.mode !== 'nline' || !e.target.closest('#nl-svg')) return;
+  if(app.mode !== 'nline') return;
+  const ov = e.target.closest?.('.zs-ov'); if(ov){ ZSP.ov = e.pointerId; try{ ov.setPointerCapture(e.pointerId); }catch{} zsOvGo(ov, e.clientX); e.preventDefault(); return; }
+  if(!e.target.closest('#nl-svg')) return;
   if(ZSP.pts.size === 0) ZSP.moved = false;
   ZSP.pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
   const svg = $('#nl-svg'), {L, H} = zsWin(), ps = [...ZSP.pts.values()];
@@ -10129,28 +10171,31 @@ document.addEventListener('pointerdown', e => {
   else if(ps.length === 1) ZSP.g = {two:false, x0: e.clientX, L, span: H - L};
 });
 document.addEventListener('pointermove', e => {
+  if(app.mode === 'nline' && ZSP.ov === e.pointerId){ const ov = document.querySelector('.zs-ov'); if(ov) zsOvGo(ov, e.clientX); return; }
   if(app.mode !== 'nline' || !ZSP.pts.has(e.pointerId) || !ZSP.g) return;
   ZSP.pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
   const svg = $('#nl-svg'); if(!svg) return; const ps = [...ZSP.pts.values()];
   if(ZSP.g.two && ps.length >= 2){
     const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) || 1, span = ZSP.g.span*ZSP.g.d0/d;
-    const fv = (ZSP.g.v - ZSP.g.L)/ZSP.g.span; zsSetWin(ZSP.g.v - fv*Math.max(10, Math.min(app.nl.range, span)), span); zsRedraw();
+    const fv = (ZSP.g.v - ZSP.g.L)/ZSP.g.span; zsSetWin(ZSP.g.v - fv*Math.max(10, Math.min(app.nl.range, span)), span); zsRedrawSoon(); e.preventDefault();
   } else if(!ZSP.g.two && app.nl.win){
     const dx = e.clientX - ZSP.g.x0; if(Math.abs(dx) > 10) ZSP.moved = true;
-    if(ZSP.moved){ const r = svg.getBoundingClientRect(), m = svg.getScreenCTM(), pxPerUnit = (ZS.x1 - ZS.x0)*(m ? m.a : r.width/ZS.W)/ZSP.g.span; zsSetWin(ZSP.g.L - dx/pxPerUnit, ZSP.g.span); zsRedraw(); }
+    if(ZSP.moved){ const r = svg.getBoundingClientRect(), m = svg.getScreenCTM(), pxPerUnit = (ZS.x1 - ZS.x0)*(m ? m.a : r.width/ZS.W)/ZSP.g.span; zsSetWin(ZSP.g.L - dx/pxPerUnit, ZSP.g.span); zsRedrawSoon(); e.preventDefault(); }
   }
 });
-const zsUp = e => { if(!ZSP.pts.delete(e.pointerId)) return; if(ZSP.pts.size === 0) ZSP.g = null; else if(ZSP.pts.size === 1){ const [p] = ZSP.pts.values(), {L, H} = zsWin(); ZSP.g = {two:false, x0:p.x, L, span:H - L}; } };
+const zsUp = e => { if(ZSP.ov === e.pointerId){ ZSP.ov = null; return; } if(!ZSP.pts.delete(e.pointerId)) return; if(ZSP.pts.size === 0) ZSP.g = null; else if(ZSP.pts.size === 1){ const [p] = ZSP.pts.values(), {L, H} = zsWin(); ZSP.g = {two:false, x0:p.x, L, span:H - L}; } };
 document.addEventListener('pointerup', zsUp); document.addEventListener('pointercancel', zsUp);
 document.addEventListener('wheel', e => {
   if(app.mode !== 'nline' || !e.target.closest?.('#nl-svg')) return;
   const svg = $('#nl-svg');
-  if(e.ctrlKey || e.metaKey){ e.preventDefault(); zsZoom(Math.exp(e.deltaY*0.01), zsVal(svg, e.clientX)); zsRedraw(); return; }
+  if(e.ctrlKey || e.metaKey){ e.preventDefault(); zsZoom(Math.exp(e.deltaY*0.01), zsVal(svg, e.clientX)); zsRedrawSoon(); return; }
   const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
   if(!app.nl.win || !d) return; e.preventDefault();
-  const {L, H} = zsWin(); zsSetWin(L + d/900*(H - L), H - L); zsRedraw();
+  const {L, H} = zsWin(); zsSetWin(L + d/900*(H - L), H - L); zsRedrawSoon();
 }, {passive:false});
-document.addEventListener('gesturestart', e => { if(app.mode === 'nline' && e.target.closest?.('#nl-svg')) e.preventDefault(); });
+document.addEventListener('gesturestart', e => { if(app.mode === 'nline' && e.target.closest?.('#nl-svg, .zs-ov')) e.preventDefault(); });
+/* Safari/iPad: Während zwei Finger auf dem Zahlenstrahl liegen, keinen Seitenzoom zulassen (wie beim Üben) */
+document.addEventListener('gesturechange', e => { if(app.mode === 'nline' && (ZSP.pts.size || e.target.closest?.('#nl-svg, .zs-ov'))) e.preventDefault(); });
 /* Zusammenfassen: gleiche Sprünge derselben Stelle werden gleich addiert (+10 +10 → +20, +1 +1 → +2).
    Zehner und Einer bleiben getrennt, damit der Weg „erst Zehner, dann Einer“ sichtbar bleibt. */
 const zsMerge = () => settings.zsMerge !== false;
@@ -10595,9 +10640,9 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('pointermove', e => {
   const D = app.sdDrag; if(!D || e.pointerId !== D.id) return;
   const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
-  if(!D.ghost){ if(Math.hypot(dx, dy) < 10) return; const b = D.src.getBoundingClientRect(); D.ghost = D.src.cloneNode(true); D.ghost.classList.add('bz-ghost');
-    Object.assign(D.ghost.style, {position:'fixed', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px'}); document.body.appendChild(D.ghost); D.src.classList.add('sd-dragging'); }
-  D.ghost.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`;
+  if(!D.ghost){ if(Math.hypot(dx, dy) < 10) return; const b = D.src.getBoundingClientRect(), k = D.k = zoomK(); D.ghost = D.src.cloneNode(true); D.ghost.classList.add('bz-ghost');
+    Object.assign(D.ghost.style, {position:'fixed', left: b.left/k + 'px', top: b.top/k + 'px', width: b.width/k + 'px', height: b.height/k + 'px'}); document.body.appendChild(D.ghost); D.src.classList.add('sd-dragging'); }
+  D.ghost.style.transform = `translate(${dx/D.k}px,${dy/D.k}px) scale(1.06)`;
   document.querySelectorAll('#stage .sd-before, #stage .sd-end').forEach(el => el.classList.remove('sd-before', 'sd-end'));
   D.spot = sdSpot(D, e.clientX, e.clientY);
   if(D.spot) (D.spot.before || D.spot.line).classList.add(D.spot.before ? 'sd-before' : 'sd-end');

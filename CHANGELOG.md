@@ -5,6 +5,8 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+- **Fehler behoben (Stefan 18.12.2026, iMac/Firefox und Smartboard):** Antippen im Zahlenstrahl und gezogene Wortkarten (Satzbaukasten, Schüttelsätze), Basis-Karten und Geld lagen neben Zeiger oder Finger, je weiter rechts, desto mehr. Ursache: die Vergrößerung (Anzeigegröße, Unterricht auf großen Bildschirmen) wurde dort falsch oder doppelt eingerechnet. Jetzt treffen Zeiger und Finger in allen Browsern. Neuer Test `zoom_zeiger`.
+- **Zahlenstrahl an der Tafel (Stefan 18.12.2026, iPad):** Zoomen und Verschieben laufen flüssiger (neu gezeichnet höchstens einmal je Bild, kein Seitenzoom dazwischen). Ist vergrößert, zeigt darunter eine **Übersicht** den ganzen Strahl mit dem Ausschnitt in Orange – Antippen oder Ziehen verschiebt ihn, wie beim Üben.
 - **Aktualisieren von Hand lädt immer frisch (Stefan 18.12.2026):** „Nach neuer Version suchen“ (Einstellungen) und „Aktualisieren“ (Anleitung) laden die App jetzt auch dann neu, wenn keine neue Version gemeldet wird. Vorher stand dann nur „ist aktuell“, und am iPad ohne Tastatur gab es kein Neuladen (Cmd-R).
 - **Fehler behoben (Stefan 18.12.2026):** Eine geöffnete App fand eine neue Version teils nicht, obwohl sie schon auf dem Server lag. Scheiterte die Abfrage (oft die erste nach dem Aufwachen des iPads), antwortete der Offline-Baustein mit der alten gespeicherten Versionsdatei – die App meldete „aktuell“. Jetzt wird die Versionsprüfung nie aus dem Zwischenspeicher beantwortet und einmal wiederholt; Seiten fragen immer beim Server nach, statt eine bis zu 10 Minuten alte Kopie des Browsers zu nehmen.
 
