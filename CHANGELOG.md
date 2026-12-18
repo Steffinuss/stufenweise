@@ -5,7 +5,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-(nichts)
+- **Fehler behoben (Stefan 18.12.2026, iPad):** Beim Öffnen der Anleitung war „Aktualisieren“ immer orange umrandet, im Menü ⋯ „Rückmeldung geben“. Der orange Fokus-Rahmen erscheint jetzt nur noch, wenn jemand mit der Tastatur (Tab, Pfeiltasten) bedient.
 
 ## 0.48.2 – 17.12.2026
 

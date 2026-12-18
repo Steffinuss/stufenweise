@@ -36,6 +36,8 @@ button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.35;cursor:default;box-shadow:none}
 .primary,button.primary:hover:not(:disabled){background:var(--dark);color:#fff}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Fokus-Rahmen nur bei Bedienung mit der Tastatur (Tab/Pfeile → body.kbd). Safari auf dem iPad zeigt ihn sonst beim Öffnen von Fenster und Menü am ersten Knopf („Aktualisieren“, „Rückmeldung geben“) – Stefan 18.12.2026. Eigene Feld-Markierungen (Rand statt outline) bleiben. */
+body:not(.kbd) :focus-visible{outline:none}
 [hidden]{display:none!important}
 select,input{border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px}
 input:focus{border-color:var(--ink);outline:none}
