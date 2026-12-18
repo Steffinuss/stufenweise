@@ -6,6 +6,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 ## Unveröffentlicht
 
 - **Aktualisieren von Hand lädt immer frisch (Stefan 18.12.2026):** „Nach neuer Version suchen“ (Einstellungen) und „Aktualisieren“ (Anleitung) laden die App jetzt auch dann neu, wenn keine neue Version gemeldet wird. Vorher stand dann nur „ist aktuell“, und am iPad ohne Tastatur gab es kein Neuladen (Cmd-R).
+- **Fehler behoben (Stefan 18.12.2026):** Eine geöffnete App fand eine neue Version teils nicht, obwohl sie schon auf dem Server lag. Scheiterte die Abfrage (oft die erste nach dem Aufwachen des iPads), antwortete der Offline-Baustein mit der alten gespeicherten Versionsdatei – die App meldete „aktuell“. Jetzt wird die Versionsprüfung nie aus dem Zwischenspeicher beantwortet und einmal wiederholt; Seiten fragen immer beim Server nach, statt eine bis zu 10 Minuten alte Kopie des Browsers zu nehmen.
 
 ## 0.48.3 – 18.12.2026
 

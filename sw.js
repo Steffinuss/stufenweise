@@ -28,9 +28,18 @@ self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if(req.method !== 'GET' || url.origin !== self.location.origin) return;
   const isPage = req.mode === 'navigate' || /\.(html|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
+  /* Versionsprüfung (version.json?t=…): nie aus dem Zwischenspeicher beantworten. Sonst meldet eine App, deren erste Anfrage
+     nach dem Aufwachen scheitert, mit der alten gespeicherten Datei „ist aktuell“ (Stefan 18.12.2026: zweite offene Testversion
+     fand die neue Version nicht, Cmd-R schon). Schlägt sie fehl, sagt die App „konnte nicht prüfen“. */
+  if(url.pathname.endsWith('/version.json') && url.search) return;
   if(isPage){
-    // Netz zuerst, damit Updates sofort ankommen; ohne Netz die gespeicherte Fassung
-    e.respondWith(fetch(req).then(res => {
+    // Netz zuerst, damit Updates sofort ankommen; ohne Netz die gespeicherte Fassung.
+    // cache:'no-cache': beim Server nachfragen, statt eine bis zu 10 Minuten alte Kopie aus dem Browser-Zwischenspeicher zu nehmen
+    // (GitHub Pages schickt max-age=600). Seitenaufrufe (navigate) lassen sich nicht umbauen – dafür eigene Anfrage, ohne Weiterleitung.
+    const net = req.mode === 'navigate'
+      ? fetch(url.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => r.redirected ? fetch(req) : r)
+      : fetch(new Request(req, {cache: 'no-cache'}));
+    e.respondWith(net.then(res => {
       if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(new Request(url.pathname), copy)).catch(() => {}); }
       return res;
     }).catch(async () => (await caches.match(new Request(url.pathname)))

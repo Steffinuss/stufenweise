@@ -14701,8 +14701,12 @@ var UPD = {last:0, found:null, later:null};   /* var: render() kann schon vorher
 async function checkUpdate(manual){
   UPD.last = Date.now();
   let j = null;
-  try{ const r = await fetch(`version.json?t=${Date.now()}`, {cache:'no-store'}); if(r.ok) j = await r.json(); }catch{}
-  if(!j?.version){ if(manual) toast('Die Version konnte gerade nicht geprüft werden (keine Verbindung?).'); return; }
+  /* zweiter Versuch nach kurzer Pause: Nach dem Aufwachen scheitert auf dem iPad oft die erste Anfrage (Stefan 18.12.2026) */
+  for(let k = 0; k < 2 && !j?.version; k++){
+    if(k) await new Promise(r => setTimeout(r, 1200));
+    try{ const r = await fetch(`version.json?t=${Date.now()}`, {cache:'no-store'}); if(r.ok) j = await r.json(); }catch{}
+  }
+  if(!j?.version){ if(manual){ toast('Die Version konnte gerade nicht geprüft werden. Die App wird trotzdem frisch geladen …'); setTimeout(() => doUpdate(true), 1500); } return; }
   if(verNewer(j.version, APP_VERSION)){ UPD.found = j; if(manual || UPD.later !== j.version) showUpdateBar(manual); if(manual) doUpdate(); return; }
   /* Von Hand gesucht und nichts Neues: trotzdem frisch laden (wie Cmd-R). Auf dem iPad gibt es als App vom Home-Bildschirm
      keinen Neu-laden-Knopf; manchmal hält der Browser noch die alte Fassung (Stefan 18.12.2026). */
