@@ -8068,7 +8068,7 @@ function dgProgressHtml(d){
 function diagNextCell(){
   const d = app.diag, n = d.nItems >= (TESTS[d.subj]?.cap || 30) ? {done:true} : d.gen.next();
   if(n.done){ diagFinish(); return d.tested.length > 0; }
-  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null; d.matFirst = false; d.matPre = null; d.matFail = false;
+  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null; d.matFirst = false; d.matPre = null; d.matFail = false; d.waSt = null;
   /* TL2 (Stefan 10.12.2026): Die erste Rechen-Stufe im Test beginnt mit Material; erst wenn das gelingt, kommt dieselbe Stufe im Kopf */
   if(!d.warm && d.key.startsWith('R|') && !d.rMatDone && R_MAT[d.key.slice(2)]){ d.rMatDone = true; d.matFirst = true; d.items = R_MAT[d.key.slice(2)].map(g => g()); }
   return true;
@@ -8115,12 +8115,16 @@ function diagAnswer(skip){
       if(it.twin){ d.fmt ??= {n:0, tw:0, twOk:0, bsp:[]}; d.fmt.tw++; if(res.ok) d.fmt.twOk++; res = {...res, obs:[...(res.obs || []), `ohne Platzhalter ${res.ok ? 'gelöst' : 'nicht gelöst'} (von ${it.ta} bis ${it.tb})`]}; }
     }
   }
+  if(it.waGross){ nc = true; res = {...res, obs:[...(res.obs || []), res.ok ? WA_GZ_OK : WA_GZ]}; }   /* zählt nicht, nur Beobachtung */
   d.answers.push({label: it.label, ok: res.ok, kern: !!it.kern, ...(DIAG_CHOICE(it) ? {ch: true} : {}), given: res.given, obs: res.obs || [], ms: Math.round(performance.now() - d.t0), ...(it.blk ? {blk: it.blk} : {}), ...(it.unkFrom ? {unk: it.unkFrom} : {}), ...(nc ? {nc: true} : {}), ...(it.twin ? {twin: true} : {}), ...(d.rk ? {rk: true} : {})});
   logAttempt({mode:'diag', task: it.label, ok: res.ok, tries:1, cell: d.key, ...(it.unkFrom ? {unk: it.unkFrom.join('|')} : {})});
   d.nItems++;
   const cnt = () => d.answers.filter(a => !a.nc);   /* Formatfehler mit Zwilling zählen nicht (TR1) */
-  let st = nc ? null : d.rk ? rkDecision(cnt()) : TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(cnt());
+  let st = it.waGross ? d.waSt : nc ? null : d.rk ? rkDecision(cnt()) : TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(cnt());
   if(!st && d.idx + 1 >= d.items.length) st = cnt().some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
+  /* Stefan 21.12.2026: Bei Nomen (A1) und Nomen/Verb im Satz (A3) kommt nach der Entscheidung noch ein Satz ganz in GROSS. Er zählt nicht;
+     gelingt er nicht, steht im Lernstand „erkennt Nomen bisher an der Großschreibung“, und das Üben beginnt in GROSS. */
+  if(st && !it.waGross && !d.waSt && !d.rk && !d.warm && WA_GZ_LV[d.key] && cnt().some(a => a.ok)){ d.waSt = st; d.items.splice(d.idx + 1, 0, waGrossItem(d.key)); st = null; }
   if(st && d.matFirst){ d.matFirst = false;
     if(isOk(st)){ d.matPre = {answers: d.answers}; freshNew(); d.items = itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.twinN = 0; renderDiag(); return; }
     d.matFail = true; }   /* mit Material noch nicht sicher: im Kopf nicht weiter */
@@ -8149,6 +8153,7 @@ function diagAnswer(skip){
     /* Bearbeitungszeit als Beobachtung (Regeln bleiben): auf Niveau III ab 15 s „vermutlich einzeln gezählt“, sonst in Mathe ab 30 s (T5) */
     { const lim = /^M\|\d+\|III$/.test(d.key) ? 15000 : /^[MSRZHUG]\|/.test(d.key) ? 30000 : 0, slow = lim ? all.filter(a => a.ok && a.ms > lim) : [];
       if(slow.length){ const sec = Math.round(Math.max(...slow.map(a => a.ms))/1000); obs = [...obs, lim === 15000 ? `richtig, aber langsam (bis ${sec} s) – vermutlich einzeln gezählt` : `richtig, aber langsam (bis ${sec} s)`]; } }
+    if(d.answers.some(a => a.obs.includes(WA_GZ))) waGzStart(d.pid, d.key.slice(2));
     setCell(d.pid, d.key, {status: st, quelle: d.kurz ? 'selbst' : d.re ? 're-diagnose' : 'test', sum,  /* Kurztest des Kindes ohne Lehrkraft: „selbst geprüft“ (Stefan 06.12.2026, T8) */ items: all, obs, ...(mat ? {mat} : {})});
     d.res[d.key] = st; d.tested.push({key: d.key, status: st, sum});
     runSave(d);
@@ -9465,6 +9470,13 @@ function* waPlan(d){
   if(isOk(r) && isOk(a)) yield* tst(d, 'A|A6');
 }
 const A_KEYS = A_LEVELS.map(l => `A|${l}`);
+const WA_GZ = 'alles GROSS geschrieben: nicht gelöst – erkennt Nomen bisher an der Großschreibung', WA_GZ_OK = 'auch alles GROSS geschrieben gelöst';
+const WA_GZ_LV = {'A|A1': () => waSentItem('N', 'N', {hi:6}), 'A|A3': () => waSentItem('NV', 'NV', {hi:6})};
+const waGrossItem = key => ({...waCased(WA_GZ_LV[key](), 'g'), kern:false, waGross:true});
+/* Üben beginnt bei dieser Stufe in GROSS (außer die Lehrkraft hat die Schrift festgelegt) */
+function waGzStart(pid, l){ const p = data.profiles.find(x => x.id === pid); if(!p) return; const L = (p.ladder ||= {}), o = L['wa|' + l] || {};
+  if(!o.csFix) L['wa|' + l] = {cs:0, n:2, ...o, cs: Math.max(o.cs || 0, 1)}; if(app.waMem) delete app.waMem[`${pid}|${l}`]; }
+const waGzCells = m => ['A1', 'A3'].filter(l => (m['A|' + l]?.obs || []).includes(WA_GZ));
 addTest('A', {subj:'D', name:'Wortarten', long:'Wortarten', axes:['A'], cap:20, start:'lernt Wortarten mit den Montessori-Zeichen kennen',
   plan: d => waPlan(d), rePlan: function*(d){ yield* walkUp(d, A_KEYS); },
   title: () => 'Wortarten-Test', log: e => e.mode === 'wortart', keys: () => A_KEYS,
@@ -9570,6 +9582,10 @@ function zoneReport(pid, subj){
     out.ileb.ziel = `${name} versteht das Gleichheitszeichen als „ist gleich viel wie“ und löst Platzhalteraufgaben in allen Richtungen (4 + ☐ = 10, ☐ + 4 = 10, 10 = 4 + ☐). ${out.ileb.ziel}`;
     out.ileb.massnahmen = `Gleichheitszeichen: beide Seiten mit Material legen und vergleichen (Balkenwaage, Zahlenhaus), Aufgaben in beiden Richtungen schreiben (4 + 6 = 10 und 10 = 4 + 6), Platzhalter erst mit Material, dann im Kopf. ${out.ileb.massnahmen}`;
     out.ileb.bp = [...new Set([`BP GENT 2022, ${BPM.IV}`, ...(out.ileb.bp ? [out.ileb.bp] : [])])].join('; '); }
+  if(subj === 'A') out.waGz = waGzCells(m);
+  if(out.waGz?.length && out.ileb){
+    out.ileb.lernstand += ` ${name} erkennt Nomen bisher an der Großschreibung: In einem Satz, der ganz in GROSS geschrieben ist, gelingt es noch nicht.`;
+    out.ileb.massnahmen += ` Wortarten: Nomen mit der Artikelprobe finden („Passt der, die oder das davor?“), auch in Sätzen, die ganz in GROSS oder klein geschrieben sind.`; }
   if(out.geld?.length){
     out.ileb.lernstand += ` Beim Geldlegen nimmt ${name} nur 100er, 10er und 1er und braucht mehr Scheine und Münzen als nötig (${out.geld[0]}).`;
     out.ileb.massnahmen += ` Geld: Beträge mit möglichst wenigen Scheinen und Münzen legen, dabei 50er, 20er, 5er und 2er nutzen (Geld beim Üben, Einkaufsspiele).`; }
@@ -9606,6 +9622,7 @@ function subjectHtml(pid, subj, rep){
     h += `<fieldset><legend>Förderzone und Lernangebote</legend>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? `<p class="note">${rep.prioOwn ? 'Vorrangig sind die Zonen, die du gewählt hast.' : `Vorrangig sind ${Math.min(PRIO_MAX, rep.zones.length)} Zonen (Vorschlag der App: Zahlen und Rechnen zuerst).`} Sie stehen im ILEB-Vorschlag, auf der Startseite („Weiter mit …“, „Für dich“) und im Arbeitsheft; die anderen bleiben als „für später“ sichtbar. Ändern: Häkchen „vorrangig“.${rep.prioOwn ? ` <button class="linkish" data-prio-reset="${subj}">Vorschlag der App nehmen</button>` : ''}</p>` : ''}${rep.zones.map((z, i) => `<div class="zone${z.prio ? '' : ' z-later'}"><p><b>${escHtml(cellLabel(z.key))}</b>${rep.zones.length > 1 && pid !== 'guest' && pid !== 'class' ? ` <label class="cb z-prio"><input type="checkbox" data-prio="${subj}|${z.key}" ${z.prio ? 'checked' : ''}> vorrangig</label>` : ''}</p><p class="why">${escHtml(z.why)}</p><p class="note">${escHtml(z.info.bp)}</p><button class="icon-btn primary" data-offer="${subj}:${i}">${icon('next')}<span style="display:inline">Lernangebot starten</span></button> <button class="icon-btn" data-sheetzone="${z.key}">${icon('print')}<span style="display:inline">Arbeitsblatt</span></button>${matWayHtml(z.key, z.info.offer)}<p class="analog"><b>Im Alltag:</b> ${escHtml(z.info.analog)}</p></div>`).join('')}</fieldset>`;
   }
   if(rep.befund) h += befundHtml(rep.befund);
+  if(rep.waGz?.length) h += `<fieldset class="befund"><legend>Beobachtung: Wortarten</legend><p>Erkennt Nomen bisher an der Großschreibung: Bei ${rep.waGz.map(l => escHtml(A_INFO[l].name)).join(' und ')} gelang ein Satz ganz in GROSS noch nicht. Die Wertung bleibt.</p><p class="note">Üben: Bei dieser Stufe kommen die Sätze zuerst ganz in GROSS. Hilfe: „Passt der, die oder das davor?“</p></fieldset>`;
   if(rep.geld?.length) h += `<fieldset class="befund"><legend>Beobachtung: Geld legen</legend><p>Richtig gelegt, aber nur mit 100ern, 10ern und 1ern und mit mehr Teilen als nötig: ${rep.geld.map(escHtml).join('; ')}. Die Wertung bleibt „richtig“.</p><p class="note">Üben: Beträge mit wenigen Scheinen und Münzen legen (50er, 20er, 5er, 2er nutzen).</p></fieldset>`;
   if(rep.gaps?.length) h += `<fieldset><legend>Widersprüche – bitte prüfen</legend><p class="note">Diese Stufen gelangen im Test nicht, obwohl eine schwerere Stufe (teilweise) erreicht ist. Oft liegt es am Aufgabenformat. Sie sind keine Förderzone und kommen nicht ins Heft. Klären: Nachtest, „Nächste Stufe probieren“ oder in der Matrix antippen.</p><ul class="stat-lines">${rep.gaps.map(g => `<li><b>${escHtml(cellLabel(g.key))}</b>: ${STATUS_TXT[matrixOf(pid)[g.key].status]}${matrixOf(pid)[g.key].sum ? ` (${escHtml(matrixOf(pid)[g.key].sum)})` : ''} – aber ${escHtml(cellLabel(g.h))}: ${STATUS_TXT[matrixOf(pid)[g.h].status]}</li>`).join('')}</ul></fieldset>`;
   if(rep.ileb) h += `<fieldset><legend>Formulierungsvorschlag ILEB – ${S}</legend><p><b>Lernstand:</b> ${escHtml(rep.ileb.lernstand)}</p><p><b>Nächstes Ziel:</b> ${escHtml(rep.ileb.ziel)}</p><p><b>Maßnahmen:</b> ${escHtml(rep.ileb.massnahmen)}</p>${rep.ileb.bp ? `<p class="note">Bezug: ${escHtml(rep.ileb.bp)}</p>` : ''}<button class="icon-btn ileb-copy" data-ileb="${subj}">${icon('check')}<span style="display:inline">ILEB-Text kopieren</span></button></fieldset>`;
@@ -15084,7 +15101,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.49.0 · 21.12.2026';
+const APP_VERSION = '0.50.0 · 21.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];

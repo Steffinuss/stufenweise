@@ -5,6 +5,11 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+Nichts.
+
+## 0.50.0 – 21.12.2026
+
+- **Wortarten-Test mit einem Satz in GROSS (Stefan 21.12.2026, 22:36):** Bei Nomen (A1) und Nomen/Verb im Satz (A3) kommt nach der Entscheidung ein Satz ganz in GROSS. Er zählt nicht; gelingt er nicht, zeigen Lernstand und ILEB-Vorschlag „erkennt Nomen bisher an der Großschreibung“, und das Üben dieser Stufe beginnt in GROSS.
 - **Vormachen überspringen (Stefan 21.12.2026, 20:06):** Während „Schau zu“ steht unten der Knopf „Überspringen“; danach kommt sofort eine neue Aufgabe derselben Art („Jetzt du“). In Basis bleibt es beim Zuschauen.
 
 ## 0.49.0 – 21.12.2026

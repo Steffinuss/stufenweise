@@ -133,6 +133,16 @@ async def main():
         chk('Test: Adjektiv offen', r['C']['seq'] == 'A3,A4,A5' and r['C']['z'] == 'A|A5' and '2.1.4.3' in r['C']['il']['bp'] and 'Am Material' in r['C']['il']['massnahmen'], r['C'])
         chk('Test ist kurz', max(r[k]['n'] for k in 'ABC') <= 14, [r[k]['n'] for k in 'ABC'])
         chk('Lernlandkarte', r['A']['map'])
+        # Satz in GROSS (Stefan 21.12.2026): zählt nicht, Beobachtung im Lernstand/ILEB, Üben beginnt in GROSS
+        g = await ip.evaluate("""() => { const run = (name, ok) => { const id = newId('p-'); data.profiles.push({id, name, created:1, updated:1, world:'HS'}); data.current = id; const gross = [];
+              const ev = evalItem; evalItem = it => { if(it.waGross) gross.push([app.diag.key, it.words.join(' ') === it.words.join(' ').toUpperCase(), !!it.kern]); return {ok: ok(app.diag.key, it), given:'', obs:[]}; };
+              try { diagStart('A'); let gi = 0; while(app.diag && !app.diag.done && gi++ < 60) diagAnswer(false); const m = matrixOf(id), rep = zoneReport(id, 'A'), html = subjectHtml(id, 'A', rep);
+                return {gross: gross.map(x => x.join(':')).join(), st: ['A1', 'A3'].map(l => m['A|' + l]?.status + '/' + m['A|' + l]?.sum).join(), gz: rep.waGz.join(), box: html.includes('Beobachtung: Wortarten'), il: rep.ileb?.lernstand.includes('Großschreibung') || false, cs: [waCsOf(waMem('A3')), waCsOf(waMem('A2'))].join(), id}; } finally { evalItem = ev; app.diag = null; app.mode = 'home'; data.current = null; } };
+          return {D: run('Kind D', (k, it) => !it.waGross), E: run('Kind E', () => true), F: run('Kind F', (k, it) => !it.waGross && k !== 'A|A3' && k !== 'A|A5')}; }""")
+        chk('Test: nach A3 ein Satz in GROSS, zählt nicht', g['D']['gross'] == 'A|A3:true:false', g['D'])
+        chk('GROSS nicht gelöst: Wertung bleibt, Beobachtung, Üben beginnt in GROSS', 'erreicht/2 von 2' in g['D']['st'] and g['D']['gz'] == 'A3' and g['D']['box'] and g['D']['cs'] == 'g,n', g['D'])
+        chk('GROSS gelöst: keine Beobachtung', g['E']['gross'] == 'A|A3:true:false' and g['E']['gz'] == '' and not g['E']['box'] and g['E']['cs'] == 'n,n', g['E'])
+        chk('A3 nicht, A1 erreicht: GROSS bei A1, ILEB-Satz', g['F']['gross'] == 'A|A1:true:false' and g['F']['gz'] == 'A1' and g['F']['il'], g['F'])
         chk('Testauswahl: gesperrt nur ohne L4', r['w0'][-1] == 'Wortarten-Test' and r['w1'][-1] == 'Wortarten-Test!', [r['w0'], r['w1']])
         chk('Lernstand und Blatt zur Förderzone', r['html'] and r['sheet'])
 

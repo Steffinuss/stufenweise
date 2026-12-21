@@ -331,6 +331,8 @@ Es gibt sechs Stufen: **A1 Nomen**, **A2 Verb**, **A3 Nomen und Verb im Satz**, 
 
 Der **Wortarten-Test** ist ein eigener kurzer Test; der Lese-Test wird dadurch nicht länger. Er beginnt mit Nomen und Verb im Satz. Klappt das, gelten A1 und A2 als erreicht, und es folgen Artikel, Adjektiv und alle vier zusammen. Klappt es nicht oder liest das Kind noch keine Sätze (L6), kommen Nomen und Verb einzeln. Der Test ist gesperrt, solange „Wörter lesen“ (L4) im Lese-Test nicht erreicht ist. Im Lernstand stehen eine eigene Matrixzeile, Förderzone, Weg am Material und ILEB-Vorschlag.
 
+**Satz in GROSS im Test:** Ist bei „Nomen“ (A1) oder „Nomen und Verb im Satz“ (A3) entschieden, kommt noch ein Satz, der ganz in GROSS geschrieben ist. Er zählt nicht für die Einstufung. Gelingt er nicht, steht im Lernstand die **Beobachtung: Wortarten** („erkennt Nomen bisher an der Großschreibung“), der ILEB-Vorschlag nennt sie mit einer Maßnahme, und beim Üben dieser Stufe kommen die Sätze zuerst ganz in GROSS.
+
 ### Hundertertafel und Tausenderbuch
 
 Links unter **Tafel** übt das Kind mit der Hundertertafel (1 bis 100) in sieben Stufen: Zahlen finden, Tafel und Material verbinden (Zehnerstangen, Punktefeld, Zahlwort), Nachbarn und Lücken, Ausschnitte ergänzen, Wege gehen (unten +10, rechts +1), Muster erkennen und zuletzt das Tausenderbuch. Die Stufen H1–H7 sind Teil des Mathe-Tests (Teil 2) und erscheinen in der Kompetenzmatrix.
