@@ -27,7 +27,7 @@ Bei kleinen Änderungen reicht oft ein Teil der Tests (`sh tests/run_all.sh nur 
 | --- | --- |
 | Start, Fehler allgemein | `fehler smoke einstellungen konzentrationsmodus handy` |
 | Üben Mathe (Plus/Minus, Zwanzigerfeld, Zehnerpartner, Material) | `plusminus_ueben feld_ueben antwortfeld springen zehnerpartner_ueben mathe_material runden ueberspringen hinweis_neu gefuehrt` |
-| Üben Deutsch (Lesen, Schreiben, Hören, Satz-Baukasten) | `deutsch_optimierung satz_ziehen tafel_rueckmeldung` |
+| Üben Deutsch (Lesen, Schreiben, Hören, Wortarten, Satz-Baukasten) | `deutsch_optimierung wortarten satz_ziehen tafel_rueckmeldung` |
 | Basis | `basis_grundlagen basis_ueben basis_test basis_blaetter basis_eine_art` |
 | Test und Auswertung (Einstufung, Förderzone, Raten, Formatfehler, Widersprüche) | `test_fortschritt test_nie_haengen test_passt test_robust raten basis_test durchsicht_0_21` |
 | Unterricht an der Tafel | `zwanzigerfeld:1180x820 zwanzigerfeld:390x844 zwanzigerfeld_zahl frei_stift satz_ziehen tafel_rueckmeldung` |
@@ -106,6 +106,7 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `druck_seiten.py` | Druck = Vorschau: jedes Blatt im Heft und als Arbeitsblatt genau eine A4-Seite |
 | `deutsch_optimierung.py` | Deutsch (Backlog I): eindeutige Bilder, „Kenne ich nicht“, Anhören, Silben, Hören P1–P4, Materialkiste und Unterricht Deutsch |
 | `satz_ziehen.py` | Sätze legen mit Ziehen (Satz-Baukasten, Schüttelsätze) |
+| `wortarten.py` | Wortarten mit Montessori-Zeichen (WA, 21.12.2026): Zuordnung der Sätze, Tafel, Üben A1–A6, Ziehen, Vormachen, Wortarten-Test, Lernstand, Blätter, Legeblatt, Heft, L11 |
 | `tafel_rueckmeldung.py` | Rückmeldungen aus dem Einsatz an der Tafel (vertauschte Satzteile, Zifferntastatur am Smartboard); Blitzlesen und Satz-Baukasten je Themenwelt (TW3) |
 | `themenwelt.py` | Themenwelten (TW1–TW9, 04.12.2026): Blatt ohne Kind nach der Einstellung, Sachaufgaben- und Geld-Blatt je Welt, Protokoll-Beschriftungen, glaubwürdige Mengen |
 | `anzeigegroesse.py` | Anzeigegröße je Gerät (AG1: Vorgabe 90 %, Tafel 100 %, A−/A+, Einstellung, zoom am Computer, Viewport am iPad) und Flächen Mathe/Deutsch in Unterricht und Materialkiste (AG2) |

@@ -445,6 +445,16 @@ body.m-task #controls{min-height:74px}   /* Knopfzeile gleich hoch, auch wenn ge
 .ts-tiles{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .ts-card{font:inherit;font-size:clamp(28px,4vw,44px);font-weight:700;padding:10px 22px;border-radius:14px;background:#fff;border:2px solid #2b2930;box-shadow:0 2px 6px #0001;font-family:Stufenfibel,Verdana,sans-serif}
 .ts-card.in{border-color:#346bc3}#inputs .ts-own{width:210px;font-size:16px;padding:6px 8px;-webkit-text-security:disc}.ts-card:disabled{opacity:.25}.wpre-h{font-size:19px;margin:4px 0 14px}
+.wa-wrap{gap:clamp(16px,3.2vh,34px)}.wa-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 8px;padding:4px 10px 14px;border-bottom:4px solid var(--dark);max-width:100%}.wa-line.list{border-bottom:0;gap:20px 18px;max-width:760px;margin-bottom:clamp(6px,2vh,20px)}
+.wa-w{display:inline-flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;box-shadow:none;padding:0 2px;min-width:52px;font:inherit;color:inherit;cursor:pointer}.wa-w:hover:not(:disabled){background:none}
+.wa-s{height:56px;display:flex;align-items:flex-end;justify-content:center}.wa-s svg,.wa-bs svg,.wa-mini svg{display:block;flex:none}
+.wa-t{font-family:Stufenfibel,Verdana,sans-serif;font-size:clamp(26px,3.1vw,36px);line-height:1.2;font-weight:700;padding:9px 14px;border-radius:14px;background:#fff;border:2px solid #346bc3;box-shadow:0 2px 6px #0001}
+.wa-over .wa-t{outline:4px solid #e8890c;outline-offset:2px}.wa-w.fb-ok .wa-t{border-color:#1f7a45;background:#d6ebdd}.wa-w.fb-no .wa-t{border-color:#b23a2e;background:#f6dcd8}
+.wa-tray{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.wa-b{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:136px;padding:12px 14px 10px;border-radius:16px;background:#fff;border:2px solid #cfcac3;color:#2b2930;touch-action:none;cursor:grab}
+.wa-b:hover:not(:disabled){background:#fff}.wa-b[aria-pressed=true]{border-color:#e8890c;box-shadow:0 0 0 2px #e8890c;background:#fff6e8;color:#2b2930}.wa-bs{height:50px;display:flex;align-items:flex-end;margin-bottom:6px;pointer-events:none}.wa-b b{font-size:20px}.wa-b small{font-size:15px;color:#5d5852}
+.wa-ghost{box-shadow:none}.wa-ghost svg{display:block}.wa-pickt{display:inline-flex;gap:6px}.wa-pickt .chip-toggle{min-width:46px;padding:4px 8px;display:inline-flex;align-items:center;justify-content:center}.wa-pickt .chip-toggle[aria-pressed=false] svg{opacity:.3}.wa-pickt .chip-toggle[aria-pressed=true]{background:#fff6e8;border-color:#e8890c;box-shadow:0 0 0 1px #e8890c}
+.wa-mini{display:inline-flex;align-items:flex-end;gap:2px;vertical-align:middle}.wa-mini.four{display:inline-grid;grid-template-columns:repeat(2,auto);gap:2px 4px;align-items:end;justify-items:center}
+@media(max-width:760px){.wa-b{min-width:0;flex:1 1 40%;padding:8px}.wa-bs{height:40px}.wa-t{padding:7px 10px}.wa-line{gap:10px 4px}}
 .wpre-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
 .wpre-grid figure{margin:0;background:#fff;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 1px 4px #0001}
 .wpre-grid figcaption{font-size:24px;font-weight:700}.wpre-grid .say-btn{width:44px;height:44px}.wpre-grid .say-btn>svg{width:22px!important;height:22px!important}
@@ -1834,7 +1844,7 @@ const guideOn = () => !!guideOf(settings.subject);
 /* Nächste offene Stufe je Bereich, wenn dort keine Förderzone (mehr) besteht – z. B. nach einem bestandenen Kurztest */
 function frontierKeys(pid, subj){
   const m = matrixOf(pid), out = [], zones = new Set(subjTests(subj).flatMap(sj => zoneReport(pid, sj).zones.map(z => z.key)));
-  const axes = SUBJECTS[subj]?.frontier?.() || (subj === 'M' ? [['R', R_LEVELS], ['Z', Z_LEVELS], ['U', U_LEVELS], ['G', G_LEVELS], ['H', H_LEVELS]] : subj === 'D' ? [['L', L_LEVELS], ['W', W_LEVELS]] : []);
+  const axes = SUBJECTS[subj]?.frontier?.() || (subj === 'M' ? [['R', R_LEVELS], ['Z', Z_LEVELS], ['U', U_LEVELS], ['G', G_LEVELS], ['H', H_LEVELS]] : subj === 'D' ? [['L', L_LEVELS], ['W', W_LEVELS], ['A', A_LEVELS]] : []);
   for(const [ax, lv] of axes){ const ks = lv.map(l => `${ax}|${l}`); if(!ks.some(k => m[k]) || ks.some(k => zones.has(k))) continue; const f = ks.find(k => m[k]?.status !== 'erreicht'); if(f) out.push(f); }
   if(subj === 'M' && Object.keys(m).some(k => k.startsWith('M|')) && ![...zones].some(k => k.startsWith('M|'))){ const f = ZR.flatMap(zr => N_LEVELS.map(l => `M|${zr}|${l}`)).find(k => m[k]?.status !== 'erreicht'); if(f) out.push(f); }
   return out;
@@ -1842,7 +1852,7 @@ function frontierKeys(pid, subj){
 const guideZones = (pid, subj) => [...subjTests(subj).flatMap(sj => zoneReport(pid, sj).zones.map(z => z.key)), ...frontierKeys(pid, subj)];
 /* Aufsteigen: 10 Aufgaben in der Förderzone, mindestens 9 beim ersten Versuch richtig → Kurztest anbieten */
 function activeZoneKey(){
-  if(app.mode === 'read'){ const l = String(app.read.lvl); return /^[LWUGH]\d$/.test(l) || (TESTS.B && B_KEYS.includes(`${l[0]}|${l}`)) ? `${l[0]}|${l}` : null; }
+  if(app.mode === 'read'){ const l = String(app.read.lvl); return /^[LWUGHA]\d$/.test(l) || (TESTS.B && B_KEYS.includes(`${l[0]}|${l}`)) ? `${l[0]}|${l}` : null; }
   return app.activeZone || null;
 }
 function trackRun(e){
@@ -1936,7 +1946,7 @@ function railDeutschHtml(g, lvOk){
     const on = l => app.mode === 'read' && app.read.lvl === l;
     const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>']];
     /* nur eine Gruppe offen: die mit der aktiven Stufe oder die zuletzt angetippte */
-    const open = (app.railGrp && app.railGrpLvl === app.read.lvl && app.mode === 'read' ? app.railGrp : null) || (app.mode === 'read' && 'WP'.includes(String(app.read.lvl)[0]) ? String(app.read.lvl)[0] : 'L');
+    const open = (app.railGrp && app.railGrpLvl === app.read.lvl && app.mode === 'read' ? app.railGrp : null) || (app.mode === 'read' && 'WPA'.includes(String(app.read.lvl)[0]) ? String(app.read.lvl)[0] : 'L');
     const fold = (gp, name, n) => `<button class="rail-fold" data-railgrp="${gp}" aria-expanded="false" title="${name} aufklappen"><span>${name}</span><small>${n} Stufen ▾</small></button>`;
     const RL = [...READ_RAIL, ['LS', '<small>⇄</small>'], ...(ownWords().length ? [['LX', '<small>★</small>']] : [])].filter(([l]) => lvOk(l));
     WR.push(['WE', '<small>☰</small>'], ['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']); if(ownWords().length) WR.push(['WX', '<small>★</small>']);
@@ -1945,6 +1955,8 @@ function railDeutschHtml(g, lvOk){
     h += open !== 'W' ? fold('W', 'Schreiben', WL.length) : `<span class="rail-h">Schreiben</span>` + WL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${W_INFO[l].short}</button>`).join('');
     const HL = HEAR_RAIL.filter(([l]) => lvOk(l));
     if(HL.length) h += open !== 'P' ? fold('P', 'Hören', HL.length) : `<span class="rail-h">Hören</span>` + HL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${L_INFO[l].short}</button>`).join('');
+    const AL = A_LEVELS.filter(lvOk);   /* Wortarten mit Montessori-Zeichen (WA) */
+    if(AL.length) h += open !== 'A' ? fold('A', 'Wortarten', AL.length) : `<span class="rail-h">Wortarten</span>` + AL.map(l => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${waRail(l)}</b>${A_INFO[l].short}</button>`).join('');
   return h;
 }
 /* Übungen (Modi) der Förderzone: aus Zahlenraum- und Sachstufen (Angebot) und aus den Rechen-Stufen (R7 Einmaleins, sonst Plus/Minus) */
@@ -5340,7 +5352,7 @@ const PRIVACY_BOX = `<div class="privacy-box" role="note"><h3>Bevor du Kinder an
 </ul><div class="row" style="justify-content:flex-start;gap:12px;flex-wrap:wrap"><button type="button" class="icon-btn primary" id="privacy-ok">Verstanden</button><button type="button" class="link-btn" data-legal>Impressum und Datenschutz</button></div></div>`;
 /* Tests und ihre Teile (Startseite → Testen): je Fach in der Reihenfolge der Fachwahl (Basis zuerst) */
 const PTESTS = {B:[['B1', 'Teil 1: Gleiches, Sortieren, Zuordnen'], ['B2', 'Teil 2: Mengen, Größe, Muster'], ['B3', 'Teil 3: Formen, Richtung, Reihe']],
-  M:[['M1', 'Teil 1: Zahlen und Rechnen'], ['M2', 'Teil 2: Uhr, Größen, Hundertertafel']], D:[['L', 'Lese-Test'], ['W', 'Schreib-Test']]};
+  M:[['M1', 'Teil 1: Zahlen und Rechnen'], ['M2', 'Teil 2: Uhr, Größen, Hundertertafel']], D:[['L', 'Lese-Test'], ['W', 'Schreib-Test'], ['A', 'Wortarten-Test']]};
 function renderProfiles(){
   const locked = !teacherOn();
   $('#profile-body').innerHTML = `<div class="plist">${[...data.profiles, {id:null, name:'Gast'}].map(p => `<div class="prow"><button class="pick ${p.id === data.current ? 'primary' : ''}" data-pid="${p.id ?? ''}">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 26) + ' ' : ''}${escHtml(p.name)}${p.screening ? ' <small>✓ Screening</small>' : ''}</button>${p.id && !locked ? `<span class="popts"><select data-pworld="${p.id}" aria-label="Themenwelt für ${escHtml(p.name)}" title="Themenwelt: Texte, Pläne und Sachaufgaben">${Object.entries(WORLDS).map(([k, v]) => `<option value="${k}" ${(p.world || settings.world || 'HS') === k ? 'selected' : ''}>${k} · ${v}</option>`).join('')}</select><span class="psym"><button type="button" class="psym-btn" data-psym-open="${p.id}" aria-expanded="false" aria-label="Erkennungsbild für ${escHtml(p.name)} wählen" title="Erkennungsbild: So findet das Kind seinen Namen auch ohne Lesen">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 30) : '<small>Bild</small>'}</button><span class="psym-grid" hidden><button type="button" data-psym-set="${p.id}" data-v="" aria-label="kein Bild" class="${p.sym ? '' : 'on'}">✕</button>${KID_SYMS.filter(k => ICON[k]).map(k => `<button type="button" data-psym-set="${p.id}" data-v="${k}" aria-label="${k}" title="${k}" class="${p.sym === k ? 'on' : ''}">${iconSvg(k, 34)}</button>`).join('')}</span></span><label class="ppic" title="Bildmodus: Anweisungen als Bilder, Rückmeldung als Zeichen – für Kinder, die (noch) nicht lesen"><input type="checkbox" data-ppic="${p.id}" ${p.pic ? 'checked' : ''}> ohne Lesen</label>${SUBJ_IDS.filter(sj => SUBJECTS[sj].optional).map(sj => `<label class="ppic" title="${escHtml(SUBJECTS[sj].long || SUBJECTS[sj].name)}: für dieses Kind anzeigen (Üben und Tests)"><input type="checkbox" data-subjon="${sj}" data-subjon-pid="${p.id}" ${p.subjOn?.[sj] ? 'checked' : ''}> ${escHtml(SUBJECTS[sj].name)}</label>`).join('')}</span><button class="icon-btn pdel" data-del="${p.id}" aria-label="${escHtml(p.name)} löschen">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` +
@@ -5575,7 +5587,7 @@ function opOf(text, it){
   if(/^(Hör)/.test(t)) return 'hoere';
   if(/^(Schau|Sieh|Merk)/.test(t)) return 'schau';
   if(/^(Schreib|Ergänze|Fülle|Trag)/.test(t)) return 'schreibe';
-  if(/^(Leg|Hol|Schieb|Ordne|Sortier|Bring|Bau)/.test(t)) return 'lege';
+  if(/^(Leg|Hol|Schieb|Ordne|Sortier|Bring|Bau|Setz)/.test(t)) return 'lege';
   if(/^(Rechne)/.test(t)) return 'rechne';
   if(/^(Kreuz|Wähle)/.test(t)) return 'kreuze';
   if(/^(Tipp|Zeig|Stell|Klick)/.test(t)) return 'tippe';
@@ -6568,7 +6580,7 @@ const umstBad = u => [`${cap(u[2])} ${u[0] === 'Wir' ? 'wir' : u[0].replace(/^Di
 const umstBase = u => `${u[0]} ${u[1]} ${u[2]} ${u[3]}.`;
 function grammarItem(kind, kern){
   if(kind === 'satz'){ const [sx, z] = pick(G_SATZ); return mkChoice({kern, layout:'row', text:`${sx} ___`, textCls:'rd-text', prompt:'Welches Zeichen gehört an das Ende?', label:`Satzzeichen: ${sx}${z}`, tip:'Noch nicht. Fragt der Satz etwas? Dann ?. Ruft er oder befiehlt er? Dann !. Sonst ein Punkt.'}, [z, ...['.', '?', '!'].filter(x => x !== z)]); }
-  if(kind === 'verb'){ const [s, v, o] = pick(G_VERB); return mkChoice({kern, layout:'row', text: s, textCls:'rd-text', prompt:'Welches Wort ist das Verb (Tuwort)? Es sagt, was jemand tut.', label:`Verb finden: ${s}`, tip:'Noch nicht. Frage: Was tut jemand? Das Wort, das die Tätigkeit sagt, ist das Verb.'}, [v, ...o]); }
+  if(kind === 'verb'){ const [s, v, o] = pick(G_VERB); return mkChoice({kern, layout:'row', text: s, textCls:'rd-text', prompt:'Welches Wort ist das Verb (Tunwort)? Es sagt, was jemand tut.', label:`Verb finden: ${s}`, tip:'Noch nicht. Frage: Was tut jemand? Das Wort, das die Tätigkeit sagt, ist das Verb.'}, [v, ...o]); }
   if(kind === 'nomen'){ const [s, n, o] = pick(G_NOMEN); return mkChoice({kern, layout:'row', text: s, textCls:'rd-text', prompt:'Welches Wort ist ein Nomen (Namenwort)? Man kann „der, die, das“ davorsetzen.', label:`Nomen finden: ${s}`, tip:'Noch nicht. Probiere: Passt „der“, „die“ oder „das“ davor? Nomen schreibt man groß.'}, [n, ...o]); }
   if(kind === 'umst'){ const u = pick(G_UMST); return mkChoice({kern, layout:'col', text: umstBase(u), textCls:'rd-text', prompt:`Der Satz soll mit „${cap(u[2])}“ beginnen. Welcher Satz ist richtig?`, label:`Satz umstellen: ${umstOk(u)}`, tip:'Noch nicht. Das Verb steht immer an zweiter Stelle: Zuerst kommt der neue Anfang, dann gleich das Verb.'}, [umstOk(u), ...umstBad(u)]); }
   if(kind === 'zeit'){ const z = pick(G_ZEIT), past = Math.random() < .6; return mkChoice({kern, layout:'row', text:`${past ? 'Gestern' : 'Heute'} ___ ${z[0]} ${z[3]}.`, textCls:'rd-text', prompt:'Welches Wort passt in die Lücke?', label:`Zeitform: ${past ? 'Gestern' : 'Heute'} ${past ? z[2] : z[1]} ${z[0]} ${z[3]}`, tip: past ? 'Noch nicht. „Gestern“ ist schon vorbei. Nimm die Vergangenheit.' : 'Noch nicht. „Heute“ ist jetzt. Nimm die Gegenwart.'}, past ? [z[2], z[1], z[0] === 'wir' ? z[1].replace(/en$/, 't') : z[1].replace(/e$/, 'en')] : [z[1], z[2], z[0] === 'wir' ? z[2].replace(/en$/, 'e') : z[1].replace(/e$/, 'en')]); }
@@ -6849,12 +6861,12 @@ const L_INFO = {
   L9:{name:'Längere Texte verstehen', short:'Lange Texte', bp:'D 2.1.3.6 Texte erschließen (Zusammenhänge herstellen, Schlussfolgerungen ziehen)',
       kann:'versteht längere Texte verschiedener Textsorten, erkennt Zusammenhänge und zieht einfache Schlussfolgerungen', ziel:'liest mehrteilige Texte (Erzählung, Nachricht, Sachtext, Anleitung), erkennt Reihenfolge und Gründe und erschließt, was nicht wörtlich dasteht (Gefühle, Absichten, Folgen)',
       analog:'Lesestrategien üben: Überschrift und Textsorte vorab klären, Fragen zuerst lesen, Schlüsselwörter markieren, jeden Abschnitt mit eigenen Worten zusammenfassen; reziprokes Lesen in Kleingruppen (Fragen stellen, zusammenfassen, Unklares klären, vorhersagen); Nachrichten in einfacher Sprache lesen und besprechen'},
-  L10:{name:'Schwierige Wörter verstehen', short:'Wörter', bp:'D 2.1.3.6 Texte erschließen (Wortbedeutungen klären); Sprache untersuchen (Wortbildung)',
+  L10:{name:'Schwierige Wörter verstehen', short:'Wörter', bp:'D 2.1.3.6 Texte erschließen (Wortbedeutungen klären); D 2.1.4.3 (Wortbildung)',
       kann:'versteht schwierige Wörter aus Alltag, Ausbildung und Behörde (Termin, Quittung, Kündigung) und erschließt zusammengesetzte Wörter', ziel:'klärt die Bedeutung eines Wortes aus dem Satz und weiß: Bei zusammengesetzten Wörtern sagt das letzte Wort, was es ist',
       analog:'eigenes Wörterheft mit schwierigen Wörtern aus Praktikum und Alltag anlegen (Wort, Erklärung, Beispielsatz); echte Formulare, Quittungen und Briefe besprechen; Wörter zerschneiden und neu zusammensetzen'},
-  L11:{name:'Sätze untersuchen', short:'Grammatik', bp:'D Sprache und Sprachgebrauch untersuchen (Satzarten, Wortarten, Umstellprobe, Zeitformen)',
+  L11:{name:'Sätze untersuchen', short:'Grammatik', bp:'D 2.1.4.3 Wortarten und Satzstrukturen kennenlernen',
       kann:'erkennt Satzarten, Verben und Nomen, stellt Sätze um und bildet Vergangenheit und Mehrzahl', ziel:'weiß, dass das Verb an zweiter Stelle steht, setzt das passende Satzzeichen und nutzt Zeitformen richtig',
-      analog:'Satzglieder auf Karten schreiben und umstellen (das Verb bleibt an Platz 2); Satzzeichen mit Bewegung zeigen; Verben als Tuwörter vorspielen; gestern-heute-Geschichten erzählen'},
+      analog:'Satzglieder auf Karten schreiben und umstellen (das Verb bleibt an Platz 2); Satzzeichen mit Bewegung zeigen; Verben als Tunwörter vorspielen; gestern-heute-Geschichten erzählen'},
   L12:{name:'Anspruchsvolle Texte', short:'Sachtexte', bp:'D 2.1.3.6 Texte erschließen (anspruchsvolle Sachtexte, Zusammenhänge, Schlussfolgerungen)',
       kann:'versteht anspruchsvolle Sachtexte und Berichte mit schwierigen Wörtern (Bewerbung, Wahl, Verträge, Geschichte)', ziel:'erschließt Hauptaussage, Gründe und Folgen in längeren Sachtexten und klärt schwierige Wörter aus dem Zusammenhang',
       analog:'Zeitungsartikel in einfacher Sprache (z. B. nachrichtenleicht.de) gemeinsam lesen; Abschnitte zusammenfassen; Fragen zum Text selbst stellen; echte Verträge und Briefe besprechen'},
@@ -8158,6 +8170,7 @@ const focusEmpty = () => { [...document.querySelectorAll('#stage .dg-in, #contro
 /* Auswertung einer Aufgabe (gemeinsam für Test und Übung) */
 function evalItem(it, r, vals){
   if(it.type === 'write' || it.type === 'sent') return evalWrite(it, r);
+  if(it.type === 'mark') return waEval(it, r);
   if(it.type === 'clockset') return evalClockSet(it, r);
   if(BZ_TYPES.includes(it.type)) return bzEval(it, r);
   const obs = [];
@@ -8258,6 +8271,7 @@ function itemStage(it, r, opt = {}){
 ''
   if(it.type === 'write') return writeStage(it, r, opt);
   if(it.type === 'sent') return sentStage(it, r);
+  if(it.type === 'mark') return waStage(it, r, opt);
   if(it.type === 'clockset') return clockSetStage(it, r);
   if(BZ_TYPES.includes(it.type)) return bzStage(it, r, opt);
   if(it.type === 'board') return `<div class="it-wrap hb-wrap${it.side ? ' side' : ''}">${head}${boardHtml(it.bd, {tap: it.mode !== 'fill', sel: r.sel, set: r.set, want: it.set, vals: r.vals, wrong: r.wrong, fb: opt.feedback})}</div>`;
@@ -8305,6 +8319,7 @@ function bldMove(r){
 /* Klick auf die Bühne: gibt true zurück, wenn neu gezeichnet werden soll */
 function itemClick(e, it, r){
   if(it.type === 'write' || it.type === 'sent') return writeClick(e, it, r);
+  if(it.type === 'mark') return waClick(e, it, r);
   if(it.type === 'clockset') return clockSetClick(e, it, r);
   if(BZ_TYPES.includes(it.type)) return bzClick(e, it, r);
   if(it.type === 'board'){ const c = e.target.closest('[data-hb]'); if(!c) return false; const n = +c.dataset.hb;
@@ -9166,6 +9181,231 @@ addTest('B', {subj:'B', name:'Basis', long:'Basis: Grundlagen vor Zählen und Le
   matrix: m => { const row = ax => `<tr class="mx-gap"><th>${AXES[ax].place}</th>${bLs(ax).map(l => cellChip(m, `${ax}|${l}`)).join('')}</tr><tr class="mx-sub"><th></th>${bLs(ax).map(l => `<td><small>${l} ${escHtml(AXES[ax].info[l].short)}</small></td>`).join('')}</tr>`;
     return `<div class="mx-scroll"><table class="mx-table b-mx"><tbody>${row('V')}${row('O')}</tbody></table></div><p class="note mx-legend">Bereiche, keine Treppe: Jeder Bereich wird für sich eingeschätzt, nichts wird abgeleitet. Je Bereich eine leichte und eine schwerere Form: ✓ beide gelöst · ½ nur die leichte Form · ✗ die leichte Form noch nicht · – nicht getestet. Antippen ändert die Einstufung (Lehrkraft). O1 Lage im Raum und O5 Sich etwas merken kommen später dazu. Bezug: BP GENT 2022, M 2.1.1.1, 2.1.2 und D 2.1.3.1.</p>`; },
   mxTable: (m, sym) => ['V', 'O'].map(ax => `<table class="mx"><tr><th>${AXES[ax].place}</th>${bLs(ax).map(l => `<th>${l}<br><small>${escHtml(AXES[ax].info[l].short)}</small></th>`).join('')}</tr><tr><td></td>${bLs(ax).map(l => `<td>${sym(`${ax}|${l}`)}</td>`).join('')}</tr></table>`).join('')});
+/* =====================================================================
+   Wortarten mit Montessori-Zeichen (Arbeitspaket WA, Stefan 21.12.2026; BP GENT 2022, D 2.1.4.3 „Wortarten und
+   Satzstrukturen kennenlernen“: Nomen/Namenwort, Artikel/Begleiter, Verb/Tunwort, Adjektiv/Wiewort).
+   Zeichen über dem Wort: Nomen großes schwarzes Dreieck, Artikel kleines hellblaues, Adjektiv mittleres dunkelblaues, Verb roter Kreis.
+   Kennbuchstaben: N Nomen, V Verb, R Artikel, A Adjektiv, '' = ohne Zeichen (ich, mit, am, zur …). Achse „A“ (A1–A6).
+   ===================================================================== */
+const WA_K = ['N', 'V', 'R', 'A'];
+const WA_NAME = {N:['Nomen', 'Namenwort', 'Nomen', 'das'], V:['Verb', 'Tunwort', 'Verben', 'das'], R:['Artikel', 'Begleiter', 'Artikel', 'der'], A:['Adjektiv', 'Wiewort', 'Adjektive', 'das']};
+const WA_FILL = {N:'#111111', V:'#d3202b', R:'#7cc4ea', A:'#1f3f94'}, WA_SIZE = {N:1, V:.92, R:.56, A:.8};
+/* h = Höhe des Nomen-Zeichens; die anderen im Verhältnis dazu. unit 'mm' fürs Papier (mit Umriss, damit das hellblaue Dreieck auch blass gedruckt zu sehen ist) */
+function waSym(k, h = 54, unit = 'px'){
+  if(!WA_FILL[k]) return '';
+  const s = h*WA_SIZE[k], ln = unit === 'mm' ? ' stroke="#222" stroke-width="1.6"' : ' stroke="#fff" stroke-width="2.5"';
+  return k === 'V' ? `<svg class="wa-sym" width="${s.toFixed(1)}${unit}" height="${s.toFixed(1)}${unit}" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="23" fill="${WA_FILL.V}"${ln}/></svg>`
+    : `<svg class="wa-sym" width="${(s*1.1).toFixed(1)}${unit}" height="${s.toFixed(1)}${unit}" viewBox="0 0 55 50" aria-hidden="true"><path d="M27.5 3L52 47.5H3Z" fill="${WA_FILL[k]}"${ln} stroke-linejoin="round"/></svg>`;
+}
+const waSyms = (ks, h) => `<span class="wa-mini">${[...ks].map(k => waSym(k, h)).join('')}</span>`;
+/* Wortarten eines Satzes bestimmen. Bewusst vorsichtig: Kennt die App ein Wort nicht oder ist die Zuordnung nicht eindeutig
+   (Verb in zwei Teilen „räume … auf“, mein/sein/ihr/jeder, Wiewort beim Verb „lacht laut“), gibt es null: Der Satz wird dann nicht geprüft. */
+const waSet = s => new Set(s.split(/\s+/));
+const WA_ARTS = waSet('der die das den dem des ein eine einen einem einer eines');
+const WA_BE = waSet('ist sind bin bist war waren seid'), WA_DEG = waSet('sehr nicht so schon heute ganz');
+const WA_SEP = waSet('auf an ab weg mit ein vor aus zu los zurück fest');
+const WA_FREE = waSet('ich du er sie es wir man uns mir mich dich dir ihm ihn ihnen mit auf in im ins am an ans zu zum zur bei beim nach vor vom von für um unter über neben hinter zwischen aus durch gegen ohne bis und oder aber denn wenn bevor weil dass nicht sehr so auch nur noch schon heute morgen gestern abends morgens immer oft gern gerne hier dort dann jetzt bald zusammen zweimal dreimal zwei drei vier fünf sechs sieben acht neun zehn elf zwölf viel viele');
+const WA_VERBS = waSet(`ist sind bin bist war waren habe hast hat haben mag mögen muss müssen kann können will wollen darf dürfen soll
+  arbeite arbeitet arbeiten backe backt backen bastle bastelt basteln baue baut bauen beginnt beginnen bekomme bekommt bekommen bellt bellen besuche besucht besuchen bezahle bezahlt bezahlen bleibe bleibt bleiben bohre bohrt bohren brauche braucht brauchen bringe bringt bringen
+  decke deckt decken duscht duschen einkaufen erkläre erklärt erklären erzähle erzählt erzählen esse isst essen fahre fährt fahren falle fällt fallen fege fegt fegen finde findet finden fliege fliegt fliegen frage fragt fragen freue frisst fressen füttere füttert füttern
+  gebe gibt geben gehe geht gehen gieße gießt gießen glänzt habe hält halten hänge hängt hängen helfe hilft helfen hole holt holen höre hört hören hüpft hüpfen kaufe kauft kaufen klettert klettern klingelt klingeln koche kocht kochen komme kommt kommen lache lacht lachen läuft laufe laufen lege legt legen lerne lernt lernen lese liest lesen liege liegt liegen
+  mache macht machen male malt malen miaut miauen misst messen nehme nimmt nehmen öffne öffnet öffnen packe packt packen parkt parken pflückt pflücken putze putzt putzen räume räumt räumen rechne rechnet rechnen regnet repariere repariert reparieren rufe ruft rufen sage sagt sagen säge sägt sägen sammle sammelt sammeln scheint scheinen schlafe schläft schlafen schneide schneidet schneiden schreibe schreibt schreiben schwimme schwimmt schwimmen sehe sieht sehen singe singt singen sitze sitzt sitzen
+  sortiere sortiert sortieren spare spart sparen spiele spielt spielen springe springt springen spüle spült spülen stehe steht stehen stelle stellt stellen suche sucht suchen tanze tanzt tanzen tickt trage trägt tragen trainiere trainiert trainieren treffe trifft treffen trinke trinkt trinken übe übt üben warte wartet warten wasche wäscht waschen wohne wohnt wohnen zahle zahlt zahlen zähle zählt zählen zeige zeigt zeigen`);
+const WA_ADJS = waSet('alt billig blau braun breit bunt dick dunkel dunkl dünn eng fest fleißig frei freundlich frisch froh gelb gesund glatt grau groß grün gut hart heiß hell hoh hoch hungrig jung kalt kaputt klein krank kurz lang langsam laut lecker leer leicht leise lieb lustig müde nass nett neu offen orange pünktlich reif rosa rot rund sauber scharf schmal schmutzig schnell schön schwach schwarz schwer spannend stark süß teuer traurig trocken voll warm weich weiß wild wütend');
+const WA_NAMES = waSet('Tom Lea Mia Ben Ali Emre Sara Nina Jonas Lars Mila Tim Lara Paul Anna Max Emma Finn Leon Frau Herr Mama Papa Oma Opa');
+const waBare = w => String(w).replace(/^[„"(]+|[.,!?;:“")]+$/g, '');
+const waAdj = w => WA_ADJS.has(w) || WA_ADJS.has(w.replace(/(e|en|er|es|em)$/, '')) || WA_ADJS.has(w.replace(/[nrsm]$/, ''));
+const waCap = w => /^[A-ZÄÖÜ]/.test(w);
+const waNoun1 = w => WA_NAMES.has(w) || !!(ICON[w] || WORDS[w]);   /* am Satzanfang ist alles groß: nur bekannte Namen und Dinge */
+function waTag(text){
+  const raw = String(text || '').trim().split(/\s+/).filter(Boolean), ws = raw.map(waBare), n = ws.length, stop = i => /[.,!?;:]/.test(raw[i].slice(-1)), out = [];
+  if(!n) return null;
+  const noun = i => i < n && waCap(ws[i]) && (i > 0 || waNoun1(ws[i])) && !/^(Sie|Ihr|Ihre|Ihren|Ihnen)$/.test(ws[i]);
+  for(let i = 0; i < n; i++){
+    const w = ws[i], lo = w.toLowerCase();
+    if(!w) return null;
+    if(noun(i)){ out.push('N'); continue; }
+    if(waCap(w) && i > 0) return null;
+    if(stop(i) && WA_SEP.has(lo)) return null;
+    if(WA_ARTS.has(lo)){ let j = i + 1; while(j < n && !stop(j - 1) && !waCap(ws[j]) && waAdj(ws[j])) j++; if(stop(i) || j >= n || stop(j - 1) || !noun(j)) return null; out.push('R'); continue; }
+    if(WA_VERBS.has(lo)){ out.push('V'); continue; }
+    if(waAdj(lo)){
+      let j = i + 1; while(j < n && !stop(j - 1) && !waCap(ws[j]) && waAdj(ws[j])) j++;
+      let p = i - 1; while(p >= 0 && WA_DEG.has(ws[p])) p--;
+      if((!stop(i) && noun(j) && !stop(j - 1) && !WA_ADJS.has(lo)) || (p >= 0 && WA_BE.has(ws[p].toLowerCase())) || (/e$/.test(lo) && !stop(i) && noun(j))){ out.push('A'); continue; }
+      return null;
+    }
+    if(WA_FREE.has(lo) || /^\d+$/.test(lo)){ out.push(''); continue; }
+    return null;
+  }
+  return out;
+}
+/* Nomen in einem Satz (für L11): alle groß geschriebenen Wörter, am Satzanfang nur bekannte Namen und Dinge */
+const waNouns = text => text.split(' ').map(waBare).filter((w, i) => waCap(w) && (i > 0 || waNoun1(w)));
+/* Eigene Sätze mit Adjektiv; w = Themenwelten (sonst alle). Dazu kommen die Sätze des Satz-Baukastens, soweit eindeutig. */
+const WA_SENT = [
+  'Der kleine Hund bellt.', 'Das rote Auto hält an der Ampel.', 'Die alte Uhr tickt.', 'Die Suppe ist heiß.', 'Die Tasche ist schwer.', 'Das Brot ist frisch.', 'Der Koffer ist leer.',
+  'Lea kauft einen roten Apfel.', 'Tom trägt eine warme Mütze.', 'Mia trinkt eine kalte Limo.', 'Die nasse Jacke hängt an der Tür.', 'Der müde Hund schläft auf dem Sofa.', 'Das neue Handy liegt auf dem Tisch.',
+  'Die schwarze Katze sitzt am Fenster.', 'Eine kleine Maus läuft durch das Haus.', 'Ben sucht die blaue Tasse.', 'Der alte Bus fährt in die Stadt.', 'Ich putze das schmutzige Fenster.',
+  {w:['GS'], t:'Der kleine Igel schläft im Laub.'}, {w:['GS'], t:'Mia malt eine gelbe Sonne.'}, {w:['GS'], t:'Die bunten Blätter fallen vom Baum.'}, {w:['GS'], t:'Ben baut einen hohen Turm.'}, {w:['GS'], t:'Das große Pferd steht auf der Wiese.'},
+  {w:['GS'], t:'Die Kinder singen ein lustiges Lied.'}, {w:['GS'], t:'Der dicke Kater frisst einen Fisch.'}, {w:['GS'], t:'Lea füttert das braune Pony.'},
+  {w:['HS'], t:'Ali kauft eine neue Hose.'}, {w:['HS'], t:'Die Musik ist laut.'}, {w:['HS'], t:'Wir sehen einen spannenden Film.'}, {w:['HS'], t:'Mia trägt ein schwarzes Shirt.'}, {w:['HS'], t:'Der volle Bus hält am Bahnhof.'},
+  {w:['HS'], t:'Ben hört ein neues Lied.'}, {w:['HS'], t:'Das alte Fahrrad steht im Keller.'}, {w:['HS'], t:'Lea schreibt eine lange Nachricht.'},
+  {w:['BSS'], t:'Der nette Chef erklärt die Arbeit.'}, {w:['BSS'], t:'Lea wäscht die schmutzige Hose.'}, {w:['BSS'], t:'Tom trägt eine schwere Kiste.'}, {w:['BSS'], t:'Die neue Maschine läuft.'}, {w:['BSS'], t:'Mia putzt den langen Flur.'},
+  {w:['BSS'], t:'Ben schneidet das frische Gemüse.'}, {w:['BSS'], t:'Die kleine Wohnung ist hell.'}, {w:['BSS'], t:'Ali sortiert die kurzen Schrauben.'}
+].map(x => typeof x === 'string' ? {t:x} : x);
+const waOwn = () => forWorld(WA_SENT).map(x => x.t);
+/* Sätze der Themenwelt mit eindeutigen Wortarten. need = Wortarten, die vorkommen müssen; act: ohne „ist/hat/mag“ (beim Üben zählt: Was tut jemand?) */
+const WA_NOACT = /(^| )(ist|sind|bin|war|habe|hat|haben|mag|regnet)[ .]/;
+function waPool(need = '', {act = true, lo = 0, hi = 99, own = false} = {}){
+  const all = own ? waOwn() : [...['kurz', 'mittel', 'lang'].flatMap(l => tsBank(l)), ...waOwn()];
+  return all.filter(t => { const n = t.split(' ').length; if(n < lo || n > hi || (act && WA_NOACT.test(t))) return false; const g = waTag(t); return g && [...need].every(k => g.includes(k)); });
+}
+/* Wortlisten für den Einstieg (Einzelwörter, eindeutig) */
+const WA_WORDS = {
+  N: ['Hund', 'Tisch', 'Apfel', 'Bus', 'Hammer', 'Lampe', 'Brot', 'Ball', 'Katze', 'Tasse', 'Hose', 'Schule', 'Handy', 'Buch', 'Stuhl', 'Jacke', 'Milch', 'Zange', 'Baum', 'Uhr', 'Mutter', 'Kind'],
+  V: ['laufen', 'trinken', 'lesen', 'schreiben', 'kochen', 'spielen', 'schlafen', 'malen', 'singen', 'lachen', 'putzen', 'fahren', 'springen', 'schwimmen', 'tanzen', 'helfen', 'kaufen', 'rufen'],
+  A: ['groß', 'klein', 'kalt', 'heiß', 'rot', 'blau', 'laut', 'leise', 'schnell', 'müde', 'nass', 'süß', 'lang', 'kurz', 'schwer', 'leer', 'neu', 'krank']};
+const WA_DER = {
+  der: ['Hund', 'Tisch', 'Apfel', 'Bus', 'Ball', 'Baum', 'Hammer', 'Löffel', 'Stuhl', 'Schlüssel', 'Koffer', 'Topf', 'Hut', 'Zug', 'Fisch', 'Igel'],
+  die: ['Tasse', 'Lampe', 'Blume', 'Katze', 'Hose', 'Jacke', 'Uhr', 'Banane', 'Gabel', 'Schere', 'Mütze', 'Säge', 'Brille', 'Tomate', 'Sonne', 'Leiter'],
+  das: ['Auto', 'Haus', 'Brot', 'Buch', 'Messer', 'Radio', 'Sofa', 'Bett', 'Handy', 'Paket', 'Kissen', 'Lineal', 'Nest']};
+for(const g of Object.keys(WA_DER)) WA_DER[g] = WA_DER[g].filter(w => ICON[w]);
+const waDer = w => Object.keys(WA_DER).find(g => WA_DER[g].includes(w));
+const WA_GEG = [['groß', 'klein'], ['kalt', 'heiß'], ['lang', 'kurz'], ['schnell', 'langsam'], ['laut', 'leise'], ['voll', 'leer'], ['alt', 'neu'], ['schwer', 'leicht'], ['hell', 'dunkel'], ['nass', 'trocken'], ['sauber', 'schmutzig'], ['dick', 'dünn']];
+const WA_TIP = {
+  N: 'Noch nicht. Probiere: Passt „der“, „die“ oder „das“ davor? Nomen schreibt man groß.',
+  V: 'Noch nicht. Frage: Was tut jemand? Dieses Wort ist das Verb.',
+  R: 'Noch nicht. Artikel stehen vor dem Nomen: der, die, das, ein, eine.',
+  A: 'Noch nicht. Frage: Wie ist etwas? Dieses Wort ist das Adjektiv.'};
+/* ---------- Aufgabenart „mark“: Zeichen über Wörter setzen (Üben, Test; die Tafel nutzt dieselbe Darstellung) ---------- */
+/* fb: null = keine Rückmeldung, sonst Funktion Index → 'fb-ok' | 'fb-no' | '' */
+function waHtml({words, m = {}, tools, tool, list = false, fb = null}){
+  return `<div class="wa-line${list ? ' list' : ''}">${words.map((w, i) => `<button class="wa-w ${m[i] && fb ? fb(i) : ''}" data-waw="${i}" aria-label="${escHtml(waBare(w))}${m[i] ? `: ${WA_NAME[m[i]][0]}` : ': ohne Zeichen'}"><span class="wa-s">${waSym(m[i])}</span><span class="wa-t">${escHtml(w)}</span></button>`).join('')}</div>
+    <div class="wa-tray" role="group" aria-label="Zeichen">${tools.map(k => `<button class="wa-b" data-wat="${k}" aria-pressed="${tool === k}"><span class="wa-bs">${waSym(k, 46)}</span><b>${WA_NAME[k][0]}</b><small>${WA_NAME[k][1]}</small></button>`).join('')}</div>`;
+}
+const waWant = (it, i) => it.tools.includes(it.ks[i]) ? it.ks[i] : '';
+function waStage(it, r, opt = {}){
+  r.m ??= {}; r.tool ??= it.tools[0];
+  const f = opt.feedback, fb = f ? i => (r.m[i] || '') === waWant(it, i) ? 'fb-ok' : 'fb-no' : null;
+  return `<div class="it-wrap wa-wrap">${waHtml({words: it.words, m: r.m, tools: it.tools, tool: r.tool, list: it.list, fb})}</div>`;
+}
+function waPut(r, i, k){ r.m ??= {}; if(r.m[i] === k) delete r.m[i]; else r.m[i] = k; }
+function waClick(e, it, r){
+  const t = e.target.closest('[data-wat]'); if(t){ r.tool = t.dataset.wat; return true; }
+  const w = e.target.closest('[data-waw]'); if(w){ waPut(r, +w.dataset.waw, r.tool || it.tools[0]); return true; }
+  return false;
+}
+function waCheck(words, ks, tools, m){
+  const miss = [], wrong = [];
+  words.forEach((w, i) => { const want = tools.includes(ks[i]) ? ks[i] : '', got = m[i] || ''; if(want === got) return; if(got) wrong.push([waBare(w), got, want]); else miss.push([waBare(w), want]); });
+  return {ok: !miss.length && !wrong.length, miss, wrong};
+}
+function waEval(it, r){
+  const m = r.m || {}; if(!Object.keys(m).length) return null;
+  const c = waCheck(it.words, it.ks, it.tools, m);
+  it.tipNow = c.wrong.length ? WA_TIP[c.wrong[0][1]] : c.miss.length ? `Fast! ${c.miss.length === 1 ? 'Ein Zeichen fehlt' : `${c.miss.length} Zeichen fehlen`} noch.` : '';
+  return {ok: c.ok, given: it.tools.map(k => [k, it.words.filter((_, i) => m[i] === k).map(waBare)]).filter(([, l]) => l.length).map(([k, l]) => `${WA_NAME[k][0]}: ${l.join(', ')}`).join('; '),
+    obs: [...c.wrong.slice(0, 2).map(([w, g]) => `„${w}“ als ${WA_NAME[g][0]} markiert`), ...(c.wrong.length ? [] : c.miss.slice(0, 2).map(([w, k]) => `${WA_NAME[k][0]} „${w}“ übersehen`))]};
+}
+const waSolve = it => Object.fromEntries(it.words.map((_, i) => [i, waWant(it, i)]).filter(([, k]) => k));
+/* Zeichen aus der Ablage auf ein Wort ziehen (Tafel, Üben, Test); Antippen geht weiter wie bisher */
+function waHost(){
+  if(app.mode === 'tsatz') return app.ts.waOn ? {put: (i, k) => { tsWaPut(i, k, true); }} : null;
+  if(app.mode === 'read'){ const R = app.read; if(R.item?.type !== 'mark' || R.fb?.ok || R.demo) return null; return {put: (i, k) => { R.r.tool = k; (R.r.m ??= {})[i] = k; R.fb = null; setHint(''); renderRead(); }}; }
+  if(app.mode === 'diag' && app.diag && !app.diag.done){ const d = app.diag, it = d.items[d.idx]; if(it?.type !== 'mark') return null; const r = d.resp ||= {}; return {put: (i, k) => { r.tool = k; (r.m ??= {})[i] = k; const st = $('#stage .dg-item'); if(st) st.innerHTML = itemStage(it, r); itFit(); }}; }
+  return null;
+}
+document.addEventListener('pointerdown', e => {
+  const src = e.target.closest?.('#stage [data-wat]'); if(!src || e.button > 0) return; const h = waHost(); if(!h) return;
+  app.waDrag = {src, h, k: src.dataset.wat, x0: e.clientX, y0: e.clientY, id: e.pointerId, ghost: null};
+});
+const waOver = (x, y) => document.elementFromPoint(x, y)?.closest?.('#stage [data-waw]') || null;
+document.addEventListener('pointermove', e => {
+  const D = app.waDrag; if(!D || e.pointerId !== D.id) return;
+  const dx = e.clientX - D.x0, dy = e.clientY - D.y0;
+  if(!D.ghost){ if(Math.hypot(dx, dy) < 10) return; const s = D.src.querySelector('.wa-sym'), b = s.getBoundingClientRect(), z = D.z = zoomK(); D.ghost = document.createElement('div'); D.ghost.className = 'bz-ghost wa-ghost'; D.ghost.innerHTML = s.outerHTML;
+    Object.assign(D.ghost.style, {left: (D.x0 - b.width/2)/z + 'px', top: (D.y0 - b.height/2)/z + 'px'}); document.body.appendChild(D.ghost); }
+  D.ghost.style.transform = `translate(${dx/D.z}px,${dy/D.z}px)`;
+  document.querySelectorAll('#stage .wa-over').forEach(x => x.classList.remove('wa-over')); waOver(e.clientX, e.clientY)?.classList.add('wa-over');
+  e.preventDefault();
+}, {passive:false});
+function waDragEnd(e, cancel){
+  const D = app.waDrag; if(!D || e.pointerId !== D.id) return; app.waDrag = null; if(!D.ghost) return;
+  D.ghost.remove(); app.sdDropT = Date.now();   /* der Klick nach dem Ziehen zählt nicht (wie bei den Wortkarten) */
+  const w = cancel ? null : waOver(e.clientX, e.clientY); document.querySelectorAll('#stage .wa-over').forEach(x => x.classList.remove('wa-over'));
+  if(w) D.h.put(+w.dataset.waw, D.k);
+}
+document.addEventListener('pointerup', e => waDragEnd(e, false));
+document.addEventListener('pointercancel', e => waDragEnd(e, true));
+/* ---------- Aufgaben A1–A6 ---------- */
+const waAsk = (k, n) => n === 1 ? `Wo ist ${WA_NAME[k][3]} ${WA_NAME[k][0]}? Tippe ${WA_NAME[k][3] === 'der' ? 'ihn' : 'es'} an.` : `Tippe auf alle ${WA_NAME[k][2]}.`;
+function waItem(tools, text, extra = {}){
+  const ks = waTag(text), T0 = [...tools], n = ks.filter(k => T0.includes(k)).length;
+  return {type:'mark', words: text.split(' '), ks, tools: T0, prompt: T0.length === 1 ? waAsk(T0[0], n) : 'Setze die Zeichen über die Wörter.', label:`${T0.map(k => WA_NAME[k][0]).join(', ')} finden: ${text}`, tip: WA_TIP[T0[0]], ...extra};
+}
+/* sechs Einzelwörter, drei davon gesucht */
+function waList(k, extra = {}){
+  const good = freshN(WA_WORDS[k], 3), rest = Object.keys(WA_WORDS).filter(x => x !== k), bad = [...freshN(WA_WORDS[rest[0]], 2).map(w => [w, rest[0]]), ...freshN(WA_WORDS[rest[1]], 1).map(w => [w, rest[1]])], all = shuffle([...good.map(w => [w, k]), ...bad]);
+  return {type:'mark', list:true, words: all.map(x => x[0]), ks: all.map(x => x[1]), tools:[k], prompt:`Welche Wörter sind ${WA_NAME[k][2]}? Tippe sie an.`, label:`${WA_NAME[k][2]} finden: ${all.map(x => x[0]).join(', ')}`, tip: WA_TIP[k], ...extra};
+}
+const waSentItem = (tools, need, o, extra) => waItem(tools, fresh(waPool(need, o)), extra);
+function waDerItem(kern){
+  const g = pick(Object.keys(WA_DER)), w = fresh(WA_DER[g]);
+  return mkChoice({kern, icon:w, say:w, word:w, colored:false, layout:'row', prompt:'Welcher Artikel passt: der, die oder das?', label:`Artikel: ${g} ${w}`, tip:`Noch nicht. Sprich leise: der ${w}, die ${w}, das ${w}. Was klingt richtig?`}, [g, ...Object.keys(WA_DER).filter(x => x !== g)]);
+}
+function waGegItem(kern){
+  const id = fresh(WA_GEG.map(p => p.join('|'))), p = shuffle(id.split('|')), others3 = shuffle(WA_GEG.flat().filter(x => !p.includes(x))).slice(0, 2);
+  return mkChoice({kern, word: p[0], colored:false, layout:'row', prompt:'Was ist das Gegenteil?', label:`Gegenteil: ${p[0]} – ${p[1]}`, tip:`Noch nicht. Denke an zwei Dinge: Das eine ist ${p[0]}. Wie ist das andere?`}, [p[1], ...others3]);
+}
+const A_LEVELS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6'], A_BP = 'D 2.1.4.3 Wortarten und Satzstrukturen kennenlernen';
+const A_TOOLS = {A1:['N'], A2:['V'], A3:['N', 'V'], A4:['R', 'N'], A5:['A'], A6:['N', 'V', 'R', 'A']};
+const A_INFO = {
+  A1:{name:'Nomen', short:'Nomen', kann:'findet Nomen unter anderen Wörtern und im Satz', ziel:'findet Nomen im Satz und prüft mit „der, die, das“', ich:'Ich finde Nomen.', analog:'Dinge im Raum mit Wortkarten und schwarzen Dreiecken beschriften; Einkaufszettel: Alle Wörter darauf sind Nomen', t:'Nomen finden'},
+  A2:{name:'Verben', short:'Verb', kann:'findet Verben unter anderen Wörtern und im Satz', ziel:'findet das Verb im Satz mit der Frage „Was tut jemand?“', ich:'Ich finde das Verb.', analog:'Verben auf Karten ziehen und vorspielen (laufen, schreiben, putzen); rote Kreise dazulegen; Arbeitsschritte beim Kochen als Verben nennen', t:'Verben finden'},
+  A3:{name:'Nomen und Verb im Satz', short:'Nomen + Verb', kann:'unterscheidet Nomen und Verb im Satz', ziel:'setzt im Satz die Zeichen für Nomen und Verb selbst', ich:'Ich finde Nomen und Verb im Satz.', analog:'Satzstreifen mit Dreiecken und Kreisen belegen; eigene Sätze zum Tag schreiben und auslegen', t:'Nomen und Verb im Satz'},
+  A4:{name:'Artikel', short:'Artikel', kann:'ordnet Nomen den Artikel zu und findet Artikel im Satz', ziel:'nutzt der, die und das passend zum Nomen und erkennt Artikel im Satz', ich:'Ich kenne der, die und das.', analog:'Gegenstände in drei Kisten sortieren (der, die, das); neue Wörter immer mit Artikel lernen', t:'Artikel: der, die, das'},
+  A5:{name:'Adjektive', short:'Adjektiv', kann:'findet Adjektive und kennt Gegenteile', ziel:'findet das Adjektiv im Satz mit der Frage „Wie ist etwas?“ und beschreibt Dinge genauer', ich:'Ich sage, wie etwas ist.', analog:'Dinge fühlen und beschreiben (kalt, weich, schwer); Gegenteile vergleichen; „Ich sehe was, das ist rot“', t:'Adjektive finden'},
+  A6:{name:'Alle vier Wortarten im Satz', short:'alle vier', kann:'bestimmt Nomen, Artikel, Verb und Adjektiv im Satz', ziel:'bestimmt Nomen, Artikel, Verb und Adjektiv in einem Satz', ich:'Ich kenne vier Wortarten.', analog:'Sätze aus einem Text oder vom Aushang mit allen vier Zeichen belegen', t:'Alle vier Wortarten'}};
+for(const l of A_LEVELS) Object.assign(A_INFO[l], {bp: A_BP, offer:{text: A_INFO[l].t, set:{mode:'read', lvl:l}}});
+AXES.A = {place:'Wortarten', levels:A_LEVELS, info:A_INFO, mode:'wortart', items:{
+  A1:[() => waList('N', {kern:true}), () => waSentItem('N', 'N', {hi:5}), () => waSentItem('N', 'N', {lo:5, hi:7})],
+  A2:[() => waList('V', {kern:true}), () => waSentItem('V', 'V', {hi:5}), () => waSentItem('V', 'V', {lo:5, hi:7})],
+  A3:[() => waSentItem('NV', 'NV', {hi:5}, {kern:true}), () => waSentItem('NV', 'NV', {hi:6}), () => waSentItem('NV', 'NV', {lo:6, hi:8})],
+  A4:[() => waDerItem(true), () => waSentItem('R', 'R', {hi:6}), () => waSentItem('RN', 'RN', {lo:4, hi:7})],
+  A5:[() => waList('A', {kern:true}), () => waSentItem('A', 'A', {act:false}), () => waGegItem(false)],
+  A6:[() => waSentItem('NVRA', 'NVRA', {hi:5}, {kern:true}), () => waSentItem('NVRA', 'NVRA', {}), () => waSentItem('NVRA', 'NVRA', {lo:5})]
+}};
+/* Zeichen für Leiste, Kacheln und Karten */
+const waRail = l => l === 'A6' ? '<span class="wa-mini four">' + WA_K.map(k => waSym(k, 11)).join('') + '</span>' : waSyms(l === 'A4' ? 'R' : A_TOOLS[l], l === 'A3' ? 14 : l === 'A4' ? 25 : 19);
+Object.assign(MAT_WAY, {
+  A1: MW('Dinge im Raum mit Wortkarten beschriften und auf jede Karte ein schwarzes Dreieck legen. Dabei sprechen: „der Tisch, die Lampe, das Buch“.', 'Im Satzstreifen über jedes Nomen ein schwarzes Dreieck legen.', ['Wortkarten', 'Wortarten-Zeichen'], 'K:wzeichen'),
+  A2: MW('Verben auf Karten ziehen und vorspielen (laufen, schreiben, putzen). Die anderen raten und legen einen roten Kreis dazu.', 'Im Satzstreifen fragen: „Was tut jemand?“ und den roten Kreis über das Verb legen.', ['Wortkarten', 'Wortarten-Zeichen'], 'K:wzeichen'),
+  A3: MW('Satz in Wörter zerschneiden: Nomen auf Gegenstände oder Bilder legen, das Verb vorspielen.', 'Im Satzstreifen Dreiecke und Kreis über die Wörter legen.', ['Satzstreifen', 'Schere', 'Wortarten-Zeichen'], 'K:wzeichen'),
+  A4: MW('Gegenstände in drei Kisten sortieren: der, die, das.', 'Vor jedes Nomen die Artikelkarte legen, darüber das kleine hellblaue Dreieck.', ['Gegenstände', 'drei Kisten', 'Wortarten-Zeichen'], 'K:wzeichen'),
+  A5: MW('Dinge anfassen und beschreiben: Wie ist der Stein? Kalt, hart, schwer. Gegenteile nebeneinanderlegen.', 'Einen Satz mit und ohne Wiewort legen („der Hund“ – „der kleine Hund“); über das Wiewort das dunkelblaue Dreieck.', ['Gegenstände zum Fühlen', 'Wortkarten', 'Wortarten-Zeichen'], 'K:wzeichen'),
+  A6: MW('Einen Auftrag lesen und ausführen („Hole die rote Tasse“), dann jedes Wort bestimmen.', 'Ganze Sätze mit allen vier Zeichen belegen. Wörter wie „mit“ oder „ich“ bleiben frei.', ['Satzstreifen', 'Wortarten-Zeichen'], 'K:wzeichen')});
+/* ---------- Wortarten-Test ----------
+   Eigener kurzer Test, der Lese-Test wird nicht länger. Einstieg bei A3 (Nomen und Verb im Satz); gelingt das, gelten A1 und A2 als erreicht.
+   Gelingt es nicht oder liest das Kind noch keine Sätze (L6 nicht erreicht), kommen A1 und A2 einzeln. Danach Artikel und Adjektiv, zuletzt alle vier. */
+function* waPlan(d){
+  const m = d.m0 || matrixOf(d.pid), wen = m['L|L6'] && !isOk(m['L|L6'].status);
+  if(wen){ const a = yield* tst(d, 'A|A1'), b = yield* tst(d, 'A|A2'); if(!isOk(a) || !isOk(b)) return; if(!isOk(yield* tst(d, 'A|A3'))) return; }
+  else if(!isOk(yield* tst(d, 'A|A3'))){ yield* tst(d, 'A|A1'); yield* tst(d, 'A|A2'); return; }
+  const r = yield* tst(d, 'A|A4'), a = yield* tst(d, 'A|A5');
+  if(isOk(r) && isOk(a)) yield* tst(d, 'A|A6');
+}
+const A_KEYS = A_LEVELS.map(l => `A|${l}`);
+addTest('A', {subj:'D', name:'Wortarten', long:'Wortarten', axes:['A'], cap:20, start:'lernt Wortarten mit den Montessori-Zeichen kennen',
+  plan: d => waPlan(d), rePlan: function*(d){ yield* walkUp(d, A_KEYS); },
+  title: () => 'Wortarten-Test', log: e => e.mode === 'wortart', keys: () => A_KEYS,
+  intro: '<p>Du suchst Wörter im Satz und setzt Zeichen darüber.</p>',
+  infer: (m, put) => { const ok = l => isOk(m['A|' + l]?.status) && m['A|' + l].quelle !== 'abgeleitet'; if(ok('A6')) ['A1', 'A2', 'A3', 'A4', 'A5'].forEach(l => put('A|' + l)); else if(ok('A3')) ['A1', 'A2'].forEach(l => put('A|' + l)); },
+  zoneCells: (m, first) => { const k = first(A_KEYS); return k ? [k] : []; },
+  kann: m => { const ok = l => isOk(m['A|' + l]?.status), L = ok('A6') ? ['A6'] : [...(ok('A3') ? ['A3'] : ['A1', 'A2'].filter(ok)), ...['A4', 'A5'].filter(ok)]; return L.map(l => A_INFO[l].kann); },
+  matrix: m => `<div class="mx-scroll"><table class="mx-table a-mx"><thead><tr><th></th>${A_LEVELS.map(l => `<th title="${escHtml(A_INFO[l].name)}">${l}<small>${escHtml(A_INFO[l].short)}</small></th>`).join('')}</tr></thead><tbody><tr><th>Wortarten</th>${A_LEVELS.map(l => cellChip(m, `A|${l}`)).join('')}</tr></tbody></table></div><p class="note mx-legend">✓ erreicht · ½ teilweise · ✗ nicht erreicht · (✓) abgeleitet: Wer Nomen und Verb im Satz unterscheidet (A3), kann A1 und A2; wer alle vier bestimmt (A6), kann alle Stufen. Antippen ändert die Einstufung (Lehrkraft). Bezug: BP GENT 2022, ${A_BP}.</p>`,
+  mxTable: (m, sym) => `<table class="mx"><tr><th>Wortarten</th>${A_LEVELS.map(l => `<th>${l}<br><small>${escHtml(A_INFO[l].short)}</small></th>`).join('')}</tr><tr><td></td>${A_LEVELS.map(l => `<td>${sym(`A|${l}`)}</td>`).join('')}</tr></table>`});
+
 /* Typische Fehler beim Üben → nächster Schritt am Material */
 const ERR_MAT = {
   dreher: 'Zuerst die Zehnerstangen legen, dann die Einer, und beim Schreiben mit den Zehnern beginnen (Stellentafel).',
@@ -9418,7 +9658,7 @@ function renderRead(){
 /* Lösung in die Aufgabe einsetzen (Knopf „Lösung zeigen“ und Vormachen) */
 function readSolve(R){
   const it = R.item;
-  if(it.type === 'clockset'){ R.r.h = it.target.h; R.r.m = it.target.m; R.r.moved = true; } else if(it.type === 'write'){ R.r.text = it.target; R.r.used = []; R.r.slots = null; R.r.marks = null; } else if(it.type === 'sent'){ R.r.order = it.words.map((_, i) => i); } else if(it.type === 'board'){ if(it.mode === 'tap') R.r.sel = it.target; else if(it.mode === 'multi') R.r.set = [...it.set]; else { R.r.vals = it.fields.map(String); R.r.wrong = new Set(); } } else if(it.type === 'input') R.r.vals = it.fields.map(String); else if(BZ_TYPES.includes(it.type)) bzSolve(it, R.r); else R.r.choice = it.correct;
+  if(it.type === 'clockset'){ R.r.h = it.target.h; R.r.m = it.target.m; R.r.moved = true; } else if(it.type === 'write'){ R.r.text = it.target; R.r.used = []; R.r.slots = null; R.r.marks = null; } else if(it.type === 'sent'){ R.r.order = it.words.map((_, i) => i); } else if(it.type === 'board'){ if(it.mode === 'tap') R.r.sel = it.target; else if(it.mode === 'multi') R.r.set = [...it.set]; else { R.r.vals = it.fields.map(String); R.r.wrong = new Set(); } } else if(it.type === 'input') R.r.vals = it.fields.map(String); else if(BZ_TYPES.includes(it.type)) bzSolve(it, R.r); else if(it.type === 'mark') R.r.m = waSolve(it); else R.r.choice = it.correct;
 }
 /* Vormachen in Mathe und Deutsch (Komplettcheck F2, Stefan 14.12.2026): vor der ersten Aufgabe jeder Aufgabenart einmal „Schau zu“ –
    erst die Aufgabe, dann die Lösung eingesetzt –, danach „Jetzt du“ mit einer neuen Aufgabe derselben Art. Aufgabenart = Baustein, aus dem
@@ -9437,6 +9677,7 @@ function rdDemoSteps(it){
     const vals = it.fields.map(() => ''), sel = i => it.type === 'board' ? `[data-bdin="${i}"]` : () => document.querySelectorAll('#stage .dg-in')[i];
     it.fields.forEach((v, i) => { at(sel(i)); for(const d of String(v)){ vals[i] += d; S.push({hand: sel(i), r:{vals:[...vals], wrong: new Set()}, ms: 420}); } });
   }
+  else if(it.type === 'mark'){ let m = {}; for(const k of it.tools){ if(it.tools.length > 1) at(`[data-wat="${k}"]`, {tool:k}, 600); it.words.forEach((_, i) => { if(it.ks[i] === k) at(`[data-waw="${i}"]`, {tool:k, m: m = {...m, [i]: k}}); }); } }   /* erst das Zeichen, dann die Wörter */
   else if(it.type === 'sent'){ const order = []; it.words.forEach((_, i) => { order.push(i); at(`[data-wword="${i}"]`, {order:[...order]}); }); }
   else if(it.type === 'write'){
     let r = {text:'', used:[]};
@@ -9530,7 +9771,7 @@ function readCheck(){
     if(it.type === 'clockset') return setHint(res.obs.includes('Stunde falsch') ? 'Die Minuten stimmen. Schau auf den kurzen roten Zeiger.' : 'Noch nicht. Langer blauer Zeiger = Minuten, kurzer roter Zeiger = Stunden.', 'bad');
     const mk = R.r.marks, caseOnly = it.type === 'write' && res.obs.includes('Groß-/Kleinschreibung'), wHint = !mk ? '' : mk.slots ? ' Die grünen Buchstaben stimmen. Verbessere die roten Kästchen.' : it.tiles ? ' Die grünen Buchstaben stehen schon richtig.' : mk.ops.some(o => o.k === 'extra') ? ' Die durchgestrichenen Buchstaben sind zu viel.' : ' Die grünen Buchstaben stimmen schon.';
     if(caseOnly) return setHint('Fast! Achte auf groß und klein.' + wHint, 'bad');
-    setHint(lautOk ? 'Gut gehört! So spricht man es. Geschrieben wird es aber anders – schau genau.' + wHint : it.type === 'write' ? (it.tipNow || it.tip || 'Noch nicht. Sprich das Wort langsam mit.') + wHint : it.type === 'sent' ? 'Noch nicht. Der Satz fängt groß an und endet mit Punkt.' : (it.tip || 'Noch nicht. Schau noch einmal genau.'), 'bad');
+    setHint(lautOk ? 'Gut gehört! So spricht man es. Geschrieben wird es aber anders – schau genau.' + wHint : it.type === 'write' ? (it.tipNow || it.tip || 'Noch nicht. Sprich das Wort langsam mit.') + wHint : it.type === 'sent' ? 'Noch nicht. Der Satz fängt groß an und endet mit Punkt.' : (it.tipNow || it.tip || 'Noch nicht. Schau noch einmal genau.'), 'bad');
   }
 }
 function readControl(btn){
@@ -9567,14 +9808,15 @@ const KID_TITLES = {
   'R|R1':'Plus und Minus bis 10', 'R|R2':'Plus und Minus bis 20', 'R|R3':'Plus über die 10', 'R|R4':'Plus und Minus bis 100', 'R|R5':'Plus über den Zehner bis 100', 'R|R6':'Plus bis 1000', 'R|R7':'Einmaleins: 2er, 5er, 10er',
   'Z|Z1':'Zehnerpartner am Feld', 'Z|Z2':'Zehnerpartner im Kopf', 'Z|Z3':'Über die 10 rechnen',
   'L|L1':'Bilder und Zeichen lesen', 'L|L2':'Wörter auf Schildern lesen', 'L|L3':'Buchstaben und Laute', 'L|L4':'Wörter lesen', 'L|L5':'Genau lesen', 'L|L6':'Sätze lesen: Stimmt das?', 'L|L7':'Kurze Texte lesen', 'L|L8':'Pläne und Tabellen lesen', 'L|L9':'Längere Texte lesen', 'L|L10':'Schwierige Wörter verstehen', 'L|L11':'Sätze untersuchen', 'L|L12':'Schwierige Texte lesen',
-  'W|W1':'Wörter abschreiben', 'W|W2':'Anfangsbuchstaben schreiben', 'W|W3':'Kurze Wörter schreiben', 'W|W4':'Lange Wörter in Silben schreiben', 'W|W5':'Richtig schreiben', 'W|W6':'Sätze schreiben'
+  'W|W1':'Wörter abschreiben', 'W|W2':'Anfangsbuchstaben schreiben', 'W|W3':'Kurze Wörter schreiben', 'W|W4':'Lange Wörter in Silben schreiben', 'W|W5':'Richtig schreiben', 'W|W6':'Sätze schreiben',
+  'A|A1':'Nomen finden', 'A|A2':'Verben finden', 'A|A3':'Nomen und Verb im Satz', 'A|A4':'der, die oder das?', 'A|A5':'Wie ist es? Adjektive finden', 'A|A6':'Alle vier Wortarten'
 };
 function kidOffer(key, info){
   const p = String(key).split('|'), t = p[0] === 'M' ? KID_TITLES.N[p[2]]?.(+p[1]) : KID_TITLES[key];
   const set = (info || cellInfo(key)).offer?.set || {}, l = String(set.lvl || '');
   const WSYM = {W1:'<small>A→A</small>', W2:'<small>M…</small>', W3:'<small>Rad</small>', W4:'<small>To-ma</small>', W5:'<small>ss</small>', W6:'<small>Satz.</small>'};
   const sym = set.mode !== 'read' ? MODES[set.mode]?.sym || '' : l[0] === 'U' ? '◷' : l[0] === 'G' ? '⚖' : l[0] === 'H' ? TAFEL_SYM : /^(Z|ME)/.test(l) ? MODES.add.sym : l === 'S3' ? MODES.number.sym
-    : (READ_RAIL.find(x => x[0] === l) || HEAR_RAIL.find(x => x[0] === l) || [0, WSYM[l] || ''])[1];
+    : l[0] === 'A' ? waRail(l) : (READ_RAIL.find(x => x[0] === l) || HEAR_RAIL.find(x => x[0] === l) || [0, WSYM[l] || ''])[1];
   return {title: t || kidTitle((info || cellInfo(key)).offer.text), sym};
 }
 const kidCardHead = (key, info) => { const o = kidOffer(key, info); return `${o.sym ? `<b class="hc-sym" aria-hidden="true">${o.sym}</b>` : ''}<span class="hc-title">${escHtml(o.title)}</span>`; };
@@ -9602,7 +9844,8 @@ function homeAreasDeutsch(g, lvOk){
   const RL = [...READ_RAIL, ['LS', '<small>⇄</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
   const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>'],['WE','<small>☰</small>'],['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:W_INFO[l].short}));
   const HR = HEAR_RAIL.filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
-  return [['Lesen', RL], ['Schreiben', WR], ['Hören', HR]];
+  const AR = A_LEVELS.filter(lvOk).map(l => ({mode:'read', lvl:l, sym: waRail(l), label:A_INFO[l].short}));
+  return [['Lesen', RL], ['Schreiben', WR], ['Hören', HR], ['Wortarten', AR]];
 }
 function renderHome(){
   $('#equation').textContent = ''; $('#words').hidden = true; $('#prompt').textContent = ''; setHint(''); $('#controls').innerHTML = '';
@@ -9645,7 +9888,7 @@ function renderHome(){
     const groups = homeAreas(W.subj), fy = p ? forYouFor(W.subj) : null;
     /* Förderzone auf den Kacheln markieren (wie ★ in der Leiste), außer bei „Nur die Förderzone“ – dort ist alles Förderzone (Stefan 15.12.2026) */
     const zk = p && guideMode(p) !== 'zone' ? guideZones(p.id, W.subj) : [], zm = zoneModes(zk);
-    const inZone = t => t.lvl ? (/^[LW]/.test(t.lvl) ? zk.includes(`${t.lvl[0]}|${t.lvl}`) || (t.lvl === 'LS' && (zk.includes('L|L5') || zk.includes('L|L6'))) : zk.some(k => k.startsWith(t.lvl[0] + '|'))) : zm.has(t.mode);
+    const inZone = t => t.lvl ? (/^[LWA]/.test(t.lvl) ? zk.includes(`${t.lvl[0]}|${t.lvl}`) || (t.lvl === 'LS' && (zk.includes('L|L5') || zk.includes('L|L6'))) : zk.some(k => k.startsWith(t.lvl[0] + '|'))) : zm.has(t.mode);
     body = `<h2>${subjName(W.subj)}: Was möchtest du üben?</h2>
       ${fy ? `<button class="home-card wz-fy" data-home-offer="${fy.sj}"><span class="hc-subj">★ Für dich</span>${kidCardHead(fy.z.key, fy.z.info)}<span class="hc-go">${icon('next')} Los geht's</span></button>` : ''}
       ${groups.map(([h, list]) => `${h ? `<p class="home-sub wz-gh">${h}</p>` : ''}<div class="wz-tiles">${list.map(t => `<button class="wz-tile" data-wz-mode="${t.mode}" ${inZone(t) ? 'data-zone="1" title="Förderzone"' : ''} ${t.lvl ? `data-wz-lvl="${t.lvl}"` : ''} ${t.last ? `data-wz-last="${t.last}"` : ''} ${t.calc ? 'data-wz-calc="1"' : ''}><b aria-hidden="true">${t.sym}</b><span>${tileName(t.label)}</span></button>`).join('')}</div>`).join('')}
@@ -9720,7 +9963,7 @@ const classMode = () => app.ctx === 'class';
 /* ---------- Testen: eigener Eingang auf der Startseite (Stefan, 19.11.) ----------
    Testen → Wer? → Welcher Test? Nur für die Lehrkraft (PIN). Je Fach die Teile mit Stand; Basis nur, wenn beim Kind
    eingeschaltet, schon getestet oder vom Lernstand vorgeschlagen (Mathe I / L1 nicht erreicht). */
-const PART_KEYS = {M1: k => /^[MRSZ]\|/.test(k), M2: k => /^[UGH]\|/.test(k), L: k => k.startsWith('L|'), W: k => k.startsWith('W|')};
+const PART_KEYS = {M1: k => /^[MRSZ]\|/.test(k), M2: k => /^[UGH]\|/.test(k), L: k => k.startsWith('L|'), W: k => k.startsWith('W|'), A: k => k.startsWith('A|')};
 for(const [n, ls] of Object.entries(B_PARTS)) PART_KEYS['B' + n] = k => ls.includes(k.split('|')[1]);
 function testChoices(p){
   const m = matrixOf(p.id), ks = Object.keys(m), low = ['M|10|I', 'L|L1'].filter(k => m[k] && !isOk(m[k].status)).length;
@@ -9732,9 +9975,10 @@ function testChoices(p){
     return {sj, hint: sj === 'B' && low && !ks.some(k => /^[VO]\|/.test(k)) ? 'Vorgeschlagen: Mathe „Zahlen bis 10, Stufe I“ oder Lesen L1 ist noch nicht erreicht.' : '',
       tests: tests.map(([t, l]) => { const done = ks.some(k => PART_KEYS[t]?.(k) && m[k].quelle !== 'abgeleitet'), at = tstDate(p, t), run = p.runs?.[t], day = x => new Date(x).toLocaleDateString('de-DE');
         /* Mathe Teil 2 (Uhr, Größen, Hundertertafel) erst, wenn der Zahlenraum bis 20 sicher ist – wie im Gesamttest (T2) */
-        const wait = t === 'M2' && !done && !['M|20|III', 'M|100|III', 'M|1000|III'].some(k => isOk(m[k]?.status));
+        const wait = t === 'M2' && !done && !['M|20|III', 'M|100|III', 'M|1000|III'].some(k => isOk(m[k]?.status))
+          || t === 'A' && !done && !!m['L|L4'] && !isOk(m['L|L4'].status);   /* Wortarten erst, wenn das Kind Wörter liest (L4); ohne Lese-Test nicht gesperrt */
         /* Datum nur für diesen Einzeltest; abgebrochen = „unvollständig“, beim Antippen: fortsetzen oder neu beginnen (Stefan 16.12.2026) */
-        return {t, l, st: run ? `unvollständig · zuletzt ${day(run.at)}` : wait ? 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)' : done ? `gemacht${at ? ` · zuletzt ${day(at)}` : ''}` : 'noch nicht gemacht', done, wait: wait && !run, run}; }), re};
+        return {t, l, st: run ? `unvollständig · zuletzt ${day(run.at)}` : wait ? (t === 'A' ? 'erst wenn „Wörter lesen“ (L4) erreicht ist' : 'erst wenn „Zahlen bis 20, Stufe III“ erreicht ist (Teil 1)') : done ? `gemacht${at ? ` · zuletzt ${day(at)}` : ''}` : 'noch nicht gemacht', done, wait: wait && !run, run}; }), re};
   }).filter(Boolean);
 }
 function renderTestHome(p, W){
@@ -10610,10 +10854,10 @@ const SATZ_W = {
     lang: ['In der Pause essen wir in der Kantine zu Mittag.', 'Tom fährt jeden Morgen mit dem Bus zur Arbeit.', 'In der Trainingswohnung kochen wir am Abend zusammen.', 'Lea räumt im Supermarkt die Nudeln in das Regal.', 'Wenn ich krank bin, rufe ich in der Firma an.', 'Am Freitag bekommt Ben seinen Lohn für die Woche.', 'Vor der Arbeit zieht Mia die Arbeitskleidung an.']}};
 const tsBank = len => { const w = world(); return [...SATZ_BANK[len].filter(t => !SATZ_ONLY[t] || SATZ_ONLY[t].includes(w)), ...(SATZ_W[w]?.[len] || [])]; };
 app.ts = {text:'', words:[], tiles:[], order:[], len:'kurz', own:false, last:''};
-function tsSet(t){ const T = app.ts; T.text = String(t || '').trim() || T.text; T.words = T.text.split(/\s+/).filter(Boolean); T.tiles = shuffle(T.words.map((_, i) => i)); if(T.words.length > 1 && T.tiles.every((v, i) => v === i)) T.tiles.reverse(); T.order = []; }
+function tsSet(t){ const T = app.ts; T.waM = {}; T.waFb = null; T.waH = []; T.text = String(t || '').trim() || T.text; T.words = T.text.split(/\s+/).filter(Boolean); T.tiles = shuffle(T.words.map((_, i) => i)); if(T.words.length > 1 && T.tiles.every((v, i) => v === i)) T.tiles.reverse(); T.order = []; }
 /* Erst kommen alle Sätze einer Länge einmal dran (gemischt), dann wieder von vorn – ohne den letzten Satz gleich zu wiederholen. */
 function tsGen(){
-  const T = app.ts, len = SATZ_BANK[T.len] ? T.len : 'kurz', bank = tsBank(len), qk = len + '|' + world();   /* je Länge und Themenwelt eine eigene Reihe */
+  const T = app.ts, len = SATZ_BANK[T.len] ? T.len : 'kurz', bank = T.waOn ? tsWaBank(len) : tsBank(len), qk = len + '|' + world() + (T.waOn ? '|wa' + waTools().join('') : '');   /* je Länge und Themenwelt eine eigene Reihe */
   T.queue ||= {};
   if(!T.queue[qk]?.length){ const q = shuffle(bank.slice()); if(q.length > 1 && q[q.length - 1] === T.last) q.unshift(q.pop()); T.queue[qk] = q; }
   const t = T.queue[qk].pop(); T.last = t; tsSet(t);
@@ -10623,10 +10867,40 @@ function renderTsatz(){
   $('#equation').innerHTML = ''; $('#prompt').textContent = 'Tippe die Wörter der Reihe nach an. Gelegte Wörter kannst du verschieben.'; setHint('');
   const done = T.order.length === T.words.length, mv = done ? sentMatch(T.words, T.order)?.split(' ') : null, ok = !!mv;
   $('#stage').innerHTML = `<div class="tw-wrap ts-wrap"><div class="ts-line${done ? (ok ? ' ok' : ' no') : ''}" data-sdline>${T.order.length ? T.order.map((i, k) => `<button class="ts-card in" data-sdin="${k}" aria-label="${escHtml(T.words[i])}: antippen legt zurück, ziehen verschiebt">${escHtml(mv ? mv[k] : T.words[i])}</button>`).join('') : '<em>Hier entsteht der Satz.</em>'}</div><div class="ts-tiles">${T.tiles.map(i => `<button class="ts-card" data-tsw="${i}" data-sdw="${i}" ${T.order.includes(i) ? 'disabled' : ''}>${escHtml(T.words[i])}</button>`).join('')}</div></div>`;
-  $('#controls').innerHTML = toolBtn({id:'ts-back', ic:'undo', label:'Zurück'}) + toolBtn({id:'ts-mix', ic:'next', label:'Neu mischen'}) + toolBtn({id:'ts-sol', ic:'eye', label:'Lösung'});
+  if(ok && T.waOn) return renderTsWa(mv);
+  $('#controls').innerHTML = toolBtn({id:'ts-back', ic:'undo', label:'Zurück'}) + toolBtn({id:'ts-mix', ic:'next', label:'Neu mischen'}) + toolBtn({id:'ts-sol', ic:'eye', label:'Lösung'}) + (ok ? '<span class="sep"></span>' + toolBtn({id:'ts-wa', ic:'target', label:'Wortarten', primary:true}) : '');
   if(done) setHint(ok ? 'Der Satz stimmt.' : 'Noch nicht. Lies den Satz laut. Klingt er richtig?', ok ? 'good' : 'bad');
 }
+/* Wortarten an der Tafel (WA1, Stefan 21.12.2026): Stimmt der Satz, setzt die Klasse die Montessori-Zeichen darüber. Welche Zeichen
+   dabei sind, wählt die Lehrkraft oben (settings.waTools, je Gerät). Bleibt an, bis „Nur Satz“ angetippt wird; dann kommen nur Sätze
+   mit eindeutigen Wortarten dran (tsWaBank). Eigene oder nicht eindeutige Sätze: Zeichen frei setzen, ohne Prüfung. */
+const waTools = () => { const s = String(settings.waTools || WA_K.join('')), l = WA_K.filter(k => s.includes(k)); return l.length ? l : [...WA_K]; };
+function tsWaBank(len){
+  const [lo, hi] = {kurz:[0, 5], mittel:[6, 7], lang:[8, 99]}[len], all = [...tsBank(len), ...waOwn().filter(t => { const n = t.split(' ').length; return n >= lo && n <= hi; })].filter(t => waTag(t));
+  const f = all.filter(t => { const g = waTag(t); return waTools().every(k => g.includes(k)); }), any = all.filter(t => waTag(t).some(k => waTools().includes(k)));
+  return f.length >= 4 ? f : any.length ? any : tsBank(len);   /* möglichst Sätze, in denen alle gewählten Wortarten vorkommen */
+}
+function renderTsWa(words){
+  const T = app.ts, tools = waTools(), ks = waTag(words.join(' ')); T.waM ||= {}; T.waH ||= []; T.waWords = words; if(!tools.includes(T.waTool)) T.waTool = tools[0];
+  $('#prompt').textContent = 'Tippe ein Zeichen an. Tippe dann auf die passenden Wörter.';
+  const c = ks && T.waFb ? waCheck(words, ks, tools, T.waM) : null, fb = c ? i => (T.waM[i] || '') === (tools.includes(ks[i]) ? ks[i] : '') ? 'fb-ok' : 'fb-no' : null;
+  $('#stage').innerHTML = `<div class="tw-wrap ts-wrap wa-wrap wa-board">${waHtml({words, m: T.waM, tools, tool: T.waTool, fb})}</div>`;
+  $('#controls').innerHTML = toolBtn({id:'ts-waundo', ic:'undo', label:'Zurück', disabled: !T.waH.length}) + (ks ? toolBtn({id:'ts-wacheck', ic:'check', label:'Prüfen', primary:true, disabled: !Object.keys(T.waM).length}) + toolBtn({id:'ts-wasol', ic:'eye', label:'Lösung'}) : '') + '<span class="sep"></span>' + toolBtn({id:'ts-waoff', ic:'close', label:'Nur Satz'});
+  setHint(!ks ? 'Diesen Satz prüft die App nicht. Ihr setzt die Zeichen frei.' : !c ? '' : c.ok ? 'Alle Zeichen stimmen.' : c.wrong.length ? 'Noch nicht. Schaut die roten Wörter noch einmal an.' : `Fast! ${c.miss.length === 1 ? 'Ein Zeichen fehlt' : `${c.miss.length} Zeichen fehlen`} noch.`, !c ? '' : c.ok ? 'good' : 'bad');
+}
+function tsWaPut(i, k, set){ const T = app.ts; T.waH.push({...T.waM}); T.waFb = null; T.waTool = k; if(set) T.waM[i] = k; else waPut({m: T.waM}, i, k); renderTsWa(T.waWords); }
+function tsWaClick(e){
+  const T = app.ts, t = e.target.closest('[data-wat]'), w = e.target.closest('[data-waw]');
+  if(t){ T.waTool = t.dataset.wat; return renderTsWa(T.waWords); }
+  if(w) return tsWaPut(+w.dataset.waw, T.waTool);
+  if(e.target.closest('#ts-waundo')){ if(T.waH.length) T.waM = T.waH.pop(); T.waFb = null; return renderTsWa(T.waWords); }
+  if(e.target.closest('#ts-wacheck')){ T.waFb = 'ja'; return renderTsWa(T.waWords); }
+  if(e.target.closest('#ts-wasol')){ const ks = waTag(T.waWords.join(' ')), tools = waTools(); T.waH.push({...T.waM}); T.waM = Object.fromEntries(ks.map((k, i) => [i, k]).filter(([, k]) => k && tools.includes(k))); T.waFb = null; return renderTsWa(T.waWords); }
+  if(e.target.closest('#ts-waoff')){ T.waOn = false; T.waM = {}; T.waH = []; T.waFb = null; return render(); }
+}
 function tsatzClick(e){
+  if(document.querySelector('#stage .wa-board')) return tsWaClick(e);
+  if(e.target.closest('#ts-wa')){ Object.assign(app.ts, {waOn:true, waM:{}, waH:[], waFb:null}); return render(); }
   const T = app.ts, w = e.target.closest('[data-tsw]');
   if(w){ const i = +w.dataset.tsw; if(!T.order.includes(i)) T.order.push(i); return renderTsatz(); }
   const o = e.target.closest('[data-sdin]'); if(o){ T.order.splice(+o.dataset.sdin, 1); return renderTsatz(); }
@@ -10720,7 +10994,7 @@ function renderTopTool(){
   $('#range-label').textContent = ''; $('#ranges').innerHTML = '';
   if(m === 'tcalc'){ $('#inputs').innerHTML = `<button class="chip-toggle" data-trm aria-pressed="${app.tr.mat}" title="Das Ergebnis zusätzlich mit Tausendern, Hundertern, Zehnern und Einern zeigen">Ergebnis als Material</button>`; return true; }
   if(m === 'tblitz'){ $('#inputs').innerHTML = `<label class="tw-in"><span>Wörter</span><input id="tb-text" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="leer = Wörter aus der App" value="${escHtml(app.tb.list)}"></label><button id="tb-go" class="primary">Übernehmen</button><span class="seg" role="group" aria-label="Zeigezeit">${[500, 1000, 2000].map(ms => `<button data-tbms="${ms}" aria-pressed="${app.tb.ms === ms}">${ms/1000} s</button>`).join('')}</span><button class="chip-toggle" data-tbs aria-pressed="${app.tb.syl}">Silben färben</button>`; return true; }
-  if(m === 'tsatz'){ const T = app.ts; $('#inputs').innerHTML = `<button id="ts-new" class="primary">Neuer Satz</button><span class="seg" role="group" aria-label="Satzlänge">${[['kurz', 'kurz'], ['mittel', 'mittel'], ['lang', 'lang']].map(([k, t]) => `<button data-tslen="${k}" aria-pressed="${T.len === k}">${t}</button>`).join('')}</span>` + (T.own ? `<input id="ts-text" class="ts-own" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="Eigener Satz, dann Enter" aria-label="Eigener Satz"><button id="ts-go">OK</button>` : `<button id="ts-ownbtn">Eigener Satz</button>`); if(T.own) setTimeout(() => $('#ts-text')?.focus(), 0); return true; }
+  if(m === 'tsatz'){ const T = app.ts; $('#inputs').innerHTML = `<button id="ts-new" class="primary">Neuer Satz</button><span class="seg" role="group" aria-label="Satzlänge">${[['kurz', 'kurz'], ['mittel', 'mittel'], ['lang', 'lang']].map(([k, t]) => `<button data-tslen="${k}" aria-pressed="${T.len === k}">${t}</button>`).join('')}</span>` + (T.own ? `<input id="ts-text" class="ts-own" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="Eigener Satz, dann Enter" aria-label="Eigener Satz"><button id="ts-go">OK</button>` : `<button id="ts-ownbtn">Eigener Satz</button>`) + (T.waOn ? `<span class="wa-pickt" role="group" aria-label="Welche Zeichen?">${WA_K.map(x => `<button class="chip-toggle" data-watool="${x}" aria-pressed="${waTools().includes(x)}" aria-label="${WA_NAME[x][0]}" title="${WA_NAME[x][0]} (${WA_NAME[x][1]}) dabei">${waSym(x, 24)}</button>`).join('')}</span>` : ''); if(T.own) setTimeout(() => $('#ts-text')?.focus(), 0); return true; }
   if(m === 'tword'){ $('#inputs').innerHTML = `<label class="tw-in"><span>Wort oder Satz</span><input id="tw-text" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" value="${escHtml(app.tw.text)}"></label><button id="tw-go" class="primary">Zeigen</button>`; return true; }
   $('#inputs').innerHTML = '';
   return true;
@@ -10747,6 +11021,7 @@ function picKey(){
     if(it.type === 'choice' || it.type === 'pairs') return 'choose';
     if(it.type === 'write') return it.tiles ? 'cards' : 'keys';
     if(it.type === 'sent') return 'cards';
+    if(it.type === 'mark') return 'tap';
     if(it.type === 'money') return 'coin';
     if(it.type === 'clockset') return 'clock';
     if(it.type === 'board') return 'grid';
@@ -10809,6 +11084,7 @@ document.addEventListener('click', e => {
     if(b.id === 'ts-go'){ const v = $('#ts-text').value; app.ts.own = false; if(v.trim()) tsSet(v); return render(); }
     if(b.id === 'ts-new'){ app.ts.own = false; tsGen(); return render(); }
     if(b.id === 'ts-ownbtn'){ app.ts.own = true; return render(); }
+    if(b.dataset.watool){ const l = waTools(), x = b.dataset.watool, n = l.includes(x) ? l.filter(y => y !== x) : [...l, x]; if(!n.length) return; settings.waTools = WA_K.filter(y => n.includes(y)).join(''); saveSettings(); const T = app.ts; for(const i of Object.keys(T.waM || {})) if(!n.includes(T.waM[i])) delete T.waM[i]; T.waFb = null; T.waH = []; return render(); }
     if(b.dataset.tslen){ app.ts.len = b.dataset.tslen; app.ts.own = false; tsGen(); return render(); }
     return;
   }
@@ -12193,8 +12469,8 @@ const R_SHEETS = {
     () => { const avail = HARD_WORDS.filter(h => !FRESH.used.has(h[0])), [w, , , , sx] = pick(avail.length ? avail : HARD_WORDS); FRESH.used.add(w); const bank = shuffle([w, ...others(HARD_WORDS.map(h => h[0]).filter(x => x !== w), [w], 2)]); return {...T_(['lies', 'schreibe'], 'Welches Wort passt? Schreibe es in die Lücke.', `<div class="ab-lt"><p class="lt-bank">${bank.map(x => `<span>${x}</span>`).join('')}</p><p>${escHtml(sx).replace(w, '<span class="lt-gap"></span>')}</p></div>`, w), k:'g' + w}; }]},
   L11: {name:'Sätze untersuchen', cols:1, gens:[
     () => { const xs = shuffle(G_SATZ).slice(0, 3); return {...T_(['lies', 'schreibe'], 'Setze das richtige Zeichen: . ? oder !', `<div class="ab-lt">${xs.map(([sx]) => `<p>${escHtml(sx)} ${box(9)}</p>`).join('')}</div>`, xs.map(([sx, z]) => sx + z).join(' '))}; },
-    () => { const [sx, v] = pick(G_VERB); return {...T_(['lies', 'kreise'], 'Kreise das Verb (Tuwort) ein.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, v), k:'v' + sx}; },
-    () => { const [sx, n] = pick(G_NOMEN); return {...T_(['lies', 'kreise'], 'Kreise das Nomen (Namenwort) ein. Probe: der, die, das.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, n), k:'n' + sx}; },
+    () => { const [sx, v] = pick(G_VERB); return {...T_(['lies', 'kreise'], 'Kreise das Verb (Tunwort) ein.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, v), k:'v' + sx}; },
+    () => { const [sx] = pick(G_NOMEN), n = waNouns(sx).join(', '); return {...T_(['lies', 'kreise'], 'Kreise alle Nomen (Namenwörter) ein. Auch Namen sind Nomen.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, n), k:'n' + sx}; },
     () => { const u = pick(G_UMST); return {...T_(['lies', 'schreibe'], 'Stelle den Satz um. Beginne mit dem fett gedruckten Teil. Das Verb bleibt an Platz 2.', `<div class="ab-lt"><p>${u[0]} ${u[1]} <b>${u[2]}</b> ${u[3]}.</p>${lineW(1)}</div>`, umstOk(u)), k:'u' + u[0] + u[2]}; },
     () => { const z = pick(G_ZEIT), inf = z[0] === 'wir' ? z[1] : z[1].replace(/e$/, 'en'); return {...T_(['lies', 'schreibe'], 'Gestern ist vorbei. Schreibe das Verb in der Vergangenheit.', `<div class="ab-lt">${lineRow('Gestern', '§L§', `${z[0]} ${escHtml(z[3])}. <span class="ab-hint">(${inf})</span>`)}</div>`, `Gestern ${z[2]} ${z[0]} ${z[3]}.`), k:'z' + z[2]}; },
     () => { const ms = freshN(G_MEHR, 3); return {...T_('schreibe', 'Schreibe die Mehrzahl.', `<div class="ab-lt">${ms.map(m => lineRow(`${m[0]} –`, '§L§')).join('')}</div>`, ms.map(m => `${m[0]} – ${m[1]}`).join('; '))}; }]},
@@ -12525,6 +12801,7 @@ const LEGE = {
   silben:   {name:'Silben legen (ein Stein pro Silbe)', grp:'D', kts:['zahl'], def:'zahl'},
   buchst:   {name:'Buchstabenkarten zum Ausschneiden', grp:'D', kts:['zahl'], def:'zahl'},
   bildk:    {name:'Bildkarten mit Wort (Wortschatz, Memory)', grp:'D', kts:['zahl'], def:'zahl'},
+  wzeichen: {name:'Wortarten-Zeichen zum Ausschneiden', grp:'D', kts:['zahl'], def:'zahl'},
   sort2:    {name:'Sortierunterlage mit zwei Feldern', grp:'B', kts:['grp', 'farbe', 'none'], ktn:{grp:'Küche und Werkstatt', farbe:'zwei Farben', none:'ohne Bild (selbst beschriften)'}, def:'grp'},
   paare:    {name:'Zuordnungsleiste: eins zu eins', grp:'B', kts:['bild', 'none'], ktn:{bild:'mit Bildern oben', none:'ohne Bilder (echte Dinge oben)'}, def:'bild'},
   muster:   {name:'Musterstreifen für Plättchen', grp:'B', kts:['ab', 'aab', 'abc', 'none'], ktn:{ab:'Muster AB', aab:'Muster AAB und ABB', abc:'Muster ABC', none:'leere Streifen'}, def:'ab'}
@@ -12718,7 +12995,11 @@ function legeBuild(key, S){
     title = 'Buchstabenkarten'; how = 'Ausschneiden (am besten auf Karton drucken oder laminieren). Der Strich zeigt, wo unten ist.';
     body = lgLetters(mode);
   }
-  return {title, how, body, quer, sols, compact: key === 'buchst' || key === 'bildk'};
+  else if(key === 'wzeichen'){   /* Wortarten (WA): Zeichen in der Größe der Montessori-Plättchen */
+    title = 'Wortarten-Zeichen'; how = 'Ausschneiden (am besten auf Karton drucken oder laminieren). Über die Wörter auf Satzstreifen legen.';
+    body = `<div class="lg-wa">${[['N', 12], ['V', 7], ['R', 18], ['A', 7]].map(([k, n]) => `<div class="lg-wz"><p><b>${WA_NAME[k][0]}</b> (${WA_NAME[k][1]})</p><div>${waSym(k, 24, 'mm').repeat(n)}</div></div>`).join('')}</div>`;
+  }
+  return {title, how, body, quer, sols, compact: key === 'buchst' || key === 'bildk' || key === 'wzeichen'};
 }
 function legeSheet(key){
   const S = app.sheet; B_BW = LEGE[key].grp === 'B' && !!S.bw; const b = legeBuild(key, S), kid = S.pid && S.pid !== 'none' ? kids().find(p => p.id === S.pid) : null;
@@ -12820,13 +13101,14 @@ const SHEET_CSS = document.getElementById('font-css').textContent + TX_CSS + PK_
 .ab-foot{font-size:8pt;color:#888;margin-top:2.5mm;margin-bottom:0}.ab-wbank{margin-top:4mm;padding:2.5mm 3mm;border:.3mm solid #999;border-radius:2mm;font-size:13pt;display:flex;flex-wrap:wrap;gap:2mm 6mm;align-items:baseline}.ab-wbank b{font-size:10pt;width:100%}.ab-lic{margin-top:.5mm}
 .sol{font-size:12pt}.sol ol{columns:2;column-gap:10mm;padding-left:6mm}.sol li{margin:1mm 0;break-inside:avoid}
 @media screen{body{background:#eee}.page{background:#fff;margin:6mm auto;padding:12mm;box-shadow:0 2px 8px #0002;width:210mm;min-height:297mm}.page[data-over]{outline:3px dashed #d08a1e;outline-offset:-2mm}.page[data-over]::before{content:'Zu lang für ein Blatt: wird auf ' attr(data-over) ' Blätter gedruckt. Weniger Aufgaben wählen, damit es auf eines passt.';display:block;margin:-6mm 0 4mm;padding:2mm 3mm;border-radius:2mm;background:#fff2db;color:#7a4a00;font:600 10pt system-ui,sans-serif}}
-.lg-body .lg-cards{display:grid!important;grid-template-columns:repeat(3,1fr)!important;border-top:.4mm dashed #888;border-left:.4mm dashed #888}.lg-body .lg-card{border-right:.4mm dashed #888;border-bottom:.4mm dashed #888;height:62mm!important;width:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lg-card .lg-ic{width:34mm;height:34mm;display:block}.lg-card b{font-size:22pt}.hbp{display:flex;justify-content:center}.hbp .hb{display:flex;flex-direction:column;align-items:center;gap:1mm}.hbp .hb-title{font-size:10pt;font-weight:700;color:#444}.hbp .hb-grid{display:grid;grid-template-columns:repeat(var(--hcols),auto);gap:.6mm}.hbp .hb-c{width:var(--hs);height:var(--hs);border:.25mm solid #9a9a9a;border-radius:.8mm;display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs)*.42);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.hbp .h3d .hb-c{font-size:calc(var(--hs)*.33)}.hbp .hb-c.g5c{margin-right:1.1mm}.hbp .hb-c.g5r{margin-bottom:1.1mm}.hbp .hb-off{visibility:hidden}.hbp .hb-c.mk{border:.6mm solid #222;background:#e9e9e9}.hbp .hb-c.pat{background:#cfcfcf}.hbp .hb-c.hb-gap{border:.45mm solid #222;background:#fff}.ab-arrows{letter-spacing:.5mm;font-size:13pt}.page.lg .q{display:flex;flex-direction:column}.lg-top{margin-bottom:2mm}.lg-top.cmp{display:flex;align-items:baseline;gap:6mm;padding-bottom:1.5mm}.lg-top.cmp h1{font-size:15pt;margin:0;white-space:nowrap}.lg-top.cmp .lg-how{margin:0;font-size:10pt}.lg-how{font-size:12pt;margin:0 0 4mm;line-height:1.35}.quer .lg-how{margin-bottom:2.5mm}.lg-body{display:flex;flex-direction:column;gap:6mm;flex:1}.quer .lg-body{gap:3.5mm}.lg-svg{display:block;flex:none;max-width:none;max-height:none}.lg-c{display:flex;justify-content:center}.lg-unit{display:flex;flex-direction:column;gap:2.5mm;break-inside:avoid}.lg-task{display:flex;align-items:center;gap:3mm;font-size:13pt;line-height:1.3}.lg-task .nr{width:6.5mm;height:6.5mm;border-radius:50%;background:#222;color:#fff;font-size:9.5pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}.lg-tt{flex:1}.lg-tw{display:flex;align-items:center;gap:2mm;white-space:nowrap;font-size:13pt}.lg-box{display:inline-block;height:10mm;border:1.5px solid #333;border-radius:1.5mm;vertical-align:middle;background:#fff;flex:none}.lg-eq{display:inline-flex;align-items:center;gap:2mm;font-size:15pt}.lg-tasks2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 8mm;margin-top:2mm}.lg-tasks2 .lg-task,.lg-tasks2 .lg-tw,.lg-tasks2 .lg-eq{font-size:12pt}.lg-tasks2.x2{grid-template-columns:repeat(4,1fr);gap:2mm 5mm;margin-top:0}.lg-tasks2.x2 .lg-tt{display:none}.lg-st{display:flex}.lg-stc{display:flex;flex-direction:column}.lg-sth{color:#fff;font-weight:700;text-align:center;padding:1.5mm 0;font-size:13pt;border:.3mm solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lg-stb{border:.3mm solid #222;border-top:0}.lg-std{display:flex;justify-content:center;padding-top:2.5mm}.lg-stc+.lg-stc .lg-sth,.lg-stc+.lg-stc .lg-stb{border-left:0}.lg-clock{display:flex;flex-direction:column;align-items:center;gap:3mm}.lg-hands{display:flex;flex-direction:column;align-items:center;gap:1.5mm;font-size:9.5pt}.lg-hands>div{display:flex;gap:10mm;align-items:center}.lg-hands svg{display:block}.lg-times{display:flex;flex-wrap:wrap;gap:3mm 6mm;font-size:15pt;justify-content:center;align-items:center;margin:2mm 0 0}.lg-times span{border:1.2px solid #333;border-radius:2mm;padding:1mm 3mm}.lg-geld{display:flex;align-items:center;gap:6mm;break-inside:avoid}.lg-gi{display:flex;flex-direction:column;align-items:center;gap:2mm;width:36mm;flex:none}.lg-gi svg{width:24mm;height:24mm}.lg-price{font-size:18pt;border:2px solid #222;border-radius:2mm;padding:.5mm 3mm}.lg-gf{flex:1;height:46mm;border:.5mm dashed #888;border-radius:3mm;display:flex;align-items:flex-end;justify-content:flex-end;padding:2mm 3mm;color:#aaa;font-size:9pt}.lg-ic{width:24mm;height:24mm;flex:none;display:block}.lg-ic svg{width:100%;height:100%;display:block}.lg-slot{width:22mm;height:22mm;border:.5mm dashed #555;border-radius:1.5mm;display:inline-block;flex:none}.lg-anl{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.lg-anc{display:flex;align-items:center;gap:4mm;border:1px solid #ccc;border-radius:3mm;padding:3mm;justify-content:center}.lg-words{display:flex;flex-direction:column;gap:3mm}.lg-wr{display:flex;align-items:center;gap:6mm;border-bottom:1px solid #ddd;padding-bottom:3mm;break-inside:avoid}.lg-wc{display:flex;flex-direction:column;gap:1mm}.lg-tpl,.lg-slots{display:flex;gap:1.5mm}.lg-tpl span{width:22mm;text-align:center;font-size:21pt;font-weight:700;color:#444;line-height:1.1}.lg-tpl .mk{color:#c9414a}.lg-syl{display:flex;gap:7mm}.lg-syl span{width:21mm;height:21mm;border-radius:50%;border:.5mm dashed #555}.lg-cards{display:grid;grid-template-columns:repeat(9,20mm);justify-content:center}.lg-card{width:20mm;height:20mm;border:.25mm dashed #9a9a9a;display:flex;align-items:center;justify-content:center;font-size:34pt;font-weight:700;position:relative;line-height:1;padding-bottom:1.5mm}.lg-card i{position:absolute;bottom:2mm;left:7mm;width:6mm;height:.7mm;background:#b5b5b5}.lg-foot{display:flex;align-items:center;gap:3mm;font-size:8pt;color:#555;margin-top:3mm}.lg-cal{width:50mm;border-top:.6mm solid #222;flex:none}.page.lg.quer .q{width:272mm}@media print{.page.lg{height:296mm;overflow:hidden}.page.lg .q{height:100%}.page.lg.quer{position:relative}.page.lg.quer .q{position:absolute;left:12mm;top:12mm;width:272mm;height:185mm;transform-origin:0 0;transform:translateX(186mm) rotate(90deg)}}@media screen{.page.lg.quer{width:297mm;min-height:210mm}}`;
+.lg-wa{display:flex;flex-direction:column;gap:6mm}.lg-wz p{margin:0 0 1.5mm;font-size:12pt}.lg-wz>div{display:flex;flex-wrap:wrap;gap:3.5mm 4mm;align-items:flex-end}.lg-body .lg-cards{display:grid!important;grid-template-columns:repeat(3,1fr)!important;border-top:.4mm dashed #888;border-left:.4mm dashed #888}.lg-body .lg-card{border-right:.4mm dashed #888;border-bottom:.4mm dashed #888;height:62mm!important;width:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lg-card .lg-ic{width:34mm;height:34mm;display:block}.lg-card b{font-size:22pt}.hbp{display:flex;justify-content:center}.hbp .hb{display:flex;flex-direction:column;align-items:center;gap:1mm}.hbp .hb-title{font-size:10pt;font-weight:700;color:#444}.hbp .hb-grid{display:grid;grid-template-columns:repeat(var(--hcols),auto);gap:.6mm}.hbp .hb-c{width:var(--hs);height:var(--hs);border:.25mm solid #9a9a9a;border-radius:.8mm;display:flex;align-items:center;justify-content:center;font-size:calc(var(--hs)*.42);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.hbp .h3d .hb-c{font-size:calc(var(--hs)*.33)}.hbp .hb-c.g5c{margin-right:1.1mm}.hbp .hb-c.g5r{margin-bottom:1.1mm}.hbp .hb-off{visibility:hidden}.hbp .hb-c.mk{border:.6mm solid #222;background:#e9e9e9}.hbp .hb-c.pat{background:#cfcfcf}.hbp .hb-c.hb-gap{border:.45mm solid #222;background:#fff}.ab-arrows{letter-spacing:.5mm;font-size:13pt}.page.lg .q{display:flex;flex-direction:column}.lg-top{margin-bottom:2mm}.lg-top.cmp{display:flex;align-items:baseline;gap:6mm;padding-bottom:1.5mm}.lg-top.cmp h1{font-size:15pt;margin:0;white-space:nowrap}.lg-top.cmp .lg-how{margin:0;font-size:10pt}.lg-how{font-size:12pt;margin:0 0 4mm;line-height:1.35}.quer .lg-how{margin-bottom:2.5mm}.lg-body{display:flex;flex-direction:column;gap:6mm;flex:1}.quer .lg-body{gap:3.5mm}.lg-svg{display:block;flex:none;max-width:none;max-height:none}.lg-c{display:flex;justify-content:center}.lg-unit{display:flex;flex-direction:column;gap:2.5mm;break-inside:avoid}.lg-task{display:flex;align-items:center;gap:3mm;font-size:13pt;line-height:1.3}.lg-task .nr{width:6.5mm;height:6.5mm;border-radius:50%;background:#222;color:#fff;font-size:9.5pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}.lg-tt{flex:1}.lg-tw{display:flex;align-items:center;gap:2mm;white-space:nowrap;font-size:13pt}.lg-box{display:inline-block;height:10mm;border:1.5px solid #333;border-radius:1.5mm;vertical-align:middle;background:#fff;flex:none}.lg-eq{display:inline-flex;align-items:center;gap:2mm;font-size:15pt}.lg-tasks2{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm 8mm;margin-top:2mm}.lg-tasks2 .lg-task,.lg-tasks2 .lg-tw,.lg-tasks2 .lg-eq{font-size:12pt}.lg-tasks2.x2{grid-template-columns:repeat(4,1fr);gap:2mm 5mm;margin-top:0}.lg-tasks2.x2 .lg-tt{display:none}.lg-st{display:flex}.lg-stc{display:flex;flex-direction:column}.lg-sth{color:#fff;font-weight:700;text-align:center;padding:1.5mm 0;font-size:13pt;border:.3mm solid #222;-webkit-print-color-adjust:exact;print-color-adjust:exact}.lg-stb{border:.3mm solid #222;border-top:0}.lg-std{display:flex;justify-content:center;padding-top:2.5mm}.lg-stc+.lg-stc .lg-sth,.lg-stc+.lg-stc .lg-stb{border-left:0}.lg-clock{display:flex;flex-direction:column;align-items:center;gap:3mm}.lg-hands{display:flex;flex-direction:column;align-items:center;gap:1.5mm;font-size:9.5pt}.lg-hands>div{display:flex;gap:10mm;align-items:center}.lg-hands svg{display:block}.lg-times{display:flex;flex-wrap:wrap;gap:3mm 6mm;font-size:15pt;justify-content:center;align-items:center;margin:2mm 0 0}.lg-times span{border:1.2px solid #333;border-radius:2mm;padding:1mm 3mm}.lg-geld{display:flex;align-items:center;gap:6mm;break-inside:avoid}.lg-gi{display:flex;flex-direction:column;align-items:center;gap:2mm;width:36mm;flex:none}.lg-gi svg{width:24mm;height:24mm}.lg-price{font-size:18pt;border:2px solid #222;border-radius:2mm;padding:.5mm 3mm}.lg-gf{flex:1;height:46mm;border:.5mm dashed #888;border-radius:3mm;display:flex;align-items:flex-end;justify-content:flex-end;padding:2mm 3mm;color:#aaa;font-size:9pt}.lg-ic{width:24mm;height:24mm;flex:none;display:block}.lg-ic svg{width:100%;height:100%;display:block}.lg-slot{width:22mm;height:22mm;border:.5mm dashed #555;border-radius:1.5mm;display:inline-block;flex:none}.lg-anl{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.lg-anc{display:flex;align-items:center;gap:4mm;border:1px solid #ccc;border-radius:3mm;padding:3mm;justify-content:center}.lg-words{display:flex;flex-direction:column;gap:3mm}.lg-wr{display:flex;align-items:center;gap:6mm;border-bottom:1px solid #ddd;padding-bottom:3mm;break-inside:avoid}.lg-wc{display:flex;flex-direction:column;gap:1mm}.lg-tpl,.lg-slots{display:flex;gap:1.5mm}.lg-tpl span{width:22mm;text-align:center;font-size:21pt;font-weight:700;color:#444;line-height:1.1}.lg-tpl .mk{color:#c9414a}.lg-syl{display:flex;gap:7mm}.lg-syl span{width:21mm;height:21mm;border-radius:50%;border:.5mm dashed #555}.lg-cards{display:grid;grid-template-columns:repeat(9,20mm);justify-content:center}.lg-card{width:20mm;height:20mm;border:.25mm dashed #9a9a9a;display:flex;align-items:center;justify-content:center;font-size:34pt;font-weight:700;position:relative;line-height:1;padding-bottom:1.5mm}.lg-card i{position:absolute;bottom:2mm;left:7mm;width:6mm;height:.7mm;background:#b5b5b5}.lg-foot{display:flex;align-items:center;gap:3mm;font-size:8pt;color:#555;margin-top:3mm}.lg-cal{width:50mm;border-top:.6mm solid #222;flex:none}.page.lg.quer .q{width:272mm}@media print{.page.lg{height:296mm;overflow:hidden}.page.lg .q{height:100%}.page.lg.quer{position:relative}.page.lg.quer .q{position:absolute;left:12mm;top:12mm;width:272mm;height:185mm;transform-origin:0 0;transform:translateX(186mm) rotate(90deg)}}@media screen{.page.lg.quer{width:297mm;min-height:210mm}}`;
 function sheetTopics(){
   return [
     ['Mathe', Object.entries(M_SHEETS).map(([k, v]) => [`M:${k}`, v.name])],
     ['Lesen', Object.entries(R_SHEETS).map(([k, v]) => [`L:${k}`, `${k} ${v.name}`])],
     ['Schreiben', Object.entries(W_SHEETS).map(([k, v]) => [`W:${k}`, `${k} ${v.name}`])],
     ['Hören', Object.entries(P_SHEETS).map(([k, v]) => [`P:${k}`, `${k} ${v.name}`])],
+    ['Wortarten', Object.entries(A_SHEETS).map(([k, v]) => [`A:${k}`, `${k} ${v.name}`])],
     ['Hundertertafel und Tausenderbuch', Object.entries(H_SHEETS).map(([k, v]) => [`H:${k}`, v.mat ? v.name : `${k} ${v.name}`])],
     ['Größen und Einkaufen', Object.entries(G_SHEETS).map(([k, v]) => [`G:${k}`, `${k} ${v.name}`])],
     ['Uhr und Kalender', Object.entries(U_SHEETS).map(([k, v]) => [`U:${k}`, `${k} ${v.name.replace('Uhr: ', '')}`])],
@@ -12845,7 +13127,7 @@ function sheetTree(){
     {id:'B', name:'Basis', areas:[['Vergleichen', of('B:V')], ['Orientieren', of('B:O')], ['Legeblätter', lg('B')]]},
     {id:'M', name:'Mathe', areas:[['Zahlen', M(['zaehlen', 'zahlenstrahl', 'zerlegen', 'stellenwert', 'zeichnen'])], ['Rechnen', M(['ergaenzen', 'zehnerpartner', 'ueber10', 'unterschied', 'plus', 'minus', 'einmaleins', 'schriftlich', 'sach', 'rechner', 'malen'])],
       ['Hundertertafel', of('H:')], ['Uhr', of('U:')], ['Größen und Geld', ['M:geld', ...of('G:')]], ['Legeblätter', lg('M')]]},
-    {id:'D', name:'Deutsch', areas:[['Lesen', of('L:')], ['Schreiben', of('W:')], ['Hören', of('P:')], ['Legeblätter', lg('D')]]}
+    {id:'D', name:'Deutsch', areas:[['Lesen', of('L:')], ['Schreiben', of('W:')], ['Hören', of('P:')], ['Wortarten', of('A:')], ['Legeblätter', lg('D')]]}
   ].map(f => ({...f, areas: f.areas.map(([name, items]) => ({name, items: items.filter(t => T[t]).map(t => [t, T[t]])})).filter(a => a.items.length)}));
 }
 const sheetPlace = topic => { for(const f of sheetTree()) for(const [ai, a] of f.areas.entries()) if(a.items.some(([t]) => t === topic)) return {fach: f.id, ai, f, a}; return null; };
@@ -12871,6 +13153,7 @@ function zoneToSheet(key){
   if(ax === 'L') return {topic:`L:${a}`};
   if(ax === 'W') return {topic:`W:${a}`};
   if(ax === 'P') return P_SHEETS[a] ? {topic:`P:${a}`} : null;
+  if(ax === 'A') return A_SHEETS[a] ? {topic:`A:${a}`} : null;
   if(ax === 'U') return {topic:`U:${a}`};
   if(ax === 'G') return {topic:`G:${a}`};
   if(ax === 'H') return {topic:`H:${a}`};
@@ -12922,7 +13205,8 @@ const B_BW_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidd
 /* Schwarz-Weiß für alle Blätter (Backlog M, Stefan 26.11.2026): Plättchen und Material blau → schwarz, orange → schraffiert,
    Einer grün → Gitter, Hunderter rot → Punkte; alle übrigen Farben (Bilder, Uhren, Markierungen) werden Grau gleicher Helligkeit.
    Basis-Blätter haben eigene Muster (B_BW), Legeblätter bleiben, wie sie sind. */
-const SW_MAP = {'#2f5ea8':'#222', '#346bc3':'#222', '#1f4f9a':'#222', '#e8890c':'url(#sw-or)', '#f0a020':'url(#sw-or)', '#27834b':'url(#sw-gr)', '#c9414a':'#222'};
+const SW_MAP = {'#2f5ea8':'#222', '#346bc3':'#222', '#1f4f9a':'#222', '#e8890c':'url(#sw-or)', '#f0a020':'url(#sw-or)', '#27834b':'url(#sw-gr)', '#c9414a':'#222',
+  '#7cc4ea':'#fff', '#1f3f94':'url(#sw-or)', '#d3202b':'#8c8c8c'};   /* Wortarten-Zeichen (WA): Artikel leer, Adjektiv schraffiert, Verb grauer Kreis, Nomen schwarz */
 function swGray(c){
   let h = c.slice(1); if(h.length <= 4) h = [...h].map(x => x + x).join('');
   const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)), L = Math.round(.299*v[0] + .587*v[1] + .114*v[2]).toString(16).padStart(2, '0');
@@ -13516,6 +13800,9 @@ const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;fl
 .hf-intro{font-size:13pt;line-height:1.35;margin:0 0 4mm;padding:3mm 4mm;background:#f1ece1;border-radius:3mm}
 .ab-task.ab-bsp{outline:1.8px dashed #777;outline-offset:1.2mm}.ab-karo{position:relative}.ab-rw.sx-kw{position:absolute;left:5mm;top:5mm;display:flex;padding:0;letter-spacing:0}.ab-rw.sx-kw[hidden]{display:none}.sx-kw i{display:block;width:5mm;height:5mm;line-height:5.4mm;text-align:center;font-style:normal;font-size:13pt}
 .sx-gap{display:inline-block;min-width:16mm;border-bottom:1.6px solid #222;margin:0 1mm;padding:0 1mm;text-align:center;vertical-align:baseline;line-height:1.1}.sx-gap .ab-rw{display:inline;padding:0;font-size:14pt;line-height:1}
+.wa-p{display:flex;flex-wrap:wrap;gap:3mm 3mm;align-items:flex-end;align-self:stretch}.wa-pw{display:inline-flex;flex-direction:column;align-items:center;gap:1.5mm}.wa-pw i{width:13mm;height:13mm;border:.35mm dashed #999;border-radius:1.5mm;display:flex;align-items:center;justify-content:center;box-sizing:border-box}.wa-pw i.no{border:0;align-items:flex-end;height:11mm}.wa-pw b{font-size:16pt;font-weight:600;line-height:1.2}
+.wa-key{display:flex;flex-wrap:wrap;gap:2mm 8mm;align-items:center;font-size:12.5pt;margin:0 0 4mm}.wa-key span{display:inline-flex;align-items:center;gap:2mm}.wa-lw{font-size:16pt;line-height:1.9}.ab-lt .wa-lw span{margin-right:8mm}.wa-cols{display:grid;gap:8mm}.wa-ch{display:flex;align-items:flex-end;gap:2.5mm;min-height:10mm}.wa-der{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-self:stretch}.wa-der>div{display:flex;align-items:center;gap:4mm;font-size:16pt}.wa-der .ab-wline{flex:1;min-width:0;margin:0}.wa-der b{font-weight:600}.ab-grid.gross .wa-der{gap:5mm}.ab-grid.gross .wa-der>div{gap:2.5mm}.ab-grid.gross .wa-der .ab-ic{width:12mm!important}
+.wa-hp{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:4mm 0}.wa-hr{display:flex;gap:4mm;border:.4mm solid #999;border-radius:3mm;padding:4mm}.wa-hs{width:23mm;flex:none;display:flex;align-items:center;justify-content:center}.wa-hr h2{font-size:16pt;margin:0 0 1mm}.wa-hr h2 small{font-size:11pt;font-weight:400}.wa-hr p{margin:0 0 1mm;font-size:12pt}.wa-hb{color:#444}
 .ab-lt{align-self:stretch;font-size:14pt;line-height:1.45;text-align:left}.ab-lt p{margin:0 0 2.5mm}.ab-lt .ab-box{vertical-align:middle;margin-left:1mm}.ab-lt .lt-w span{margin-right:4mm}.ab-lt .ab-lrow .lt-s{white-space:nowrap}.ab-lt .ab-lrow{margin:0 0 2.5mm}.lt-opts{display:flex;flex-direction:column;gap:2mm}.lt-bank{display:flex;gap:4mm;flex-wrap:wrap}.lt-bank span{border:.3mm solid #888;border-radius:1.5mm;padding:.5mm 2.5mm}.lt-gap{display:inline-block;width:38mm;border-bottom:1.6px solid #222;height:1em;vertical-align:baseline}
 .ab-lrow{display:flex;align-items:flex-end;gap:3mm;margin:2mm 0;align-self:stretch;width:100%}.ab-lrow .ab-wline{flex:1;margin:0}.ab-lrow .ab-sent{white-space:nowrap;margin:0}
 .ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}.ab-kx{position:relative;display:inline-block}.ab-kx::after{content:'X';position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;font-family:'Stufenfibel',sans-serif;font-weight:400;color:#666;font-size:1.25em;line-height:1}
@@ -13583,11 +13870,37 @@ function heftBackFor(c){
   const ax = c.key.split('|')[0], tp = c.t.topic;
   if(tp === 'M:einmaleins') return 'ein';
   if(ax === 'V' || ax === 'O' || tp.startsWith('B:')) return 'form';
+  if(ax === 'A' || tp.startsWith('A:')) return 'wa';
   if(['L', 'P', 'W'].includes(ax) || /^[LPW]:/.test(tp)) return /^(L:L([6-9]|1[0-2])|W:W[56])$/.test(tp) ? 'merk' : 'abc';
   const zr = c.t.zr || +(c.key.match(/^M\|(\d+)/)?.[1] || 20);
   return zr <= 20 ? 'zf' : zr <= 100 ? 'taf' : 'stw';
 }
 const FACH_COL = {M:'#346bc3', D:'#c9414a', B:'#27834b'};
+/* ---------- Wortarten auf Papier (Arbeitspaket WA) ----------
+   Satz mit einem leeren Kasten über jedem Wort (damit das Kästchen nichts verrät); data-wafill trägt die Zeichen fürs Beispiel im Heft. */
+const waWords = (ks, words, tools) => tools.map(k => [k, words.filter((_, i) => ks[i] === k).map(waBare)]).filter(([, l]) => l.length).map(([k, l]) => `${WA_NAME[k][0]}: ${l.join(', ')}`).join(' · ');
+const waPaper = (text, tools) => { const ks = waTag(text), ws = text.split(' '); return {body:`<div class="wa-p" data-wafill="${ks.map(k => tools.includes(k) ? k : '-').join('')}">${ws.map(w => `<span class="wa-pw"><i></i><b>${escHtml(w)}</b></span>`).join('')}</div>`, a: waWords(ks, ws, tools)}; };
+const waPTask = (tools, need, o, text) => { const t = fresh(waPool(need, o)), p = waPaper(t, tools); return {...T_(['lies', 'skizze'], text, p.body, p.a), k:'s' + t}; };
+const waCirc = k => { const it = waList(k); return {...T_(['lies', 'kreise'], `Kreise alle ${WA_NAME[k][2]} (${WA_NAME[k][1].replace(/wort$/, 'wörter')}) ein.`, `<div class="ab-lt"><p class="lt-w wa-lw">${it.words.map(w => `<span>${w}</span>`).join('')}</p></div>`, it.words.filter((_, i) => it.ks[i] === k).join(', ')), k:'l' + [...it.words].sort().join()}; };
+/* Wörter unter das richtige Zeichen schreiben: je Spalte zwei Zeilen */
+const waSort = ks => { const W = ks.map(k => [k, freshN(WA_WORDS[k], 2)]); return {...T_(['lies', 'schreibe'], 'Schreibe die Wörter unter das richtige Zeichen.', `<div class="ab-lt"><p class="lt-bank">${shuffle(W.flatMap(([, l]) => l)).map(w => `<span>${w}</span>`).join('')}</p><div class="wa-cols" style="grid-template-columns:repeat(${ks.length},1fr)">${W.map(([k]) => `<div><p class="wa-ch">${waSym(k, 9, 'mm')}<b>${WA_NAME[k][0]}</b></p>${lineW(2)}</div>`).join('')}</div></div>`, W.map(([k, l]) => `${WA_NAME[k][0]}: ${l.join(', ')}`).join(' · ')), k:'o' + W.flatMap(([, l]) => l).sort().join()}; };
+const waDerP = () => { const gs = shuffle(Object.keys(WA_DER)).slice(0, 2), ws = gs.map(g => [g, fresh(WA_DER[g])]); return {...T_('schreibe', 'Schreibe den Artikel: der, die oder das?', `<div class="wa-der">${ws.map(([, w]) => `<div>${iconP(w, 18)}${lineW(1)}<b>${w}</b></div>`).join('')}</div>`, ws.map(([g, w]) => `${g} ${w}`).join(', ')), k:'d' + ws.map(x => x[1]).sort().join()}; };
+const waGegP = () => { const ps = freshN(WA_GEG.map(p => p.join('|')), 2).map(x => shuffle(x.split('|'))); return {...T_('schreibe', 'Schreibe das Gegenteil.', `<div class="ab-lt">${ps.map(p => lineRow(`${p[0]} –`, '§L§')).join('')}</div>`, ps.map(p => `${p[0]} – ${p[1]}`).join('; ')), k:'g' + ps.map(p => [...p].sort().join()).sort().join('/')}; };
+const waKey = tools => `<div class="wa-key">${tools.map(k => `<span>${waSym(k, 7, 'mm')}<b>${WA_NAME[k][0]}</b> (${WA_NAME[k][1]})</span>`).join('')}</div>`;
+const A_SHEETS = {
+  A1: {name:'Nomen finden', cols:1, lines:false, top: () => waKey(['N']), gens:[() => waCirc('N'), () => waPTask(['N'], 'N', {hi:7}, 'Zeichne ein Dreieck über jedes Nomen.')]},
+  A2: {name:'Verben finden', cols:1, lines:false, top: () => waKey(['V']), gens:[() => waCirc('V'), () => waPTask(['V'], 'V', {hi:7}, 'Zeichne einen Kreis über jedes Verb.')]},
+  A3: {name:'Nomen und Verb im Satz', cols:1, top: () => waKey(['N', 'V']), gens:[() => waPTask(['N', 'V'], 'NV', {hi:8}, 'Zeichne die Zeichen über die Wörter.'), () => waSort(['N', 'V'])]},
+  A4: {name:'Artikel: der, die, das', cols:1, top: () => waKey(['R', 'N']), gens:[waDerP, () => waPTask(['R', 'N'], 'RN', {hi:7}, 'Zeichne die Zeichen über die Wörter.')]},
+  A5: {name:'Adjektive finden', cols:1, top: () => waKey(['A']), gens:[() => waCirc('A'), () => waPTask(['A'], 'A', {act:false}, 'Zeichne ein Dreieck über jedes Adjektiv.'), waGegP]},
+  A6: {name:'Alle vier Wortarten', cols:1, top: () => waKey(WA_K), gens:[() => waPTask(WA_K, 'NVRA', {}, 'Zeichne die Zeichen über die Wörter.'), () => waSort(['N', 'V', 'A'])]}
+};
+SHEET_SETS.A = A_SHEETS; SHEET_INFO.A = A_INFO;
+/* Nachguckseite für die Rückseite des Hefts */
+const waHelp = () => `<div class="ab-top"><h1>Wortarten</h1></div><p class="hf-intro">Jede Wortart hat ihr Zeichen. Es steht über dem Wort.</p><div class="wa-hp">${[['N', 'Namen für Menschen, Tiere und Dinge. Man schreibt sie groß.', 'Probe: der, die, das', 'der Hund, die Lampe, Mia'], ['R', 'Steht vor dem Nomen.', 'der, die, das, ein, eine', 'der Hund, eine Lampe'], ['A', 'Sagt, wie etwas ist.', 'Frage: Wie ist es?', 'klein, rot, kalt, schwer'], ['V', 'Sagt, was jemand tut.', 'Frage: Was tut jemand?', 'laufen, kochen, schreiben']]
+  .map(([k, t, p, b]) => `<div class="wa-hr"><span class="wa-hs">${waSym(k, 20, 'mm')}</span><div><h2>${WA_NAME[k][0]} <small>(${WA_NAME[k][1]})</small></h2><p>${t}</p><p><b>${p}</b></p><p class="wa-hb">${b}</p></div></div>`).join('')}</div>
+  <h2 class="hf-sub">Ein Satz mit Zeichen</h2><div class="wa-p">${(t => { const ks = waTag(t); return t.split(' ').map((w, i) => `<span class="wa-pw"><i class="no">${waSym(ks[i], 10, 'mm')}</i><b>${w}</b></span>`).join(''); })('Der kleine Hund schläft auf dem Sofa.')}</div>${HEFT_LIC}`;
+HEFT_HELP.wa = {name:'Wortarten', on: () => false, need: () => false, html: () => waHelp()};
 /* Mathe-Feinstufen (Schritt 3): Übungsseiten eines Kapitels werden schwerer – mit Bild → Bild selbst zeichnen/streichen → im Kopf;
    dazu innerhalb des Zahlenraums von kleinen zu großen Zahlen (app.sheet.stufe 0…1 wählt Aufgaben passender Schwierigkeit) */
 function heftKinds(t){   /* Zahl der Aufgabenarten eines Blatts (Generatoren) */
@@ -13663,6 +13976,8 @@ async function heftPages(pid, specs, prog = () => {}){
             const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
             if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
               sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
+            const wp = t1.querySelector('[data-wafill]');   /* Wortarten: Zeichen über die Wörter setzen */
+            if(wp){ wp.querySelectorAll('.wa-pw>i').forEach((b, i) => { const k = wp.dataset.wafill[i]; if(WA_FILL[k]) b.innerHTML = waSym(k, 10, 'mm'); }); return; }
             const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
             if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
             /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
@@ -14305,6 +14620,7 @@ function mapRoutes(pid){
   if(has(H_LEVELS.map(l => 'H|' + l))) routes.push({title:'Hundertertafel', sym:'▦', keys: H_LEVELS.map(l => 'H|' + l)});
   routes.push({title:'Lesen', sym:'Abc', keys: L_LEVELS.map(l => 'L|' + l)});
   routes.push({title:'Schreiben', sym:'✎', keys: W_LEVELS.map(l => 'W|' + l)});
+  if(has(A_KEYS)) routes.push({title:'Wortarten', sym:'▲●', keys: A_KEYS});
   return routes.map(r => { if(r.free) return {...r, st: r.keys.map(k => isOk(m[k]?.status) ? 'ok' : bz.has(k) ? 'now' : 'todo'), any: true};
     const st = r.keys.map(k => m[k]?.status === 'erreicht' ? 'ok' : m[k] ? 'now' : 'todo'); const first = st.findIndex(x => x !== 'ok'); const cur = first < 0 ? -1 : first; return {...r, st: st.map((x, i) => x === 'ok' ? 'ok' : i === cur ? 'now' : 'todo'), any: has(r.keys)}; });
 }

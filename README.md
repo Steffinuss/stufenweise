@@ -19,7 +19,7 @@ Stufenweise richtet den Blick auf den Lernstand und die aktuelle Förderzone, al
 
 ## Was die App kann
 
-- **Lernstand ermitteln:** kurze adaptive Tests in Mathe (zwei Teile), Lesen, Hören und Schreiben, dazu ein Basis-Test für Kinder vor dem Zählen; nach einer nicht sicheren Rechenstufe prüft der Mathe-Test, ob es mit Material gelingt
+- **Lernstand ermitteln:** kurze adaptive Tests in Mathe (zwei Teile), Lesen, Hören, Schreiben und Wortarten, dazu ein Basis-Test für Kinder vor dem Zählen; nach einer nicht sicheren Rechenstufe prüft der Mathe-Test, ob es mit Material gelingt
 - **Förderzone zeigen:** Kompetenzmatrix, begründete Förderzone, ILEB-Formulierungsvorschläge und zu jeder Stufe ein Weg am echten Material (Handeln, Bild, Zahl) mit Materialliste
 - **Themenwelten GS, HS, BSS:** gleiche Stufen und Tests, aber Texte, Pläne und Sachaufgaben passend zur Schulstufe; Bildmodus für Kinder, die noch nicht lesen
 - **Unterricht an der Tafel:** Werkzeuge für die interaktive Tafel ohne Namen und ohne Speichern: Zwanzigerfeld zum Legen und Wegstreichen, Zahlenstrahl mit Sprüngen und Rechenstrich, Hundertertafel zum Färben und Abdecken, Uhr, Wörter mit Silben, Material frei legen; für Deutsch Anlauttabelle (Selbstlaute lang und kurz), Blitzlesen und Satz-Baukasten

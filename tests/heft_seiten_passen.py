@@ -20,7 +20,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(500)
         res = await pg.evaluate("""async (GROSS) => {
             const id = newId('p-'); data.profiles.push({id, name:'Test', created:1, updated:1, world:'HS'}); saveData();
-            const keys = TEST_IDS.flatMap(t => TESTS[t].axes || []).flatMap(ax => ax === 'M' ? ZR.flatMap(z => N_LEVELS.map(l => `M|${z}|${l}`)) : ax === 'V' || ax === 'O' ? B_ZONE_ORDER.filter(k => k.startsWith(ax)) : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS}[ax] || []).map(l => `${ax}|${l}`));
+            const keys = TEST_IDS.flatMap(t => TESTS[t].axes || []).flatMap(ax => ax === 'M' ? ZR.flatMap(z => N_LEVELS.map(l => `M|${z}|${l}`)) : ax === 'V' || ax === 'O' ? B_ZONE_ORDER.filter(k => k.startsWith(ax)) : ({S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, R:R_LEVELS, Z:Z_LEVELS, L:L_LEVELS, W:W_LEVELS, P:P_LEVELS}[ax] || AXES[ax]?.levels || []).map(l => `${ax}|${l}`));
             const seen = new Set(), ts = [];
             for(const k of keys){ const t = zoneToSheet(k); if(!sheetOk(t) || seen.has(sheetSig(t)) || sheetDef(t)?.mat) continue; seen.add(sheetSig(t)); ts.push({k, t}); }
             app.heft = {title:'Test', pid:id, items:[], toc:false, gross: GROSS}; saveHeft();   /* Inhalt mit 100+ Einträgen wäre hier unrealistisch lang */

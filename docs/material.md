@@ -114,6 +114,17 @@ Diese Übersicht steht in der App im Lernstand bei jeder Förderzone, mit Materi
 | Hören P3 (Reime erkennen) | Reimpaare mit Gegenständen finden (Hose – Dose) und nebeneinanderlegen. | Reim-Memory mit Bildkarten spielen. | Gegenstände, Bildkarten | – |
 | Hören P4 (Anlaute hören) | „Ich sehe was, das fängt mit M an“; Gegenstände nach dem Anfangslaut sortieren. | Die Buchstabenkarte auf das Feld neben dem Bild legen. | Gegenstände, Buchstabenkarten | Legeblatt „Anfangsbuchstaben legen“ |
 
+## Wortarten
+
+| Stufe | Handeln mit echtem Material | Im Bild | Material | Blatt |
+|---|---|---|---|---|
+| Wortarten A1 (Nomen) | Dinge im Raum mit Wortkarten beschriften und auf jede Karte ein schwarzes Dreieck legen. Dabei sprechen: „der Tisch, die Lampe, das Buch“. | Im Satzstreifen über jedes Nomen ein schwarzes Dreieck legen. | Wortkarten, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+| Wortarten A2 (Verben) | Verben auf Karten ziehen und vorspielen (laufen, schreiben, putzen). Die anderen raten und legen einen roten Kreis dazu. | Im Satzstreifen fragen: „Was tut jemand?“ und den roten Kreis über das Verb legen. | Wortkarten, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+| Wortarten A3 (Nomen und Verb im Satz) | Satz in Wörter zerschneiden: Nomen auf Gegenstände oder Bilder legen, das Verb vorspielen. | Im Satzstreifen Dreiecke und Kreis über die Wörter legen. | Satzstreifen, Schere, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+| Wortarten A4 (Artikel) | Gegenstände in drei Kisten sortieren: der, die, das. | Vor jedes Nomen die Artikelkarte legen, darüber das kleine hellblaue Dreieck. | Gegenstände, drei Kisten, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+| Wortarten A5 (Adjektive) | Dinge anfassen und beschreiben: Wie ist der Stein? Kalt, hart, schwer. Gegenteile nebeneinanderlegen. | Einen Satz mit und ohne Wiewort legen („der Hund“ – „der kleine Hund“); über das Wiewort das dunkelblaue Dreieck. | Gegenstände zum Fühlen, Wortkarten, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+| Wortarten A6 (Alle vier Wortarten im Satz) | Einen Auftrag lesen und ausführen („Hole die rote Tasse“), dann jedes Wort bestimmen. | Ganze Sätze mit allen vier Zeichen belegen. Wörter wie „mit“ oder „ich“ bleiben frei. | Satzstreifen, Wortarten-Zeichen | Legeblatt „Wortarten-Zeichen zum Ausschneiden“ |
+
 ## Schreiben
 
 | Stufe | Handeln mit echtem Material | Im Bild | Material | Blatt |

@@ -81,7 +81,7 @@ Das neue Kind ist jetzt ausgewählt (dunkel hinterlegt).
 
 - **Basis** Teil 1 bis 3, nur wenn bei dem Kind „Basis“ angehakt ist, es schon Basis-Ergebnisse hat oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 nicht erreicht ist (dann mit Hinweis „Vorgeschlagen“)
 - **Mathe** Teil 1: Zahlen und Rechnen, Teil 2: Uhr, Größen, Hundertertafel
-- **Deutsch:** Lese-Test, Schreib-Test
+- **Deutsch:** Lese-Test, Schreib-Test, Wortarten-Test
 - **Nachtest:** testet nur die offenen Stufen eines Tests noch einmal; „empfohlen“, wenn seit dem letzten Test viel geübt wurde
 
 **Abgebrochenen Test fortsetzen:** Wurde ein Test unterbrochen (zum Beispiel weil das Kind erschöpft war), steht beim Test „unvollständig“. Tippst du ihn an, fragt Stufenweise: **Fortsetzen** (es geht nach den schon getesteten Stufen weiter, keine Stufe kommt doppelt) oder **Neu beginnen** (alle Stufen dieses Teils von vorn). Was schon getestet ist, steht in beiden Fällen schon im Lernstand.
@@ -312,6 +312,21 @@ Beim Schreiben nach Bild muss das Kind das Bild erkennen. Damit das nicht zum St
 
 In Deutsch gibt es unter **Hören** vier Stufen zur phonologischen Bewusstheit: **Silben** (Wie viele Silben? Punkte antippen), **Verbinden** (Silben hören, Bild antippen), **Reime** (Was reimt sich?) und **Anlaute** (Was fängt genauso an?). Ohne Anhören spricht die Lehrkraft das Wort; bei „Verbinden“ steht klein, was sie sagen soll. Der Lese-Test prüft die Hör-Stufen, wenn „Wörter lesen“ (L4) noch nicht erreicht ist.
 
+### Wortarten mit Montessori-Zeichen
+
+Unter **Deutsch → Wortarten** setzt das Kind Zeichen über die Wörter eines Satzes. Die Begriffe sind die aus dem Bildungsplan GENT (Deutsch 2.1.4.3), das Fachwort steht groß, das deutsche Wort klein darunter:
+
+| Wortart | Zeichen |
+| --- | --- |
+| Nomen (Namenwort) | großes schwarzes Dreieck |
+| Verb (Tunwort) | roter Kreis |
+| Artikel (Begleiter) | kleines hellblaues Dreieck |
+| Adjektiv (Wiewort) | mittleres dunkelblaues Dreieck |
+
+Es gibt sechs Stufen: **A1 Nomen**, **A2 Verb**, **A3 Nomen und Verb im Satz**, **A4 Artikel**, **A5 Adjektiv** (mit Gegenteilen) und **A6 alle vier im Satz**. Das Kind tippt erst das Zeichen an, dann die passenden Wörter; es kann das Zeichen auch auf das Wort ziehen. Noch einmal antippen nimmt es weg. Wörter wie „ich“, „mit“, „am“ oder „zur“ bleiben ohne Zeichen. Namen (Tom, Lea) sind Nomen.
+
+Der **Wortarten-Test** ist ein eigener kurzer Test; der Lese-Test wird dadurch nicht länger. Er beginnt mit Nomen und Verb im Satz. Klappt das, gelten A1 und A2 als erreicht, und es folgen Artikel, Adjektiv und alle vier zusammen. Klappt es nicht oder liest das Kind noch keine Sätze (L6), kommen Nomen und Verb einzeln. Der Test ist gesperrt, solange „Wörter lesen“ (L4) im Lese-Test nicht erreicht ist. Im Lernstand stehen eine eigene Matrixzeile, Förderzone, Weg am Material und ILEB-Vorschlag.
+
 ### Hundertertafel und Tausenderbuch
 
 Links unter **Tafel** übt das Kind mit der Hundertertafel (1 bis 100) in sieben Stufen: Zahlen finden, Tafel und Material verbinden (Zehnerstangen, Punktefeld, Zahlwort), Nachbarn und Lücken, Ausschnitte ergänzen, Wege gehen (unten +10, rechts +1), Muster erkennen und zuletzt das Tausenderbuch. Die Stufen H1–H7 sind Teil des Mathe-Tests (Teil 2) und erscheinen in der Kompetenzmatrix.
@@ -354,6 +369,7 @@ Die Werkzeuge stehen in zwei Gruppen mit den Überschriften **Mathe** und **Deut
 - **Anlauttabelle:** alle Buchstaben mit Bild. Selbstlaute haben zwei Bilder: Strich = lang gesprochen (Esel), Punkt = kurz gesprochen (Ente). Ein Buchstabe zeigt alle Bilder, die so anfangen, bei Selbstlauten getrennt nach lang und kurz.
 - **Blitzlesen:** **Nächstes Wort** zeigt ein Wort für 0,5, 1 oder 2 Sekunden, dann steht dort „?“. Oben eigene Wörter eintragen (mit Komma getrennt) oder leer lassen (Wörter aus der App: ein Grundstock für alle und dazu Wörter passend zur Themenwelt, die du unten auf der Startseite des Unterrichts wählst). **Aufdecken** zeigt das Wort mit Bild.
 - **Satz-Baukasten:** **Neuer Satz** zeigt einen Satz aus dem Alltag als gemischte Wortkarten (Länge: kurz, mittel, lang); dazu kommen Sätze passend zur gewählten Themenwelt. Mit **Eigener Satz** tippst du einen eigenen Satz in ein kleines Feld (die Klasse sieht nur Punkte) und drückst Enter. Die Kinder tippen die Karten der Reihe nach an oder ziehen sie an eine Stelle im Satz. Gelegte Karten lassen sich verschieben; antippen oder nach unten ziehen legt eine Karte zurück. Ein grüner Strich zeigt, dass der Satz stimmt. Vertauschte Teile bei „und“ („die Teller und die Tassen“) und andere sinnvolle Umstellungen im Satz („Morgen fahren wir früh …“) gelten auch als richtig. Die Karte mit dem Großbuchstaben bleibt vorne, die Karte mit dem Punkt hinten.
+- **Wortarten im Satz-Baukasten:** Stimmt der Satz, erscheint der Knopf **Wortarten**. Jetzt setzt die Klasse die Montessori-Zeichen über die Wörter: Zeichen antippen, dann die Wörter (oder das Zeichen auf das Wort ziehen). **Prüfen** zeigt Grün und Rot, **Lösung** setzt alle Zeichen, **Zurück** nimmt den letzten Schritt zurück. Oben wählst du, welche Zeichen dabei sind, zum Beispiel nur Nomen und Verb; das merkt sich das Gerät. Die Zeichen bleiben für die nächsten Sätze an, bis du **Nur Satz** antippst; es kommen dann nur Sätze dran, bei denen die Wortarten eindeutig sind. Bei eigenen Sätzen prüft die App nur, wenn sie alle Wörter sicher zuordnen kann; sonst setzt ihr die Zeichen frei. Nicht geprüft werden zum Beispiel „Ich räume auf“ (Verb in zwei Teilen), „mein, sein, ihr“ und „Mia lacht laut“.
 
 Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (siehe „Beim ersten Start“): Dann startet er immer im Unterricht, und es gibt keinen Weg zum Üben. Auf einem Lehrergerät kannst du unter **Allgemein → Beim Start** festlegen, dass es immer direkt mit Üben oder mit Unterricht startet.
 
@@ -373,6 +389,8 @@ Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (
 **Schwarz-Weiß-Drucker:** Das Häkchen „Schwarz-Weiß-Drucker (Muster statt Farben)“ gibt es bei allen Blättern. Dann werden blaue Plättchen schwarz und orange Plättchen schraffiert. Material (Hunderterplatten, Zehnerstangen, Einer) wird hellgrau mit Umriss und Kästchen, Pfeile und Markierungen werden schwarz. Bilder, Uhren und Geld werden grau. So lassen sich die Blätter gut schwarz-weiß drucken und kopieren. Bei Basis-Blättern gibt es eigene Muster (siehe unten).
 
 **Deutsch → Hören:** Silben zählen, Silben verbinden (die Lehrkraft spricht; was sie sagt, steht auf dem Lösungsblatt; dazu Silben unter Silbenbögen lesen und das Bild einkreisen), Reime finden und Anlaute hören – alles mit Bildern.
+
+**Deutsch → Wortarten:** Sechs Blätter (A1–A6) passend zu den Stufen: Nomen, Verben oder Adjektive einkreisen, das Zeichen in den Kasten über dem Wort zeichnen, Wörter unter das richtige Zeichen schreiben, Artikel und Gegenteile ergänzen. Oben auf jedem Blatt stehen die Zeichen mit Namen. Mit „Schwarz-Weiß-Drucker“ ist das Zeichen für den Artikel leer, für das Adjektiv schraffiert und für das Verb grau. Im Arbeitsheft gibt es dazu eigene Kapitel; beginnt ein Heft mit Wortarten, steht auf der Rückseite eine Übersicht der vier Zeichen.
 
 **Deutsch → Schreiben → Texte schreiben (W7–W11):** Ein Blatt ist ein Schreibanlass, z. B. „Nachricht: Ich komme später“ oder „Bewerbung um einen Praktikumsplatz“. Unter **Thema** wählst du den Anlass (oder „zufällig“), unter **Schritt** die Hilfe: **1 · Lücken füllen** (Mustertext mit Wörtern im Kasten, dann abschreiben), **2 · Satzanfänge stehen da** (Schreibrahmen), **3 · frei schreiben** mit Schreibplan (Stichworte zu den W-Fragen) und Checkliste zum Überarbeiten. Formulare, Steckbriefe und Lebensläufe: Schritt 1 Angaben als Liste übertragen, Schritt 2 aus einem Text heraussuchen, Schritt 3 eigene Angaben (die stehen nur auf dem Papier). Die Schreibzeilen reichen bis zum Ende des Kastens, in der gewählten Lineatur. Der Platz ist für Handschrift berechnet (etwa 5,5 mm je Buchstabe, im Haus 6,5 mm): Lücken sind so breit wie ihr Wort, Zeilen im Schreibrahmen so lang wie die Antwort, und zum Abschreiben gibt es so viele Zeilen, wie der Text braucht. Passt das Abschreiben nicht mehr auf die Seite, entfällt es in Schritt 1. „Große Aufgaben“ gibt es hier nicht, die Lineatur bestimmt die Größe.
 
@@ -508,7 +526,7 @@ Die **Legeblätter für echtes Material** stehen bei jedem Fach als eigener Bere
 
 - **Mathe:** Zehnerfeld (eine Reihe mit 10) und Zwanzigerfeld (beide im Querformat), Zahlenstrahl bis 20, Zahlenstrahl bis 100 oder 1000, Hunderterfeld in 1 cm für Einerwürfel, Stellentafel (bis 100 hochkant, bis 1000 quer, breit genug für Hunderterplatten und Zehnerstangen), Preise mit Spielgeld legen, Zifferblatt mit Zeigern zum Ausschneiden, Zifferblatt mit Minutenkranz.
 - **Basis:** Sortierunterlage mit zwei Feldern (Küche und Werkstatt, zwei Farben oder ohne Bild zum Selbstbeschriften), Zuordnungsleiste „eins zu eins“ (unter jedes Bild ein echtes Ding legen) und Musterstreifen für Plättchen (AB, AAB/ABB, ABC oder leer zum Vorlegen).
-- **Deutsch:** Anfangsbuchstaben legen, Wörter legen (ein Kästchen pro Buchstabe), Wörter nachlegen mit Vorlage, Merkwörter nachlegen (Merkstelle farbig), Silben legen (ein Stein pro Silbe), Buchstabenkarten zum Ausschneiden (groß und klein, häufige Buchstaben öfter; ein Strich zeigt, wo unten ist). Neu: **Bildkarten mit Wort** (12 Karten zum Ausschneiden für Wortschatzarbeit und Memory; mit einem gewählten Kind zuerst die Bilder, die es nicht erkannt hat).
+- **Deutsch:** Anfangsbuchstaben legen, Wörter legen (ein Kästchen pro Buchstabe), Wörter nachlegen mit Vorlage, Merkwörter nachlegen (Merkstelle farbig), Silben legen (ein Stein pro Silbe), Buchstabenkarten zum Ausschneiden (groß und klein, häufige Buchstaben öfter; ein Strich zeigt, wo unten ist). **Wortarten-Zeichen** zum Ausschneiden (Dreiecke und Kreise für Satzstreifen). Neu: **Bildkarten mit Wort** (12 Karten zum Ausschneiden für Wortschatzarbeit und Memory; mit einem gewählten Kind zuerst die Bilder, die es nicht erkannt hat).
 
 Bei den meisten Mathe-Blättern wählst du unter **Aufgaben**, was dazu auf dem Blatt steht, zum Beispiel „Plus“, „Ergänzen bis 20“ oder „ohne Aufgaben“ für das freie Legen. **Wichtig:** in Originalgröße drucken (100 %, nicht „An Seite anpassen“). Unten auf jedem Legeblatt ist ein 5-cm-Strich: Ist er kürzer, wurde verkleinert. Im Lernstand öffnet **Legeblatt drucken** direkt das passende Blatt zur Förderzone. Legeblätter lassen sich auch zur Blattsammlung nehmen.
 
