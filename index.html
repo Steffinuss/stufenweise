@@ -9711,7 +9711,10 @@ function renderRead(){
   /* Basis: erst einpassen, dann Hand und Bewegung – sonst zählen verschobene Dinge beim Einpassen mit und die Aufgabe springt */
   const hbAgain = () => { if(it.type === 'board' || it.html?.includes('class="hb')){ hbFit(); requestAnimationFrame(() => { if(app.read.item === it) hbFit(); }); } };   /* auch nach dem Fortschrittskopf (roundBar), der erst nach renderRead kommt */   /* nach den Knöpfen noch einmal einpassen: sie verändern die Höhe der Fläche (Fehler 14.12.2026) */
   const bzAfter = () => { hbAgain(); itFit(); if(R.demo && R.r.hand) $('#stage').querySelector(R.r.hand)?.insertAdjacentHTML('beforeend', BZ_HAND); if(bzPre) bzFlip(bzPre, R.demo ? 900 : 260); };
-  if(R.demo){ $('#controls').innerHTML = (!arts && !R.demoEnd ? toolBtn({id:'r-democheck', ic:'check', label:'Prüfen', primary:true, cls:'demo-check'}) : toolBtn({id:'r-demo', ic:'eye', label:'Nochmal vormachen', disabled: !R.demoEnd}) + toolBtn({id:'r-try', ic:'next', label:'Jetzt du', primary:true, disabled: !R.demoEnd, cls: R.demoEnd ? 'bz-go' : ''})); bzAfter(); if(!arts) rdHandSync(); return; }
+  /* „Überspringen“ (Stefan 21.12.2026, 20:06): überall außer in Basis. Die Knöpfe bleiben während des Vormachens stehen und werden nicht bei
+     jedem Schritt neu gebaut – sonst ginge ein Antippen verloren, das genau auf einen Schritt fällt. */
+  if(R.demo && !arts && !R.demoEnd && $('#r-skip')){ $('#controls').querySelectorAll('.bz-hand').forEach(h => h.remove()); bzAfter(); rdHandSync(); return; }
+  if(R.demo){ $('#controls').innerHTML = (!arts && !R.demoEnd ? toolBtn({id:'r-democheck', ic:'check', label:'Prüfen', primary:true, cls:'demo-check'}) + '<span class="sep"></span>' + toolBtn({id:'r-skip', ic:'next', label:'Überspringen'}) : toolBtn({id:'r-demo', ic:'eye', label:'Nochmal vormachen', disabled: !R.demoEnd}) + toolBtn({id:'r-try', ic:'next', label:'Jetzt du', primary:true, disabled: !R.demoEnd, cls: R.demoEnd ? 'bz-go' : ''})); bzAfter(); if(!arts) rdHandSync(); return; }
   if(arts){ const m = bzMem(), nx = m.art < arts.length - 1 ? 'Nächste Aufgabe' : li >= 0 && li < lv.length - 1 && !guideOn() ? 'Nächste Stufe' : '', up = R.fb?.ok && m.ok >= bzNextAt(arts[m.art]) && nx && !roundOn();
     $('#controls').innerHTML = (up ? toolBtn({id:'r-art-up', ic:'next', label:nx, primary:true}) : '') + (R.fb?.ok ? toolBtn({id:'r-next', ic:'next', label: up ? 'Hier weiter' : 'Weiter', primary:!up}) : toolBtn({id:'r-check', ic:'check', label:'Prüfen', primary:true, disabled: !evalItem(it, R.r, [])})) +
       (R.fb && !R.fb.ok && R.tries >= 2 ? toolBtn({id:'r-show', ic:'eye', label:'Lösung zeigen'}) : '') + '<span class="sep"></span>' + toolBtn({id:'r-demo', ic:'eye', label:'Vormachen'});
@@ -9852,7 +9855,7 @@ function readControl(btn){
   const R = app.read;
   switch(btn.id){
     case 'r-check': return readCheck();
-    case 'r-try': clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf); R.demo = false; setHint(''); if(!bzArts(R.lvl)){ R.nextGi = R.gi; R.nextArt = rdArtKey(R.item); } readNew(); if(!R.demo){ R.showYou = true; renderRead(); } return;
+    case 'r-skip': case 'r-try': clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf); R.demo = false; setHint(''); if(!bzArts(R.lvl)){ R.nextGi = R.gi; R.nextArt = rdArtKey(R.item); } readNew(); if(!R.demo){ R.showYou = true; renderRead(); } return;
     case 'r-demo': clearTimeout(app.demoT); cancelAnimationFrame(app.demoRaf); setHint(''); R.fb = null; R.tries = 0; if(bzArts(R.lvl)) bzDemoStart(); else rdDemoStart(); return renderRead();
     case 'r-art-up': { const arts = bzArts(R.lvl), m = bzMem(); if(m.art < arts.length - 1) Object.assign(m, {art: m.art + 1, ok:0}); else { const lv = rdLevels(R.lvl); R.lvl = lv[lv.indexOf(R.lvl) + 1]; } Object.assign(R, {item:null, streak:0, miss:0}); setHint(''); return render(); }
     case 'r-next': skipMark(); setHint(''); return readNew();

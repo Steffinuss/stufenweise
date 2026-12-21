@@ -48,6 +48,18 @@ async def main():
             check(f'{lvl}: „Jetzt du“: neue Aufgabe derselben Art, kein zweites Vormachen', not c['demo'] and c['you'] and c['art'] == b['art'] and not c['solved'], f"{c['art']} / {b['art']}")
             if lvl == 'L6': await pg.screenshot(path='vormachen_L6_3.png')
 
+        # „Überspringen“ (Stefan 21.12.2026): überall außer in Basis, geht in jedem Moment, der Knopf wird unterwegs nicht neu gebaut
+        for lvl in ['L4', 'L6', 'P1', 'W3', 'U2', 'G2', 'H1', 'Z2', 'A3', 'AS']:
+            await pg.evaluate(GO, lvl); await pg.wait_for_timeout(200)
+            a = await pg.evaluate(STATE); same = await pg.evaluate("() => { window.__b = document.querySelector('#r-skip'); return !!window.__b; }")
+            await pg.wait_for_timeout(1700)
+            same = same and await pg.evaluate("document.querySelector('#r-skip') === window.__b && !app.read.demoEnd")
+            await pg.click('#r-skip'); await pg.wait_for_timeout(200); c = await pg.evaluate(STATE); it = await pg.evaluate("app.read.item.label"); await pg.wait_for_timeout(1500)
+            d = await pg.evaluate("[app.read.item.label, !!app.read.demo, document.querySelectorAll('#r-skip, .rd-hand, #controls .bz-hand').length, Object.keys(app.read.r).filter(k => !['m', 'tool', 'h'].includes(k)).length]")
+            check(f'{lvl}: Überspringen → „Jetzt du“, gleiche Art, Vormachen läuft nicht weiter', a['demo'] and same and not c['demo'] and c['you'] and c['art'] == a['art'] and d[0] == it and not d[1] and d[2] == 0, f'{same} {c} {d}')
+        await pg.evaluate("() => { settings.subject = 'B'; app.read.seen = new Set(); app.read.lvl = 'V1'; app.read.item = null; app.mode = 'read'; render(); }"); await pg.wait_for_timeout(300)
+        check('Basis: kein „Überspringen“', await pg.evaluate("app.read.demo && !document.querySelector('#r-skip') && !!document.querySelector('#r-try')"))
+
         # Fehler 14.12.2026 (Stefan, iPad): Hundertertafel lief beim Vormachen und danach über die Knöpfe – die Fläche muss absolut bleiben
         await pg.set_viewport_size({'width': 1148, 'height': 802})
         await pg.evaluate(GO, 'H1'); await pg.wait_for_timeout(500)

@@ -5,7 +5,7 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-Nichts.
+- **Vormachen überspringen (Stefan 21.12.2026, 20:06):** Während „Schau zu“ steht unten der Knopf „Überspringen“; danach kommt sofort eine neue Aufgabe derselben Art („Jetzt du“). In Basis bleibt es beim Zuschauen.
 
 ## 0.49.0 – 21.12.2026
 
