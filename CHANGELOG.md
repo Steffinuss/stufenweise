@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+(nichts)
+
+## 0.48.4 – 21.12.2026
+
+Korrekturen aus iPad, iMac (Firefox) und Smartboard, freigegeben auf Stefans „Freigeben“ (21.12.2026, 09:34).
+
 - **Fehler behoben (Stefan 18.12.2026, iMac/Firefox und Smartboard):** Antippen im Zahlenstrahl und gezogene Wortkarten (Satzbaukasten, Schüttelsätze), Basis-Karten und Geld lagen neben Zeiger oder Finger, je weiter rechts, desto mehr. Ursache: die Vergrößerung (Anzeigegröße, Unterricht auf großen Bildschirmen) wurde dort falsch oder doppelt eingerechnet. Jetzt treffen Zeiger und Finger in allen Browsern. Neuer Test `zoom_zeiger`.
 - **Zahlenstrahl an der Tafel (Stefan 18.12.2026, iPad und Board):** Zoomen und Verschieben arbeiten jetzt genau wie beim Üben: zwei Finger zoomen, danach verschiebt ein Finger nur noch (vorher zoomte es weiter), Trackpad und Mausrad wie beim Üben. Ist vergrößert, zeigt darunter der **Überblick mit Lupe** den ganzen Strahl mit dem Ausschnitt in Orange; Antippen dort springt an die Stelle.
 - **Aktualisieren von Hand lädt immer frisch (Stefan 18.12.2026):** „Nach neuer Version suchen“ (Einstellungen) und „Aktualisieren“ (Anleitung) laden die App jetzt auch dann neu, wenn keine neue Version gemeldet wird. Vorher stand dann nur „ist aktuell“, und am iPad ohne Tastatur gab es kein Neuladen (Cmd-R).
