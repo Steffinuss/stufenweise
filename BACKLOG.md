@@ -20,6 +20,7 @@ Wunsch: „Gibt es in Deutsch schon etwas zum Thema Wortarten? Falls nein, ich w
 - [x] **WA2 Üben, sechs Stufen:** 1 Nomen · 2 Verb · 3 Nomen und Verb im Satz · 4 Artikel · 5 Adjektiv · 6 alle vier im Satz. In 1, 2, 4, 5 erst Bild und Einzelwort (ab L4), dann im Satz (ab L6). Eigene Zeile wie L11, keine Vorstufe von anderen Stufen. Kürzel A1–A6 (Achse `A`).
 - [x] **WA3 Arbeitsblätter:** Zeichen über die Wörter malen; Wörter in Spalten unter die Zeichen sortieren; Zeichenkarten zum Ausschneiden.
 - [x] **WA4 Test, Lernstand, ILEB, Heft-Kapitel:** gleich mitgebaut (Stefan: „alles“); eigener Test mit Einstieg bei A3.
+- [x] **WA5 Rückmeldung aus der Testversion (Stefan 21.12.2026, 18:41):** Tafel: Wortkarten werden nicht mehr kleiner; „Wortarten“ oben ganz ein- und ausschalten (statt „Nur Satz“). Üben: Schrift normal → alles GROSS → alles klein als Steigerung, von der Lehrkraft je Kind festlegbar; neue Übung „Sortieren“ mit eindeutigen Wörtern (2 → 3 → 4 Kisten).
 
 **Sätze:** Der Satz-Baukasten hat 168 Sätze. Bei etwa 35 ist die Zuordnung nicht eindeutig: Verb in zwei Teilen (räume … auf, zieht … an), mein/sein/ihr/jeder, Wiewort beim Verb (lacht laut), „Morgen früh“. Diese Sätze im Wortarten-Teil weglassen. Nur 22 Sätze haben ein Adjektiv → für Stufe 5 und 6 neue Sätze je Themenwelt. Wörter ohne Zeichen (ich, mit, am, zur) bleiben frei und zählen nicht als Fehler. Namen (Tom, Lea) sind Nomen.
 

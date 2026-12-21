@@ -106,7 +106,7 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `druck_seiten.py` | Druck = Vorschau: jedes Blatt im Heft und als Arbeitsblatt genau eine A4-Seite |
 | `deutsch_optimierung.py` | Deutsch (Backlog I): eindeutige Bilder, „Kenne ich nicht“, Anhören, Silben, Hören P1–P4, Materialkiste und Unterricht Deutsch |
 | `satz_ziehen.py` | Sätze legen mit Ziehen (Satz-Baukasten, Schüttelsätze) |
-| `wortarten.py` | Wortarten mit Montessori-Zeichen (WA, 21.12.2026): Zuordnung der Sätze, Tafel, Üben A1–A6, Ziehen, Vormachen, Wortarten-Test, Lernstand, Blätter, Legeblatt, Heft, L11 |
+| `wortarten.py` | Wortarten mit Montessori-Zeichen (WA, 21.12.2026): Zuordnung der Sätze, Tafel, Üben A1–A6, Schrift GROSS/klein, Sortieren, Ziehen, Vormachen, Wortarten-Test, Lernstand, Blätter, Legeblatt, Heft, L11 |
 | `tafel_rueckmeldung.py` | Rückmeldungen aus dem Einsatz an der Tafel (vertauschte Satzteile, Zifferntastatur am Smartboard); Blitzlesen und Satz-Baukasten je Themenwelt (TW3) |
 | `themenwelt.py` | Themenwelten (TW1–TW9, 04.12.2026): Blatt ohne Kind nach der Einstellung, Sachaufgaben- und Geld-Blatt je Welt, Protokoll-Beschriftungen, glaubwürdige Mengen |
 | `anzeigegroesse.py` | Anzeigegröße je Gerät (AG1: Vorgabe 90 %, Tafel 100 %, A−/A+, Einstellung, zoom am Computer, Viewport am iPad) und Flächen Mathe/Deutsch in Unterricht und Materialkiste (AG2) |

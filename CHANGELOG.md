@@ -6,8 +6,10 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 ## Unveröffentlicht
 
 - **Neu: Wortarten mit Montessori-Zeichen (Arbeitspaket WA, Stefan 21.12.2026; Bildungsplan GENT, Deutsch 2.1.4.3):** Nomen/Namenwort (großes schwarzes Dreieck), Verb/Tunwort (roter Kreis), Artikel/Begleiter (kleines hellblaues Dreieck), Adjektiv/Wiewort (mittleres dunkelblaues Dreieck).
-  - **Unterricht, Satz-Baukasten:** Stimmt der Satz, erscheint „Wortarten“. Zeichen antippen oder ziehen, Prüfen, Lösung, Zurück; die Lehrkraft wählt, welche Zeichen dabei sind. Nicht eindeutige und unbekannte Sätze werden nicht geprüft.
+  - **Unterricht, Satz-Baukasten:** Oben „Wortarten“ ein- und ausschalten (je Gerät gemerkt). Eingeschaltet setzt die Klasse Zeichen, sobald der Satz stimmt; die Wortkarten bleiben gleich groß. Zeichen antippen oder ziehen, Prüfen, Lösung, Zurück; die Lehrkraft wählt, welche Zeichen dabei sind. Nicht eindeutige und unbekannte Sätze werden nicht geprüft.
   - **Üben:** neue Gruppe „Wortarten“ mit sechs Stufen (A1 Nomen, A2 Verb, A3 Nomen und Verb im Satz, A4 Artikel, A5 Adjektiv, A6 alle vier), mit Vormachen und 42 neuen Sätzen mit Adjektiv, zum Teil je Themenwelt.
+  - **Schrift als Steigerung (Stefan 21.12.2026, 18:41):** normal → alles GROSS → alles klein, damit der große Anfangsbuchstabe das Nomen nicht verrät; je Kind und Übung, Lehrkraft kann festlegen. Nach der Lösung steht alles wieder richtig geschrieben da.
+  - **Sortieren:** neue Übung, Wörter in zwei bis vier Kisten (Nomen, Verb, Adjektiv, Artikel); nur eindeutige Wörter.
   - **Wortarten-Test** (eigener kurzer Test) mit Matrixzeile, Förderzone, Weg am Material, ILEB-Vorschlag und Lernlandkarte.
   - **Papier:** sechs Arbeitsblätter, Legeblatt „Wortarten-Zeichen zum Ausschneiden“, Heft-Kapitel und Rückseite „Wortarten“; auch für Schwarz-Weiß-Drucker.
 - **Fehler behoben (Blatt L11 „Sätze untersuchen“):** Bei „Kreise das Nomen ein“ standen in 7 von 8 Sätzen zwei Nomen, das Lösungsblatt nannte nur eines. Jetzt heißt es „Kreise alle Nomen ein“, und die Lösung nennt alle.

@@ -37,8 +37,11 @@ async def main():
         # 2 Tafel
         await pg.click("[data-ctx='class']"); await pg.click(".wz-body [data-ctool='tsatz']"); await pg.wait_for_timeout(250)
         await pg.evaluate("app.ts.len = 'lang'; tsSet('Am Morgen fahre ich mit dem Bus zur Schule.'); render()")
-        chk('Knopf erst, wenn der Satz stimmt', await pg.locator('#ts-wa').count() == 0)
-        await pg.click('#ts-sol'); await pg.click('#ts-wa'); await pg.wait_for_timeout(150)
+        SZ = "[...document.querySelectorAll('#stage .ts-line .ts-card, #stage .wa-t')].map(x => { const r = x.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }).join()"
+        await pg.click('#ts-sol'); await pg.wait_for_timeout(100); aus = await pg.evaluate(SZ)
+        chk('ausgeschaltet: nichts von Wortarten außer dem Schalter', await pg.locator('.wa-board, [data-watool]').count() == 0 and await pg.get_attribute('#ts-wa', 'aria-pressed') == 'false')
+        await pg.click('#ts-wa'); await pg.wait_for_timeout(150)
+        chk('Wortkarten bleiben gleich groß', aus and aus == await pg.evaluate(SZ), aus)
         chk('vier Zeichen', await pg.locator('.wa-board [data-wat]').count() == 4)
         await pg.click("[data-waw='1']"); await pg.click("[data-waw='6']"); await pg.click("[data-wat='V']"); await pg.click("[data-waw='3']"); await pg.click('#ts-wacheck')
         chk('falsches Zeichen rot', await pg.evaluate("[...document.querySelectorAll('.wa-w.fb-no')].map(x => x.dataset.waw).join()") == '3')
@@ -53,7 +56,9 @@ async def main():
         chk('nächster Satz gleich mit Zeichen und eindeutig', await pg.evaluate("!!document.querySelector('.wa-board') && !!waTag(app.ts.text)"))
         await pg.evaluate("tsSet('Ich räume auf.'); render()"); await pg.click('#ts-sol'); await pg.wait_for_timeout(100)
         chk('nicht eindeutiger Satz: frei, ohne Prüfen', await pg.locator('#ts-wacheck').count() == 0 and await pg.locator('#ts-wasol').count() == 0 and 'prüft die App nicht' in await pg.evaluate("document.body.innerText"))
-        await pg.click('#ts-waoff'); chk('Nur Satz', await pg.locator('.wa-board').count() == 0 and await pg.locator('.ts-card.in').count() == 3)
+        await pg.click('#ts-wa'); chk('Schalter: ganz aus', await pg.locator('.wa-board, [data-watool]').count() == 0 and await pg.locator('.ts-card.in').count() == 3)
+        await pg.click('#ts-wa'); await pg.click("[data-watool='N']"); await pg.click("[data-watool='V']"); await pg.wait_for_timeout(100)
+        chk('letztes Zeichen abgewählt = ganz aus', await pg.evaluate("!settings.tsWa && waTools().length === 4") and await pg.locator('.wa-board').count() == 0)
 
         # 3 Üben
         ctx = await b.new_context(viewport={'width': 1180, 'height': 820}, is_mobile=True, has_touch=True); ip = await ctx.new_page(); ip.on('pageerror', lambda e: errs.append(str(e)))
@@ -67,7 +72,7 @@ async def main():
           return [...new Set(bad)].slice(0, 10); }""")
         chk('Aufgaben A1–A6 lösbar', not bad, bad)
         await ip.evaluate("setCtx('practice'); settings.subject = 'D'; app.mode = 'read'; Object.assign(app.read, {lvl:'A3', item: waItem('NV', 'Der kleine Hund bellt.'), r:{}, fb:null, tries:0, demo:false}); render()"); await ip.wait_for_timeout(200)
-        chk('Leiste: Gruppe Wortarten', await ip.locator("#modes [data-lvl^='A']").count() == 6)
+        chk('Leiste: Gruppe Wortarten', await ip.locator("#modes [data-lvl^='A']").count() == 7)
         await ip.tap("#stage [data-waw='0']"); await ip.tap('#r-check'); await ip.wait_for_timeout(150)
         chk('Hinweis zum falschen Zeichen', 'Nomen schreibt man groß' in await ip.evaluate("document.body.innerText"))
         await ip.tap("#stage [data-waw='0']"); await ip.tap("#stage [data-waw='2']"); await ip.tap("#stage [data-wat='V']"); await ip.tap("#stage [data-waw='3']"); await ip.tap('#r-check'); await ip.wait_for_timeout(150)
@@ -75,6 +80,41 @@ async def main():
         size = await ip.evaluate("""() => { const o = []; for(const t of ['Eine kleine Maus läuft durch das Haus.', 'Der Hausmeister repariert mit dem Hammer den Stuhl.']){ Object.assign(app.read, {item: waItem('NVRA', t), r:{}, fb:null}); renderRead(); const w = document.querySelector('.it-wrap'), sm = [...document.querySelectorAll('.wa-w,.wa-b')].some(x => { const b = x.getBoundingClientRect(); return b.width < 40 || b.height < 40; }); o.push(w.scrollHeight - w.clientHeight > 2 || sm); } return o; }""")
         chk('passt auf die Fläche, Ziele groß genug', size == [False, False], size)
 
+        # 3b Schreibweise GROSS/klein und Sortieren (Stefan 21.12.2026, 18:41)
+        r = await ip.evaluate("""() => { settings.vormachen = 'off'; const R = app.read, out = {}, solve = () => { readSolve(R); readCheck(); }, go = l => { Object.assign(R, {lvl: l, item:null, streak:0, miss:0}); render(); };
+          const text = () => document.querySelector('.wa-line, .bz')?.innerText || '';
+          go('A6'); out.start = !R.item.cs; for(let i = 0; i < 5; i++){ if(i) readNew(); solve(); }
+          out.g = waCsOf(waMem()); let up = 0, low = 0, back = 0, notes = 0;
+          for(let i = 0; i < 15; i++){ waMem().ok = 0; readNew(); const w = R.item.words.join(' '); if(w === w.toUpperCase() && !w.includes('ß')) up++; if(document.querySelector('.wa-note')) notes++; solve(); if(text().replace(/\\s+/g, ' ').trim() === R.item.orig.join(' ')) back++; }
+          out.up = up; out.notes = notes; out.back = back;
+          Object.assign(waMem(), {cs:2, ok:0}); for(let i = 0; i < 15; i++){ readNew(); const w = R.item.words.join(' '); if(w === w.toLowerCase()) low++; } out.low = low;
+          for(let i = 0; i < 3; i++){ readNew(); R.r.m = {0: R.item.ks[0] === 'V' ? 'N' : 'V'}; readCheck(); } out.down = waCsOf(waMem()); out.tip = !document.body.innerText.includes('Nomen schreibt man groß');
+          Object.assign(waMem(), {csFix:'n', cs:0, ok:0}); for(let i = 0; i < 6; i++){ readNew(); solve(); } out.fix = waCsOf(waMem()); waMem().csFix = null;
+          const names = new Set(); let bad = []; for(const c of ['n', 'g', 'k']) for(const n of [2, 3, 4]) for(let i = 0; i < 40; i++){ const it = waSortItem(n, c), r = {place: it.things.map(t => t.box)}; it.things.forEach(t => names.add(t.a)); if(!evalItem(it, r, []).ok || it.boxes.length !== n || new Set(it.things.map(t => t.box)).size !== n || new Set(it.things.map(t => t.a.toLowerCase())).size !== it.things.length) bad.push(it.label); }
+          out.bad = bad.slice(0, 3); const lc = l => l.map(w => w.toLowerCase()), S = WA_SORT, N = new Set(lc(S.N)); out.dop = [...S.V, ...S.Vi, ...S.A, ...S.R].filter(w => N.has(w)); out.heikel = [...names].filter(w => /^(essen|lesen|laufen|trinken|schreiben|kochen|spielen|fliegen|laut|alt|süß|klein|rot|blau|sucht)$/i.test(w));
+          go('AS'); const ns = []; for(let i = 0; i < 22; i++){ if(i) readNew(); ns.push(R.item.boxes.length + R.item.cs); solve(); } out.ns = [...new Set(ns)].join(); 
+          const p = {id:'p-wa', name:'Kind A', created:1, updated:1, world:'HS'}; data.profiles.push(p); data.current = p.id; go('AS'); for(let i = 0; i < 5; i++){ if(i) readNew(); solve(); } out.save = p.ladder?.['wa|AS']?.n; out.log = data.log[p.id].at(-1).mode + '|' + data.log[p.id].at(-1).lvl; out.gast = waMem('AS').n;
+          out.stat = document.querySelectorAll('[data-wast]').length; data.current = null; data.profiles.pop(); delete data.log[p.id]; go('A3'); return out; }""")
+        chk('Steigerung normal → GROSS', r['start'] and r['g'] == 'g', r)
+        chk('alles GROSS mit Hinweis, nach der Lösung richtig geschrieben', r['up'] == 15 and r['notes'] == 15 and r['back'] == 15, r)
+        chk('alles klein', r['low'] == 15, r)
+        chk('nach 3 Fehlern zurück, Hinweis ohne „schreibt man groß“', r['down'] == 'g' and r['tip'], r)
+        chk('festgelegte Schrift bleibt', r['fix'] == 'n', r)
+        chk('Sortieren lösbar, Wörter eindeutig', not r['bad'] and not r['dop'] and not r['heikel'], r)
+        chk('Sortieren: 2 → 3 → 4 Kisten → GROSS → klein', r['ns'] == '2n,3n,4n,4g,4k', r['ns'])
+        chk('je Kind gemerkt und im Protokoll', r['save'] == 3 and r['log'] == 'wortart|AS' and r['stat'] == 2, r)
+        await ip.evaluate("Object.assign(app.read, {lvl:'AS', item: waSortItem(3, 'k'), r:{}, fb:null, tries:0}); render()"); await ip.wait_for_timeout(200)
+        box = await ip.evaluate("app.read.item.things.map(t => t.box)")
+        await ip.tap("#stage [data-bzt='0']"); await ip.tap(f"#stage [data-bzb='{(box[0] + 1) % 3}']")
+        for i in range(1, len(box)): await ip.tap(f"#stage [data-bzt='{i}']"); await ip.tap(f"#stage [data-bzb='{box[i]}']")
+        await ip.tap('#r-check'); await ip.wait_for_timeout(200)
+        chk('falsch einsortiert: rot mit Hinweis', await ip.locator('#stage .bz-small.fb-no').count() == 1 and 'rote Wort' in await ip.evaluate("document.body.innerText"))
+        await drag(ip, "#stage [data-bzd='t0']", f"#stage [data-bzdrop='box{box[0]}']"); await ip.tap('#r-check'); await ip.wait_for_timeout(200)
+        chk('Ziehen in die richtige Kiste', await ip.evaluate("app.read.fb?.ok === true"))
+        await ip.evaluate("settings.vormachen = 'on'; Object.assign(app.read, {item: waSortItem(2), r:{}, fb:null}); rdDemoStart(); renderRead()")
+        await ip.wait_for_function("app.read.demoEnd === true", timeout=30000); chk('Vormachen sortiert alles', await ip.evaluate("evalItem(app.read.item, app.read.r, []).ok"))
+
+        chk('Wortliste auf dem Blatt darf umbrechen (Große Aufgaben)', await ip.evaluate("['N', 'V', 'A'].every(k => /<\\/span> <span>/.test(JSON.stringify(waCirc(k)).replace(/\\\\/g, '')))"))
         # 4 Vormachen
         await ip.evaluate("settings.vormachen = 'on'; Object.assign(app.read, {lvl:'A3', item: waItem('NV', 'Der Hund bellt.'), r:{}, fb:null}); rdDemoStart(); renderRead()")
         await ip.wait_for_function("app.read.demoEnd === true", timeout=20000)
