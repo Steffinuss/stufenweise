@@ -5,6 +5,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
+Nichts.
+
+## 0.49.0 – 21.12.2026
+
+Wortarten mit Montessori-Zeichen, freigegeben auf Stefans „freigeben“ (21.12.2026, 19:22).
+
 - **Neu: Wortarten mit Montessori-Zeichen (Arbeitspaket WA, Stefan 21.12.2026; Bildungsplan GENT, Deutsch 2.1.4.3):** Nomen/Namenwort (großes schwarzes Dreieck), Verb/Tunwort (roter Kreis), Artikel/Begleiter (kleines hellblaues Dreieck), Adjektiv/Wiewort (mittleres dunkelblaues Dreieck).
   - **Unterricht, Satz-Baukasten:** Oben „Wortarten“ ein- und ausschalten (je Gerät gemerkt). Eingeschaltet setzt die Klasse Zeichen, sobald der Satz stimmt; die Wortkarten bleiben gleich groß. Zeichen antippen oder ziehen, Prüfen, Lösung, Zurück; die Lehrkraft wählt, welche Zeichen dabei sind. Nicht eindeutige und unbekannte Sätze werden nicht geprüft.
   - **Üben:** neue Gruppe „Wortarten“ mit sechs Stufen (A1 Nomen, A2 Verb, A3 Nomen und Verb im Satz, A4 Artikel, A5 Adjektiv, A6 alle vier), mit Vormachen und 42 neuen Sätzen mit Adjektiv, zum Teil je Themenwelt.
