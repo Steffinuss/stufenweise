@@ -26,6 +26,12 @@ async def main():
         check('mit Datum hinter der Nummer, gleiche Version nicht neuer', r == [True, True, False], str(r))
         check('keine Fehler auf der Seite', not errs, '; '.join(errs[:3]))
         await br.close()
+    # 22.12.2026: version.json war mit 0.49.0/0.50.0 leer (Hinweis „Neue Version“ blieb aus, Release-Lauf brach ab)
+    import json, re
+    try: vj = json.loads((ROOT / 'version.json').read_text(encoding='utf-8'))
+    except Exception as e: vj = {'fehler': str(e)}
+    av = re.search(r"const APP_VERSION = '([^ ']+) · ([^']+)'", (ROOT / 'index.html').read_text(encoding='utf-8'))
+    check('version.json lesbar und gleich APP_VERSION', av and vj.get('version') == av.group(1) and vj.get('date') == av.group(2), f'{vj} / {av and av.groups()}')
     s = sorted(KETTE[:-1], key=release_notes.ver)
     check('release_notes sortiert nach SemVer', s == KETTE[:-1], str(s))
     tmp = pathlib.Path('changelog_probe.md')
