@@ -12840,6 +12840,10 @@ Object.assign(W_INFO, {
 for(const k of TX_LEVELS){ const v = W_INFO[k]; v.offer = {text:`Schreiben: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, ' + v.bp; }
 const reEsc = t => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 const txwList = lv => forWorld(TXW[lv] || []);
+/* „Welches Wort fehlt?“: Wörter anderer Texte, die in die Lücke auch passen würden, stehen dort nicht zur Auswahl (0.51.2). Neue Lückenwörter hier prüfen. */
+const TXW_AUCH = {'17 Uhr':['18 Uhr'], '18 Uhr':['17 Uhr'], Samstag:['Spielplatz'], Spielplatz:['Geburtstag'], Fußballtraining:['Fieber'], angerufen:['Fieber', 'Fußballtraining'], 'zurück':['morgen', '18 Uhr'], krank:['zurück'], Arzt:['Bus', 'Fußballtraining'],
+  morgen:['Dienstag', '18 Uhr'], Bus:['Arzt', 'Dienstag'], warm:['spannend'], spannend:['warm'], Mathebuch:['Praktikum', 'Buch'], Schwimmbad:['Baum'], Pommes:['Ziegen', 'Hühner'], Baum:['Zug', 'Bauernhof'], Leiter:['Säge'], Bello:['Pommes'], Bauernhof:['Baum'],
+  'pünktlich':['zuverlässig', 'Jakob'], 'zuverlässig':['pünktlich', 'Jakob'], malen:['rechnen', 'Fußball', 'Aufräumen'], rechnen:['malen', 'Fußball', 'Aufräumen'], 'Aufräumen':['rechnen', 'malen', 'Fußball'], Praktikum:['Ausbildungsplatz']};
 /* Texte, bei denen der übernächste Satz an dieser Stelle sicher falsch ist (er bezieht sich auf den fehlenden Satz: „ihn“, „darin“, „Danach“) */
 const TXW_FEST = {'Notiz: Anruf für den Vater':[1], 'Dankeskarte':[1], 'Eine Geschichte: Der Ball im Baum':[1], 'Tagesbericht im Praktikum':[1, 2], 'Bericht: Ein Unfall in der Werkstatt':[1]};
 /* Sätze, die zu keinem der Texte passen; beginnen mit Artikel, damit sie nach der Anrede klein weitergehen können */
@@ -12949,7 +12953,7 @@ function txwItem(lv, n){
   if(k === 'an'){ const alt = x.reg === 'f' ? 'i' : 'f'; return item('Welche Anrede passt hier?', [x.s[0], pick(TXW_AN[alt].filter(a => a !== x.s[0])), pick(TXW_AN.x)], sit + para([GAP, ...x.s.slice(1).map(escHtml)]), x.reg === 'f' ? 'Noch nicht. An Lehrkräfte, Chefs und Ämter schreibt man höflich.' : 'Noch nicht. An Familie und Freunde schreibt man vertraut, aber freundlich.', 'Nachricht'); }
   if(k === 'gr'){ const p = x.s[gi], [g0, ...nm] = p.split(', '), name = nm.length ? ', ' + nm.join(', ') : '', alt = x.reg === 'f' ? 'i' : 'f';
     return item('Welcher Gruß passt hier?', [p, pick(TXW_GR[alt].filter(a => a !== g0)) + name, pick(TXW_GR.x) + name], sit + para([...x.s.slice(0, gi).map(escHtml), GAP, ...x.s.slice(gi + 1).map(escHtml)]), x.reg === 'f' ? 'Noch nicht. Förmlich grüßt man zum Beispiel mit „Viele Grüße“ oder „Mit freundlichen Grüßen“.' : 'Noch nicht. Welcher Gruß passt zu Familie und Freunden?', 'Nachricht'); }
-  if(k === 'gap'){ const g = pick(x.gap); return item('Welches Wort fehlt?', [g, ...others(e => e.gap || [], x.gap)], sit + para(x.s.map(p => escHtml(p).replace(escHtml(g), GAP))), 'Noch nicht. Lies den ganzen Satz. Welches Wort ergibt Sinn?', 'Lückentext'); }
+  if(k === 'gap'){ const g = pick(x.gap); return item('Welches Wort fehlt?', [g, ...others(e => e.gap || [], [...x.gap, ...(TXW_AUCH[g] || [])])], sit + para(x.s.map(p => escHtml(p).replace(escHtml(g), GAP))), 'Noch nicht. Lies den ganzen Satz. Welches Wort ergibt Sinn?', 'Lückentext'); }
   /* nächster Satz: genau eine richtige Antwort. Der Gruß am Ende wird nicht gefragt; ein späterer Satz des Textes steht nur zur Auswahl, wo die Reihenfolge fest ist (TXW_FEST) */
   const end = x.reg ? Math.min(x.s.length - 1, ...x.s.map((p, i) => i && TXW_GREET.test(p) ? i : 99)) : x.s.length, j = rnd(1, end - 1), fest = (TXW_FEST[x.t] || []).includes(j);
   const low = v => x.reg && j === 1 ? v[0].toLowerCase() + v.slice(1) : v;   /* nach der Anrede mit Komma geht es klein weiter */
@@ -15245,7 +15249,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.51.1 · 22.12.2026';
+const APP_VERSION = '0.51.2 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];

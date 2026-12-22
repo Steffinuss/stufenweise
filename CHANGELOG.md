@@ -7,6 +7,12 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.51.2 – 22.12.2026
+
+Freigegeben auf Stefans „Doppelte Uhrzeit korrigieren, als 0.51.2 freigeben“ (22.12.2026, 15:44).
+
+- **Fehler behoben (Texte schreiben W7–W10, „Welches Wort fehlt?“):** Es passt immer nur ein Wort. Vorher standen manchmal 17 Uhr und 18 Uhr zur Auswahl; dasselbe gab es bei „Ich bin pünktlich/zuverlässig“, „Ich kann gut malen/rechnen“ und „Es ist warm/spannend“.
+
 ## 0.51.1 – 22.12.2026
 
 Drei kleine Fehler, freigegeben auf Stefans „Ja mach das bitte“ (22.12.2026, 13:59).

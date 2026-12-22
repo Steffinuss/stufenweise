@@ -97,6 +97,15 @@ async def main():
               for(const o of wrong) if(!F.includes(low(o)) && !((TXW_FEST[x.t] || []).includes(j) && low(o) === low(x.s[j + 1]))) bad.add(`${x.t}: „${o}“ könnte auch passen`); } }
             return [n, [...bad]]; }""")
         check(f'Nächster Satz: genau eine passende Antwort ({r[0]} Aufgaben)', r[0] > 200 and not r[1], '; '.join(r[1][:4]))
+        # „Welches Wort fehlt?“ (0.51.2): kein zweites Wort, das auch passt (17 Uhr/18 Uhr); immer drei Antworten
+        r = await pg.evaluate("""() => { const bad = new Set(), G = new Set(Object.values(TXW).flat().flatMap(x => x.gap || [])); let n = 0;
+            for(const [k, v] of Object.entries(TXW_AUCH)) for(const w of [k, ...v]) if(!G.has(w)) bad.add('kein Lückenwort: ' + w);
+            for(const lv of TX_LEVELS) for(const w of ['GS', 'HS', 'BSS']){ settings.world = w; for(let i = 0; i < 1200; i++){ const it = txwItem(lv, i % 4); if(!/Wort fehlt/.test(it.q)) continue; n++;
+              const os = it.options.map(o => o.a ?? o.t), ok = os[it.correct], t = it.label; if(os.length !== 3) bad.add(`${t} ${ok}: ${os.length} Antworten`);
+              if(/ Uhr$/.test(ok) && os.filter(o => / Uhr$/.test(o)).length > 1) bad.add(`${t}: zwei Uhrzeiten`);
+              for(const o of os) if(o !== ok && (TXW_AUCH[ok] || []).includes(o)) bad.add(`${t}: ${ok}/${o}`); } }
+            return [n, [...bad]]; }""")
+        check(f'Lücke: nur ein Wort passt ({r[0]} Aufgaben)', r[0] > 1000 and not r[1], '; '.join(r[1][:4]))
         await pg.evaluate("settings.world = 'HS'; settings.subject = 'D'; data.profiles.push({id:'k1', name:'Mia'}); data.current = 'k1'; saveData(); setCtx('practice'); app.mode = 'read'; app.read.lvl = 'W8'; app.read.item = null; render()")
         await pg.wait_for_timeout(500)
         check('Übung W8 läuft in der App', await pg.locator('#stage .opt, #stage [data-opt], #stage button').count() >= 2)
