@@ -5,16 +5,16 @@ ZRS=[10,20,100,1000]; NL=['I','II','III','IV','V']
 def math_skill(maxlvl_by_zr, smax, umax=2, rmax=0):
     def f(key):
         p=key.split('|')
-        if p[0]=='R': return int(p[1][1]) <= rmax
+        if p[0]=='R': return int(p[1][1:].rstrip('b')) <= rmax
         if p[0]=='G': return False
-        if p[0]=='U': return int(p[1][1]) <= umax
+        if p[0]=='U': return int(p[1][1:].rstrip('b')) <= umax
         if p[0]=='M': return NL.index(p[2]) < maxlvl_by_zr.get(int(p[1]),0)
-        if p[0]=='S': return int(p[1][1]) <= smax
+        if p[0]=='S': return int(p[1][1:].rstrip('b')) <= smax
     return f
 def read_skill(lmax, pmax):
     def f(key):
         p=key.split('|')
-        return int(p[1][1]) <= (lmax if p[0]=='L' else pmax)
+        return int(p[1][1:].rstrip('b')) <= (lmax if p[0]=='L' else pmax)
     return f
 KIDS = {
  'Ben': ('M', math_skill({10:5,20:5,100:2,1000:0},1,2,3)),
@@ -24,8 +24,8 @@ KIDS = {
  'Leo': ('L', read_skill(4,2)),
  'Ela': ('L', read_skill(1,0)),
  'Tim': ('L', read_skill(7,4)),
- 'Wil': ('W', lambda k: int(k.split('|')[1][1])<=3),
- 'Wen': ('W', lambda k: int(k.split('|')[1][1])<=0),
+ 'Wil': ('W', lambda k: int(k.split('|')[1][1:])<=3),
+ 'Wen': ('W', lambda k: int(k.split('|')[1][1:])<=0),
  'Wan': ('W', lambda k: True),
 }
 async def answer(pg, correct):

@@ -1,6 +1,6 @@
 """Raten im Test begrenzen (Backlog Q1, Prüfung vom 22.11.2026, Stefan 26.11.2026):
-Sind die ersten beiden Aufgaben einer Stufe Auswahlaufgaben, gilt sie erst bei 3 von 3 als erreicht
-(nach 2 von 2 kommt eine dritte Aufgabe, 2 von 3 = teilweise). Andere Stufen und der Basis-Test bleiben, wie sie sind.
+Ist unter den ersten beiden Aufgaben einer Stufe eine Auswahlaufgabe, gilt sie erst bei 3 von 3 als erreicht
+(nach 2 von 2 kommt eine dritte Aufgabe) oder – seit DS2, 22.12.2026 – bei 4 von 5 (bei genau einem Fehler zwei weitere Aufgaben). Andere Stufen und der Basis-Test bleiben, wie sie sind.
 Simulation: Ein Kind, das nur rät, durchläuft den ganzen Test. Vorher stand im Lese-Test in etwa 69 % der Tests
 mindestens eine Stufe auf „erreicht“ (im Mittel 2 Stufen), im Mathe-Test Teil 2 in etwa 49 %."""
 import asyncio
@@ -42,11 +42,12 @@ async def main():
             ch22: cellDecision(A([1, 1, 1], [1, 1])), ch12: cellDecision(A([1, 1, 1], [0, 1])), ch02: cellDecision(A([0, 1, 1], [0, 1])),
             ch33: cellDecision(A([1, 1, 1], [1, 1], [1, 1])), ch23: cellDecision(A([1, 1, 1], [0, 1], [1, 1])), ch23k: cellDecision(A([1, 1, 1], [1, 1], [0, 1])),
             ch13: cellDecision(A([1, 1, 1], [0, 1], [0, 1])), ch3n: cellDecision(A([1, 1, 1], [1, 1], [1, 0])), chk0: cellDecision(A([0, 1, 1], [1, 1], [1, 1])),
-            in22: cellDecision(A([1, 0, 1], [1, 0])), in23: cellDecision(A([1, 0, 1], [0, 0], [1, 0])), mix23: cellDecision(A([1, 1, 1], [0, 0], [1, 1])) }; }""")
-        exp = {'ch22': None, 'ch12': None, 'ch02': 'nicht', 'ch33': 'erreicht', 'ch23': 'teilweise', 'ch23k': 'teilweise', 'ch13': 'teilweise',
-               'ch3n': 'erreicht', 'chk0': 'teilweise', 'in22': 'erreicht', 'in23': 'erreicht', 'mix23': 'erreicht'}
+            in22: cellDecision(A([1, 0, 1], [1, 0])), in23: cellDecision(A([1, 0, 1], [0, 0], [1, 0])), mix23: cellDecision(A([1, 1, 1], [0, 0], [1, 1])),
+            ch34: cellDecision(A([1, 1, 1], [0, 1], [1, 1], [1, 1])), ch24: cellDecision(A([1, 1, 1], [0, 1], [1, 1], [0, 1])), ch45: cellDecision(A([0, 1, 1], [1, 1], [1, 1], [1, 1], [1, 1])), ch35: cellDecision(A([1, 1, 1], [0, 1], [1, 1], [1, 1], [0, 1])) }; }""")
+        exp = {'ch22': None, 'ch12': None, 'ch02': 'nicht', 'ch33': 'erreicht', 'ch23': None, 'ch23k': None, 'ch13': 'teilweise',
+               'ch3n': 'erreicht', 'chk0': None, 'ch34': None, 'ch24': 'teilweise', 'ch45': 'erreicht', 'ch35': 'teilweise', 'in22': 'erreicht', 'in23': 'erreicht', 'mix23': None}
         bad = {k: (r[k], v) for k, v in exp.items() if r[k] != v}
-        check('Regel: Auswahl 3 von 3, sonst wie bisher', not bad, str(bad))
+        check('Regel: Auswahl 3 von 3 oder 4 von 5, sonst wie bisher', not bad, str(bad))
 
         # echter Ablauf: Lese-Stufe mit 2 richtigen Antworten verlangt eine dritte
         r = await pg.evaluate("""() => { const id = newId('p-'); data.profiles.push({id, name:'K', created:1, updated:1, world:'HS'}); data.current = id;

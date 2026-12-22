@@ -22,7 +22,7 @@ KIDS = """() => {
   const a = mk('Kind A', ['R1', 'R2', 'R3'], 'R4'), b = mk('Kind B', ['R1', 'R2', 'R3', 'R4'], 'R5'); saveData(); return [a, b]; }"""
 AS = """(pid) => { data.current = pid; saveData(); setCtx('practice'); app.kiste = false; pmSetCalc(false); settings.subject = 'M'; app.mode = 'add'; autoConf('add'); render(); }"""
 GUEST = """() => { data.current = null; saveData(); setCtx('practice'); app.kiste = false; pmSetCalc(false); app.mode = 'add'; app.range = 100; render(); }"""
-MATH_KEYS = ['colors', 'words', 'exchangeMode', 'digits', 'numberWords', 'allowResults']
+MATH_KEYS = ['colors', 'words', 'exchangeMode', 'digits', 'numberWords', 'allowResults', 'viertelOst']
 SNAP = "() => { const s = JSON.parse(localStorage.getItem('stufenweise.settings') || '{}'); return s; }"
 
 async def main():
@@ -35,7 +35,7 @@ async def main():
         # 1. Reiter „Mathe“
         await pg.evaluate("setCtx('practice'); openSettings(); showSetTab('math')"); await pg.wait_for_timeout(200)
         keys = await pg.evaluate("[...document.querySelectorAll('[data-stab-panel=math] [data-key]')].map(e => e.dataset.key)")
-        check('Mathe-Reiter: nur noch Farben, Wortwahl, Ziffern, Zahlwort, Ergebnis-Knopf', sorted(keys) == sorted(['colors', 'words', 'digits', 'numberWords', 'allowResults']), str(keys))
+        check('Mathe-Reiter: nur noch Farben, Wortwahl, Ziffern, Zahlwort, Uhr-Sprechweise, Ergebnis-Knopf', sorted(keys) == sorted(['colors', 'words', 'digits', 'numberWords', 'viertelOst', 'allowResults']), str(keys))
         cols = await pg.evaluate("[...document.querySelectorAll('[data-key=colors] option')].map(o => o.value)")
         check('Farben: Stellenwertfarben oder einfarbig (Holz)', cols == ['montessori', 'wood'], str(cols))
         gone = await pg.evaluate("['ten', 'hundred', 'subMode', 'clockMin', 'timesRows'].filter(k => document.querySelector(`[data-key=${k}]`) || k in settings)")

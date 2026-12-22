@@ -7,6 +7,23 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.51.0 – 22.12.2026
+
+Vorschläge aus der Durchsicht vom 22.12.2026 (DS2–DS10), gebaut und freigegeben auf Stefans „Bau bitte DS2 - DS10 direkt und gib es frei“ (22.12.2026, 12:11).
+
+- **Test: ein Flüchtigkeitsfehler kostet nicht mehr mehrere Stufen (DS2).** Bei Aufgaben zum Antippen gilt eine Stufe bei 3 von 3 als erreicht. Bei genau einem Fehler kommen zwei weitere Aufgaben (zuerst dieselbe Art noch einmal), 4 von 5 gilt auch.
+- **Test: Merkstellen (W5) und Zeitspannen (U5) werden immer selbst geprüft (DS3),** nie mehr aus W6 oder U6 abgeleitet. Bisher abgeleitetes „erreicht“ bei diesen beiden Stufen wird beim ersten Öffnen zurückgenommen („nicht getestet“); selbst getestete Ergebnisse bleiben.
+- **Test: kleinere Sprünge (DS4).** Höchstens zwei Stufen auf einmal nach oben. Der nächste Test beginnt dort, wo das Kind steht.
+- **Aufgaben nutzen die Fläche (DS5):** Auf iPad und Computer werden Aufgaben beim Üben und im Test bis 1,7-fach größer, Texte bis 1,25-fach. Am Handy bleibt alles wie bisher.
+  - Leiste links: Der gewählte Eintrag und das Stufen-Zeichen sind immer zu sehen; geht es unten weiter, wird der Rand blass. Auf der ersten Seite ist die leere Leiste weg.
+  - „Schau zu“ steht nur noch einmal da. Auf der Uhr verdeckt der lange Zeiger keine Zahl mehr. Geld, Einmaleins und Schriftlich haben ein eigenes Startbild.
+- **Neue Bilder beim Üben (DS6):** 42 gezeichnete Bilder statt Schriftzeichen auf den Kacheln, in der Leiste und auf der Karte „Für dich“.
+- **Einzelne Zeichen neu (DS7):** „tippe an“, Hilfe/„Kenne ich nicht“, Abwählen; Wortbilder Rabe, Limo, Löffel, Schal und Nudel.
+- **Uhr: „viertel vier“ und „dreiviertel vier“ (DS8)** als Schalter unter Einstellungen → Mathe, anfangs aus.
+- **Lautgetreu großzügiger (DS9):** Wo lautgetreu genügt, gelten auch Saife, Naase, Hoose, Pilts, Oile und Schtuhl. Bei Merkstellen bleibt es genau.
+- **Schlechtes WLAN (DS10):** Antwortet das Netz nicht, startet nach drei Sekunden die gespeicherte App. Vorher blieb der Bildschirm weiß.
+- Kalender: laufendes und nächstes Jahr statt fester Jahre. Neue Tests `test_einstufung` und `flaeche_zeichen`; simulierte Kinder lesen Stufen ab L10 richtig.
+
 ## 0.50.1 – 22.12.2026
 
 Fehler aus der Durchsicht vom 22.12.2026 (DS1), freigegeben auf Stefans „DS1 beheben, freigeben“ (22.12.2026, 11:43).

@@ -699,7 +699,10 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .ct-tile:hover{transform:translateY(-2px)}
 .ct-note{font-size:15px}
 .ct-wbox{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ct-wbox>span{font-size:14px;color:var(--muted);font-weight:700}
-.ct-sym svg{width:34px;height:24px;display:block}
+.ct-sym svg{width:40px;height:28px;display:block}.compact .ct-sym svg{width:34px;height:24px}
+.wz-tile b>svg[viewBox="0 0 80 56"]{width:80px;height:56px;display:block}.home-card .hc-sym>svg[viewBox="0 0 80 56"]{width:60px;height:42px;display:block}.home-card.hc-main .hc-sym>svg[viewBox="0 0 80 56"]{width:80px;height:56px}.mark-t svg{width:150px;height:105px}
+@media (max-width:760px){.wz-tile b>svg[viewBox="0 0 80 56"]{width:60px;height:42px}}
+@media (min-width:761px){body.rail-empty .rail{display:none}body.rail-empty .shell{grid-template-columns:minmax(0,1fr)}.rail>.brand{position:sticky;top:-10px;z-index:3;background:var(--bg)}.rail.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),#0002);mask-image:linear-gradient(#000 calc(100% - 44px),#0002)}}
 /* gewähltes Werkzeug hell mit dunklem Rahmen: auf dunklem Grund verschwand die dunkle Zeichnung (DS1) */
 #modes button[aria-pressed=true]:has(>.ct-sym),#modes button[aria-pressed=true]:has(>.ct-sym):hover{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--dark)}
 /* Unterricht an der großen Tafel: alles etwas größer */
@@ -1057,7 +1060,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .wz-body h2{font-size:clamp(26px,3.2vw,38px)}
 .home.wz .home-subj button{width:210px;min-height:150px;gap:8px;font-size:24px}.home.wz .home-subj svg{width:140px;height:auto}.home.wz .home-cards+.home-sub+.home-subj button{min-height:110px;width:180px;font-size:20px}.home.wz .home-cards+.home-sub+.home-subj svg{width:96px}
 @media(hover:hover){.home.wz .home-subj button:hover{transform:translateY(-2px)}}
-.wz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,150px));justify-content:center;gap:10px;width:min(900px,100%)}   /* wenige Übungen: Kacheln mittig statt links (Stefan 15.12.2026) */
+.wz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,136px));justify-content:center;gap:10px;width:min(900px,100%)}   /* wenige Übungen: Kacheln mittig statt links (Stefan 15.12.2026) */
 .wz-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:92px;font-size:17px;font-weight:700;padding:10px 6px}
 .wz-tile b{font-size:30px;line-height:1;min-height:32px;display:flex;align-items:center}.wz-tile b small{font-size:15px;font-weight:800}.wz-tile .rail-tafel{width:32px;height:32px}
 .wz-tile:hover{transform:translateY(-2px)}
@@ -1132,7 +1135,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .bz-glance{min-height:170px;display:flex;align-items:center;justify-content:center;line-height:0}.bz-glance.hid{width:170px;height:170px;border-radius:18px;background:var(--soft);font-size:70px;font-weight:800;color:var(--muted);line-height:1}
 .bz-few{display:flex;gap:10px}.bz-note{margin:0;font-size:18px;color:var(--muted)}.bz-again{display:inline-flex;align-items:center;gap:8px}.bz-again svg{width:24px;height:24px}
 .bz-ok .bz-target{border-color:var(--ok)}
-.bz-demo-l{color:var(--focus)}/* Basis-Zeichen wie die Auftrags-Symbole: weiß im dunklen Kreis (Stefan 15.12.2026: „vereinheitlichen“) */
+/* Basis-Zeichen wie die Auftrags-Symbole: weiß im dunklen Kreis (Stefan 15.12.2026: „vereinheitlichen“) */
 .bz-psym{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:clamp(22px,2.6vw,31px);width:1.45em;height:1.45em;margin:0 .4em .12em 0;border-radius:50%;background:#2b3a55;color:#fff;flex:none}.bz-psym svg{width:80%;height:80%}.bz-psym svg [stroke]{stroke-width:3.6}.bz-rs{display:inline-flex;color:var(--ink)}.bz-rs svg{display:block}
 @media (max-width:560px){
   .rail{margin-right:170px;padding:6px 6px 0}
@@ -1289,6 +1292,10 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
     <label class="row">Wortwahl <select data-key="words"><option value="exchange">Umtauschen</option><option value="bundle">Bündeln / Entbündeln</option></select></label>
     <label class="row cb"><input type="checkbox" data-key="digits"> Ziffern unter der Stellenwerttafel</label>
     <label class="row cb"><input type="checkbox" data-key="numberWords"> Zahlwort zeigen (Zahlen)</label>
+  </fieldset>
+  <fieldset><legend>Uhr</legend>
+    <label class="row cb"><input type="checkbox" data-key="viertelOst"> „viertel vier“ und „dreiviertel vier“ sagen</label>
+    <p class="note">An: 3:15 Uhr heißt „viertel 4“, 3:45 Uhr heißt „dreiviertel 4“ – beim Üben, im Test, im Unterricht und auf Arbeitsblättern. Aus: „Viertel nach 3“ und „Viertel vor 4“. Gilt für alle Kinder auf diesem Gerät.</p>
   </fieldset>
   <fieldset><legend>Materialkiste und Unterricht</legend>
     <label class="row cb"><input type="checkbox" data-key="allowResults"> Knopf „Ergebnis“ zeigen</label>
@@ -1452,7 +1459,7 @@ const FREE_COLORS = ['#c9414a','#346bc3','#27834b','#bd7618','#8054ad','#b0477c'
 const FREE_COLOR_NAMES = ['Rot','Blau','Grün','Orange','Lila','Pink'];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-const DEFAULTS = {fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', help:true, vormachen:'on', anhoeren:'off', wHide:[], labels:true, wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', uiSize:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
+const DEFAULTS = {viertelOst:false, fokus:'on', fbMail:'', qrSmall:false, allowResults:false, digits:true, numberWords:true, colors:'montessori', words:'exchange', exchangeMode:'select', help:true, vormachen:'on', anhoeren:'off', wHide:[], labels:true, wrMaterial:true, voice:'', rate:'0.85', subject:'M', lastMath:'number', numpad:'auto', world:'HS', kbd:'qwertz', roundLen:'10', startCtx:'ask', role:'', uiSize:'', askWho:'ask', ownWords:'', guide:'plus', fbOn:true, fbName:''};
 const STORE = 'stufenweise.settings';
 /* Übernahme aus dem alten Arbeitstitel: vorhandene Daten einmalig in die neuen Schlüssel kopieren */
 try { for(const [n, o] of [['stufenweise.settings', 'zahlenraum-werkstatt.v2'], ['stufenweise.data', 'zahlenraum-werkstatt.data']]){ if(localStorage.getItem(n) == null && localStorage.getItem(o) != null){ localStorage.setItem(n, localStorage.getItem(o)); localStorage.removeItem(o); } } } catch {}
@@ -1468,13 +1475,13 @@ const PATHS = {
   zoom:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5M10.5 8v5M8 10.5h5',
   edit:'M4 16 16 4l4 4L8 20H4zM14 6l4 4',
   arrange:'M3 3h5v5H3zM10 3h5v5h-5zM17 3h4v5h-4zM3 11h5v5H3zM10 11h5v5h-5zM17 11h4v5h-4z',
-  clear:'M3 3h13v13H3zM15 15l6 6m0-6-6 6',
+  clear:'M3 6V3h3M9 3h2M14 3h2v3M3 9v2M3 14v2h3M16 9v1M9 16h1M14 14l7.5 7.5m0-7.5-7.5 7.5',
   eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   eyeoff:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM3 3l18 18',
   undo:'M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3',
   redo:'M4 4v6h6M4.5 15a8 8 0 1 0 1.9-8.3L4 10',
   random:'M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 6-6s4-6 6-6h3m-4-4 4 4-4 4',
-  help:'M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4M12 18h.01',
+  help:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M9.2 9.3a2.9 2.9 0 1 1 4.4 2.5c-1.2.8-1.6 1.3-1.6 2.5M12 17.4h.01',
   chat:'M4 5h16v11H10l-5 4v-4H4z',
   exchange:'M3 7h17m-5-5 5 5-5 5M21 17H4m5-5-5 5 5 5',
   join:'M2 7h6v10H2zM16 7h6v10h-6zM9 12h6m-3-3v6',
@@ -1926,11 +1933,70 @@ function blitzLearn(ok){
 }
 
 /* ---------- Fachwahl und Leiste ---------- */
+/* ---------- Kachel-Bilder beim Üben (DS6, Stefan 22.12.2026) ----------
+   Gezeichnet statt Schriftzeichen (¶, ▦, ≡ …), damit auch Kinder, die nicht lesen, ihre Übung erkennen. Gleiches Bild auf der Kachel,
+   in der Leiste und auf der Karte „Für dich“. viewBox 80 × 56 wie CT_ILL. Wortarten behalten die Montessori-Zeichen. */
+const TILE_ILL = (() => {
+  const K='#2b2930',B='#346bc3',R='#c9414a',G='#27834b',O='#e8890c',P='#fff';
+  const F='font-family="Stufenfibel,sans-serif" font-weight="800"';
+  const sv=b=>`<svg viewBox="0 0 80 56" aria-hidden="true">${b}</svg>`;
+  const card=(x,y,w,h,t,c=K,fs=15)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${P}" stroke="${K}" stroke-width="2.2"/><text x="${x+w/2}" y="${y+h/2+fs*.36}" text-anchor="middle" font-size="${fs}" ${F} fill="${c}">${t}</text>`;
+  const sheet=(b,x=22,w=36)=>`<path d="M${x} 3h${w-9}l9 9v41H${x}z" fill="${P}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>${b}`;
+  const ln=(x,y,w,c='#9a94a0')=>`<path d="M${x} ${y}h${w}" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`;
+  const pen=(x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0l5-13L22-30l8 8L13-5z" fill="#f2cf4a" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 0l5-13 8 8z" fill="#f2d6a8" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 0l2-5 3 3z" fill="${K}"/></g>`;
+  const cubes=(n,x,y,c,s=7)=>Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*(s+1)}" width="${s}" height="${s}" rx="1.4" fill="${c}"/>`).join('');
+  const dot=(x,y,c=K,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const arc=(x,w,c,y=46)=>`<path d="M${x} ${y}q${w/2} 9 ${w} 0" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  const own = c => sv(card(12, 8, 56, 40, '', K) + `<path d="M40 12l4.7 10 11 1.2-8.2 7.3 2.3 10.8L40 35.8l-9.8 5.5 2.3-10.8-8.2-7.3 11-1.2z" fill="${c}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>`);
+  return {
+    number: sv(cubes(6,8,5,B)+cubes(6,19,5,B)+`<rect x="31" y="45" width="7" height="7" rx="1.4" fill="${G}"/><rect x="31" y="36" width="7" height="7" rx="1.4" fill="${G}"/><rect x="31" y="27" width="7" height="7" rx="1.4" fill="${G}"/><text x="59" y="38" text-anchor="middle" font-size="29" ${F} fill="${K}">23</text>`),
+    H: sv(`<rect x="15" y="3" width="50" height="50" rx="3" fill="#fff" stroke="${K}" stroke-width="2.2"/>`+[1,2,3,4].map(i=>`<path d="M${15+i*10} 3v50M15 ${3+i*10}h50" stroke="${K}" stroke-width="1"/>`).join('')+`<rect x="36" y="24" width="8.4" height="8.4" fill="${O}"/><path d="M40 33v14m-3.5-4l3.5 4 3.5-4" fill="none" stroke="${B}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+    add: sv(cubes(3,6,18,B,9)+cubes(3,64,18,'#9ab5e1',9)+`<path d="M40 16v24M28 28h24" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`),
+    sub: sv([0,1,2,3,4].map(i=>`<rect x="${7+i*14}" y="9" width="10" height="10" rx="2" fill="${B}" ${i>2?'opacity=".3"':''}/>`).join('')+[3,4].map(i=>`<path d="M${6+i*14} 20l12-12" stroke="${R}" stroke-width="2.8" stroke-linecap="round"/>`).join('')+`<path d="M27 38h26" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`),
+    Z: sv(`<rect x="3" y="7" width="74" height="17" rx="4" fill="#fff" stroke="${K}" stroke-width="2.2"/>`+Array.from({length:10},(_,i)=>dot(9+i*6.9,15.5,i<7?B:O,2.7)).join('')+`<text x="20" y="48" text-anchor="middle" font-size="20" ${F} fill="${B}">7</text><path d="M32 41h16M40 33v16" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/><text x="60" y="48" text-anchor="middle" font-size="20" ${F} fill="${O}">3</text>`),
+    written: sv(`<text x="52" y="19" text-anchor="end" font-size="17" letter-spacing="3" ${F} fill="${K}">234</text><text x="52" y="36" text-anchor="end" font-size="17" letter-spacing="3" ${F} fill="${K}">+ 52</text><path d="M16 41h40" stroke="${K}" stroke-width="3" stroke-linecap="round"/><rect x="42" y="44" width="10" height="10" rx="2" fill="#fff" stroke="${O}" stroke-width="2.2"/>`),
+    times: sv([0,1,2].map(r=>`<rect x="4" y="${4+r*17}" width="43" height="14" rx="7" fill="#e3edf9"/>`+[0,1,2,3].map(c=>dot(11+c*10,11+r*17,B,3.8)).join('')).join('')+`<text x="64" y="35" text-anchor="middle" font-size="19" ${F} fill="${K}">3·4</text>`),
+    money: sv(`<rect x="4" y="12" width="46" height="25" rx="3" fill="#e9c3c3" stroke="${K}" stroke-width="2.2"/><text x="27" y="30" text-anchor="middle" font-size="16" ${F} fill="${K}">10 €</text><circle cx="58" cy="37" r="15" fill="#d5b75a" stroke="${K}" stroke-width="2.2"/><circle cx="58" cy="37" r="10" fill="#d6dadd" stroke="${K}" stroke-width="1.2"/><text x="58" y="42.5" text-anchor="middle" font-size="15" ${F} fill="${K}">1</text>`),
+    blitz: sv([[14,16],[32,16],[23,32],[14,48],[32,48]].map(([x,y])=>dot(x,y,B,6)).join('')+`<path d="M62 3L48 30h12l-5 23 19-29H61z" fill="#f2cf4a" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`),
+    U: sv(`<circle cx="40" cy="28" r="25" fill="#fff" stroke="${K}" stroke-width="3"/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M40 6v${i%3?3:5}" transform="rotate(${i*30} 40 28)" stroke="${K}" stroke-width="2"/>`).join('')+`<path d="M40 28V11" stroke="${B}" stroke-width="3.4" stroke-linecap="round"/><path d="M40 28l9 6" stroke="${R}" stroke-width="4.6" stroke-linecap="round"/><circle cx="40" cy="28" r="3" fill="${K}"/>`),
+    G: sv(`<path d="M4 34h72v17H4z" fill="#f6e7b4" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`+Array.from({length:9},(_,i)=>`<path d="M${11+i*7.2} 34v${i%2?5:9}" stroke="${K}" stroke-width="1.8"/>`).join('')+`<g transform="translate(8 3)"><path d="M0 11q0-7 7-7h42l12 9-12 9H7q-7 0-7-7z" fill="${B}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" transform="scale(1 .95)"/></g>`),
+    L1: sv(`<rect x="6" y="6" width="32" height="32" rx="5" fill="#2f5ea8"/><path d="M22 12v20M22 32l-7-7M22 32l7-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="18" width="32" height="32" rx="5" fill="${G}"/><path d="M54 23h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="#fff"/>`),
+    L2: sv(`<path d="M28 3h24l17 17v16L52 53H28L11 36V20z" fill="${R}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><text x="40" y="34.5" text-anchor="middle" font-size="17" ${F} fill="#fff">STOP</text>`),
+    L3: sv(card(6,10,32,36,'A',R,25)+card(42,10,32,36,'a',R,25)),
+    L4: sv(`<circle cx="22" cy="28" r="15" fill="none"/><path d="M27 12a15 15 0 1 0 9 25A13 13 0 0 1 27 12z" transform="translate(-6 0)" fill="#f2cf4a" stroke="${K}" stroke-width="2.4"/><path d="M36 28h6" stroke="${K}" stroke-width="2.6" stroke-dasharray="1 4" stroke-linecap="round"/>`+card(43,16,34,24,'Rad',K,13).replace('Rad','Mond').replace('font-size="13"','font-size="11.5"')),
+    L5: sv(`<text x="1" y="24" font-size="15" ${F} fill="${K}">Hose</text><text x="1" y="46" font-size="15" ${F} fill="${K}">Rose</text><circle cx="57" cy="22" r="14" fill="#e3f0f7" fill-opacity=".85" stroke="${K}" stroke-width="3"/><text x="57" y="29" text-anchor="middle" font-size="19" ${F} fill="${R}">H</text><path d="M67 33l9 12" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`),
+    L6: sv(`<rect x="4" y="15" width="72" height="26" rx="5" fill="#fff" stroke="${K}" stroke-width="2.4"/><text x="40" y="33" text-anchor="middle" font-size="12.5" ${F} fill="${K}">Tom lacht<tspan fill="${R}" font-size="20">.</tspan></text>`),
+    L7: sv(sheet(ln(28,17,22)+ln(28,25,24)+ln(28,33,24)+ln(28,41,14))),
+    L8: sv(`<rect x="8" y="5" width="64" height="46" rx="4" fill="#fff" stroke="${K}" stroke-width="2.4"/><path d="M8 17h64M8 28.5h64M8 40h64M30 5v46M51 5v46" stroke="${K}" stroke-width="1.6"/><path d="M9 6h62v10H9z" fill="#f4d9a8"/><rect x="31" y="29.5" width="19" height="9.5" fill="${O}"/>`),
+    L9: sv(`<g transform="translate(-9 0)">${sheet('',14,34)}</g>`+sheet(ln(38,18,18)+ln(38,25,22)+ln(38,32,22)+ln(38,39,22)+ln(38,46,12),32,36)),
+    L10: sv(card(4,6,46,22,'Termin',K,12.5)+`<path d="M46 26h24q6 0 6 6v10q0 6-6 6H58l-8 6v-6h-2q-6 0-6-6V32q0-6 4-6z" fill="#fff4dc" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><text x="59" y="43.5" text-anchor="middle" font-size="19" ${F} fill="${O}">?</text>`),
+    L11: sv(`<path d="M20 4l10 17H10z" fill="#111"/><circle cx="58" cy="13" r="8.5" fill="#d3202b"/>`+card(4,28,32,22,'Hund',K,11.5)+card(42,28,33,22,'bellt',K,12)),
+    L12: sv(sheet(`<rect x="27" y="9" width="14" height="13" rx="2" fill="#8fc1e8" stroke="${K}" stroke-width="1.6"/>`+ln(46,13,6)+ln(28,29,24)+ln(28,36,24)+ln(28,43,16))+`<circle cx="60" cy="42" r="11" fill="${B}" stroke="#fff" stroke-width="2"/><path d="M60 41v6" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="60" cy="36" r="2.1" fill="#fff"/>`),
+    LS: sv(`<g transform="rotate(-9 20 18)">${card(5,8,30,19,'miaut.',K,8.6)}</g><g transform="rotate(8 58 18)">${card(43,8,30,19,'Die',K,12)}</g><g transform="rotate(-3 40 41)">${card(23,32,34,19,'Katze',K,10.5)}</g>`),
+    W1: sv(card(4,5,40,20,'Bus',K,14)+`<path d="M4 48h40" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><text x="6" y="45" font-size="15" ${F} fill="${B}">Bu</text>`+pen(28,46,1.15)),
+    W2: sv(`<path d="M10 44q0-24 17-24t17 24z" fill="#5f86cf" stroke="${K}" stroke-width="2.4"/><path d="M7 42h40v8H7z" fill="#3f63a8" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="16" r="5" fill="#f4efe4" stroke="${K}" stroke-width="2.2"/><text x="64" y="44" text-anchor="middle" font-size="32" ${F} fill="${O}">M</text>`),
+    W3: sv(['R','a','d'].map((t,i)=>`<rect x="${11+i*20}" y="14" width="18" height="24" rx="3" fill="#fff" stroke="${K}" stroke-width="2.2"/><text x="${20+i*20}" y="32" text-anchor="middle" font-size="17" ${F} fill="${K}">${t}</text>`).join('')),
+    W4: sv(['To','ma','te'].map((t,i)=>`<text x="${15+i*25}" y="33" text-anchor="middle" font-size="19" ${F} fill="${i%2?R:B}">${t}</text>`+arc(4+i*25,21,i%2?R:B,41)).join('')),
+    W5: sv(`<text x="40" y="34" text-anchor="middle" font-size="23" ${F} fill="${K}">Ta<tspan fill="${O}">ss</tspan>e</text><path d="M34 42h18" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/>`),
+    W6: sv(`<path d="M4 34h72" stroke="${K}" stroke-width="2.2"/><text x="5" y="30" font-size="14" ${F} fill="${K}"><tspan fill="${O}" font-size="20">D</tspan>er Bus<tspan fill="${O}" font-size="22">.</tspan></text>`+pen(50,48,.9,10)),
+    WE: sv(sheet([15,26,37].map((y,i)=>`<rect x="28" y="${y-4}" width="7" height="7" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1.7"/>${i<2?`<path d="M29 ${y-1}l2.2 2.4 4-5" stroke="${G}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}${ln(39,y,13)}`).join(''))),
+    W7: sv(`<path d="M12 6h56q6 0 6 6v24q0 6-6 6H34L22 52V42H12q-6 0-6-6V12q0-6 6-6z" fill="#e3f1e7" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`+ln(17,18,42,K)+ln(17,29,28,K)),
+    W8: sv(`<rect x="8" y="9" width="64" height="40" rx="4" fill="#fff" stroke="${K}" stroke-width="2.4"/><path d="M9 11l31 23 31-23" fill="none" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`),
+    W9: sv([['1',4],['2',29],['3',54]].map(([t,x],i)=>`<rect x="${x}" y="13" width="21" height="26" rx="3" fill="${['#e3edf9','#fff4dc','#e3f1e7'][i]}" stroke="${K}" stroke-width="2.2"/><text x="${x+10.5}" y="32" text-anchor="middle" font-size="16" ${F} fill="${K}">${t}</text>`).join('')+`<path d="M8 48h58m-6-4l6 4-6 4" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+    W10: sv(sheet(`<circle cx="33" cy="14" r="4.2" fill="#e0b48c" stroke="${K}" stroke-width="1.6"/><path d="M26 25q0-6 7-6t7 6z" fill="${B}" stroke="${K}" stroke-width="1.6"/>`+ln(45,14,6)+ln(28,32,24)+ln(28,39,24)+ln(28,46,14))),
+    W11: sv(sheet(ln(28,16,22)+ln(28,25,9)+`<path d="M41 25h12" stroke="${R}" stroke-width="2.8"/>`+ln(28,34,24)+ln(28,43,12))+pen(52,50,.95)),
+    P1: sv(`<text x="40" y="29" text-anchor="middle" font-size="20" ${F} fill="${K}"></text>`+[[6,B],[30,R],[54,B]].map(([x,c])=>dot(x+10,18,c,8)+arc(x,20,c,34)).join('')),
+    P2: sv(dot(16,20,B,9)+dot(64,20,R,9)+`<path d="M29 20h6m-3-3l3 3-3 3M51 20h-6m3-3l-3 3 3 3" stroke="${K}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`+arc(8,64,K,38)),
+    P3: sv(card(4,6,36,20,'Haus',K,12.5)+card(40,30,36,20,'Maus',K,12.5)+`<path d="M46 14q14 0 14 11m-4-4l4 5 4-5" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
+    P4: sv(`<path d="M18 22a11 11 0 0 1 22 0c0 7-5 9-7 13-2 3-1 8-5 11-4 2-8 0-9-3" fill="#f0c9a0" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 23a5 5 0 0 1 10 0c0 3-3 4-3 7" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><text x="60" y="40" text-anchor="middle" font-size="32" ${F} fill="${O}">M</text>`),
+    LX: own('#f2cf4a'), WX: own('#8fc1e8')
+  };
+})();
+const railSym = k => `<b aria-hidden="true" class="ct-sym">${TILE_ILL[k]}</b>`;
 const MATH_RAIL = ['number','add','sub','written','times','money','blitz'];   /* „Frei legen“ ist keine Übung: nur noch in Materialkiste und Unterricht (Komplettcheck F6, Stefan 14.12.2026) */
-const ZP_SYM = '<svg class="rail-tafel" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="6" width="19" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.3 6v10M9.1 6v10M12.9 6v10M16.7 6v10" stroke="currentColor" stroke-width=".8"/><circle cx="3.4" cy="11" r="1.4" fill="currentColor"/><circle cx="7.2" cy="11" r="1.4" fill="currentColor"/><circle cx="11" cy="11" r="1.4" fill="currentColor"/></svg>';
-const TAFEL_SYM = '<svg class="rail-tafel" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2h18v18H2zM2 8h18M2 14h18M8 2v18M14 2v18" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9" y="9" width="4" height="4" fill="currentColor"/></svg>';
-const READ_RAIL = [['L1','▣'],['L2','<small>STOP</small>'],['L3','A'],['L4','Ab'],['L5','<small>Ro|se</small>'],['L6','¶'],['L7','≣'],['L8','▦'],['L9','<small>¶¶</small>'],['L10','<small>Wort</small>'],['L11','<small>S·V</small>'],['L12','<small>¶¶¶</small>']];
-const HEAR_RAIL = [['P1','<small>●●</small>'],['P2','<small>●‿●</small>'],['P3','≈'],['P4','<small>M…</small>']];
+const READ_RAIL = ['L1','L2','L3','L4','L5','L6','L7','L8','L9','L10','L11','L12'].map(l => [l, TILE_ILL[l]]);
+const HEAR_RAIL = ['P1','P2','P3','P4'].map(l => [l, TILE_ILL[l]]);
+const WRITE_RAIL = ['W1','W2','W3','W4','W5','W6','WE','W7','W8','W9','W10','W11'].map(l => [l, TILE_ILL[l]]);
 function subjOfMode(m){ return m === 'diag' ? subjOfTest(app.diag?.subj) || 'M' : m === 'read' ? subjOfLvl(app.read.lvl) || 'D' : 'M'; }
 function forYouOffer(){
   const pid = data.current; if(!pid) return null;
@@ -1942,28 +2008,28 @@ function forYouOffer(){
 /* Leiste je Fach */
 /* Zehnerpartner: sichtbar in Leiste und als Kachel auf der Startseite (fehlte dort bis 0.50.0, DS1) */
 const zpVis = g => !g || (g.axHas('Z') ? g.axVisible('Z') : g.mode !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)));
-const zpTile = (g, lvOk) => ({mode:'read', lvl: g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1', last:'tenpair', sym:ZP_SYM, label:'Zehnerpartner'});
+const zpTile = (g, lvOk) => ({mode:'read', lvl: g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1', last:'tenpair', sym:TILE_ILL.Z, label:'Zehnerpartner'});
 function railMathHtml(g, lvOk){
-  const tafelBtn = !g || g.axVisible('H') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1'}" data-board="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'H'}"><b aria-hidden="true">${TAFEL_SYM}</b>Hunderter&shy;tafel</button>` : '';
-  const zBtn = zpVis(g) ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1'}" data-tenpair="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'Z'}"><b aria-hidden="true">${ZP_SYM}</b>Zehner&shy;partner</button>` : '';
-  return MATH_RAIL.filter(k => !g || g.modes.has(k)).map(k => `<button data-mode="${k}" aria-pressed="${app.mode === k && !(app.calc && ['add', 'sub'].includes(k))}"><b aria-hidden="true">${MODES[k].sym}</b>${MODES[k].label}</button>` + (k === 'number' ? tafelBtn : '') + (k === 'sub' ? zBtn : '')).join('') + (g && !g.modes.has('sub') ? zBtn : '') + (g && !g.modes.has('number') ? tafelBtn : '')
-    + (!g || g.axVisible('U') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1'}" data-clock="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'U'}"><b aria-hidden="true">◷</b>Uhr</button>` : '')
-    + (!g || g.axVisible('G') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1'}" data-size="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'G'}"><b aria-hidden="true">⚖</b>Größen</button>` : '');
+  const tafelBtn = !g || g.axVisible('H') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1'}" data-board="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'H'}">${railSym('H')}Hunderter&shy;tafel</button>` : '';
+  const zBtn = zpVis(g) ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1'}" data-tenpair="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'Z'}">${railSym('Z')}Zehner&shy;partner</button>` : '';
+  return MATH_RAIL.filter(k => !g || g.modes.has(k)).map(k => `<button data-mode="${k}" aria-pressed="${app.mode === k && !(app.calc && ['add', 'sub'].includes(k))}">${railSym(k)}${MODES[k].label}</button>` + (k === 'number' ? tafelBtn : '') + (k === 'sub' ? zBtn : '')).join('') + (g && !g.modes.has('sub') ? zBtn : '') + (g && !g.modes.has('number') ? tafelBtn : '')
+    + (!g || g.axVisible('U') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1'}" data-clock="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'U'}">${railSym('U')}Uhr</button>` : '')
+    + (!g || g.axVisible('G') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1'}" data-size="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'G'}">${railSym('G')}Größen</button>` : '');
 }
 function railDeutschHtml(g, lvOk){
   let h = '';
     const on = l => app.mode === 'read' && app.read.lvl === l;
-    const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>']];
+    const WR = [...WRITE_RAIL];
     /* nur eine Gruppe offen: die mit der aktiven Stufe oder die zuletzt angetippte */
     const open = (app.railGrp && app.railGrpLvl === app.read.lvl && app.mode === 'read' ? app.railGrp : null) || (app.mode === 'read' && 'WPA'.includes(String(app.read.lvl)[0]) ? String(app.read.lvl)[0] : 'L');
     const fold = (gp, name, n) => `<button class="rail-fold" data-railgrp="${gp}" aria-expanded="false" title="${name} aufklappen"><span>${name}</span><small>${n} Stufen ▾</small></button>`;
-    const RL = [...READ_RAIL, ['LS', '<small>⇄</small>'], ...(ownWords().length ? [['LX', '<small>★</small>']] : [])].filter(([l]) => lvOk(l));
-    WR.push(['WE', '<small>☰</small>'], ['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']); if(ownWords().length) WR.push(['WX', '<small>★</small>']);
+    const RL = [...READ_RAIL, ['LS', TILE_ILL.LS], ...(ownWords().length ? [['LX', TILE_ILL.LX]] : [])].filter(([l]) => lvOk(l));
+    if(ownWords().length) WR.push(['WX', TILE_ILL.WX]);
     const WL = WR.filter(([l]) => lvOk(l));
-    h += open !== 'L' ? fold('L', 'Lesen', RL.length) : `<span class="rail-h">Lesen</span>` + RL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${L_INFO[l].short}</button>`).join('');
-    h += open !== 'W' ? fold('W', 'Schreiben', WL.length) : `<span class="rail-h">Schreiben</span>` + WL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${W_INFO[l].short}</button>`).join('');
+    h += open !== 'L' ? fold('L', 'Lesen', RL.length) : `<span class="rail-h">Lesen</span>` + RL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true" class="ct-sym">${sym}</b>${L_INFO[l].short}</button>`).join('');
+    h += open !== 'W' ? fold('W', 'Schreiben', WL.length) : `<span class="rail-h">Schreiben</span>` + WL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true" class="ct-sym">${sym}</b>${W_INFO[l].short}</button>`).join('');
     const HL = HEAR_RAIL.filter(([l]) => lvOk(l));
-    if(HL.length) h += open !== 'P' ? fold('P', 'Hören', HL.length) : `<span class="rail-h">Hören</span>` + HL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${sym}</b>${L_INFO[l].short}</button>`).join('');
+    if(HL.length) h += open !== 'P' ? fold('P', 'Hören', HL.length) : `<span class="rail-h">Hören</span>` + HL.map(([l, sym]) => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true" class="ct-sym">${sym}</b>${L_INFO[l].short}</button>`).join('');
     const AL = [...A_LEVELS, 'AS'].filter(lvOk);   /* Wortarten mit Montessori-Zeichen (WA) */
     if(AL.length) h += open !== 'A' ? fold('A', 'Wortarten', AL.length) : `<span class="rail-h">Wortarten</span>` + AL.map(l => `<button data-mode="read" data-lvl="${l}" aria-pressed="${on(l)}"><b aria-hidden="true">${waRail(l)}</b>${rdInfo(l).short}</button>`).join('');
   return h;
@@ -2012,9 +2078,19 @@ function setSubject(subj){
 }
 
 /* ---------- Kopfzeile, Werkzeugleiste ---------- */
+/* Leiste (DS5): Der gewählte Eintrag ist immer zu sehen; geht es unten weiter, wird der Rand blass */
+function railMore(){ const r = document.querySelector('.rail'); r.classList.toggle('more', r.scrollHeight - r.clientHeight - r.scrollTop > 8); }
+function railSee(){
+  const r = document.querySelector('.rail'), b = r.querySelector('#modes [aria-pressed=true]:not([data-subj])'); if(!b && app.mode === 'home') r.scrollTop = 0; railMore();
+  if(!b || r.scrollHeight <= r.clientHeight + 4) return;
+  const R = r.getBoundingClientRect(), x = b.getBoundingClientRect(), k = R.height/r.offsetHeight || 1, top = R.top + ($('#btn-home')?.offsetHeight || 0)*k + 8, bot = R.bottom - 48*k;
+  if(x.bottom > bot) r.scrollTop += (x.bottom - bot)/k; else if(x.top < top) r.scrollTop -= (top - x.top)/k; railMore();
+}
+document.querySelector('.rail').addEventListener('scroll', railMore, {passive:true}); addEventListener('resize', () => requestAnimationFrame(railSee));
 function renderTop(){
   $('#modes').innerHTML = railHtml();
   document.querySelector('.rail').classList.toggle('compact', !!SUBJECTS[settings.subject]?.compact);
+  document.body.classList.toggle('rail-empty', !$('#modes').children.length); requestAnimationFrame(railSee);
   const gM = settings.subject === 'M' && !app.kiste ? guideOf('M') : null;
   const okR = gM ? (['add', 'sub'].includes(app.mode) ? gM.addZrs : gM.zrs) : null;
   if(okR && !okR.has(app.range) && ['number', 'add', 'sub'].includes(app.mode)){ app.range = Math.max(...[...okR].filter(r => RANGES.includes(r)), 10); for(const k of Object.keys(app.tasks)) app.tasks[k] = blankTask(); }
@@ -2089,7 +2165,7 @@ function renderWelcome(){
     if(app.mode !== 'blitz' && !app.fkAuto){ app.fkAuto = true; try { randomAny(); } finally { app.fkAuto = false; } if(task().ready || app.mode !== 'number' && app.mode !== 'add' && app.mode !== 'sub') return; }
   }
   $('#equation').textContent = ''; $('#words').hidden = true; $('#prompt').textContent = ''; setHint(''); $('#controls').innerHTML = '';
-  $('#stage').innerHTML = `<div class="welcome"><div><div class="mark" aria-hidden="true"><svg viewBox="0 0 54 40"><rect x="4" y="5" width="30" height="30" rx="1.5" fill="${fillOf('h','a')}"/><path d="M7 5v30M4 8h30M10 5v30M4 11h30M13 5v30M4 14h30M16 5v30M4 17h30M19 5v30M4 20h30M22 5v30M4 23h30M25 5v30M4 26h30M28 5v30M4 29h30M31 5v30M4 32h30" stroke="#0004" stroke-width=".5"/><rect x="40" y="5" width="3.4" height="30" rx="1" fill="${fillOf('z','a')}"/><path d="M40 8h3.4M40 11h3.4M40 14h3.4M40 17h3.4M40 20h3.4M40 23h3.4M40 26h3.4M40 29h3.4M40 32h3.4" stroke="#0004" stroke-width=".5"/><rect x="48" y="31.6" width="3.4" height="3.4" rx=".8" fill="${fillOf('e','a')}"/></svg></div>
+  $('#stage').innerHTML = `<div class="welcome"><div>${['written', 'times', 'money'].includes(app.mode) ? `<div class="mark mark-t" aria-hidden="true">${TILE_ILL[app.mode]}</div>` : `<div class="mark" aria-hidden="true"><svg viewBox="0 0 54 40"><rect x="4" y="5" width="30" height="30" rx="1.5" fill="${fillOf('h','a')}"/><path d="M7 5v30M4 8h30M10 5v30M4 11h30M13 5v30M4 14h30M16 5v30M4 17h30M19 5v30M4 20h30M22 5v30M4 23h30M25 5v30M4 26h30M28 5v30M4 29h30M31 5v30M4 32h30" stroke="#0004" stroke-width=".5"/><rect x="40" y="5" width="3.4" height="30" rx="1" fill="${fillOf('z','a')}"/><path d="M40 8h3.4M40 11h3.4M40 14h3.4M40 17h3.4M40 20h3.4M40 23h3.4M40 26h3.4M40 29h3.4M40 32h3.4" stroke="#0004" stroke-width=".5"/><rect x="48" y="31.6" width="3.4" height="3.4" rx=".8" fill="${fillOf('e','a')}"/></svg></div>`}
     <h2>${app.calc ? 'Rechenhilfe: Welche Aufgabe hast du?' : {number:'Welche Zahl legst du?', add:'Welche Plus-Aufgabe legst du?', sub:'Welche Minus-Aufgabe legst du?', written:'Welche Aufgabe rechnest du schriftlich?', times:'Welche Mal-Aufgabe übst du?', money:'Rechnen mit Geld'}[app.mode]}</h2>
     <p>${app.calc ? 'Wähle oben Plus oder Minus und trage deine Zahlen ein. Dann rechnest du mit Material, Feld, Tafel oder Zahlenstrahl – wie es dir hilft.' : app.mode === 'times' ? 'Wähle oben die Reihen – oder trage eine Aufgabe ein.' : app.mode === 'money' ? 'Oben wählst du: Betrag legen oder Wechselgeld.' : 'Trage oben ein – oder lass dir eine Aufgabe geben.'}</p>
     <div class="acts"><button id="w-edit" ${app.mode === 'money' ? 'hidden' : ''}>${icon('edit')}<span>${app.mode === 'number' ? 'Zahl eintragen' : 'Aufgabe eintragen'}</span></button>
@@ -5436,7 +5512,7 @@ const ICON = {
   Sonne: ic(`<circle cx="32" cy="32" r="12" fill="#f2cf4a" stroke="${INK}" stroke-width="2.5"/>${[0,45,90,135,180,225,270,315].map(a => `<path d="M32 12v-6" transform="rotate(${a} 32 32)" stroke="#e0a72a" stroke-width="3.5" stroke-linecap="round"/>`).join('')}`),
   Mond:  ic(`<path d="M38 8a24 24 0 1 0 18 38A19 19 0 1 1 38 8z" fill="#f2cf4a" stroke="${INK}" stroke-width="2.5"/>`),
   Radio: ic(`<path d="M44 22l10-14" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><rect x="7" y="22" width="50" height="32" rx="6" fill="#8e9a8f" stroke="${INK}" stroke-width="2.5"/><circle cx="22" cy="38" r="9" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="36" y="30" width="14" height="6" rx="2" fill="#fff"/><circle cx="40" cy="45" r="3" fill="${INK}"/><circle cx="48" cy="45" r="3" fill="${INK}"/>`),
-  Limo:  ic(`<path d="M26 6h12v12q7 6 7 13v23q0 4-4 4H23q-4 0-4-4V31q0-7 7-13z" fill="#f2cf4a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="19" y="34" width="26" height="12" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="25" y="3" width="14" height="5" rx="1" fill="#cf6b6b"/>`),
+  Limo: ic(`<path d="M42 4l-7 16" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M42 4l-7 16" stroke="#e05a5a" stroke-width="3" stroke-linecap="round"/><path d="M14 18h34l-4 40q0 3-3 3H21q-3 0-3-3z" fill="#eaf4fa" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M16.2 27h29.6l-3 30q0 1.6-1.6 1.6H20.8q-1.6 0-1.6-1.6z" fill="#f7b43c"/><circle cx="26" cy="50" r="2" fill="#fff"/><circle cx="33" cy="43" r="2.4" fill="#fff"/><circle cx="27" cy="37" r="1.7" fill="#fff"/><circle cx="37" cy="52" r="1.6" fill="#fff"/><circle cx="38" cy="34" r="1.6" fill="#fff"/><circle cx="48" cy="19" r="10" fill="#f2cf4a" stroke="${INK}" stroke-width="2.4"/><circle cx="48" cy="19" r="6.6" fill="#fff6cf"/><path d="M48 12.6v12.8M41.6 19h12.8M43.6 14.6l8.8 8.8M52.4 14.6l-8.8 8.8" stroke="#f2cf4a" stroke-width="1.7"/>`),
   Gabel: ic(`<path d="M32 30v28" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M23 6v14q0 10 9 10t9-10V6M29 6v14M35 6v14" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`),
   Hammer: ic(`<rect x="28" y="22" width="8" height="36" rx="3" fill="#c47f4a" stroke="${INK}" stroke-width="2.5"/><rect x="10" y="10" width="44" height="14" rx="3" fill="#9aa1a8" stroke="${INK}" stroke-width="2.5"/>`),
   Pinsel:ic(`<path d="M27 21q0-13 5-16 5 3 5 16z" fill="#5f86cf" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="26" y="21" width="12" height="9" fill="#c9cdd1" stroke="${INK}" stroke-width="2.5"/><rect x="28" y="30" width="8" height="28" rx="3" fill="#c47f4a" stroke="${INK}" stroke-width="2.5"/>`),
@@ -5468,7 +5544,7 @@ const ICON = {
   ['M52 13L62 15Q63 18 60 19L52 19Z', '#e8b02e'],
 ]) + `<path d="M39 29Q43 31 46 29" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 36Q50 34 53 41Q48 41 43 40Z" fill="#8a4b2f"/><path d="M17 37Q30 32 43 39Q35 45 22 45Z" fill="#7a6650" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 40l7 2-2 2-6-1z" fill="#3f63b8"/><circle cx="48.5" cy="14" r="1.9" fill="${INK}"/><path d="M2 55q8-4 16 0t16 0 16 0 12 0" fill="none" stroke="#5f86cf" stroke-width="2.5" stroke-linecap="round"/>`),
   Wal:   ic(`<path d="M6 34q2-16 24-16 18 0 22 14l6-8q4-2 4 2l-4 10 4 10q0 4-4 2l-6-6q-6 12-24 12-22 0-22-20z" fill="#5f86cf" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 40q12 8 36 2" fill="none" stroke="#dbe5f5" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="32" r="2.2" fill="${INK}"/><path d="M24 14q0-6-4-8M24 14q2-6 6-7M24 14v-9" fill="none" stroke="#7fa7e0" stroke-width="2.2" stroke-linecap="round"/>`),
-  Rabe:  ic(`<path d="M14 30q4-14 18-14 8 0 12 6l10 2-9 4q2 10-6 18l4 12h-4l-4-10q-6 2-12 0l-10 8 2-10q-4-8-1-16z" fill="#3a3a44" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 22l14 2-12 4z" fill="#e8b84a" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="22" r="2.6" fill="#fff"/><circle cx="37.5" cy="22" r="1.2" fill="${INK}"/><path d="M20 34q8 2 14-4" fill="none" stroke="#6b6b78" stroke-width="2" stroke-linecap="round"/>`),
+  Rabe: ic(`<path d="M24 47v9m-4 0h8M34 46v10m-4 0h8" fill="none" stroke="#6b6b78" stroke-width="2.6" stroke-linecap="round"/><path d="M8 58h40" stroke="#8a5a34" stroke-width="4.5" stroke-linecap="round"/><path d="M45 13l16 6.5q-7 4.5-15 3.5z" fill="#8a8a96" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M3 53l9-19q5-13 19-16 2-10 11-10 9 1 9 10 0 5-2 9-1 13-12 19-8 3-17 1z" fill="#2f2f3a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 38q9-9 22-9-1 11-14 13-6 1-12 4" fill="#51515f" stroke="#7d7d8c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="43" cy="16" r="3" fill="#fff"/><circle cx="43.6" cy="16" r="1.5" fill="${INK}"/>`),
   Kamel: pad(sil([
   ['M9 35Q9 28 15 26Q18 14 24 14Q29 14 31 21Q34 14 39 14Q45 14 47 25Q50 27 51 31Q51 41 44 41H15Q9 41 9 35Z', '#d6a65a'],
   ['M44 23Q49 23 51 27Q53 26 53 21L54 15Q55 11 59 11L62 11.5Q64.5 13 64 16.5L58.5 18Q59.5 24 58.5 31Q56 39 47 38Z', '#d6a65a'],
@@ -5492,7 +5568,7 @@ const ICON = {
   Topf:  ic(`<path d="M12 26h40v22q0 8-8 8H20q-8 0-8-8z" fill="#9aa0a6" stroke="${INK}" stroke-width="2.5"/><path d="M12 30H4M52 30h8" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M10 24q22-8 44 0" fill="#b9bec3" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 20v-4h10v4" fill="#3a3a44" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 38h28" stroke="#cfd4d8" stroke-width="2.5" stroke-linecap="round"/>`),
   Pfanne: ic(`<path d="M44 33L60 25" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M44 33L60 25" stroke="#8a6a4a" stroke-width="4" stroke-linecap="round"/><ellipse cx="26" cy="36" rx="20" ry="11" fill="#3a3a44" stroke="${INK}" stroke-width="2.5"/><ellipse cx="26" cy="34" rx="16" ry="7" fill="#55555f"/><ellipse cx="25" cy="34" rx="9" ry="4.5" fill="#fff"/><ellipse cx="25" cy="33.5" rx="3.5" ry="2.2" fill="#f2b632"/>`),
   Teller: ic(`<ellipse cx="32" cy="36" rx="26" ry="14" fill="#fff" stroke="${INK}" stroke-width="2.5"/><ellipse cx="32" cy="35" rx="16" ry="8" fill="none" stroke="#cfd4d8" stroke-width="2.5"/>`),
-  Löffel: ic(`<path d="M10 12q8-10 18-2 7 7 1 16-4 5-9 4l29 28-4 4-28-29q-2 5-7 1-8-8 0-22z" fill="#cfd4d8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 14q4-4 8-1" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`),
+  Löffel: ic(`<g transform="rotate(38 32 32)"><path d="M30 27h4l2.4 29q.4 5-4.4 5t-4.4-5z" fill="#cfd4d8" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 1c7 0 10 8 10 15 0 8-5 13-10 13S22 24 22 16C22 9 25 1 32 1z" fill="#cfd4d8" stroke="${INK}" stroke-width="2.6"/><path d="M32 5.5c4.4 0 6.5 5.5 6.5 10.5 0 5.5-3 9-6.5 9s-6.5-3.5-6.5-9c0-5 2.1-10.5 6.5-10.5z" fill="#aab2b9"/><path d="M28.6 9.5q-1.4 3-1.2 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>`),
   Kanne: ic(`<path d="M16 18h26l-2 34q0 4-4 4H22q-4 0-4-4z" fill="#e8b84a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M42 24q12 0 10 12t-12 10" fill="none" stroke="${INK}" stroke-width="3"/><path d="M17 19L5 18l3 5 9 5" fill="#e8b84a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 18h30" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M26 18v-6h6v6" fill="${INK}"/>`),
   Besen: ic(`<path d="M46 4L30 38" stroke="#8a6a4a" stroke-width="4.5" stroke-linecap="round"/><path d="M24 36l14 6-4 18H6z" fill="#e8c46a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 54l8-14M20 56l7-12M27 57l5-11" stroke="#b5832a" stroke-width="1.8" stroke-linecap="round"/>`),
   Eimer: ic(`<path d="M14 22h36l-4 34H18z" fill="#5f86cf" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="22" rx="18" ry="5" fill="#dbe5f5" stroke="${INK}" stroke-width="2.5"/><path d="M14 22q0-18 18-18t18 18" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M18 34h28" stroke="#3f63a8" stroke-width="2"/>`),
@@ -5503,7 +5579,7 @@ const ICON = {
   Seife: ic(`<path d="M18 30q0-6 6-6h16q6 0 6 6v24q0 4-4 4H22q-4 0-4-4z" fill="#9fd4e8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 24v-8h8v8" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M26 14h16v-4H24q-6 0-8 4" fill="#fff" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 16q-3 6 0 8 3-2 0-8z" fill="#7fb3c8"/><rect x="22" y="36" width="20" height="12" rx="2" fill="#fff" opacity=".85"/><circle cx="28" cy="42" r="2.2" fill="#9fd4e8"/><circle cx="35" cy="41" r="2.8" fill="#9fd4e8"/>`),
   /* ---- neue Symbole: Kleidung, Schule, Alltag ---- */
   Socke: ic(`<path d="M20 14h20v22l9 8q6 6 0 12t-13 0L23 44q-3-3-3-7z" fill="#e0954a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><rect x="18" y="5" width="24" height="10" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.2"/><path d="M24 7v6M30 7v6M36 7v6" stroke="#cfc6b4" stroke-width="1.6"/><path d="M38 47l7 7" stroke="#c97a30" stroke-width="5" stroke-linecap="round"/>`),
-  Schal: ic(`<path d="M14 20q18-10 36 0" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M14 20q18-10 36 0" fill="none" stroke="#c9414a" stroke-width="7.5" stroke-linecap="round"/><path d="M14 22q-6 8 6 10t24-4" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M14 22q-6 8 6 10t24-4" fill="none" stroke="#c9414a" stroke-width="7.5" stroke-linecap="round"/><path d="M38 28l6 24-9 3-7-23z" fill="#c9414a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 38l8-2M36 45l8-2" stroke="#f3c6c6" stroke-width="2.5"/><path d="M36 55l-1 5M39 54l0 5M42 53l1 5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  Schal: ic(`<path d="M36 22l14-3 7 35-11 2z" fill="#c9414a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M42.5 36.5l10.7-2M44.5 46.5l10.7-2" stroke="#f3d9a0" stroke-width="3.6"/><path d="M47 56l.6 5M50.5 55.5l.6 5M54 55l.7 5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M8 17q0-11 24-11t24 11q0 12-24 12T8 17z" fill="#c9414a" stroke="${INK}" stroke-width="2.5"/><path d="M19 15.5q0-3.5 13-3.5t13 3.5q0 3-13 3t-13-3z" fill="#7d232b" stroke="${INK}" stroke-width="2.2"/><path d="M12 24l4-5M24 28l1.5-6.5M52 24l-4-5" stroke="#f3d9a0" stroke-width="3.6"/><path d="M27 22l14 4-9 31-12-3z" fill="#c9414a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24.5 38.5l11 3.2M22 47.5l11 3" stroke="#f3d9a0" stroke-width="3.6"/><path d="M21.5 55l-1.2 5M25.5 56l-1 5M29.5 57l-1 5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`),
   Brille: ic(`<circle cx="18" cy="34" r="11" fill="#dbe9f7" stroke="${INK}" stroke-width="3"/><circle cx="46" cy="34" r="11" fill="#dbe9f7" stroke="${INK}" stroke-width="3"/><path d="M29 32q3-4 6 0" fill="none" stroke="${INK}" stroke-width="3"/><path d="M7 32L3 24M57 32l4-8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M12 30q3-4 6-4M40 30q3-4 6-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`),
   Koffer: ic(`<rect x="8" y="20" width="48" height="34" rx="5" fill="#c69a6d" stroke="${INK}" stroke-width="2.5"/><path d="M24 20v-6q0-4 4-4h8q4 0 4 4v6" fill="none" stroke="${INK}" stroke-width="3"/><path d="M20 20v34M44 20v34" stroke="#8a6a4a" stroke-width="3"/><path d="M8 34h48" stroke="#8a6a4a" stroke-width="2"/>`),
   Schlüssel: ic(`<circle cx="18" cy="24" r="11" fill="#e8b84a" stroke="${INK}" stroke-width="2.5"/><circle cx="18" cy="24" r="4" fill="#fffdf8" stroke="${INK}" stroke-width="2"/><path d="M26 31l26 24M42 46l6-6M48 52l5-5" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M26 31l26 24M42 46l6-6M48 52l5-5" stroke="#e8b84a" stroke-width="3.5" stroke-linecap="round"/>`),
@@ -5520,7 +5596,7 @@ const ICON = {
   Lineal: ic(`<rect x="4" y="24" width="56" height="16" rx="2" fill="#e8c46a" stroke="${INK}" stroke-width="2.5"/>${Array.from({length:11}, (_, i) => `<path d="M${8 + i*4.8} 24v${i % 5 === 0 ? 9 : 5}" stroke="${INK}" stroke-width="1.6"/>`).join('')}`),
   Ofen:  ic(`<rect x="10" y="8" width="44" height="48" rx="4" fill="#f4efe4" stroke="${INK}" stroke-width="2.5"/><rect x="16" y="24" width="32" height="24" rx="3" fill="#3a3a44" stroke="${INK}" stroke-width="2.2"/><path d="M20 36h24" stroke="#e8890c" stroke-width="2" stroke-dasharray="3 3"/><circle cx="20" cy="15" r="3" fill="#9aa0a6" stroke="${INK}" stroke-width="1.6"/><circle cx="30" cy="15" r="3" fill="#9aa0a6" stroke="${INK}" stroke-width="1.6"/><path d="M38 15h10" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`),
   Nase:  ic(`<path d="M29 8q-2 18-10 30-6 8 0 12 5 3 10 0 3 3 6 0 5 3 10 0 6-4 0-12-8-12-10-30z" fill="#f0c9a0" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 46q2 2 4 0M36 46q2 2 4 0" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/><path d="M33 14q2 14 6 22" fill="none" stroke="#dba97a" stroke-width="2" stroke-linecap="round"/>`),
-  Nudel: ic(`<ellipse cx="18" cy="46" rx="9" ry="4.5" transform="rotate(45 18 46)" fill="#f2cf4a" stroke="${INK}" stroke-width="2.5"/><path d="M11.6 39.6L39.6 11.6 52.4 24.4 24.4 52.4z" fill="#f2cf4a"/><path d="M11.6 39.6L39.6 11.6M24.4 52.4L52.4 24.4" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/><path d="M15 43l28-28M18.5 46.5l28-28M22 50l28-28" stroke="#d8a91f" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="46" cy="18" rx="9" ry="4.5" transform="rotate(45 46 18)" fill="#e8c04a" stroke="${INK}" stroke-width="2.5"/><ellipse cx="46" cy="18" rx="5" ry="2.2" transform="rotate(45 46 18)" fill="#8a6a2a"/>`),
+  Nudel: ic(`<g transform="rotate(-42 32 32)">${[0,1,2,3,4,5].map(i=>`<path d="M${3+i*9.4} 40q-1-14 7-18 8-2 6 5-1 11-6 15-6 3-7-2z" fill="${i%2?'#f6d765':'#f2c93a'}" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M${7+i*9.4} 38q1-8 5-12" fill="none" stroke="#fff3bf" stroke-width="2" stroke-linecap="round"/>`).join('')}</g>`),
 };
 const WORDS = {
   Bus:['Bus'], Auto:['Au','to'], Rad:['Rad'], Sofa:['So','fa'], Lampe:['Lam','pe'], Tasse:['Tas','se'], Hose:['Ho','se'], Dose:['Do','se'], Rose:['Ro','se'],
@@ -5581,7 +5657,7 @@ const qOwn = it => qBelow(it) || (it.type === 'choice' && it.layout === 'side' &
 /* „lege“: Hand legt einen Würfel ab (Stefan 15.12.2026: „eine Hand wäre hier besser“) */
 const OP_GLYPH = {
   schau:'<path d="M1.5 12q10.5-11 21 0q-10.5 11-21 0z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#fff"/>',
-  tippe:'<path d="M9.5 21.5v-10a1.7 1.7 0 0 1 3.4 0v5.2l4.3.9q2.1.5 1.7 2.7l-.5 1.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 8.2a5.3 5.3 0 0 1 9.9-2.2M4 6.2a8.3 8.3 0 0 1 14-2.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  tippe:'<path d="M9 13.5V4.6a1.9 1.9 0 0 1 3.8 0v6l6 1.3q2.4.6 2 3l-.9 5q-.4 2.1-2.6 2.1h-4.2q-1.6 0-2.6-1.2l-5-5.8a1.6 1.6 0 0 1 2.3-2.2z" fill="#fff"/><path d="M5.2 6.4a6 6 0 0 1 1.4-4.2M16.8 6.4a6 6 0 0 0-1.4-4.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
   lege:'<g transform="translate(1.7 -1.8) scale(.8)"><path d="M4.5 13.5V7.5a1.5 1.5 0 0 1 3 0v4M7.5 11.5V5a1.5 1.5 0 0 1 3 0v6.5M10.5 11V4.5a1.5 1.5 0 0 1 3 0V11M13.5 11.5V6a1.5 1.5 0 0 1 3 0v8.5l2.3-2.6a1.5 1.5 0 0 1 2.3 1.9l-3.9 5.2a5 5 0 0 1-4 2H9.5a5 5 0 0 1-5-5z" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="8" y="16.4" width="8" height="4.8" rx="1" fill="#fff"/><path d="M3 22.6h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
   lies:'<path d="M2 6q5-2 10 1 5-3 10-1v13q-5-2-10 1-5-3-10-1zM12 7v13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>',
   schreibe:'<path d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8zM14 6.6l3.4 3.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 22h18" stroke="#fff" stroke-width="1.4"/>',
@@ -6957,6 +7033,9 @@ const cellLabel = key => { const [ax, a, b] = key.split('|'), i = cellInfo(key);
    Schreiben und Rechtschreibung W1–W6 (BP GENT Deutsch 2.1.2)
    ===================================================================== */
 const W_LEVELS = ['W1','W2','W3','W4','W5','W6'];
+/* DS3 (Stefan 22.12.2026): W5 Merkstellen und U5 Zeitspannen sind keine Vorstufe der nächsten Stufe (wer lautgetreu Sätze schreibt, kann
+   noch keine Merkstellen; wer den Kalender liest, noch keine Zeitspannen). Sie werden nie abgeleitet, sondern immer selbst getestet. */
+const W_LINE = () => W_LEVELS.filter(l => l !== 'W5'), U_LINE = () => U_LEVELS.filter(l => l !== 'U5');
 const W_INFO = {
   WE:{name:'Einkaufszettel', short:'Einkaufszettel', bp:'D 2.1.2.3 Lautgetreues Schreiben (Alltag)', kann:'schreibt einen Einkaufszettel zu Bildern', ziel:'schreibt Wörter für den Alltag lautgetreu auf (Einkaufszettel, Notizen)', analog:'echten Einkaufszettel für die Schulküche schreiben und damit einkaufen'},
   WX:{name:'Meine Wörter', short:'Meine Wörter', bp:'D 2.1.2.4 Logographemisches Schreiben (Lernwörter)', kann:'schreibt eigene Lernwörter ab und aus dem Gedächtnis', ziel:'schreibt bedeutsame Wörter (Namen, Praktikumswörter) sicher und auswendig', analog:'Lernwörterkartei: Lesen – Merken – Abdecken – Schreiben – Vergleichen; Wörter im Alltag suchen (Etiketten, Schilder)'},
@@ -6969,7 +7048,9 @@ const W_INFO = {
 };
 for(const [k, v] of Object.entries(W_INFO)){ v.offer = {text:`Schreiben: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, ' + v.bp; }
 /* lautgetreu: Doppelmitlaute, Dehnungs-h, ie, ck, tz, -er usw. zählen nicht */
-const lautNorm = w => w.toLowerCase().trim().replace(/ä/g, 'e').replace(/ß/g, 's').replace(/ie/g, 'i').replace(/ck/g, 'k').replace(/tz/g, 'z').replace(/([bdfgklmnprst])\1/g, '$1').replace(/([aeiou])h(?![aeiou])/g, '$1').replace(/v/g, 'f').replace(/(dt|d)$/, 't').replace(/er$/, 'a').replace(/el$/, 'l').replace(/en$/, 'n').replace(/j/g, 'i');
+/* DS9 (Stefan 22.12.2026): auch gleich klingende Schreibungen gelten: ai/ei (Saife), oi/eu/äu (Oile), ts/z (Pilts), doppelte Selbstlaute
+   (Naase, Hoose), scht/schp am Wortanfang (Schtuhl). Nur dort, wo lautgetreu genügt (nicht bei Merkstellen, W5). */
+const lautNorm = w => w.toLowerCase().trim().replace(/^sch(?=[tp])/, 's').replace(/ä/g, 'e').replace(/ß/g, 's').replace(/ie/g, 'i').replace(/[ae][iy]/g, 'ei').replace(/eu|o[iy]/g, 'oi').replace(/([aeou])\1/g, '$1').replace(/ii/g, 'i').replace(/ck/g, 'k').replace(/t[zs]/g, 'z').replace(/([bdfgklmnprst])\1/g, '$1').replace(/([aeiou])h(?![aeiou])/g, '$1').replace(/v/g, 'f').replace(/(dt|d)$/, 't').replace(/er$/, 'a').replace(/el$/, 'l').replace(/en$/, 'n').replace(/j/g, 'i');
 const KEYS = 'abcdefghijklmnopqrstuvwxyzäöüß'.split('');
 /* QWERTZ wie auf Handy und Tablet; ß in der dritten Reihe (am Handy liegt es hinter dem s) */
 const QWERTZ = ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'];
@@ -7159,12 +7240,14 @@ const uStep = () => 5;
 const uMin1 = () => pick(Array.from({length:59}, (_, i) => i + 1).filter(m => m % 5));
 const H12 = h => ((h + 11) % 12) + 1;
 const dig = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+const VIERTEL = () => settings.viertelOst ? ['viertel vier', 'dreiviertel vier'] : ['Viertel nach', 'Viertel vor'];
 function timeWords(h, m){
   const H = H12(h), N = H12(h + 1);
   if(m === 0) return `${H} Uhr`;
   if(m === 30) return `halb ${N}`;
-  if(m === 15) return `Viertel nach ${H}`;
-  if(m === 45) return `Viertel vor ${N}`;
+  /* DS8 (Stefan 22.12.2026): In Süd- und Ostdeutschland sagt man „viertel vier“ (3:15) und „dreiviertel vier“ (3:45); Schalter im Mathe-Reiter */
+  if(m === 15) return settings.viertelOst ? `viertel ${N}` : `Viertel nach ${H}`;
+  if(m === 45) return settings.viertelOst ? `dreiviertel ${N}` : `Viertel vor ${N}`;
   /* wie man es sagt: bis 20 „nach“, dann „vor halb“ / „nach halb“, ab 40 „vor“ */
   if(m <= 20) return `${m} nach ${H}`;
   if(m < 30) return `${30 - m} vor halb ${N}`;
@@ -7176,13 +7259,14 @@ function clockSvg(h, m, {size = 220, ring = false, hands = true, cls = ''} = {})
   const C = 120, R = 92;
   let s = `<circle cx="${C}" cy="${C}" r="${R}" fill="#fff" stroke="${INK}" stroke-width="6"/>`;
   for(let i = 0; i < 60; i++){ const big = i % 5 === 0; s += `<path d="M${C} ${C - R + 6}v${big ? 11 : 5}" transform="rotate(${i*6} ${C} ${C})" stroke="${INK}" stroke-width="${big ? 3 : 1.4}"/>`; }
-  for(let i = 1; i <= 12; i++){ const a = i*Math.PI/6; s += `<text x="${C + Math.sin(a)*64}" y="${C - Math.cos(a)*64 + 8.5}" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}" font-family="Arial">${i}</text>`; }
   if(ring) for(let i = 0; i < 12; i++){ const a = i*Math.PI/6; s += `<text x="${C + Math.sin(a)*108}" y="${C - Math.cos(a)*108 + 5}" text-anchor="middle" font-size="13" fill="#2f5ea8" font-weight="700" font-family="Arial">${String(i*5).padStart(2, '0')}</text>`; }
   if(hands){
     const ha = ((h % 12) + m/60)*30, ma = m*6;
     s += `<path d="M${C} ${C + 10}V${C - 48}" transform="rotate(${ha} ${C} ${C})" stroke="#c9414a" stroke-width="9" stroke-linecap="round"/>`;
-    s += `<path d="M${C} ${C + 14}V${C - 78}" transform="rotate(${ma} ${C} ${C})" stroke="#2f5ea8" stroke-width="5.5" stroke-linecap="round"/>`;
+    s += `<path d="M${C} ${C + 14}V${C - 74}" transform="rotate(${ma} ${C} ${C})" stroke="#2f5ea8" stroke-width="5.5" stroke-linecap="round"/>`;
   }
+  /* Zahlen über dem Zeiger mit weißem Rand: Der lange Zeiger verdeckte die Zahl, auf die er zeigt (DS5) */
+  for(let i = 1; i <= 12; i++){ const a = i*Math.PI/6; s += `<text x="${C + Math.sin(a)*66}" y="${C - Math.cos(a)*66 + 8.2}" text-anchor="middle" font-size="23" font-weight="700" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-family="Arial">${i}</text>`; }
   s += `<circle cx="${C}" cy="${C}" r="7" fill="${INK}"/>`;
   return `<svg class="${cls}" viewBox="0 0 240 240" width="${size}" height="${size}" role="img" aria-label="Uhr${hands ? ' ' + dig(H12(h), m) : ''}">${s}</svg>`;
 }
@@ -7201,7 +7285,7 @@ const CLOCK = {
   U2: [() => { const h = rh(); return mkChoice({kern:true, layout:'row', svg: clockSvg(h, 30), prompt:'Wie spät ist es?', label:`halbe Stunde: ${dig(h, 30)}`}, [`halb ${H12(h + 1)}`, `halb ${h}`, `${h} Uhr`].map(wordOpt2)); },
        () => { const h = rh(); return mkChoice({layout:'row', text: dig(h, 30), textCls:'rd-letter', prompt:'Wie sagt man dazu?', label:`digital ${dig(h, 30)} → halb`}, [`halb ${H12(h + 1)}`, `halb ${h}`, `${h} Uhr`].map(wordOpt2)); },
        () => { const h = rh(); return clockSet(h, 30, 30, false); }],
-  U3: [() => { const h = rh(), m = pick([15, 45]); return mkChoice({kern:true, layout:'side', q:'Wie spät ist es?', svg: clockSvg(h, m), prompt:'Lies die Uhr ab.', label:`Viertelstunde: ${dig(h, m)}`}, [timeWords(h, m), timeWords(h, 60 - m), m === 15 ? `Viertel nach ${H12(h + 1)}` : `Viertel vor ${h}`].map(wordOpt2)); },
+  U3: [() => { const h = rh(), m = pick([15, 45]); return mkChoice({kern:true, layout:'side', q:'Wie spät ist es?', svg: clockSvg(h, m), prompt:'Lies die Uhr ab.', label:`Viertelstunde: ${dig(h, m)}`}, [timeWords(h, m), timeWords(h, 60 - m), timeWords(m === 15 ? h + 1 : h - 1, m)].map(wordOpt2)); },
        () => { const h = rh(), m = pick([15, 45]); return mkChoice({layout:'row', text: timeWords(h, m), textCls:'rd-letter', prompt:'Welche Uhr passt?', label:`Uhr zu „${timeWords(h, m)}“`}, [clockOpt(h, m), clockOpt(h, 60 - m), clockOpt(h + 1, m)]); },
        () => clockSet(rh(), pick([15, 45]), 15, false)],
   U4: [() => { const h0 = rh(), h = pmH(h0), m = uMin(), sh = x => h > 12 ? H12(x) + 12 : H12(x); const set = [...new Set([dig(h, m), m % 5 ? dig(h, (m + 5) % 60) : dig(h, m/5), m > 30 ? dig(sh(h0 + 1), m) : dig(sh(h0 - 1), m), dig(h, (m + 30) % 60)])].slice(0, 3); return mkChoice({kern:true, layout:'row', svg: clockSvg(h0, m), prompt:`${dayPart(h)}Wie spät ist es? Lies genau ab.`, label:`Minuten ablesen: ${dig(h, m)}`}, set.map(t => ({h:`<span class="dig-time">${t}</span>`, a:t}))); },
@@ -7221,7 +7305,7 @@ const WD7 = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag
 const wdIdx = (y, mo, d) => (new Date(y, mo, d).getDay() + 6) % 7;
 const TERMINE_ALL = {GS:['Zahnarzt', 'Ausflug', 'Oma hat Geburtstag', 'Schwimmen', 'Sportfest', 'Laternenlauf', 'Fußballturnier', 'Friseur', 'Kindergeburtstag', 'Klassenfest'], HS:['Zahnarzt', 'Praktikum', 'Ausflug', 'Oma hat Geburtstag', 'Schwimmen', 'Kino', 'Fußballturnier', 'Friseur', 'Elternabend', 'Klassenfest'], BSS:['Zahnarzt', 'Praktikum', 'Arbeitsamt', 'Oma hat Geburtstag', 'Schwimmen', 'Kino', 'Fußballturnier', 'Friseur', 'Wohnungsbesichtigung', 'Klassenfest']};
 const termine = () => TERMINE_ALL[world()];
-function calMonth(){ const y = pick([2026, 2027]), mo = rnd(0, 11); return {y, mo, n: new Date(y, mo + 1, 0).getDate()}; }
+function calMonth(){ const y = new Date().getFullYear() + rnd(0, 1), mo = rnd(0, 11); return {y, mo, n: new Date(y, mo + 1, 0).getDate()}; }
 function calHtml(y, mo, {marks = {}, today = 0} = {}){
   const n = new Date(y, mo + 1, 0).getDate(), off = wdIdx(y, mo, 1), cells = [];
   for(let i = 0; i < off; i++) cells.push('<td class="cal-x"></td>');
@@ -7545,13 +7629,32 @@ function boardHtml(bd, o = {}){
 /* Aufgabe passt auf den Bildschirm (Durchsicht 16.11.2026): Auf kleineren iPads mit Safari-Leisten (etwa 1080 × 740)
    lagen Antworten sonst unsichtbar unter dem Rand. Erst verkleinern (Lesetexte ab L6 höchstens auf 75 %, sonst auf 60 %),
    reicht das nicht, zeigt ein Hinweis „Weiter unten“, dass man schieben kann. */
+/* Fläche nutzen (DS5, Stefan 22.12.2026): Auf iPad und Computer wächst eine Aufgabe, bis sie die Fläche füllt – höchstens 1,7-fach,
+   Texte höchstens 1,25-fach. Die Größe gilt für die ganze Aufgabe (auch nach „Prüfen“), damit nichts springt; Antworten bleiben in ihrer Reihe. */
+const IT_Z = new WeakMap();
+function itGrow(w, kids, set, over){
+  if(Math.min(innerWidth, innerHeight) < 600 || w.querySelector('.hb') || w.dataset.nogrow) return;
+  const diag = app.mode === 'diag', it = diag ? app.diag?.items[app.diag.idx] : app.read?.item, st = $('#stage'); if(!it || typeof it !== 'object') return;
+  const rows = () => [...w.querySelectorAll('.dg-choice, .bz-row, .rd-keys')].map(c => new Set([...c.children].map(x => Math.round(x.offsetTop/8))).size).join(), base = rows();
+  const pad = w.querySelector('input') ? 150 : w.classList.contains('side') ? -2 : 12;   /* Platz für die Zifferntastatur */
+  const wide = () => { const b = w.getBoundingClientRect(); let l = 1e9, r = -1e9, u = -1e9; for(const e of w.querySelectorAll('button, svg, input, canvas, table, .rd-word, .rd-text, .rd-letter, .it-ast, .it-house, .bz *')){ const x = e.getBoundingClientRect(); if(!x.width) continue; l = Math.min(l, x.left); r = Math.max(r, x.right); u = Math.max(u, x.bottom); } if(u > st.getBoundingClientRect().bottom - 10) return false; return r < 0 || (l >= b.left + pad && r <= b.right - pad && w.scrollWidth <= w.clientWidth + 1); };
+  const ok = z => { set(z); return over() <= 2 && rows() === base && (z <= 1 || wide()); };
+  const size = `${innerWidth}|${innerHeight}`, h = st.clientHeight, c = IT_Z.get(it), touched = !diag && (app.read.fb || app.read.tries);
+  if(c && c.size === size && (touched || Math.abs(c.h - h) <= 4) && ok(c.z)) return;
+  const key = String((diag ? app.diag.key : app.read.lvl) || ''), text = /(^|\|)(L([7-9]|1[0-2])|W([7-9]|1[01]))$/.test(key) || !!w.querySelector('.side-doc :is(.dc-h, .dc-p, table, p)');
+  let lo = 1, hi = text ? 1.25 : w.classList.contains('side') ? 1.45 : 1.7; if(c && touched) hi = Math.min(hi, c.z);
+  if(ok(hi)) lo = hi; else for(let i = 0; i < 7; i++){ const m = (lo + hi)/2; if(ok(m)) lo = m; else hi = m; }
+  const z = lo >= 1.03 ? Math.floor(lo*97)/100 : 1; set(z); IT_Z.set(it, {z, size, h});
+}
 function itFit(){
+  /* Kopfzeile und Knöpfe kommen teils erst nach der Aufgabe: vor dem Zeichnen noch einmal messen, wenn sich die Fläche geändert hat */
+  { const st = $('#stage'), h = st.clientHeight; cancelAnimationFrame(itFit.r); itFit.r = requestAnimationFrame(() => { if(st.clientHeight !== h && st.querySelector('.it-wrap')) itFit(); }); }
   for(const w of document.querySelectorAll('#stage .it-wrap')){
     const kids = [...w.children].filter(c => !c.matches('.hb') && !c.querySelector('.hb'));
     const set = z => kids.forEach(c => c.style.zoom = z === 1 ? '' : z);
     const over = () => w.scrollHeight - w.clientHeight;
     set(1); w.classList.remove('it-more'); w.onscroll = null;
-    if(over() <= 2) continue;
+    if(over() <= 2){ itGrow(w, kids, set, over); continue; }
     const key = String((app.mode === 'diag' ? app.diag?.key : app.read?.lvl) || ''), min = /(^|\|)L([6-9]|1[0-2])$/.test(key) ? .75 : .6;
     set(min);
     if(over() > 2){
@@ -7701,7 +7804,7 @@ for(const [k, v] of Object.entries(H_INFO)){ v.offer = {text:`Hundertertafel: ${
 const U_INFO = {
   U1:{name:'Volle Stunden', short:'Volle Stunden', kann:'liest volle Stunden an der Uhr ab und stellt sie ein', ziel:'liest volle Stunden an der Zeigeruhr ab und unterscheidet kurzen und langen Zeiger', analog:'Lernuhr mit farbigen Zeigern; Tagesplan mit Uhrzeiten (8 Uhr Schulbeginn, 12 Uhr Mittagessen)'},
   U2:{name:'Halbe Stunden', short:'Halbe Stunden', kann:'liest halbe Stunden ab und sagt „halb …“ richtig', ziel:'liest halbe Stunden ab und versteht „halb 8“ als 7:30', analog:'„Halb“ heißt: halber Weg zur nächsten Stunde – mit der Lernuhr zeigen; Busplan mit halben Stunden'},
-  U3:{name:'Viertelstunden', short:'Viertel', kann:'liest Viertelstunden ab (Viertel nach, Viertel vor)', ziel:'liest Viertelstunden ab und unterscheidet „Viertel nach“ und „Viertel vor“', analog:'Uhr in vier Viertel teilen (wie eine Pizza); Pausenzeiten im Stundenplan ablesen'},
+  U3:{name:'Viertelstunden', short:'Viertel', get kann(){ return `liest Viertelstunden ab (${VIERTEL().join(', ')})`; }, get ziel(){ return `liest Viertelstunden ab und unterscheidet „${VIERTEL().join('“ und „')}“`; }, analog:'Uhr in vier Viertel teilen (wie eine Pizza); Pausenzeiten im Stundenplan ablesen'},
   U4:{name:'Auf 5 Minuten genau', short:'5 Minuten', kann:'liest die Uhr auf 5 Minuten genau ab, auch digital', ziel:'liest Uhrzeiten auf 5 Minuten genau ab und übersetzt zwischen Zeigeruhr und Digitaluhr', analog:'Minutenkranz in 5er-Schritten an der Lernuhr; Handy-Uhr und Wanduhr vergleichen'},
   U4b:{name:'Auf die Minute genau', short:'1 Minute', kann:'liest und stellt die Uhr auf die Minute genau, auch digital (7:42)', ziel:'liest Uhrzeiten auf die Minute genau ab, stellt sie an der Zeigeruhr ein und übersetzt in die Digitaluhr, z. B. Abfahrtszeiten im Fahrplan', analog:'Von der 5er-Zahl aus die Minutenstriche weiterzählen (40, 41, 42); Abfahrtszeiten aus dem Fahrplan an der Lernuhr stellen; Handy-Uhr und Wanduhr vergleichen'},
   U5:{name:'Zeitspannen im Alltag', short:'Zeitspannen', kann:'berechnet Zeitspannen im Alltag (Busfahrt, Pause, Film)', ziel:'bestimmt Anfang, Ende und Dauer von Alltagszeitspannen', analog:'Fahrplan lesen und Abfahrts- und Ankunftszeiten bestimmen; Timer beim Kochen oder in der Werkstatt stellen'},
@@ -7784,6 +7887,8 @@ function setCell(pid, key, rec){
   const fix = k => { const [a, b] = k.split('|'); if(!b || isNaN(+a)) return k; return b.startsWith('S') ? `S|${b}` : `M|${a}|${b}`; };
   for(const [pid, m] of Object.entries(data.matrix || {})) for(const k of Object.keys(m)){ const n = fix(k); if(n !== k){ m[n] = m[k]; delete m[k]; } }
   for(const h of Object.values(data.mhist || {})) for(const e of h) e.key = fix(e.key);
+  /* DS3: früher aus W6 bzw. U6 abgeleitetes „erreicht“ bei Merkstellen und Zeitspannen zurücknehmen – es wurde nie geprüft */
+  for(const m of Object.values(data.matrix || {})) for(const k of ['W|W5', 'U|U5']) if(m[k]?.quelle === 'abgeleitet') delete m[k];
   for(const p of data.profiles){ if(p.lastDiag && !p.lastDiagM){ p.lastDiagM = p.lastDiag; delete p.lastDiag; } }
 })();
 const isOk = s => s === 'erreicht';
@@ -7791,19 +7896,28 @@ const isOk = s => s === 'erreicht';
 const DIAG_CHOICE = it => it.type === 'choice' || (it.type === 'pick' && it.single);   /* Antwort durch Antippen einer Auswahl: Raten möglich */
 function cellDecision(ans){
   const ok = ans.filter(a => a.ok).length, kern = ans.find(a => a.kern)?.ok;
-  /* Raten begrenzen (Backlog Q1, Stefan 26.11.2026): Sind die ersten beiden Aufgaben Auswahlaufgaben, gilt die Stufe erst bei
-     3 von 3 als erreicht. Nach 2 von 2 kommt eine dritte Aufgabe, 2 von 3 ist „teilweise“. Bei 3 Antworten kommt ein Kind,
-     das nur rät, so in etwa 4 % statt 19 % der Fälle auf „erreicht“. */
-  if(ans.length >= 2 && ans[0].ch && ans[1].ch){
-    if(ans.length === 2) return ok === 0 ? 'nicht' : null;
-    if(ok === ans.length && kern !== false) return 'erreicht';
-    if(ok >= 2 || (ok === 1 && kern)) return 'teilweise';
-    return 'nicht';
+  /* Auswahlaufgaben (DS2, Stefan 22.12.2026): Ist unter den ersten beiden Aufgaben eine zum Antippen, gilt die Stufe bei 3 von 3 als erreicht.
+     Bei genau einem Fehler kommen zwei weitere Aufgaben (diagMore, zuerst dieselbe Art noch einmal): 4 von 5 ist auch erreicht.
+     Vorher (Q1, 26.11.2026) kostete ein Flüchtigkeitsfehler mehrere Stufen. Wer nur rät, kommt je Stufe in etwa 6 % der Fälle auf „erreicht“. */
+  if(ans.slice(0, 2).some(a => a.ch)){
+    if(ans.length < 3) return ans.length === 2 && ok === 0 ? 'nicht' : null;
+    if(ans.length === 3) return ok === 3 ? 'erreicht' : ok === 2 ? null : ok === 1 && kern ? 'teilweise' : 'nicht';
+    if(ans.length === 4) return ok === 3 ? null : 'teilweise';
+    return ok >= 4 ? 'erreicht' : 'teilweise';
   }
   if(ans.length === 2){ if(ok === 2) return kern === false ? 'teilweise' : 'erreicht'; if(ok === 0) return 'nicht'; return null; }
   if(ans.length >= 3){ if(ok >= 2 && kern !== false) return 'erreicht'; if(ok >= 2 || (ok === 1 && kern)) return 'teilweise'; return 'nicht'; }
   return null;
 }
+/* Weitere Aufgabe derselben Stufe (DS2): erst noch einmal die Art, die misslungen ist, dann die nächste Art; nicht dieselbe Aufgabe */
+function diagMore(d){
+  if(d.rk || TESTS[d.subj]?.decide) return null;
+  const gens = d.matFirst || d.matPrev ? R_MAT[d.key.slice(2)] : itemsFor(d.key), k = d.items.filter(x => x._more).length; if(!gens?.length || k >= 3) return null;
+  const w = d.answers.findIndex(a => !a.nc && !a.ok), gi = ((d.items[w]?._dg ?? d.items.length) + (w < 0 ? 0 : k)) % gens.length, seen = new Set(d.items.map(x => x.label));
+  let it, t = 0; do { it = gens[gi](); t++; } while(seen.has(it.label) && t < 25);
+  return Object.assign(it, {_dg: gi, _more: true});
+}
+const cellGen = gens => gens.map((g, i) => Object.assign(g(), {_dg: i}));   /* _dg = Aufgabenart in der Bank */
 /* Abgeleitete Zellen: unter der höchsten erreichten Stufe und (Mathe) dasselbe Niveau in kleineren Zahlenräumen */
 function inferCells(pid, subj){
   const m = matrixOf(pid), put = k => { if(!m[k] || m[k].quelle === 'abgeleitet') setCell(pid, k, {status:'erreicht', quelle:'abgeleitet', sum:'aus höherer Stufe abgeleitet'}); };
@@ -7815,7 +7929,7 @@ function inferCells(pid, subj){
       for(const l of N_LEVELS) ZR.forEach((zr, i) => { if(isOk(m[`M|${zr}|${l}`]?.status)) for(const lo of ZR.slice(0, i)) put(`M|${lo}|${l}`); });
     }
     line(S_LEVELS.map(l => `S|${l}`));
-    line(U_LEVELS.map(l => `U|${l}`));
+    line(U_LINE().map(l => `U|${l}`));
     line(G_LEVELS.map(l => `G|${l}`));
     line(H_LEVELS.map(l => `H|${l}`));
     line(R_LEVELS.slice(0, 6).map(l => `R|${l}`));
@@ -7825,7 +7939,7 @@ function inferCells(pid, subj){
     /* Z3 („über die 10“) wird nicht eigens getestet: es übernimmt das Ergebnis von R3, solange es keinen eigenen Testeintrag hat */
     const r3 = m['R|R3'], z3 = m['Z|Z3']; if(r3 && r3.quelle !== 'abgeleitet' && !isOk(r3.status) && (!z3 || z3.quelle === 'abgeleitet')) setCell(pid, 'Z|Z3', {status:r3.status, quelle:'abgeleitet', sum:'aus Rechnen R3 (Zehnerübergang bis 20) übernommen'});
     if(rOk.length){ const rDate = Math.max(...rOk.map(c => c.date || 0)); Z_LEVELS.forEach(l => { const k = `Z|${l}`, c = m[k]; if(!c || c.quelle === 'abgeleitet' || (!isOk(c.status) && (c.date || 0) < rDate)) setCell(pid, k, {status:'erreicht', quelle:'abgeleitet', sum:'aus dem Zehnerübergang (R3) abgeleitet'}); }); }
-  } else if(subj === 'W') line(W_LEVELS.map(l => `W|${l}`));
+  } else if(subj === 'W') line(W_LINE().map(l => `W|${l}`));
   else if(subj === 'L'){ line(L_LINE().map(l => `L|${l}`)); line(P_LEVELS.map(l => `P|${l}`)); }
 }
 /* ---------- Test robust (Stefan 10.12.2026, TR1–TR4) ----------
@@ -7834,13 +7948,13 @@ function inferCells(pid, subj){
    schwerere erreicht) einmal in anderer Reihenfolge nachprüfen. TR3: Förderzone an der Grenze, Lücken darunter getrennt.
    TR4: Befund „Gleichheitszeichen“ für Lernstand, Bericht und ILEB. */
 /* Schwerere Zellen im selben Bereich: höhere Stufe derselben Leiter; Mathe auch dasselbe Niveau in größeren Zahlenräumen;
-   Zehnerpartner auch Rechnen ab R3 (Zehnerübergang). Basis (Bereiche ohne Leiter), R7, L11: keine. */
+   Zehnerpartner auch Rechnen ab R3 (Zehnerübergang). Basis (Bereiche ohne Leiter), R7, L11, W5, U5: keine. */
 function harderOf(key){
   const [ax, a, b] = key.split('|'), up = (arr, x, pre) => { const i = arr.indexOf(x); return i < 0 ? [] : arr.slice(i + 1).map(l => pre + l); };
   if(ax === 'M'){ const zi = ZR.indexOf(+a), li = N_LEVELS.indexOf(b); if(zi < 0 || li < 0) return []; return [...N_LEVELS.slice(li + 1).map(l => `M|${a}|${l}`), ...ZR.slice(zi + 1).map(z => `M|${z}|${b}`)]; }
   if(ax === 'R') return up(R_LEVELS.slice(0, 6), a, 'R|');
   if(ax === 'Z') return [...up(Z_LEVELS, a, 'Z|'), ...(a === 'Z3' ? ['R4', 'R5', 'R6'] : ['R3', 'R4', 'R5', 'R6']).map(l => 'R|' + l)];
-  const line = {S:S_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, W:W_LEVELS, P:P_LEVELS, L:L_LINE()}[ax];
+  const line = {S:S_LEVELS, U:U_LINE(), G:G_LEVELS, H:H_LEVELS, W:W_LINE(), P:P_LEVELS, L:L_LINE()}[ax];
   return line ? up(line, a, ax + '|') : [];
 }
 /* Widerspruch: Zelle „nicht“, obwohl eine schwerere erreicht oder teilweise erreicht ist; „teilweise“, obwohl eine schwerere erreicht ist.
@@ -7890,10 +8004,15 @@ function matHere(d){
   return isOk(below) || !!d.kurz || !!d.re;
 }
 function* tst(d, key){ if(!(key in d.res)) yield key; return d.res[key]; }
+/* Beginn der Suche (DS4): an der ersten Stufe, die noch nicht erreicht ist; ohne früheres Ergebnis an der üblichen Startstelle */
+const startAt = (m, keys, def) => { const z = keys.findIndex(k => !isOk(m[k]?.status)); return z > 0 || (z === 0 && m[keys[0]]) ? z : z < 0 ? keys.length - 1 : def; };
+/* Uhr und Kalender; Zeitspannen (U5) extra, sobald die Uhr auf 5 Minuten genau klappt (DS3) */
+function* clockPlan(d, m){ const keys = U_LINE().map(l => `U|${l}`); yield* binary(d, keys, startAt(m, keys, 1)); if(['U|U4', 'U|U4b', 'U|U6'].some(k => isOk(d.res[k]))) yield* tst(d, 'U|U5'); }
 function* mathPlan(d){
   const m = d.m0 || matrixOf(d.pid);   /* Ausgangsstand beim Start des Tests (gleich auch beim Fortsetzen) */
   // Teil 2: Uhr, Kalender und Größen (eigene, kurze Sitzung)
-  if(d.part === 2){ yield* binary(d, U_LEVELS.map(l => `U|${l}`), 1); yield* binary(d, G_LEVELS.map(l => `G|${l}`), 1); yield* binary(d, H_LEVELS.map(l => `H|${l}`), hStart(d)); return; }
+  const part2 = function*(){ yield* clockPlan(d, m); const G = G_LEVELS.map(l => `G|${l}`), H = H_LEVELS.map(l => `H|${l}`); yield* binary(d, G, startAt(m, G, 1)); yield* binary(d, H, startAt(m, H, hStart(d))); };
+  if(d.part === 2){ yield* part2(); return; }
   // Start: höchster Zahlenraum, in dem schon etwas erreicht wurde, sonst ZR 20
   let i = 1; ZR.forEach((zr, k) => { if(N_LEVELS.some(l => isOk(m[`M|${zr}|${l}`]?.status) && m[`M|${zr}|${l}`].quelle !== 'abgeleitet')) i = k; });
   let lowFail = null, highPass = null;
@@ -7938,9 +8057,7 @@ function* mathPlan(d){
   }
   if(d.part === 1) return;
   // 5. Uhrzeit, sobald der Zahlenraum bis 20 sicher ist (binäre Suche, Start bei halben Stunden)
-  if(iii(20)) yield* binary(d, U_LEVELS.map(l => `U|${l}`), 1);
-  if(iii(20)) yield* binary(d, G_LEVELS.map(l => `G|${l}`), 1);
-  if(iii(20)) yield* binary(d, H_LEVELS.map(l => `H|${l}`), hStart(d));
+  if(iii(20)) yield* part2();
 }
 /* Hundertertafel: Start bei „Nachbarn“ (H3), wenn der Zahlenraum bis 100 sicher ist, sonst bei „Material“ (H2) */
 const hStart = d => { const m = d.m0 || matrixOf(d.pid), ok100 = ['M|100|III', 'M|1000|III'].some(k => isOk(d.res[k] || m[k]?.status)); return ok100 ? 2 : 1; };
@@ -7950,19 +8067,21 @@ function* walkUp(d, keys){
   if(i < 0) return;
   for(; i < keys.length; i++){ const s = yield* tst(d, keys[i]); if(!isOk(s)) break; }
 }
+/* Nachtest für Stufen mit eigener Prüfung (W5, U5): wenn noch offen oder – sobald die Stufe davor klappt – noch nie getestet */
+function* reOwn(d, key, after){ const c = matrixOf(d.pid)[key], ok = k => isOk(d.res[k] ?? matrixOf(d.pid)[k]?.status); if(c ? !isOk(c.status) : after.some(ok)) yield* tst(d, key); }
 function* mathRePlan(d){
   const m = matrixOf(d.pid);
   const zones = ZR.filter(zr => N_LEVELS.some(l => m[`M|${zr}|${l}`] && !isOk(m[`M|${zr}|${l}`].status))).slice(0, 2);
   for(const zr of zones) yield* walkUp(d, N_LEVELS.map(l => `M|${zr}|${l}`));
   yield* walkUp(d, S_LEVELS.map(l => `S|${l}`));
-  yield* walkUp(d, U_LEVELS.map(l => `U|${l}`));
+  yield* walkUp(d, U_LINE().map(l => `U|${l}`)); yield* reOwn(d, 'U|U5', ['U|U4', 'U|U4b', 'U|U6']);
   yield* walkUp(d, G_LEVELS.map(l => `G|${l}`));
   yield* walkUp(d, H_LEVELS.map(l => `H|${l}`));
   yield* walkUp(d, R_LEVELS.slice(0, 6).map(l => `R|${l}`));
   const rNow = k => d.res[k] ?? matrixOf(d.pid)[k]?.status;
   if(!['R|R3', 'R|R4', 'R|R5', 'R|R6'].some(k => isOk(rNow(k)))) yield* walkUp(d, ['Z|Z1', 'Z|Z2']);
 }
-/* Suche über eine Stufenleiter. Nach oben in kleinen Schritten (+1, +2, +4 …), solange noch nichts misslungen ist;
+/* Suche über eine Stufenleiter. Nach oben in kleinen Schritten (+1, dann höchstens +2; DS4), solange noch nichts misslungen ist;
    danach und nach unten halbieren. So springt ein Kind nach einem Erfolg nicht gleich weit über sein Können
    (vorher R1 → R4, L4 → L9; Prüfung 05.12.2026, T1). */
 function* binary(d, keys, start){
@@ -7970,7 +8089,7 @@ function* binary(d, keys, start){
   while(hi - lo > 1){
     const s = yield* tst(d, keys[i]);
     if(isOk(s)) lo = i; else hi = i;
-    if(isOk(s) && hi === keys.length){ i = lo + step; step *= 2; } else i = Math.floor((lo + hi + 1)/2);
+    if(isOk(s) && hi === keys.length){ i = lo + step; step = 2; } else i = Math.floor((lo + hi + 1)/2);
     if(i <= lo) i = lo + 1; if(i >= hi) i = hi - 1;
   }
   return hi;
@@ -7980,15 +8099,14 @@ function* binary(d, keys, start){
 const L_LINE = () => L_LEVELS.filter(l => l !== 'L11');
 function* readPlan(d){
   const m = d.m0 || matrixOf(d.pid), keys = L_LINE().map(l => `L|${l}`);
-  const z = keys.findIndex(k => !isOk(m[k]?.status));
-  const hi = yield* binary(d, keys, z > 0 ? z : 3);
+  const hi = yield* binary(d, keys, startAt(m, keys, 3));
   if(['L|L10', 'L|L12'].some(k => isOk(d.res[k] ?? m[k]?.status)) && !isOk(m['L|L11']?.status)) yield* tst(d, 'L|L11');
   /* Hören P1–P4 (Backlog I): nur, wenn das alphabetische Lesen (L4) noch nicht sicher ist */
   if(hi <= L_LINE().indexOf('L4')){ const pk = P_LEVELS.map(l => `P|${l}`), pz = pk.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, pk, pz > 0 ? pz : 1); }
   return hi;
 }
-function* writePlan(d){ const m = d.m0 || matrixOf(d.pid), keys = W_LEVELS.map(l => `W|${l}`); const z = keys.findIndex(k => !isOk(m[k]?.status)); yield* binary(d, keys, z > 0 ? z : 2); }
-function* writeRePlan(d){ yield* walkUp(d, W_LEVELS.map(l => `W|${l}`)); }
+function* writePlan(d){ const m = d.m0 || matrixOf(d.pid), keys = W_LINE().map(l => `W|${l}`); yield* binary(d, keys, startAt(m, keys, 2)); if(['W|W4', 'W|W6'].some(k => isOk(d.res[k]))) yield* tst(d, 'W|W5'); }
+function* writeRePlan(d){ yield* walkUp(d, W_LINE().map(l => `W|${l}`)); yield* reOwn(d, 'W|W5', ['W|W4', 'W|W6']); }
 function* readRePlan(d){ yield* walkUp(d, L_LINE().map(l => `L|${l}`)); if(matrixOf(d.pid)['L|L11'] && !isOk(matrixOf(d.pid)['L|L11'].status)) yield* tst(d, 'L|L11'); if(Object.keys(matrixOf(d.pid)).some(k => k.startsWith('P|'))) yield* walkUp(d, P_LEVELS.map(l => `P|${l}`)); }
 
 /* ---------- Testablauf ---------- */
@@ -8074,9 +8192,9 @@ function dgProgressHtml(d){
 function diagNextCell(){
   const d = app.diag, n = d.nItems >= (TESTS[d.subj]?.cap || 30) ? {done:true} : d.gen.next();
   if(n.done){ diagFinish(); return d.tested.length > 0; }
-  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null; d.matFirst = false; d.matPre = null; d.matFail = false; d.waSt = null;
+  d.key = n.value; freshNew(); d.items = TESTS[d.subj]?.cellItems ? TESTS[d.subj].cellItems(d, d.key) : cellGen(itemsFor(d.key)); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.dm = null; d.twinN = 0; d.rk = null; d.matFirst = false; d.matPre = null; d.matFail = false; d.waSt = null;
   /* TL2 (Stefan 10.12.2026): Die erste Rechen-Stufe im Test beginnt mit Material; erst wenn das gelingt, kommt dieselbe Stufe im Kopf */
-  if(!d.warm && d.key.startsWith('R|') && !d.rMatDone && R_MAT[d.key.slice(2)]){ d.rMatDone = true; d.matFirst = true; d.items = R_MAT[d.key.slice(2)].map(g => g()); }
+  if(!d.warm && d.key.startsWith('R|') && !d.rMatDone && R_MAT[d.key.slice(2)]){ d.rMatDone = true; d.matFirst = true; d.items = cellGen(R_MAT[d.key.slice(2)]); }
   return true;
 }
 /* Vormachen im Test (Basis): Aufgaben mit demo:true werden Schritt für Schritt gezeigt, nicht gewertet; „Jetzt du“ geht weiter */
@@ -8127,16 +8245,17 @@ function diagAnswer(skip){
   d.nItems++;
   const cnt = () => d.answers.filter(a => !a.nc);   /* Formatfehler mit Zwilling zählen nicht (TR1) */
   let st = it.waGross ? d.waSt : nc ? null : d.rk ? rkDecision(cnt()) : TESTS[d.subj]?.decide ? TESTS[d.subj].decide(d) : cellDecision(cnt());
+  if(!st && !it.waGross && d.idx + 1 >= d.items.length && cnt().length < 5){ const more = diagMore(d); if(more) d.items.push(more); }
   if(!st && d.idx + 1 >= d.items.length) st = cnt().some(a => a.ok) ? 'teilweise' : 'nicht'; /* keine Aufgabe mehr übrig: nie hängen bleiben */
   /* Stefan 21.12.2026: Bei Nomen (A1) und Nomen/Verb im Satz (A3) kommt nach der Entscheidung noch ein Satz ganz in GROSS. Er zählt nicht;
      gelingt er nicht, steht im Lernstand „erkennt Nomen bisher an der Großschreibung“, und das Üben beginnt in GROSS. */
   if(st && !it.waGross && !d.waSt && !d.rk && !d.warm && WA_GZ_LV[d.key] && cnt().some(a => a.ok)){ d.waSt = st; d.items.splice(d.idx + 1, 0, waGrossItem(d.key)); st = null; }
   if(st && d.matFirst){ d.matFirst = false;
-    if(isOk(st)){ d.matPre = {answers: d.answers}; freshNew(); d.items = itemsFor(d.key).map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.twinN = 0; renderDiag(); return; }
+    if(isOk(st)){ d.matPre = {answers: d.answers}; freshNew(); d.items = cellGen(itemsFor(d.key)); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false; d.twinN = 0; renderDiag(); return; }
     d.matFail = true; }   /* mit Material noch nicht sicher: im Kopf nicht weiter */
   if(st && !d.rk && !d.matPrev && !d.matPre && !d.matFail && st !== 'erreicht' && d.key.startsWith('R|') && R_MAT[d.key.slice(2)] && !d.warm && matHere(d)){
     /* ohne Material nicht sicher → dieselbe Art mit Material (Stefan 24.11.) */
-    d.matPrev = {st, answers: d.answers}; freshNew(); d.items = R_MAT[d.key.slice(2)].map(g => g()); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
+    d.matPrev = {st, answers: d.answers}; freshNew(); d.items = cellGen(R_MAT[d.key.slice(2)]); d.answers = []; d.idx = 0; d.resp = null; d.t0 = performance.now(); d.spoken = false;
     renderDiag(); return;
   }
   if(st){
@@ -8374,7 +8493,7 @@ function renderDiag(){
   const title = d.kurz ? 'Nächste Stufe probieren' : d.warm ? 'Aufwärmen' : TESTS[d.subj]?.title(d) || 'Test';
   if(d.kurz && !d.started){
     $('#equation').innerHTML = `<span class="screen-step">Nächste Stufe probieren</span>`; $('#prompt').textContent = '';
-    $('#stage').innerHTML = `<div class="home"><h2>Nächste Stufe probieren</h2><div class="intro-card"><p>Zwei oder drei Aufgaben zu: <b>${escHtml(ichOf(d.kurz))}</b></p><p>Klappt es, geht es mit der nächsten Stufe weiter.</p></div></div>`;
+    $('#stage').innerHTML = `<div class="home"><h2>Nächste Stufe probieren</h2><div class="intro-card"><p>Ein paar Aufgaben zu: <b>${escHtml(ichOf(d.kurz))}</b></p><p>Klappt es, geht es mit der nächsten Stufe weiter.</p></div></div>`;
     $('#controls').innerHTML = toolBtn({id:'d-start', ic:'next', label:'Los geht’s', primary:true}) + '<span class="sep"></span>' + toolBtn({id:'d-close', ic:'close', label:'Abbrechen'});
     setHint(''); return;
   }
@@ -8418,7 +8537,7 @@ function renderDiag(){
   /* Vormachen: Bewegung nur innerhalb derselben Aufgabe (wie beim Üben) */
   const pre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? bzRects() : null; app.bzFlipItem = it;
   $('#equation').innerHTML = d.warm ? `<span class="screen-step">${title} · Aufgabe ${d.nItems + 1} von ${d.items.length}</span>` : `<span class="screen-step">${title}${d.re ? ' · Nachtest' : ''}</span>${dgProgressHtml(d)}`;
-  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${demo ? '<b class="bz-demo-l">Schau zu: </b>' : d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, d.pid).replace('„Prüfen“', '„Weiter“'))}</span>`; opSet(B_SYM[lvl] ? '' : opOf(leadText(it, d.pid), it)); /* im Test heißt der Knopf „Weiter“ */
+  $('#prompt').innerHTML = `${B_SYM[lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(lvl, 34)}</span>` : ''}${d.you === it ? '<b class="bz-you-l">Jetzt du: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, d.pid).replace('„Prüfen“', '„Weiter“'))}</span>`; opSet(B_SYM[lvl] ? '' : opOf(leadText(it, d.pid), it)); /* im Test heißt der Knopf „Weiter“ */
   /* Antwortfelder gehören zur Aufgabe: im „?“ der Rechnung oder direkt darunter – nicht unten in der Leiste */
   const ans = needsFields(it, r) && !inlineQ(it) ? `<div class="dg-ans">${fieldsHtml(it)}</div>` : '';
   const badge = demo ? `<div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div>` : '';
@@ -8543,7 +8662,7 @@ const MAT_WAY = {
   S4: MW('10 Zehnerstangen auf eine Hunderterplatte legen: genau gleich groß. Das ist ein Hunderter.', 'In der Stellentafel Zehner zu Hundertern bündeln und die Zahl lesen.', [DIENES3], 'K:stellen', 1000),
   U1: MW('Lernuhr zuerst nur mit dem kurzen Zeiger: Er zeigt die Stunde. Dann den langen Zeiger auf die 12 dazu.', 'Auf das Zifferblatt Zeiger aus Pappe oder Holzstäbchen legen: volle Stunden aus dem Tagesplan.', ['Lernuhr', 'Holzstäbchen oder Zeiger aus Pappe'], 'K:uhr'),
   U2: MW('Mit der Lernuhr zeigen: Der lange Zeiger läuft einen halben Weg herum, der kurze steht dann zwischen zwei Zahlen.', 'Auf dem Zifferblatt halbe Stunden legen und die halbe Uhr farbig anmalen.', ['Lernuhr', 'Holzstäbchen oder Zeiger aus Pappe'], 'K:uhr'),
-  U3: MW('Einen Papierkreis zweimal falten: vier Viertel. Auf die Lernuhr legen und „Viertel nach“, „halb“, „Viertel vor“ zeigen.', 'Auf dem Zifferblatt Viertelstunden legen und die Viertel anmalen.', ['Lernuhr', 'Papierkreise'], 'K:uhr'),
+  U3: MW('Einen Papierkreis zweimal falten: vier Viertel. Auf die Lernuhr legen und Viertelstunden, halbe und ganze Stunden zeigen.', 'Auf dem Zifferblatt Viertelstunden legen und die Viertel anmalen.', ['Lernuhr', 'Papierkreise'], 'K:uhr'),
   U4: MW('Den Minutenkranz an der Lernuhr in 5er-Schritten abgehen: 5, 10, 15 …', 'Auf dem Zifferblatt mit Minutenkranz Uhrzeiten legen und die Zeit digital daneben schreiben.', ['Lernuhr'], 'K:uhrm'),
   U4b: MW('An der Lernuhr von der 5er-Zahl aus die kleinen Minutenstriche weiterzählen: 40, 41, 42 …', 'Abfahrtszeiten aus einem echten Fahrplan an der Lernuhr stellen und digital daneben schreiben.', ['Lernuhr', 'Fahrplan'], 'K:uhrm'),
   U5: MW('Sanduhr, Küchenwecker oder Timer stellen: Wie lange dauert das? Die Zeitspanne an der Lernuhr nachdrehen.', 'Die Anfangszeit auf dem Zifferblatt legen, den langen Zeiger bis zur Endzeit schieben und die Minuten zählen.', ['Lernuhr', 'Timer'], 'K:uhrm'),
@@ -9721,7 +9840,7 @@ function renderRead(){
   $('#words').hidden = true;
   const isW = R.lvl[0] === 'W';
   $('#equation').innerHTML = ''; /* Stufe steht schon oben in der Leiste */
-  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}${R.demo ? '<b class="bz-demo-l">Schau zu: </b>' : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, data.current))}</span>`; opSet(B_SYM[R.lvl] ? '' : opOf(leadText(it, data.current), it));
+  $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, data.current))}</span>`; opSet(B_SYM[R.lvl] ? '' : opOf(leadText(it, data.current), it));
   /* In Mathe keine Silbenfarben für kurze Angaben (1 m = 100 cm, 8 Uhr): Blau und Rot stehen dort für Zehner und Hunderter. Sachtexte ab 4 Wörtern dürfen gefärbt werden. */
   const colored = R.colored && (!/^[UGHZ]/.test(R.lvl) || (String(it.text || '').match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).length >= 3);
   const bzPre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? {...bzRects(), ...(app.bzFlipFrom || {})} : null; app.bzFlipItem = it; /* Bewegung nur innerhalb derselben Aufgabe */
@@ -9914,9 +10033,7 @@ const KID_TITLES = {
 function kidOffer(key, info){
   const p = String(key).split('|'), t = p[0] === 'M' ? KID_TITLES.N[p[2]]?.(+p[1]) : KID_TITLES[key];
   const set = (info || cellInfo(key)).offer?.set || {}, l = String(set.lvl || '');
-  const WSYM = {W1:'<small>A→A</small>', W2:'<small>M…</small>', W3:'<small>Rad</small>', W4:'<small>To-ma</small>', W5:'<small>ss</small>', W6:'<small>Satz.</small>'};
-  const sym = set.mode !== 'read' ? MODES[set.mode]?.sym || '' : l[0] === 'U' ? '◷' : l[0] === 'G' ? '⚖' : l[0] === 'H' ? TAFEL_SYM : /^(Z|ME)/.test(l) ? MODES.add.sym : l === 'S3' ? MODES.number.sym
-    : l[0] === 'A' ? waRail(l) : (READ_RAIL.find(x => x[0] === l) || HEAR_RAIL.find(x => x[0] === l) || [0, WSYM[l] || ''])[1];
+  const sym = l[0] === 'A' && set.mode === 'read' ? waRail(l) : TILE_ILL[set.mode !== 'read' ? set.mode : TILE_ILL[l] ? l : /^ME/.test(l) ? 'add' : l === 'S3' ? 'number' : l[0]] || '';
   return {title: t || kidTitle((info || cellInfo(key)).offer.text), sym};
 }
 const kidCardHead = (key, info) => { const o = kidOffer(key, info); return `${o.sym ? `<b class="hc-sym" aria-hidden="true">${o.sym}</b>` : ''}<span class="hc-title">${escHtml(o.title)}</span>`; };
@@ -9934,17 +10051,17 @@ function homeAreas(subj){
 function homeAreasMath(g, lvOk){
   const out = [];
     for(const k of MATH_RAIL){ /* Rechenhilfe: seit Backlog D in der Materialkiste */
-      if(g && !g.modes.has(k)) continue; out.push({mode:k, sym:MODES[k].sym, label:MODES[k].label});
-      if(k === 'number' && (!g || g.axVisible('H'))) out.push({mode:'read', lvl: g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1', last:'board', sym:TAFEL_SYM, label:'Hundertertafel'});
+      if(g && !g.modes.has(k)) continue; out.push({mode:k, sym:TILE_ILL[k], label:MODES[k].label});
+      if(k === 'number' && (!g || g.axVisible('H'))) out.push({mode:'read', lvl: g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1', last:'board', sym:TILE_ILL.H, label:'Hundertertafel'});
       if(k === 'sub' && zpVis(g)) out.push(zpTile(g, lvOk)); }
     if(g && !g.modes.has('sub') && zpVis(g)) out.push(zpTile(g, lvOk));
-    if(!g || g.axVisible('U')) out.push({mode:'read', lvl: g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1', last:'clock', sym:'◷', label:'Uhr'});
-    if(!g || g.axVisible('G')) out.push({mode:'read', lvl: g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1', last:'size', sym:'⚖', label:'Größen'});
+    if(!g || g.axVisible('U')) out.push({mode:'read', lvl: g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1', last:'clock', sym:TILE_ILL.U, label:'Uhr'});
+    if(!g || g.axVisible('G')) out.push({mode:'read', lvl: g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1', last:'size', sym:TILE_ILL.G, label:'Größen'});
   return [['', out]];
 }
 function homeAreasDeutsch(g, lvOk){
-  const RL = [...READ_RAIL, ['LS', '<small>⇄</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
-  const WR = [['W1','<small>A→A</small>'],['W2','<small>M…</small>'],['W3','<small>Rad</small>'],['W4','<small>To-ma</small>'],['W5','<small>ss</small>'],['W6','<small>Satz.</small>'],['WE','<small>☰</small>'],['W7','<small>Hallo,</small>'],['W8','<small>✉</small>'],['W9','<small>Am …</small>'],['W10','<small>Ich</small>'],['W11','<small>✓</small>']].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:W_INFO[l].short}));
+  const RL = [...READ_RAIL, ['LS', TILE_ILL.LS]].filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
+  const WR = WRITE_RAIL.filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:W_INFO[l].short}));
   const HR = HEAR_RAIL.filter(([l]) => lvOk(l)).map(([l, sym]) => ({mode:'read', lvl:l, sym, label:L_INFO[l].short}));
   const AR = [...A_LEVELS, 'AS'].filter(lvOk).map(l => ({mode:'read', lvl:l, sym: waRail(l), label:rdInfo(l).short}));
   return [['Lesen', RL], ['Schreiben', WR], ['Hören', HR], ['Wortarten', AR]];
@@ -13042,7 +13159,7 @@ function legeBuild(key, S){
   else if(key === 'uhr' || key === 'uhrm'){
     const m = key === 'uhrm';
     const fmt = (h, mi) => `${h}:${String(mi).padStart(2, '0')}`;
-    const say = (h, mi) => { const n = h % 12 + 1, H = h % 12 || 12, N = n || 12; return mi === 0 ? `${H} Uhr` : mi === 30 ? `halb ${N}` : mi === 15 ? `Viertel nach ${H}` : mi === 45 ? `Viertel vor ${N}` : fmt(h, mi); };
+    const say = (h, mi) => { const n = h % 12 + 1, H = h % 12 || 12, N = n || 12; return mi === 0 ? `${H} Uhr` : mi === 30 ? `halb ${N}` : mi === 15 || mi === 45 ? timeWords(H, mi) : fmt(h, mi); };
     const ts = kt === 'none' ? [] : lgUniq(6, () => { const h = rnd(1, 12), mi = m ? rnd(1, 11)*5 : pick([0, 0, 30, 30, 15, 45]); return {k:`${h}:${mi}`, t: m ? `${fmt(h, mi)} Uhr` : say(h, mi), a:`${m ? fmt(h, mi) : say(h, mi)}: kurzer Zeiger ${mi ? `zwischen ${h} und ${h % 12 + 1}` : `auf ${h}`}, langer Zeiger auf ${mi ? mi/5 : 12}`}; });
     num(ts);
     title = m ? 'Zifferblatt mit Minuten' : 'Zifferblatt'; how = 'Lege die Zeiger so, wie es unten steht. Kontrolliere zu zweit.';
@@ -14706,7 +14823,7 @@ document.addEventListener('focusout', () => setTimeout(() => {
    ===================================================================== */
 const ICH = {
   S1:'Ich kenne Zehner und Einer.', S2:'Ich kann 10 Einer in 1 Zehner tauschen.', S3:'Ich verstehe Zehner und Einer auch ohne Material.', S4:'Ich verstehe Hunderter, Zehner und Einer.',
-  U1:'Ich lese volle Stunden ab.', U2:'Ich lese halbe Stunden ab.', U3:'Ich kenne „Viertel nach“ und „Viertel vor“.', U4:'Ich lese die Uhr auf 5 Minuten genau.', U4b:'Ich lese die Uhr auf die Minute genau.', U5:'Ich weiß, wie lange etwas dauert.', U6:'Ich finde mich im Kalender zurecht.', R1:'Ich rechne Plus und Minus bis 10.', R2:'Ich rechne bis 20 ohne Zehnerübergang.', R3:'Ich rechne bis 20 über den Zehner.', R4:'Ich rechne bis 100 mit Zehnern und Einern.', R5:'Ich rechne bis 100 über den Zehner.', R6:'Ich rechne bis 1000.', R7:'Ich kann das kleine Einmaleins mit 2, 5 und 10.', G1:'Ich messe mit dem Lineal.', G2:'Ich kenne cm, m und km.', G3:'Ich lese die Waage ab und kenne g und kg.', G4:'Ich lese Kassenbon und Angebote und rechne damit.',
+  U1:'Ich lese volle Stunden ab.', U2:'Ich lese halbe Stunden ab.', U3:'Ich lese Viertelstunden ab.', U4:'Ich lese die Uhr auf 5 Minuten genau.', U4b:'Ich lese die Uhr auf die Minute genau.', U5:'Ich weiß, wie lange etwas dauert.', U6:'Ich finde mich im Kalender zurecht.', R1:'Ich rechne Plus und Minus bis 10.', R2:'Ich rechne bis 20 ohne Zehnerübergang.', R3:'Ich rechne bis 20 über den Zehner.', R4:'Ich rechne bis 100 mit Zehnern und Einern.', R5:'Ich rechne bis 100 über den Zehner.', R6:'Ich rechne bis 1000.', R7:'Ich kann das kleine Einmaleins mit 2, 5 und 10.', G1:'Ich messe mit dem Lineal.', G2:'Ich kenne cm, m und km.', G3:'Ich lese die Waage ab und kenne g und kg.', G4:'Ich lese Kassenbon und Angebote und rechne damit.',
   L1:'Ich verstehe Schilder mit Bildern.', L2:'Ich erkenne Wörter wie STOP und WC.', L3:'Ich kenne die Buchstaben.', L4:'Ich lese kurze Wörter.', L5:'Ich lese auch lange Wörter genau.', L6:'Ich lese und verstehe Sätze.', L7:'Ich finde Infos in kurzen Texten.', L8:'Ich lese Pläne und Tabellen.', L9:'Ich verstehe auch lange Texte.', L10:'Ich verstehe schwierige Wörter.', L11:'Ich kann Sätze untersuchen und umstellen.', L12:'Ich verstehe anspruchsvolle Sachtexte.',
   W1:'Ich schreibe Wörter ab.', W2:'Ich höre und schreibe den ersten Buchstaben.', W3:'Ich schreibe kurze Wörter.', W4:'Ich schreibe lange Wörter in Silben.', W5:'Ich schreibe Wörter mit ss, nn oder mm richtig.', W6:'Ich schreibe Sätze mit großem Anfang und Punkt.'
 };
@@ -15120,7 +15237,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.50.1 · 22.12.2026';
+const APP_VERSION = '0.51.0 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];

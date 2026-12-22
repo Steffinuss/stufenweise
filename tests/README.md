@@ -29,7 +29,7 @@ Bei kleinen Änderungen reicht oft ein Teil der Tests (`sh tests/run_all.sh nur 
 | Üben Mathe (Plus/Minus, Zwanzigerfeld, Zehnerpartner, Material) | `plusminus_ueben feld_ueben antwortfeld springen zehnerpartner_ueben mathe_material runden ueberspringen hinweis_neu gefuehrt` |
 | Üben Deutsch (Lesen, Schreiben, Hören, Wortarten, Satz-Baukasten) | `deutsch_optimierung wortarten satz_ziehen tafel_rueckmeldung` |
 | Basis | `basis_grundlagen basis_ueben basis_test basis_blaetter basis_eine_art` |
-| Test und Auswertung (Einstufung, Förderzone, Raten, Formatfehler, Widersprüche) | `test_fortschritt test_nie_haengen test_passt test_robust raten basis_test durchsicht_0_21` |
+| Test und Auswertung (Einstufung, Förderzone, Raten, Formatfehler, Widersprüche) | `test_einstufung test_fortschritt test_nie_haengen test_passt test_robust raten basis_test durchsicht_0_21` |
 | Unterricht an der Tafel | `zwanzigerfeld:1180x820 zwanzigerfeld:390x844 zwanzigerfeld_zahl frei_stift satz_ziehen tafel_rueckmeldung` |
 | Themenwelten GS/HS/BSS (Blätter, Sachaufgaben, Tafel) | `themenwelt tafel_rueckmeldung grosse_aufgaben` |
 | Materialkiste | `materialkiste` |
@@ -80,6 +80,8 @@ Zuerst den Server starten: `python3 -m http.server 8766 --bind 127.0.0.1` im Rep
 | `arbeitsheft.py` | Blattsammlung mit mehreren Blättern (früher „Ins Arbeitsheft“) |
 | `heft_assistent.py` | Arbeitshefte (Backlog J): Fach, 12/24/36/48 Seiten (gedruckt genau so viele), Vorgriff, Kapitel mit Einstieg/Üben/„Das kann ich schon“, Wiederholung, Hilfen, Lösungsheft, Mathe-Feinstufen, Fortsetzungsgeschichte, neue Deutsch-Formate, Broschürendruck, Layout B (Kopf- und Fußzeile auf jeder Seite, Seitenzahl gleich hoch, Aufgaben bis zur Fußzeile, keine Seite verkleinert), Deckblatt (Titel aus Kapiteln, Farbrand, Fachbild), Rückseite als Nachguckseite |
 | `heft_seiten_passen.py` | (lang) Arbeitsheft: für jede Stufe Einstieg, Üben, „Das kann ich schon“ und Wiederholung bauen – keine Seite läuft über, gedruckt genau so viele Blätter, A5-Broschüre ohne abgeschnittene Seiten |
+| `test_einstufung.py` | Regel 3 von 3 oder 4 von 5, W5/U5 selbst getestet statt abgeleitet, Sprünge und Startstelle, simulierte Einstufung (DS2–DS4) |
+| `flaeche_zeichen.py` | Aufgaben füllen die Fläche und springen nicht, Leiste, Kachel-Bilder, Uhr-Sprechweise, lautgetreu, Start bei hängendem WLAN (DS5–DS10) |
 | `heft_beispiele.py` | Vorgemachte Beispiele: jede Aufgabenart jedes Blatts in allen Einstellungen (kein leerer Kasten, nichts doppelt, Rechnungen richtig, Zeiger eingezeichnet); dazu die übrigen Fehler aus DS1 (Kacheln, Werkzeug-Leiste, eindeutige Aufgaben, Kassenbon, Handy) |
 | `plaene_sinnvoll.py` | Erzeugte Inhalte ergeben Sinn: Stundenplan je Stufe (Fächer nach BP GENT, kein Fach jeden Tag in derselben Stunde), „Stimmt das?“-Sätze eindeutig, Stehendes nicht unter dem Tisch |
 | `tausenderbuch_nachspuren.py` | Tausenderbuch-Seiten wählen, ganzes Buch, Nachspur-Buchstaben |

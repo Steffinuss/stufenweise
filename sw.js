@@ -39,10 +39,16 @@ self.addEventListener('fetch', e => {
     const net = req.mode === 'navigate'
       ? fetch(url.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => r.redirected ? fetch(req) : r)
       : fetch(new Request(req, {cache: 'no-cache'}));
-    e.respondWith(net.then(res => {
-      if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(new Request(url.pathname), copy)).catch(() => {}); }
+    const saved = net.then(res => {
+      if(res.ok){ const copy = res.clone(); return caches.open(CACHE).then(c => c.put(new Request(url.pathname), copy)).catch(() => {}).then(() => res); }   /* erst zeigen, wenn die Seite ganz da ist */
       return res;
-    }).catch(async () => (await caches.match(new Request(url.pathname)))
+    });
+    e.waitUntil(saved.catch(() => {}));
+    /* Schlechtes WLAN (DS10, 22.12.2026): Antwortet das Netz nicht innerhalb von 3 Sekunden, startet die gespeicherte App; die neue Fassung
+       lädt im Hintergrund weiter. Beim Aktualisieren von Hand (?v=…) wartet sie 20 Sekunden. */
+    const slow = new Promise((_, no) => setTimeout(no, url.searchParams.has('v') ? 20000 : 3000, new Error('langsam')));
+    const first = req.mode === 'navigate' && isApp(url) ? caches.match('./index.html').then(c => c || caches.match('./')).then(c => c ? Promise.race([saved, slow]) : saved) : saved;
+    e.respondWith(first.catch(async () => (await caches.match(new Request(url.pathname)))
       || (req.mode === 'navigate' && (isApp(url) ? (await caches.match('./index.html') || await caches.match('./')) : offlinePage()))
       || Response.error()));
     return;

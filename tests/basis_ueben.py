@@ -150,7 +150,7 @@ async def main():
         if await pg.evaluate("visSubjects().join()") != 'M,D': errs.append('Ausschalten geht nicht')
         # Ablauf: vormachen, bei einer Art bleiben, nächste Art, leichter nach Fehlern
         await pg.evaluate("(()=>{dlgSet.close(); selectProfile('kb'); curProfile().subjOn={B:true}; app.read.seen=new Set(); app.read.artMem={}; settings.subject='B'; app.mode='read'; app.read.lvl='V2'; app.read.item=null; render();})()")
-        st = await pg.evaluate("[app.read.demo, !!document.querySelector('#r-try'), document.querySelector('#prompt').textContent.includes('Schau zu'), !!document.querySelector('#r-check')]")
+        st = await pg.evaluate("[app.read.demo, !!document.querySelector('#r-try'), !!document.querySelector('#stage .bz-watch'), !!document.querySelector('#r-check')]")
         if st != [True, True, True, False]: errs.append(f'Vormachen am Anfang: {st}')
         await pg.click('#stage [data-bz="0"]', force=True); await pg.wait_for_timeout(50)
         if await pg.evaluate("(app.read.r.set||[]).length > 1"): errs.append('Klicks beim Vormachen nicht gesperrt')

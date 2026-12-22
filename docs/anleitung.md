@@ -29,7 +29,7 @@ Oben rechts liegen zwei Knöpfe: der **Name** des Kindes (am Anfang „Gast“) 
    - **Rückmeldung geben:** Fehler, Ideen und Lob melden.
    - **Anleitung:** diese Anleitung mit Bildern, Inhaltsverzeichnis und Suche. **Im Browser öffnen** zeigt sie in einem eigenen Fenster, etwa zum Drucken.
    - **Vollbild:** blendet die Leisten des Browsers aus.
-   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung), **Mathe** (Farben, Wortwahl, Ziffern, Zahlwort, Knopf „Ergebnis“ in Materialkiste und Unterricht), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (Vormachen, Material tauschen, geführte Oberfläche, PIN, Datensicherung, Geräteumzug). Was ein Kind übt (Zahlenraum, Zehnerübergang, Einmaleins-Reihen, Übertrag, Uhr), steht nicht in den Einstellungen: Es richtet sich nach dem Lernstand und gilt nur für dieses Kind (siehe „Mathe-Einstellungen: was wo gilt“).
+   - **Einstellungen:** in vier Registerkarten: **Allgemein** (Dieses Gerät, Start, Bedienung), **Mathe** (Farben, Wortwahl, Ziffern, Zahlwort, Sprechweise bei der Uhr, Knopf „Ergebnis“ in Materialkiste und Unterricht), **Deutsch** (Tastatur, eigene Wörter) und **Kinder & Daten** (Vormachen, Material tauschen, geführte Oberfläche, PIN, Datensicherung, Geräteumzug). Was ein Kind übt (Zahlenraum, Zehnerübergang, Einmaleins-Reihen, Übertrag, Uhr), steht nicht in den Einstellungen: Es richtet sich nach dem Lernstand und gilt nur für dieses Kind (siehe „Mathe-Einstellungen: was wo gilt“).
 
 Das Stufen-Zeichen links oben führt immer zur Startseite. Darunter liegen die Übungsbereiche.
 
@@ -101,17 +101,19 @@ Neben jedem Namen stehen (mit Lehrkraft-PIN) diese Einstellungen (dazu das Häkc
 
 ## Schritt 3: Der Test
 
-Der Test passt sich an: Gelöste Aufgaben führen zu schwereren, nicht gelöste zu leichteren. Nach oben geht er in kleinen Schritten (erst eine Stufe, dann zwei, dann vier), damit ein Kind nach einem Erfolg nicht gleich weit überfordert wird; nach unten halbiert er. Er dauert etwa 10–20 Minuten.
+Der Test passt sich an: Gelöste Aufgaben führen zu schwereren, nicht gelöste zu leichteren. Nach oben geht er in kleinen Schritten (höchstens zwei Stufen auf einmal), damit ein Kind nach einem Erfolg nicht gleich weit überfordert wird; nach unten halbiert er. Hat das Kind den Test schon einmal gemacht, beginnt er dort, wo es steht. Er dauert etwa 10–20 Minuten.
 
 Im Mathe-Test kommen Rechnen und Zehnerpartner erst, wenn das Kind Zahlen bis 10 mindestens auf Stufe II kann. Teil 2 (Uhr, Größen, Hundertertafel) lässt sich erst starten, wenn „Zahlen bis 20, Stufe III“ erreicht ist – wie im Gesamttest.
 
-Jede Stufe hat zwei oder drei Aufgaben. Sie gilt als erreicht bei 2 von 2 oder 2 von 3 richtigen Antworten. Bei Stufen, in denen das Kind eine Antwort aus mehreren Bildern oder Wörtern antippt (z. B. Lesen, Hören, Uhr, Größen), lässt sich die richtige Antwort auch erraten. Dort gilt eine Stufe erst bei 3 von 3 als erreicht; 2 von 3 ist „teilweise“. Der Basis-Test hat eigene Regeln (siehe unten).
+Zwei Stufen prüft der Test immer selbst, er leitet sie nie aus einer höheren Stufe ab: **Merkstellen** (W5), sobald lange Wörter (W4) klappen, und **Zeitspannen** (U5), sobald die Uhr auf 5 Minuten genau (U4) klappt.
+
+Jede Stufe hat zwei bis fünf Aufgaben. Sie gilt als erreicht bei 2 von 2 oder 2 von 3 richtigen Antworten. Bei Stufen, in denen das Kind eine Antwort aus mehreren Bildern oder Wörtern antippt (z. B. Lesen, Hören, Uhr, Größen), lässt sich die richtige Antwort auch erraten. Dort gilt eine Stufe bei 3 von 3 als erreicht. Bei genau einem Fehler kommen zwei weitere Aufgaben, und 4 von 5 gilt auch als erreicht. So kostet ein Flüchtigkeitsfehler nicht gleich mehrere Stufen. Der Basis-Test hat eigene Regeln (siehe unten).
 
 Oben zeigt eine Leiste, wie weit das Kind ist: die Abschnitte des Tests (z. B. *Zahlen · Rechnen · Stellenwert*) und darunter einen Balken. Der Balken läuft nur vorwärts, auch wenn der Test eine leichtere Stufe einschiebt. Er zeigt nie, ob eine Antwort richtig oder falsch war. Weil sich der Test anpasst, ist die Länge nur ungefähr: Ein Abschnitt kann früher enden, und am Ende springt der Balken auf fertig. Beim Lese- und Schreib-Test gibt es nur den Balken.
 
 Während des Tests sind die Leiste links und das Menü oben gesperrt. So kann niemand versehentlich hinaustippen. Zum Beenden tippst du zweimal auf **Abbrechen** (beim ersten Mal steht dort „Wirklich beenden?“). Was bis dahin getestet wurde, bleibt gespeichert.
 
-Jede Aufgabe passt auf den Bildschirm, auch auf kleinere iPads mit Safari-Leisten: Ist wenig Platz, wird die Aufgabe etwas kleiner. Nur sehr lange Lesetexte muss man schieben; dann steht unten „Weiter unten“.
+Jede Aufgabe passt auf den Bildschirm, auch auf kleinere iPads mit Safari-Leisten: Ist wenig Platz, wird die Aufgabe etwas kleiner. Ist viel Platz, wird sie größer (höchstens 1,7-fach), auch beim Üben. Nur sehr lange Lesetexte muss man schieben; dann steht unten „Weiter unten“.
 
 **So testen alle gleich:** Damit Ergebnisse von verschiedenen Lehrkräften vergleichbar sind, gelten bei jedem Test dieselben Regeln. Aufgaben dürfen vorgelesen werden – im Mathe-Test wird Lesen nicht geprüft. Nicht erklären, nicht vormachen und kein eigenes Material geben; Material bietet die App selbst an. Wirkt das Kind erschöpft, brecht ab: Was schon getestet ist, bleibt gespeichert, und ihr könnt später fortsetzen. Diese Regeln stehen auch auf der Seite „Welcher Test?“.
 
@@ -243,7 +245,7 @@ Bei Plus und Minus steigt die App in diesen Schritten auf (und bei vielen Fehler
 
 Ein Kind verändert nie etwas für andere Kinder.
 
-- **Für die ganze Schule (Einstellungen → Mathe):** Farben des Materials (Stellenwertfarben H rot · Z blau · E grün oder einfarbig wie Holzmaterial; Dazugelegtes ist heller), Wortwahl (Umtauschen oder Bündeln), Ziffern unter der Stellenwerttafel, Zahlwort, Knopf „Ergebnis“ in Materialkiste und Unterricht. Beim Üben gibt es den Knopf „Ergebnis“ nie.
+- **Für die ganze Schule (Einstellungen → Mathe):** Farben des Materials (Stellenwertfarben H rot · Z blau · E grün oder einfarbig wie Holzmaterial; Dazugelegtes ist heller), Wortwahl (Umtauschen oder Bündeln), Ziffern unter der Stellenwerttafel, Zahlwort, Sprechweise bei der Uhr („Viertel nach 3“ oder „viertel 4“), Knopf „Ergebnis“ in Materialkiste und Unterricht. Beim Üben gibt es den Knopf „Ergebnis“ nie.
 - **Je Kind, aus dem Lernstand:** Zahlenraum, Zehnerübergang (Schritte bei Plus und Minus), Übertrag beim schriftlichen Rechnen (erst ohne, nach 5 richtigen mit Übertrag), Einmaleins-Reihen (am Anfang 2, 5 und 10), Uhr-Stufe. Mit der PIN änderst du das oben in der Übung (**Schritt**, **Übertrag**, **Reihen**). Es wird beim Kind gespeichert. Der Gast übt ohne Einschränkung, seine Wahl gilt nur bis zum Schließen.
 - **Je Kind, unter Kinder & Daten:** Vormachen und **Material tauschen**: antippen oder mit Tausch-Knöpfen (für Kinder, denen das Antippen von 10 Teilen schwerfällt). Dazu gibt es jeweils einen Standard für alle Kinder.
 - **Im Werkzeug:** Farbe beim Frei legen (bei einfarbigem Material), eigene Aufgabe in der Rechenhilfe.
@@ -286,7 +288,7 @@ Unter **Frei legen → Geld** gibt es Scheine, Euro-Münzen und Cent-Münzen. **
 
 Die Buchstabentastatur ist wie am Handy angeordnet (QWERTZ). Wer lieber nach dem ABC sucht, stellt das in den Einstellungen unter **Deutsch → Buchstabentastatur** um. Mit **⇧ groß** wird der nächste Buchstabe groß; das ß bleibt dabei ein ß, weil kein Wort mit ß anfängt.
 
-Schreibt das Kind ein Wort fast richtig, markiert die App die einzelnen Buchstaben: grün stimmt, rot ist falsch, ein gestricheltes Kästchen zeigt einen fehlenden Buchstaben, durchgestrichen heißt zu viel. Stimmt mindestens die Hälfte, bleiben die grünen Buchstaben beim Verbessern stehen und das Kind füllt nur die roten Kästchen neu (aus „Prot“ wird _rot, das Kind tippt das B). Ist das Wort weit weg, gibt es keine Markierung, damit das Kind nicht rät, sondern neu ansetzt. Auf den Stufen „lautgetreu“ zählt ein Wort wie „Hunt“ schon als richtig; ab der Stufe Merkstellen wird es markiert.
+Schreibt das Kind ein Wort fast richtig, markiert die App die einzelnen Buchstaben: grün stimmt, rot ist falsch, ein gestricheltes Kästchen zeigt einen fehlenden Buchstaben, durchgestrichen heißt zu viel. Stimmt mindestens die Hälfte, bleiben die grünen Buchstaben beim Verbessern stehen und das Kind füllt nur die roten Kästchen neu (aus „Prot“ wird _rot, das Kind tippt das B). Ist das Wort weit weg, gibt es keine Markierung, damit das Kind nicht rät, sondern neu ansetzt. Auf den Stufen „lautgetreu“ zählt ein Wort, das genauso klingt, schon als richtig: „Hunt“, „Saife“, „Naase“, „Pilts“ oder „Schtuhl“; ab der Stufe Merkstellen wird es markiert.
 
 **Meine Wörter:** Unter **Einstellungen → Deutsch** trägst du eigene Wörter ein, zum Beispiel die Namen der Klasse oder Wörter aus dem Praktikum. Sie erscheinen unter **Lesen → Meine Wörter**, unter **Schreiben → Meine Wörter** (anschauen, merken, abdecken, auswendig schreiben, vergleichen) und als Arbeitsblatt zum Nachspuren. Für Tests werden sie nicht verwendet.
 
@@ -347,7 +349,7 @@ Im Tausenderbuch zeigt links eine Seitenleiste alle zehn Seiten (1–100 bis 901
 
 Die Stufe **U4 „Auf 5 Minuten genau“** übt in 5-Minuten-Schritten. Danach kommt die Stufe **U4b „Auf die Minute genau“** mit Uhrzeiten wie 6:37 (ablesen, stellen, Uhr zur Digitalzeit finden). Beim Uhr-Stellen gibt es dort Knöpfe für −5, −1, +1 und +5 Minuten. U4b hat eine eigene Zeile im Lernstand, eigene Arbeitsblätter und kommt im Mathe-Test (Teil 2) nach U4.
 
-Beim Uhr-Stellen steht die Uhr am Anfang auf einer anderen vollen Stunde, nie schon auf der Lösung; **Prüfen** geht jederzeit. Die Zeiger lassen sich mit dem Finger ziehen, beim Uhr-Stellen und im Unterricht an der Tafel: außen am Minutenzeiger die Minuten (über die 12 hinweg wandert die Stunde mit), innen am kurzen Zeiger die Stunde. Der Minutenzeiger läuft dabei immer in Minuten, so wie man eine echte Uhr stellt, und springt nicht in halben oder Viertelstunden. Beim Üben und im Test rutscht er erst beim Loslassen auf die nächste halbe oder Viertelstunde (U2, U3, bis 2 Minuten daneben) bzw. die nächste 5er-Zahl (U4, 1 Minute daneben). Im Unterricht bleibt er genau dort stehen; die Auswahl 1/5/15 min gilt dort nur für die Knöpfe − und +. Uhrzeiten in Worten folgen dem Alltag: „20 nach 2“, „4 vor halb 3“, „8 nach halb 3“, „20 vor 3“. Digitale Uhrzeiten kommen auch nachmittags und abends vor (z. B. 19:38 mit dem Hinweis „Es ist Abend“).
+Beim Uhr-Stellen steht die Uhr am Anfang auf einer anderen vollen Stunde, nie schon auf der Lösung; **Prüfen** geht jederzeit. Die Zeiger lassen sich mit dem Finger ziehen, beim Uhr-Stellen und im Unterricht an der Tafel: außen am Minutenzeiger die Minuten (über die 12 hinweg wandert die Stunde mit), innen am kurzen Zeiger die Stunde. Der Minutenzeiger läuft dabei immer in Minuten, so wie man eine echte Uhr stellt, und springt nicht in halben oder Viertelstunden. Beim Üben und im Test rutscht er erst beim Loslassen auf die nächste halbe oder Viertelstunde (U2, U3, bis 2 Minuten daneben) bzw. die nächste 5er-Zahl (U4, 1 Minute daneben). Im Unterricht bleibt er genau dort stehen; die Auswahl 1/5/15 min gilt dort nur für die Knöpfe − und +. Uhrzeiten in Worten folgen dem Alltag: „20 nach 2“, „4 vor halb 3“, „8 nach halb 3“, „20 vor 3“. Sagt man bei euch „viertel vier“ und „dreiviertel vier“, schaltest du das unter **Einstellungen → Mathe → Uhr** ein. Dann heißt 3:15 Uhr „viertel 4“ und 3:45 Uhr „dreiviertel 4“ – beim Üben, im Test, im Unterricht und auf Arbeitsblättern. Digitale Uhrzeiten kommen auch nachmittags und abends vor (z. B. 19:38 mit dem Hinweis „Es ist Abend“).
 
 ## Mehr Platz auf dem Bildschirm
 
@@ -594,7 +596,7 @@ In Safari auf „Teilen“ → „Zum Home-Bildschirm“ tippen. Stufenweise sta
 
 iPadOS lädt eine solche App beim Öffnen oft nicht neu. Deshalb prüft Stufenweise selbst, ob es eine neue Version gibt: beim Öffnen, beim Zurückkehren in die App und alle 30 Minuten. Gibt es eine, erscheint oben der Hinweis „Neue Version … ist da“ mit dem Knopf **Jetzt aktualisieren**, aber nur auf dem Startbildschirm (Auswahl Üben/Unterricht, Namensauswahl, Werkzeugwahl an der Tafel). Während ein Kind übt, bleibt der Hinweis weg, damit niemand mitten in der Übung die App neu startet. Von Hand geht es in den Einstellungen („Nach neuer Version suchen“) oder in der Anleitung neben der Versionsnummer („Aktualisieren“). Von Hand lädt Stufenweise die App dabei immer frisch, auch wenn keine neue Version gemeldet wird – das ersetzt das Neuladen, das es in der App vom Home-Bildschirm sonst nicht gibt. Namen, Ergebnisse und Einstellungen bleiben dabei erhalten.
 
-**Ohne Internet:** Wurde Stufenweise einmal mit Internet geöffnet, startet es danach auch ohne WLAN (mit der zuletzt geladenen Version). Sobald wieder Internet da ist, kommt die neueste Version wie gewohnt.
+**Ohne Internet:** Wurde Stufenweise einmal mit Internet geöffnet, startet es danach auch ohne WLAN (mit der zuletzt geladenen Version). Sobald wieder Internet da ist, kommt die neueste Version wie gewohnt. Ist das WLAN da, antwortet aber nicht, startet nach drei Sekunden die gespeicherte App.
 
 ### Daten sichern
 
