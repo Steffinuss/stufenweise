@@ -32,7 +32,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(400)
         r = await pg.evaluate(CHECK)
         errs += r['bad']
-        if r['subj'] != 'B,M,D' or r['tests'] != 'M,L,W,B,A': errs.append(f'Fach oder Test Basis fehlt: {r}')
+        if r['subj'] != 'B,M,D' or r['tests'] != 'M,L,W,B,A,T': errs.append(f'Fach oder Test Basis fehlt: {r}')
         print('Fächer', r['subj'], 'Tests', r['tests'])
         print('ERR', errs[:10]); await b.close()
 asyncio.run(main())

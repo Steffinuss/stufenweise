@@ -80,7 +80,7 @@ Das neue Kind ist jetzt ausgewählt (dunkel hinterlegt).
 **Test starten:** Auf der Startseite gibt es neben „Üben“, „Unterricht“ und „Materialkiste“ die Kachel **Testen** (mit Lehrkraft-PIN, falls eine eingestellt ist). Dann wählst du das Kind und danach den Test. Die Tests stehen nach Fach geordnet, jeweils mit dem Stand („noch nicht gemacht“, „gemacht · zuletzt …“ oder „unvollständig · zuletzt …“). Das Datum gilt nur für diesen einen Test (Mathe Teil 1 und Teil 2 haben je ihr eigenes Datum):
 
 - **Basis** Teil 1 bis 3, nur wenn bei dem Kind „Basis“ angehakt ist, es schon Basis-Ergebnisse hat oder Mathe „Zahlen bis 10, Stufe I“ bzw. Lesen L1 nicht erreicht ist (dann mit Hinweis „Vorgeschlagen“)
-- **Mathe** Teil 1: Zahlen und Rechnen, Teil 2: Uhr, Größen, Hundertertafel
+- **Mathe** Teil 1: Zahlen und Rechnen, Teil 2: Uhr, Größen, Hundertertafel, dazu der kurze Test **Daten: Strichlisten und Diagramme**
 - **Deutsch:** Lese-Test, Schreib-Test, Wortarten-Test
 - **Nachtest:** testet nur die offenen Stufen eines Tests noch einmal; „empfohlen“, wenn seit dem letzten Test viel geübt wurde
 
@@ -337,6 +337,22 @@ Der **Wortarten-Test** ist ein eigener kurzer Test; der Lese-Test wird dadurch n
 
 **Satz in GROSS im Test:** Ist bei „Nomen“ (A1) oder „Nomen und Verb im Satz“ (A3) entschieden, kommt noch ein Satz, der ganz in GROSS geschrieben ist. Er zählt nicht für die Einstufung. Gelingt er nicht, steht im Lernstand die **Beobachtung: Wortarten** („erkennt Nomen bisher an der Großschreibung“), der ILEB-Vorschlag nennt sie mit einer Maßnahme, und beim Üben dieser Stufe kommen die Sätze zuerst ganz in GROSS.
 
+### Daten lesen
+
+Unter **Mathe → Daten** liest das Kind Strichlisten, Tabellen und Diagramme (Bildungsplan GENT, Mathematik 2.1.4 „Daten erfassen und darstellen“). Es gibt fünf Stufen:
+
+| Stufe | Das Kind … |
+| --- | --- |
+| T1 Strichliste lesen | zählt Striche; der fünfte Strich geht quer |
+| T2 Strichliste führen | tippt ein Bild an (es bekommt einen Haken) und macht einen Strich in der passenden Zeile |
+| T3 Tabelle lesen | findet Zeile und Spalte, nennt die größte und die kleinste Zahl |
+| T4 Säulen lesen | liest ab (ein Kästchen ist eins) und vergleicht: Wie viele mehr? |
+| T5 Diagramm mit Skala | liest Werte in Zweier-, Fünfer- oder Zehnerschritten ab, auch zwischen zwei Linien |
+
+Neben jedem Wort steht ein Bild, T1 bis T4 gehen deshalb auch ohne Lesen, wenn du die Frage vorliest. Worum es geht, richtet sich nach der Themenwelt, zum Beispiel Haustiere, Pausenkiosk oder Schichtplan. Die Zeile oder Säule, um die es geht, ist hellblau.
+
+**Test „Daten“:** dauert etwa 5 bis 8 Minuten. Er beginnt bei T1 (oder bei der ersten offenen Stufe). Auf jeder Stufe macht Stufenweise eine Aufgabe vor, dann kommen bis zu drei Aufgaben. Zwei richtige reichen für „erreicht“, eine richtige ist „teilweise“. Gelingt keine, endet der Test. Lernstand, Förderzone, ILEB-Vorschlag und Lernlandkarte haben dafür eine eigene Zeile „Daten“.
+
 ### Hundertertafel und Tausenderbuch
 
 Links unter **Tafel** übt das Kind mit der Hundertertafel (1 bis 100) in sieben Stufen: Zahlen finden, Tafel und Material verbinden (Zehnerstangen, Punktefeld, Zahlwort), Nachbarn und Lücken, Ausschnitte ergänzen, Wege gehen (unten +10, rechts +1), Muster erkennen und zuletzt das Tausenderbuch. Die Stufen H1–H7 sind Teil des Mathe-Tests (Teil 2) und erscheinen in der Kompetenzmatrix.
@@ -399,6 +415,8 @@ Für den Rechner an der Tafel wählst du beim ersten Start die Rolle **Tafel** (
 **Schwarz-Weiß-Drucker:** Das Häkchen „Schwarz-Weiß-Drucker (Muster statt Farben)“ gibt es bei allen Blättern. Dann werden blaue Plättchen schwarz und orange Plättchen schraffiert. Material (Hunderterplatten, Zehnerstangen, Einer) wird hellgrau mit Umriss und Kästchen, Pfeile und Markierungen werden schwarz. Bilder, Uhren und Geld werden grau. So lassen sich die Blätter gut schwarz-weiß drucken und kopieren. Bei Basis-Blättern gibt es eigene Muster (siehe unten).
 
 **Deutsch → Hören:** Silben zählen, Silben verbinden (die Lehrkraft spricht; was sie sagt, steht auf dem Lösungsblatt; dazu Silben unter Silbenbögen lesen und das Bild einkreisen), Reime finden und Anlaute hören – alles mit Bildern.
+
+**Mathe → Daten:** Blätter zu den fünf Stufen, dazu **Säulendiagramm malen** (aus einer Strichliste) und **Umfrage in der Klasse**: Das Kind wählt eine Frage, fragt alle, macht Striche und malt die Säulen. Auf dem Umfrage-Blatt stehen keine Namen. Im Arbeitsheft gibt es den Bereich „Daten“ mit der Nachguckseite „So lese ich ein Säulendiagramm“.
 
 **Deutsch → Wortarten:** Sechs Blätter (A1–A6) passend zu den Stufen: Nomen, Verben oder Adjektive einkreisen, das Zeichen in den Kasten über dem Wort zeichnen, Wörter unter das richtige Zeichen schreiben, Artikel und Gegenteile ergänzen. Oben auf jedem Blatt stehen die Zeichen mit Namen. Mit „Schwarz-Weiß-Drucker“ ist das Zeichen für den Artikel leer, für das Adjektiv schraffiert und für das Verb grau. Im Arbeitsheft gibt es dazu eigene Kapitel; beginnt ein Heft mit Wortarten, steht auf der Rückseite eine Übersicht der vier Zeichen.
 

@@ -7,6 +7,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.53.0 – 22.12.2026
+
+**Neuer Bereich „Daten“ (KC-F12)**, freigegeben auf Stefans „Du hast für alles mein OK … gib direkt frei“ (22.12.2026, 19:18). Schließt die Lücke zum Bildungsplan GENT, Mathematik 2.1.4 „Daten erfassen und darstellen“.
+
+- **Üben in fünf Stufen:** T1 Strichliste lesen, T2 Strichliste führen (Bild antippen, Strich machen), T3 Tabelle lesen, T4 Säulen lesen und vergleichen, T5 Diagramm mit Skala. Neun Themen, je drei für Grund-, Haupt- und Berufsschulstufe; überall Bilder neben den Wörtern.
+- **Test „Daten“:** eigener kurzer Test mit Vormachen auf jeder Stufe; Lernstand, Förderzone, ILEB, Lernlandkarte und Klassenübersicht. Typische Fehler stehen im Protokoll (Querstrich nicht mitgezählt, Linien statt Zahlen gelesen, falsche Spalte).
+- **Arbeitsblätter:** zu jeder Stufe, dazu „Säulendiagramm malen“ und „Umfrage in der Klasse“.
+- **Arbeitsheft:** Kapitel „Daten“ mit Beispiel, Übungsseiten, „Das kann ich schon“ und der Nachguckseite „So lese ich ein Säulendiagramm“.
+
 ## 0.52.0 – 22.12.2026
 
 Offene Vorschläge, freigegeben auf Stefans „Du hast für alles mein OK … gib direkt frei“ (22.12.2026, 19:18).

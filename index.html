@@ -785,6 +785,27 @@ body.class-mode #controls button{min-height:58px}
 .adapt-tip button{min-height:40px;padding:4px 12px;font-size:14px}
 @keyframes tipIn{from{opacity:0;transform:translateY(-8px)}}
 .workspace{position:relative}
+/* Daten lesen T1–T5 (KC-F12) */
+.da-doc{text-align:left}.da-t{margin:0 0 8px;font-size:21px}.it-doc:has(.da-doc){padding:12px 20px 14px}
+.da-tb{border-collapse:separate;border-spacing:0 4px}.da-tb th,.da-tb td{padding:3px 12px;text-align:left;vertical-align:middle}.da-tb th{white-space:nowrap}.da-tb th .da-ic{display:inline-block;vertical-align:middle;margin-right:10px;line-height:0}.da-w{font-weight:700;font-size:19px;color:var(--ink)}
+.da-tb td.str{min-width:210px}.da-tb td.q{width:34px;font-size:28px;font-weight:800;color:#1d4f94;padding:0 8px}
+.da-tb tr.ask>*{background:#dbe8fb}.da-tb tr.ask>:first-child{border-radius:12px 0 0 12px}.da-tb tr.ask>:last-child{border-radius:0 12px 12px 0}
+.da-tb.num td{font-size:26px;font-weight:700;min-width:90px;text-align:center;border-left:2px solid #e4dccb}.da-tb.num tr.hd th{text-align:center;font-size:18px;border-left:2px solid #e4dccb;border-radius:10px 10px 0 0}.da-tb.num tr.hd th:first-child{border-left:0}.da-tb.num th.ask{background:#dbe8fb}
+.da-tl{display:block}.da-ch{display:block;width:var(--daw);max-width:100%;height:auto}
+.da-opt{display:flex;align-items:center;gap:16px}.da-opt .da-ic{line-height:0}.da-opt .da-w{font-size:22px}
+@media(min-width:761px){.dg-stage:has(.da-chd){flex-direction:row;justify-content:center;align-items:center;gap:26px}.dg-stage:has(.da-chd) .it-wrap{width:auto;flex:0 1 auto}}
+.it-wrap.da-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);gap:20px;align-items:start;width:100%;max-width:1080px}
+.da-scene{background:#fff;border-radius:18px;padding:12px 16px 14px;box-shadow:var(--shadow)}
+.da-box{position:relative;height:calc(var(--dar)*112px);background:#f7f3ea;border-radius:12px}
+.da-th{position:absolute;transform:translate(-50%,-50%) rotate(var(--ro));width:84px;height:84px;min-height:0;padding:0;background:transparent;border:0;box-shadow:none;display:grid;place-items:center}
+.da-th.ab>svg{opacity:.35}.da-th.ab::after{content:"";position:absolute;left:32px;top:20px;width:18px;height:32px;border:solid var(--ok);border-width:0 6px 6px 0;transform:rotate(42deg)}
+.da-rows{display:flex;flex-direction:column;gap:10px}.da-row{display:flex;gap:8px;align-items:stretch}
+.da-add{flex:1;display:flex;align-items:center;gap:10px;min-height:78px;padding:6px 12px;text-align:left;background:#fff;border:2px solid #cfc8ba}.da-add .da-ic{line-height:0}.da-add .da-w{min-width:92px}.da-str{flex:1;min-height:38px;display:block;border-left:2px solid #e4dccb;padding-left:10px}
+.da-un{width:52px;min-width:52px;padding:0;display:grid;place-items:center;background:#fff}.da-un svg{width:24px;height:24px}
+.da-row.fb-no .da-add{border-color:#c9414a}.da-row.fb-ok .da-add{border-color:var(--ok)}
+.bz-demo .da-wrap{pointer-events:none}
+.bz-demo .check,.bz-demo .da-add,.bz-demo:has(.da-doc) [data-dgc]{position:relative}
+@media(max-width:760px){.it-wrap.da-wrap{grid-template-columns:1fr;gap:12px}.da-tb .da-tl{height:26px;width:auto;max-width:36vw}.da-tb .da-w{font-size:17px}.da-tb td.q{width:20px;padding:0 2px;font-size:24px}.da-tb th .da-ic{margin-right:6px}.da-scene{padding:8px 12px 10px}.da-scene .da-t{font-size:18px;margin-bottom:4px}.da-rows{gap:6px}.da-un{width:58px;min-width:58px}.da-box{height:calc(var(--dar)*64px)}.da-th{width:58px;height:58px}.da-th>svg{width:46px;height:46px}.da-th.ab::after{left:20px;top:10px}.da-add{min-height:58px}.da-tb td.str{min-width:0}.da-tb th,.da-tb td{padding:3px 6px}.da-tb.num td{min-width:60px}}
 /* Vormachen in den Material-Übungen: durchsichtige Fläche mit Hand, „Schau zu“ und Knöpfen; das Bild darunter bewegt sich nicht */
 .md-lay{position:absolute;inset:0;z-index:20;border-radius:inherit;touch-action:none}
 .md-lay .bz-watch{left:14px;top:8px;transform:none;font-size:22px;animation:none}.md-lay .bz-watch svg{width:32px;height:32px}
@@ -1808,7 +1829,7 @@ const SUBJECTS = {
   M: {name:'Mathe', long:'Mathematik', tests:['M'], guideAxes:['M', 'U', 'G'], ill: () => WZ_ILL.M,
       rail: (g, lvOk) => railMathHtml(g, lvOk), areas: (g, lvOk) => homeAreasMath(g, lvOk), enter: () => { app.mode = homeMode(); if(!MODES[app.mode]) app.mode = 'number'; if(app.mode !== 'read') autoConf(app.mode); }},
   D: {name:'Deutsch', long:'Deutsch', tests:['L', 'W'], guideAxes:['L', 'W'], ill: () => WZ_ILL.D, compact:true,
-      rail: (g, lvOk) => railDeutschHtml(g, lvOk), areas: (g, lvOk) => homeAreasDeutsch(g, lvOk), enter: () => { app.read.item = null; if(!app.read.lvl || 'UGHZ'.includes(String(app.read.lvl)[0])) app.read.lvl = readDefaultLevel(); app.mode = 'read'; }},
+      rail: (g, lvOk) => railDeutschHtml(g, lvOk), areas: (g, lvOk) => homeAreasDeutsch(g, lvOk), enter: () => { app.read.item = null; if(!app.read.lvl || 'UGHZT'.includes(String(app.read.lvl)[0])) app.read.lvl = readDefaultLevel(); app.mode = 'read'; }},
 };
 /* Achsen weiterer Fächer: AXES[Buchstabe] = {place, levels, info:{Stufe: {name, kann, ziel, bp, offer …}}, items:{Stufe: [Aufgaben]}, mode} */
 const AXES = {};
@@ -1817,12 +1838,13 @@ const TEST_IDS = Object.keys(TESTS), SUBJ_IDS = Object.keys(SUBJECTS);
 function addSubject(id, def){ SUBJECTS[id] = def; if(!SUBJ_IDS.includes(id)) SUBJ_IDS.push(id); }
 function addTest(id, def){ TESTS[id] = def; if(!TEST_IDS.includes(id)) TEST_IDS.push(id); if(SUBJECTS[def.subj] && !SUBJECTS[def.subj].tests.includes(id)) SUBJECTS[def.subj].tests.push(id); }
 const testOfAxis = ax => TEST_IDS.find(t => TESTS[t].axes.includes(ax));
-const testOfKey = k => testOfAxis(String(k)[0]);
+const axOfKey = k => /^T[RX]/.test(k) ? '' : String(k)[0];   /* TR (Taschenrechner) und TX (Texte) gehören nicht zu T (Daten) */
+const testOfKey = k => testOfAxis(axOfKey(k));
 const subjTests = sj => SUBJECTS[sj]?.tests || [];
 const subjOfTest = t => TESTS[t]?.subj;
 const keyInTest = (k, t) => testOfKey(k) === t;
 const subjOfAxis = ax => subjOfTest(testOfAxis(ax)) || SUBJ_IDS.find(s => SUBJECTS[s].axes?.includes(ax)); /* Fächer ohne Test (noch): über SUBJECTS[…].axes */
-const subjOfKey = k => subjOfAxis(String(k)[0]), subjOfLvl = l => subjOfAxis(String(l)[0]);
+const subjOfKey = k => subjOfAxis(axOfKey(k)), subjOfLvl = l => subjOfAxis(axOfKey(l));
 /* Stufen einer Achse, die Übungen haben */
 const axLevels = ax => AXES[ax].levels.filter(l => AXES[ax].items[l]?.length);
 /* Welche Fächer ein Kind sieht: optionale Fächer (z. B. „Basis“) nur, wenn für das Kind eingeschaltet (p.subjOn) oder
@@ -1870,7 +1892,7 @@ function guideOf(subj){
     g.modes = modes; g.zrs = zrs;
   }
   g.lvlOk = l => { const ax = l[0]; if(l === 'AS') return A_LEVELS.some(x => g.lvlOk(x)); if(l === 'LX' || l === 'WX' || PRACT_INFO[l]) return true; if(l === 'LS') return g.lvlOk('L5') || g.lvlOk('L6'); if(l === 'WE') return g.lvlOk('W3') || g.lvlOk('W4'); if(TX_LEVELS.includes(l)) return g.lvlOk('W5') || g.lvlOk('W6');   /* Texte schreiben: ohne Test, frei ab W5/W6 (Backlog Y) */ if(ax === 'Z' && !axHas('Z')) return gm !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)); if(!axHas(ax)) return gm !== 'zone'; return allow.has(`${ax}|${l}`); };
-  g.first = ax => { const lv = {L:L_LEVELS, W:W_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS}[ax]; return lv.find(l => g.zones.has(`${ax}|${l}`)) || [...lv].reverse().find(l => g.lvlOk(l)) || lv[0]; };
+  g.first = ax => { const lv = {L:L_LEVELS, W:W_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS, T:T_LEVELS}[ax]; return lv.find(l => g.zones.has(`${ax}|${l}`)) || [...lv].reverse().find(l => g.lvlOk(l)) || lv[0]; };
   g.axVisible = ax => !axHas(ax) ? gm !== 'zone' : [...allow].some(k => k.startsWith(ax + '|'));
   return g;
 }
@@ -1878,7 +1900,7 @@ const guideOn = () => !!guideOf(settings.subject);
 /* Nächste offene Stufe je Bereich, wenn dort keine Förderzone (mehr) besteht – z. B. nach einem bestandenen Kurztest */
 function frontierKeys(pid, subj){
   const m = matrixOf(pid), out = [], zones = new Set(subjTests(subj).flatMap(sj => zoneReport(pid, sj).zones.map(z => z.key)));
-  const axes = SUBJECTS[subj]?.frontier?.() || (subj === 'M' ? [['R', R_LEVELS], ['Z', Z_LEVELS], ['U', U_LEVELS], ['G', G_LEVELS], ['H', H_LEVELS]] : subj === 'D' ? [['L', L_LEVELS], ['W', W_LEVELS], ['A', A_LEVELS]] : []);
+  const axes = SUBJECTS[subj]?.frontier?.() || (subj === 'M' ? [['R', R_LEVELS], ['Z', Z_LEVELS], ['U', U_LEVELS], ['G', G_LEVELS], ['H', H_LEVELS], ['T', T_LEVELS]] : subj === 'D' ? [['L', L_LEVELS], ['W', W_LEVELS], ['A', A_LEVELS]] : []);
   for(const [ax, lv] of axes){ const ks = lv.map(l => `${ax}|${l}`); if(!ks.some(k => m[k]) || ks.some(k => zones.has(k))) continue; const f = ks.find(k => m[k]?.status !== 'erreicht'); if(f) out.push(f); }
   if(subj === 'M' && Object.keys(m).some(k => k.startsWith('M|')) && ![...zones].some(k => k.startsWith('M|'))){ const f = ZR.flatMap(zr => N_LEVELS.map(l => `M|${zr}|${l}`)).find(k => m[k]?.status !== 'erreicht'); if(f) out.push(f); }
   return out;
@@ -1886,7 +1908,7 @@ function frontierKeys(pid, subj){
 const guideZones = (pid, subj) => [...subjTests(subj).flatMap(sj => zoneReport(pid, sj).zones.map(z => z.key)), ...frontierKeys(pid, subj)];
 /* Aufsteigen: 10 Aufgaben in der Förderzone, mindestens 9 beim ersten Versuch richtig → Kurztest anbieten */
 function activeZoneKey(){
-  if(app.mode === 'read'){ const l = String(app.read.lvl); return /^[LWUGHA]\d$/.test(l) || (TESTS.B && B_KEYS.includes(`${l[0]}|${l}`)) ? `${l[0]}|${l}` : null; }
+  if(app.mode === 'read'){ const l = String(app.read.lvl); return /^[LWUGHAT]\d$/.test(l) || (TESTS.B && B_KEYS.includes(`${l[0]}|${l}`)) ? `${l[0]}|${l}` : null; }
   return app.activeZone || null;
 }
 function trackRun(e){
@@ -1979,6 +2001,7 @@ const TILE_ILL = (() => {
     money: sv(`<rect x="4" y="12" width="46" height="25" rx="3" fill="#e9c3c3" stroke="${K}" stroke-width="2.2"/><text x="27" y="30" text-anchor="middle" font-size="16" ${F} fill="${K}">10 €</text><circle cx="58" cy="37" r="15" fill="#d5b75a" stroke="${K}" stroke-width="2.2"/><circle cx="58" cy="37" r="10" fill="#d6dadd" stroke="${K}" stroke-width="1.2"/><text x="58" y="42.5" text-anchor="middle" font-size="15" ${F} fill="${K}">1</text>`),
     blitz: sv([[14,16],[32,16],[23,32],[14,48],[32,48]].map(([x,y])=>dot(x,y,B,6)).join('')+`<path d="M62 3L48 30h12l-5 23 19-29H61z" fill="#f2cf4a" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`),
     U: sv(`<circle cx="40" cy="28" r="25" fill="#fff" stroke="${K}" stroke-width="3"/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M40 6v${i%3?3:5}" transform="rotate(${i*30} 40 28)" stroke="${K}" stroke-width="2"/>`).join('')+`<path d="M40 28V11" stroke="${B}" stroke-width="3.4" stroke-linecap="round"/><path d="M40 28l9 6" stroke="${R}" stroke-width="4.6" stroke-linecap="round"/><circle cx="40" cy="28" r="3" fill="${K}"/>`),
+    T: sv(`<path d="M14 4v44h60" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`+[[22,20],[36,34],[50,13],[64,27]].map(([x,h])=>`<rect x="${x}" y="${48-h}" width="9" height="${h}" fill="#7b61a8" stroke="${K}" stroke-width="2"/>`).join('')),
     G: sv(`<path d="M4 34h72v17H4z" fill="#f6e7b4" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`+Array.from({length:9},(_,i)=>`<path d="M${11+i*7.2} 34v${i%2?5:9}" stroke="${K}" stroke-width="1.8"/>`).join('')+`<g transform="translate(8 3)"><path d="M0 11q0-7 7-7h42l12 9-12 9H7q-7 0-7-7z" fill="${B}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" transform="scale(1 .95)"/></g>`),
     L1: sv(`<rect x="6" y="6" width="32" height="32" rx="5" fill="#2f5ea8"/><path d="M22 12v20M22 32l-7-7M22 32l7-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="18" width="32" height="32" rx="5" fill="${G}"/><path d="M54 23h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="#fff"/>`),
     L2: sv(`<path d="M28 3h24l17 17v16L52 53H28L11 36V20z" fill="${R}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><text x="40" y="34.5" text-anchor="middle" font-size="17" ${F} fill="#fff">STOP</text>`),
@@ -2034,7 +2057,8 @@ function railMathHtml(g, lvOk){
   const zBtn = zpVis(g) ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1'}" data-tenpair="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'Z'}">${railSym('Z')}Zehner&shy;partner</button>` : '';
   return MATH_RAIL.filter(k => !g || g.modes.has(k)).map(k => `<button data-mode="${k}" aria-pressed="${app.mode === k && !(app.calc && ['add', 'sub'].includes(k))}">${railSym(k)}${MODES[k].label}</button>` + (k === 'number' ? tafelBtn : '') + (k === 'sub' ? zBtn : '')).join('') + (g && !g.modes.has('sub') ? zBtn : '') + (g && !g.modes.has('number') ? tafelBtn : '')
     + (!g || g.axVisible('U') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1'}" data-clock="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'U'}">${railSym('U')}Uhr</button>` : '')
-    + (!g || g.axVisible('G') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1'}" data-size="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'G'}">${railSym('G')}Größen</button>` : '');
+    + (!g || g.axVisible('G') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1'}" data-size="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'G'}">${railSym('G')}Größen</button>` : '')
+    + (!g || g.axVisible('T') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.tlvl || 'T1') ? g.first('T') : app.read.tlvl || 'T1'}" data-daten="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'T'}">${railSym('T')}Daten</button>` : '');
 }
 function railDeutschHtml(g, lvOk){
   let h = '';
@@ -2089,7 +2113,7 @@ function leaveMode(){
   try{ speechSynthesis.cancel(); }catch{}
   setHint(''); app.sel.clear(); $('#error').hidden = true; $('#stage').innerHTML = '';
 }
-const homeMode = () => !['M', 'D'].includes(settings.subject) && SUBJECTS[settings.subject] ? (SUBJECTS[settings.subject].enter(), app.mode) : settings.subject === 'D' ? (app.read.item = null, ('UGHZ'.includes(String(app.read.lvl)[0]) ? app.read.lvl = 'L4' : 0), 'read') : (settings.lastMath === 'clock' ? (Object.assign(app.read, {lvl: app.read.ulvl || 'U1', item:null}), 'read') : settings.lastMath === 'size' ? (Object.assign(app.read, {lvl: app.read.glvl || 'G1', item:null}), 'read') : settings.lastMath === 'board' ? (Object.assign(app.read, {lvl: app.read.hlvl || 'H1', item:null}), 'read') : settings.lastMath === 'tenpair' ? (Object.assign(app.read, {lvl: app.read.zlvl || 'Z1', item:null}), 'read') : settings.lastMath || 'number');
+const homeMode = () => !['M', 'D'].includes(settings.subject) && SUBJECTS[settings.subject] ? (SUBJECTS[settings.subject].enter(), app.mode) : settings.subject === 'D' ? (app.read.item = null, ('UGHZT'.includes(String(app.read.lvl)[0]) ? app.read.lvl = 'L4' : 0), 'read') : (settings.lastMath === 'clock' ? (Object.assign(app.read, {lvl: app.read.ulvl || 'U1', item:null}), 'read') : settings.lastMath === 'size' ? (Object.assign(app.read, {lvl: app.read.glvl || 'G1', item:null}), 'read') : settings.lastMath === 'daten' ? (Object.assign(app.read, {lvl: app.read.tlvl || 'T1', item:null}), 'read') : settings.lastMath === 'board' ? (Object.assign(app.read, {lvl: app.read.hlvl || 'H1', item:null}), 'read') : settings.lastMath === 'tenpair' ? (Object.assign(app.read, {lvl: app.read.zlvl || 'Z1', item:null}), 'read') : settings.lastMath || 'number');
 function setSubject(subj){
   if(app.busy) return;
   if(!SUBJECTS[subj]) subj = 'M';
@@ -4736,7 +4760,7 @@ function roundStep(dir){
     const i = lv.indexOf(R.lvl); if(i < 0) return null;
     let j = i + dir; while(j >= 0 && j < lv.length && !ok(lv[j])) j += dir;
     if(j < 0 || j >= lv.length) return null; const l = lv[j];
-    return {text: rdInfo(l).name, apply(){ Object.assign(R, {lvl: l, item:null, streak:0, miss:0}); if(l[0] === 'U') R.ulvl = l; if(l[0] === 'G') R.glvl = l; if(l[0] === 'H') R.hlvl = l; if(l[0] === 'Z') R.zlvl = l; render(); }};
+    return {text: rdInfo(l).name, apply(){ Object.assign(R, {lvl: l, item:null, streak:0, miss:0}); if(l[0] === 'U') R.ulvl = l; if(l[0] === 'G') R.glvl = l; if(l[0] === 'T') R.tlvl = l; if(l[0] === 'H') R.hlvl = l; if(l[0] === 'Z') R.zlvl = l; render(); }};
   }
   const st = adaptStep(app.mode, dir); if(!st) return null;
   if(guideOn()){
@@ -5571,7 +5595,7 @@ const PRIVACY_BOX = `<div class="privacy-box" role="note"><h3>Bevor du Kinder an
 </ul><div class="row" style="justify-content:flex-start;gap:12px;flex-wrap:wrap"><button type="button" class="icon-btn primary" id="privacy-ok">Verstanden</button><button type="button" class="link-btn" data-legal>Impressum und Datenschutz</button></div></div>`;
 /* Tests und ihre Teile (Startseite → Testen): je Fach in der Reihenfolge der Fachwahl (Basis zuerst) */
 const PTESTS = {B:[['B1', 'Teil 1: Gleiches, Sortieren, Zuordnen'], ['B2', 'Teil 2: Mengen, Größe, Muster'], ['B3', 'Teil 3: Formen, Richtung, Reihe']],
-  M:[['M1', 'Teil 1: Zahlen und Rechnen'], ['M2', 'Teil 2: Uhr, Größen, Hundertertafel']], D:[['L', 'Lese-Test'], ['W', 'Schreib-Test'], ['A', 'Wortarten-Test']]};
+  M:[['M1', 'Teil 1: Zahlen und Rechnen'], ['M2', 'Teil 2: Uhr, Größen, Hundertertafel'], ['T', 'Daten: Strichlisten und Diagramme']], D:[['L', 'Lese-Test'], ['W', 'Schreib-Test'], ['A', 'Wortarten-Test']]};
 function renderProfiles(){
   const locked = !teacherOn();
   $('#profile-body').innerHTML = `<div class="plist">${[...data.profiles, {id:null, name:'Gast'}].map(p => `<div class="prow"><button class="pick ${p.id === data.current ? 'primary' : ''}" data-pid="${p.id ?? ''}">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 26) + ' ' : ''}${escHtml(p.name)}${p.screening ? ' <small>✓ Screening</small>' : ''}</button>${p.id && !locked ? `<span class="popts"><select data-pworld="${p.id}" aria-label="Themenwelt für ${escHtml(p.name)}" title="Themenwelt: Texte, Pläne und Sachaufgaben">${Object.entries(WORLDS).map(([k, v]) => `<option value="${k}" ${(p.world || settings.world || 'HS') === k ? 'selected' : ''}>${k} · ${v}</option>`).join('')}</select><span class="psym"><button type="button" class="psym-btn" data-psym-open="${p.id}" aria-expanded="false" aria-label="Erkennungsbild für ${escHtml(p.name)} wählen" title="Erkennungsbild: So findet das Kind seinen Namen auch ohne Lesen">${p.sym && ICON[p.sym] ? iconSvg(p.sym, 30) : '<small>Bild</small>'}</button><span class="psym-grid" hidden><button type="button" data-psym-set="${p.id}" data-v="" aria-label="kein Bild" class="${p.sym ? '' : 'on'}">✕</button>${KID_SYMS.filter(k => ICON[k]).map(k => `<button type="button" data-psym-set="${p.id}" data-v="${k}" aria-label="${k}" title="${k}" class="${p.sym === k ? 'on' : ''}">${iconSvg(k, 34)}</button>`).join('')}</span></span><label class="ppic" title="Bildmodus: Anweisungen als Bilder, Rückmeldung als Zeichen – für Kinder, die (noch) nicht lesen"><input type="checkbox" data-ppic="${p.id}" ${p.pic ? 'checked' : ''}> ohne Lesen</label>${SUBJ_IDS.filter(sj => SUBJECTS[sj].optional).map(sj => `<label class="ppic" title="${escHtml(SUBJECTS[sj].long || SUBJECTS[sj].name)}: für dieses Kind anzeigen (Üben und Tests)"><input type="checkbox" data-subjon="${sj}" data-subjon-pid="${p.id}" ${p.subjOn?.[sj] ? 'checked' : ''}> ${escHtml(SUBJECTS[sj].name)}</label>`).join('')}</span><button class="icon-btn pdel" data-del="${p.id}" aria-label="${escHtml(p.name)} löschen">${icon('trash')}</button>` : ''}</div>`).join('')}</div>` +
@@ -5811,6 +5835,7 @@ function opOf(text, it){
   if(/^(Rechne)/.test(t)) return 'rechne';
   if(/^(Kreuz|Wähle)/.test(t)) return 'kreuze';
   if(/^(Tipp|Zeig|Stell|Klick)/.test(t)) return 'tippe';
+  if(it?.da && it.type === 'input') return 'schreibe';
   if(it && ['write', 'sent'].includes(it.type)) return 'schreibe';
   if(it && it.type === 'build') return 'lege';
   if(it && (it.type === 'input' || (it.type === 'board' && it.mode === 'fill'))) return /[+−·:=]/.test(t) ? 'rechne' : 'schreibe';
@@ -8353,7 +8378,7 @@ function diagDemoRun(){
   d.dm = {end:false}; d.resp = {...steps[0]}; clearTimeout(d.timer);
   const tick = () => { if(app.mode !== 'diag' || app.diag !== d || d.items[d.idx] !== it) return; i++;
     if(i >= steps.length){ d.dm.end = true; renderDiag(); return; }
-    d.resp = {...steps[i]}; renderDiag(); d.timer = setTimeout(tick, 1100); };
+    d.resp = {...steps[i]}; renderDiag(); d.timer = setTimeout(tick, it.type === 'strich' ? 700 : 1100); };
   d.timer = setTimeout(tick, it.type === 'glance' ? it.ms : 1300);
 }
 /* „Weiß ich nicht“ bei mehreren Rechnungen in einer Aufgabe: Die Aufgabe bleibt nicht gelöst, aber schon eingetragene Teile stehen im Protokoll (Stefan 04.12.2026) */
@@ -8456,6 +8481,7 @@ const focusEmpty = () => { [...document.querySelectorAll('#stage .dg-in, #contro
 function evalItem(it, r, vals){
   if(it.type === 'write' || it.type === 'sent') return evalWrite(it, r);
   if(it.type === 'mark') return waEval(it, r);
+  if(it.type === 'strich') return daEval(it, r);
   if(it.type === 'clockset') return evalClockSet(it, r);
   if(BZ_TYPES.includes(it.type)) return bzEval(it, r);
   const obs = [];
@@ -8473,6 +8499,7 @@ function evalItem(it, r, vals){
       if(!vals.length || vals.some(v => v === '')) return null;
       const ok = vals.every((v, i) => Number(v) === it.fields[i]);
       if(it.dreher && Number(vals[0]) === it.dreher) obs.push('Zahlendreher');
+      if(!ok && it.fehl?.[Number(vals[0])]) obs.push(it.fehl[Number(vals[0])]);   /* Daten: typischer Fehler zur falschen Zahl */
       if(it.ziffer != null && Number(vals[0]) === it.ziffer) obs.push('nur die Zehnerziffer genannt');
       if(it.type === 'scatter'){ obs.push(r.taps ? 'beim Zählen angetippt' : 'ohne Antippen gezählt'); if(!ok){ const dv = Number(vals[0]) - it.n; obs.push(`um ${Math.abs(dv)} ${dv > 0 ? 'zu viel' : 'zu wenig'} gezählt`); } }
       if(it.type === 'flash' && r.again) obs.push('Bild nochmal angesehen');
@@ -8557,6 +8584,7 @@ function itemStage(it, r, opt = {}){
   if(it.type === 'write') return writeStage(it, r, opt);
   if(it.type === 'sent') return sentStage(it, r);
   if(it.type === 'mark') return waStage(it, r, opt);
+  if(it.type === 'strich') return daStage(it, r, opt);
   if(it.type === 'clockset') return clockSetStage(it, r);
   if(BZ_TYPES.includes(it.type)) return bzStage(it, r, opt);
   if(it.type === 'board') return `<div class="it-wrap hb-wrap${it.side ? ' side' : ''}">${head}${boardHtml(it.bd, {tap: it.mode !== 'fill', sel: r.sel, set: r.set, want: it.set, vals: r.vals, wrong: r.wrong, fb: opt.feedback})}</div>`;
@@ -8605,6 +8633,7 @@ function bldMove(r){
 function itemClick(e, it, r){
   if(it.type === 'write' || it.type === 'sent') return writeClick(e, it, r);
   if(it.type === 'mark') return waClick(e, it, r);
+  if(it.type === 'strich') return daClick(e, it, r);
   if(it.type === 'clockset') return clockSetClick(e, it, r);
   if(BZ_TYPES.includes(it.type)) return bzClick(e, it, r);
   if(it.type === 'board'){ const c = e.target.closest('[data-hb]'); if(!c) return false; const n = +c.dataset.hb;
@@ -8695,6 +8724,7 @@ function renderDiag(){
   if(it.type === 'board' || it.html?.includes('class="hb')) hbFit();
   itFit();
   if(demo){
+    if(it.type === 'input' && r.vals) document.querySelectorAll('#stage .dg-in').forEach((x, i) => { x.value = r.vals[i] ?? ''; });
     if(r.hand) $('#stage').querySelector(r.hand)?.insertAdjacentHTML('beforeend', BZ_HAND);
     if(pre) bzFlip(pre, 900);
     $('#controls').innerHTML = toolBtn({id:'d-redemo', ic:'eye', label:'Nochmal vormachen', disabled: !d.dm.end}) + toolBtn({id:'d-go', ic:'next', label:'Jetzt du', primary:true, disabled: !d.dm.end, cls: d.dm.end ? 'bz-go' : ''}) + '<span class="sep"></span>' + toolBtn({id:'d-close', ic:'close', label:'Abbrechen'});
@@ -9387,6 +9417,9 @@ function bzDemoSteps(it){
   if(it.type === 'glance'){ S.push({hidden:true}); S.push({hidden:true, set:[...it.want], hand:`[data-bz="${it.want[0]}"]`}); }
   if(it.type === 'sort'){ const place = []; it.things.forEach((t, i) => { S.push({place:[...place], sel:i, hand:`[data-bzt="${i}"]`}); place[i] = t.box; S.push({place:[...place], hand:`[data-bzt="${i}"]`}); }); }
   if(it.type === 'match'){ const links = []; it.sol.forEach(([i, j]) => { S.push({links:[...links], sel:j, hand:`[data-bzp="${j}"]`}); links.push([i, j]); S.push({links:[...links], hand:`[data-bzp="${j}"]`}); }); if(it.ask) S.push({links:[...links], yes: it.ask.ok ? 1 : 0, hand:`[data-bzyn="${it.ask.ok ? 1 : 0}"]`}); }
+  if(it.type === 'choice') S.push({hand:`[data-dgc="${it.correct}"]`}, {choice: it.correct, hand:`[data-dgc="${it.correct}"]`});
+  if(it.type === 'input') S.push({hand:'.check'}, {vals: it.fields.map(String), hand:'.check'});
+  if(it.type === 'strich') daDemo(it, (hand, r) => S.push({...r, hand}));
   if(it.type === 'order') it.want.forEach((w, n) => S.push({seq: it.want.slice(0, n + 1), hand:`[data-bzo="${w}"]`}));
   return S;
 }
@@ -9762,6 +9795,148 @@ addTest('A', {subj:'D', name:'Wortarten', long:'Wortarten', axes:['A'], cap:20, 
   matrix: m => `<div class="mx-scroll"><table class="mx-table a-mx"><thead><tr><th></th>${A_LEVELS.map(l => `<th title="${escHtml(A_INFO[l].name)}">${l}<small>${escHtml(A_INFO[l].short)}</small></th>`).join('')}</tr></thead><tbody><tr><th>Wortarten</th>${A_LEVELS.map(l => cellChip(m, `A|${l}`)).join('')}</tr></tbody></table></div><p class="note mx-legend">✓ erreicht · ½ teilweise · ✗ nicht erreicht · (✓) abgeleitet: Wer Nomen und Verb im Satz unterscheidet (A3), kann A1 und A2; wer alle vier bestimmt (A6), kann alle Stufen. Antippen ändert die Einstufung (Lehrkraft). Bezug: BP GENT 2022, ${A_BP}.</p>`,
   mxTable: (m, sym) => `<table class="mx"><tr><th>Wortarten</th>${A_LEVELS.map(l => `<th>${l}<br><small>${escHtml(A_INFO[l].short)}</small></th>`).join('')}</tr><tr><td></td>${A_LEVELS.map(l => `<td>${sym(`A|${l}`)}</td>`).join('')}</tr></table>`});
 
+/* =====================================================================
+   Daten lesen T1–T5 (KC-F12, Stefans OK 22.12.2026, 19:18; BP GENT 2022, M 2.1.4 Daten erfassen und darstellen)
+   Strichliste lesen und führen → Tabelle → Säulen (ein Kästchen = 1) → Diagramm mit Skala. Bilder stehen immer dabei: T1–T4 gehen ohne Lesen.
+   ===================================================================== */
+const T_LEVELS = ['T1', 'T2', 'T3', 'T4', 'T5'], T_BP = 'M 2.1.4 Daten erfassen und darstellen';
+const T_INFO = {
+  T1:{name:'Strichliste lesen', short:'Strichliste lesen', kann:'liest eine Strichliste mit Fünferbündeln bis 20', ziel:'zählt Fünferbündel als 5 und liest die Anzahl ab', ich:'Ich lese eine Strichliste.', analog:'Fünferbündel aus Stäbchen legen (vier senkrecht, eines quer); Punktestand beim Spiel mit Strichen mitschreiben', t:'Strichliste lesen'},
+  T2:{name:'Strichliste führen', short:'Striche machen', kann:'führt eine Strichliste mit Fünferbündeln', ziel:'macht für jedes Ding genau einen Strich und bündelt zu fünf', ich:'Ich zähle mit Strichen.', analog:'Autos auf dem Parkplatz, Jacken an der Garderobe oder Besteck in der Schulküche mit Strichen zählen', t:'Strichliste führen'},
+  T3:{name:'Tabelle lesen', short:'Tabelle', kann:'liest Zahlen aus einer Tabelle ab', ziel:'findet Zeile und Spalte, vergleicht Zahlen in einer Tabelle', ich:'Ich lese eine Tabelle.', analog:'Tabelle zur Klasse an die Tafel schreiben (Wer isst mit? Wer kommt mit dem Bus?) und gemeinsam ablesen', t:'Tabelle lesen'},
+  T4:{name:'Säulen lesen', short:'Säulen', kann:'liest ein Säulendiagramm ab (ein Kästchen ist eins) und vergleicht zwei Säulen', ziel:'liest die Höhe einer Säule ab und sagt, wie viele mehr es sind', ich:'Ich lese ein Säulendiagramm.', analog:'Säulen aus Steckwürfeln bauen: ein Würfel für jedes Kind; Säulen nebeneinanderstellen und vergleichen', t:'Säulen lesen'},
+  T5:{name:'Diagramm mit Skala', short:'mit Skala', kann:'liest ein Säulendiagramm mit Zweier-, Fünfer- oder Zehnerschritten ab', ziel:'achtet auf die Zahlen am Rand und liest auch Werte zwischen zwei Linien ab', ich:'Ich lese ein Diagramm mit großen Zahlen.', analog:'Diagramme aus Zeitung, Heizungs- oder Handy-Statistik ansehen; am Zahlenstrahl in Schritten springen', t:'Diagramm mit Skala'}};
+for(const l of T_LEVELS) Object.assign(T_INFO[l], {bp:'BP GENT 2022, ' + T_BP, offer:{text:'Daten: ' + T_INFO[l].t, set:{mode:'read', lvl:l}}});
+/* Themen je Themenwelt: [Bild, Wort]; eh = was gezählt wird; ding = als einzelne Dinge zählbar (T2) */
+const DA_THEMES = [
+  {id:'obst', w:['GS'], t:'Lieblingsobst', eh:'Kinder', ding:'Obst auf dem Tisch', it:[['Apfel', 'Apfel'], ['Banane', 'Banane'], ['Melone', 'Melone'], ['Ananas', 'Ananas']]},
+  {id:'tier', w:['GS'], t:'Haustiere', eh:'Tiere', ding:'Tiere auf dem Hof', it:[['Hund', 'Hund'], ['Katze', 'Katze'], ['Hase', 'Hase'], ['Vogel', 'Vogel']]},
+  {id:'wetter', w:['GS'], t:'Wetter im Mai', eh:'Tage', it:[['Sonne', 'Sonne'], ['Wolke', 'Wolken'], ['#regen', 'Regen'], ['#blitz', 'Gewitter']]},
+  {id:'hobby', w:['HS'], t:'Hobbys', eh:'Stimmen', it:[['Gitarre', 'Musik'], ['Buch', 'Lesen'], ['Controller', 'Spielen'], ['Pinsel', 'Malen']]},
+  {id:'kiosk', w:['HS'], t:'Pausenkiosk', eh:'Stück', ding:'Verkauft am Kiosk', it:[['Brot', 'Brot'], ['Apfel', 'Apfel'], ['Pizza', 'Pizza'], ['Milch', 'Milch']]},
+  {id:'sport', w:['HS'], t:'Lieblingssport', eh:'Stimmen', ding:'In der Sporthalle', it:[['Ball', 'Fußball'], ['Basketball', 'Basketball'], ['Skateboard', 'Skateboard'], ['Turnschuh', 'Laufen']], dw:['Ball', 'Basketball', 'Skateboard', 'Turnschuh']},
+  {id:'wahl', w:['BSS'], t:'Wahl: Essen am Freitag', eh:'Stimmen', ding:'Bestellt in der Kantine', it:[['Pizza', 'Pizza'], ['Nudeln', 'Nudeln'], ['Salat', 'Salat'], ['Wurst', 'Wurst']]},
+  {id:'medien', w:['BSS'], t:'Medien am Abend', eh:'Personen', ding:'Geräte im Lager', it:[['Handy', 'Handy'], ['Computer', 'Computer'], ['Radio', 'Radio'], ['Kopfhörer', 'Musik']], dw:['Handy', 'Computer', 'Radio', 'Kopfhörer']},
+  {id:'schicht', w:['BSS'], t:'Schichtplan im Monat', eh:'Schichten', ding:'Material in der Küche', it:[['Topf', 'Küche'], ['Teller', 'Spülen'], ['Besen', 'Reinigung'], ['Paket', 'Lager']], dw:['Topf', 'Teller', 'Besen', 'Paket']}];
+/* Regen und Gewitter gibt es nur hier (nicht im Wörter-Vorrat) */
+const daIc = (k, s) => k[0] !== '#' ? iconSvg(k, s) : `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><path d="M28 58q-16 0-16-14 0-13 14-14 4-16 22-16 17 0 22 15 18 0 18 15 0 14-16 14z" fill="${k === '#blitz' ? '#8a93a0' : '#c9d3de'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>${k === '#blitz' ? `<path d="M54 52L38 74h12l-6 20 20-26H52l8-16z" fill="#f5c542" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` : '<path d="M30 68l-5 15M48 68l-5 15M66 68l-5 15M40 80l-4 12M58 80l-4 12" stroke="#346bc3" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
+const DA_COL = '#7b61a8';   /* Lila: Blau, Rot und Grün stehen in Mathe für die Stellenwerte */
+/* n verschiedene Zahlen: größte und kleinste sind eindeutig */
+function daVals(n, lo, hi, step = 1){ const p = []; for(let v = lo; v <= hi; v += step) p.push(v); return shuffle(p).slice(0, n); }
+function daSet(n, lo, hi, step = 1, need = () => true){ const id = fresh(forWorld(DA_THEMES).filter(need).map(x => x.id)), T = DA_THEMES.find(x => x.id === id), it = shuffle(T.it).slice(0, n); return {T, it, v: daVals(it.length, lo, hi, step)}; }
+/* Strichliste: vier Striche, der fünfte quer */
+function daTally(n, {h = 40, col = INK, sw = 4.2, unit = ''} = {}){
+  const G = 34, W = 11; let s = '', x = 8;
+  for(let i = 0; i < n; i++){ const b = Math.floor(i/5), j = i % 5, x0 = 8 + b*(3*W + G - 8); if(j < 4){ s += `M${x0 + j*W} 5V39`; x = x0 + j*W; } else { s += `M${x0 - 7} 32L${x0 + 3*W + 7} 12`; x = x0 + 3*W + 7; } }
+  const w = Math.max(20, x + 9);
+  return `<svg class="da-tl" viewBox="0 0 ${w} 44" ${unit ? `style="width:${(w*h/44).toFixed(1)}${unit};height:${h}${unit}"` : `width="${Math.round(w*h/44)}" height="${h}"`} role="img" aria-label="Striche"><path d="${s}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/></svg>`;
+}
+const daHead = (k, w, s = 40) => `<span class="da-ic">${daIc(k, s)}</span><span class="da-w">${escHtml(w)}</span>`;
+/* Liste (Striche) oder Tabelle (Zahlen, eine oder zwei Spalten); ask = Zeile, um die es geht */
+const daList = (D, {ask = -1} = {}) => `<div class="da-doc"><h3 class="da-t">${escHtml(D.T.t)}</h3><table class="da-tb">${D.it.map(([k, w], i) => `<tr class="${i === ask ? 'ask' : ''}"><th>${daHead(k, w)}</th><td class="str">${daTally(D.v[i])}</td><td class="q">${i === ask ? '?' : ''}</td></tr>`).join('')}</table></div>`;
+const daTable = (D, {ask = -1, col = 0} = {}) => `<div class="da-doc"><h3 class="da-t">${escHtml(D.T.t)}</h3><table class="da-tb num">${D.cols ? `<tr class="hd"><th></th>${D.cols.map((c, j) => `<th class="${ask >= 0 && j === col ? 'ask' : ''}">${c}</th>`).join('')}</tr>` : ''}${D.it.map(([k, w], i) => `<tr class="${i === ask ? 'ask' : ''}"><th>${daHead(k, w)}</th>${(D.cols ? D.vv[i] : [D.v[i]]).map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+/* Säulendiagramm; step 1 = ein Kästchen je Stück, sonst Skala am Rand. ask = Säulen, um die es geht; empty = nur Raster (Papier) */
+function daChart(D, {step = 1, top, ask = [], empty = false, fill = DA_COL, pic = true, blank = 0} = {}){
+  const n = blank || D.it.length, max = top || Math.max(4, Math.ceil(Math.max(...D.v)/step))*step, rows = max/step, C = step === 1 ? 27 : 30, CW = 104, BW = 54, L = 52, H = rows*C, T = 30, W = L + n*CW + 10, y = v => T + H - v/step*C;
+  let s = '';
+  for(const i of ask) s += `<rect x="${L + i*CW + 4}" y="${T - 8}" width="${CW - 8}" height="${H + 92}" rx="12" fill="#dbe8fb"/>`;
+  for(let r = 0; r <= rows; r++) s += `<path d="M${L - 5} ${y(r*step)}H${W - 8}" stroke="${r ? '#cfc8ba' : INK}" stroke-width="${r ? 1.5 : 3}"/><text x="${L - 11}" y="${y(r*step) + 6}" text-anchor="end" font-size="17" font-weight="700" fill="${INK}">${r*step}</text>`;
+  s += `<path d="M${L} ${T - 12}V${T + H}" stroke="${INK}" stroke-width="3"/>`;
+  for(let i = 0; i < n; i++){
+    const x = L + i*CW + (CW - BW)/2;
+    if(!empty){ s += `<rect class="da-bar" x="${x}" y="${y(D.v[i])}" width="${BW}" height="${D.v[i]/step*C}" fill="${fill}" stroke="${INK}" stroke-width="2.5"/>`; if(step === 1) for(let r = 1; r < D.v[i]; r++) s += `<path d="M${x} ${y(r)}h${BW}" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>`; }
+    else for(let r = 0; r < rows; r++) s += `<rect x="${x}" y="${y((r + 1)*step)}" width="${BW}" height="${C}" fill="none" stroke="#b9b2a4" stroke-width="1.4"/>`;
+    if(blank) s += `<path d="M${x - 14} ${T + H + 58}h${BW + 28}" stroke="#999" stroke-width="2"/>`;
+    else s += `${pic ? `<g transform="translate(${L + i*CW + CW/2 - 22} ${T + H + 6})">${daIc(D.it[i][0], 44)}</g>` : ''}<text x="${L + i*CW + CW/2}" y="${T + H + 70}" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}">${escHtml(D.it[i][1])}</text>`;
+  }
+  return `<svg class="da-ch" viewBox="0 0 ${W} ${T + H + 84}" style="--daw:${W}px" role="img" aria-label="Säulendiagramm ${blank ? '' : escHtml(D.T.t)}">${s}</svg>`;
+}
+const daChartDoc = (D, o) => `<div class="da-doc da-chd"><h3 class="da-t">${escHtml(D.T.t)}</h3>${daChart(D, o)}</div>`;
+/* Aufgaben */
+const daHow = (D, i) => `Wie viele ${D.T.eh} sind es bei „${D.it[i][1]}“?`;
+const daIn = (D, html, n, prompt, label, extra = {}) => ({type:'input', html, fields:[n], prompt, label:`${label} (${D.T.t}): ${n}`, tip:'Noch nicht. Zähle noch einmal genau.', da:true, ...extra});
+const daOpt = (D, i) => ({h:`<span class="da-opt">${daHead(D.it[i][0], D.it[i][1], 56)}</span>`, a: D.it[i][1]});
+function daMost(D, html, less, label, extra){
+  const o = D.v.map((v, i) => i).sort((a, b) => less ? D.v[a] - D.v[b] : D.v[b] - D.v[a]).slice(0, 3);
+  return mkChoice({layout:'side', html, q: less ? 'Wovon gibt es am wenigsten?' : 'Wovon gibt es am meisten?', prompt:'Schau genau. Wähle ein Bild.', label:`${label}: am ${less ? 'wenigsten' : 'meisten'} (${D.T.t})`, tip: less ? 'Noch nicht. Suche die kleinste Zahl.' : 'Noch nicht. Suche die größte Zahl.', da:true, ...extra}, o.map(i => daOpt(D, i)));
+}
+const daBund = n => { const f = n - Math.floor(n/5); return f !== n && n >= 5 ? {[f]:'Querstrich nicht mitgezählt'} : null; };
+const daT1 = (lo, hi, extra) => { const D = daSet(3, lo, hi), i = Math.random() < .7 ? D.v.indexOf(Math.max(...D.v)) : rnd(0, 2), n = D.v[i];
+  return daIn(D, daList(D, {ask:i}), n, `Wie viele Striche sind es bei „${D.it[i][1]}“?`, 'Strichliste lesen', {tip:'Noch nicht. Ein Bündel mit Querstrich sind 5. Zähle: 5, 10 …, dann die einzelnen Striche.', fehl: daBund(n), ...extra}); };
+/* T2: Bilder liegen durcheinander; Bild antippen = gezählt (Haken), Zeile antippen = ein Strich */
+function daSpots(n){ const cols = n > 12 ? 5 : 4, rows = Math.ceil(n/cols), all = shuffle([...Array(cols*rows).keys()]).slice(0, n); return all.map(c => [6 + (c % cols + .5)*(88/cols) + rnd(-2, 2), 6 + (Math.floor(c/cols) + .5)*(88/rows) + rnd(-3, 3), rnd(-12, 12)]); }
+function daT2(kinds, lo, hi, extra = {}){
+  const D = daSet(kinds, lo, hi, 1, x => !!x.ding), w = D.it.map(([k, x]) => D.T.dw ? D.T.dw[D.T.it.findIndex(y => y[0] === k)] : x), n = D.v.reduce((a, b) => a + b, 0), sp = daSpots(n);
+  if(Math.max(...D.v) < 5 && hi >= 5) D.v[0] = 5;
+  const list = shuffle(D.v.flatMap((v, i) => Array(v).fill(i))), pos = list.length === n ? sp : daSpots(list.length);
+  return {type:'strich', da:true, it: D.it.map(([k], i) => [k, w[i]]), cnt:[...D.v], things: list.map((k, i) => ({k, p: pos[i]})), titel: D.T.ding, prompt:'Tippe ein Bild an. Mache dann einen Strich.', label:`Strichliste führen (${D.T.ding}): ${w.map((x, i) => `${x} ${D.v[i]}`).join(', ')}`, tip:'Noch nicht. Tippe jedes Bild an, dann bekommt es einen Haken. Mache dazu einen Strich.', ...extra};
+}
+function daStage(it, r, opt = {}){
+  const n = r.n || it.cnt.map(() => 0), ab = r.ab || [], fb = opt.feedback;
+  return `<div class="it-wrap da-wrap"><div class="da-doc da-scene"><h3 class="da-t">${escHtml(it.titel)}</h3><div class="da-box" style="--dar:${Math.ceil(it.things.length/(it.things.length > 12 ? 5 : 4))}">${it.things.map((t, i) => `<button class="da-th${ab.includes(i) ? ' ab' : ''}" data-dat="${i}" aria-label="${escHtml(it.it[t.k][1])}${ab.includes(i) ? ', gezählt' : ''}" style="left:${t.p[0]}%;top:${t.p[1]}%;--ro:${t.p[2]}deg">${daIc(it.it[t.k][0], 70)}</button>`).join('')}</div></div>
+    <div class="da-rows">${it.it.map(([k, w], i) => `<div class="da-row${fb && !fb.ok && n[i] !== it.cnt[i] ? ' fb-no' : fb?.ok ? ' fb-ok' : ''}"><button class="da-add" data-dar="${i}" aria-label="Strich bei ${escHtml(w)}, bisher ${n[i]}">${daHead(k, w)}<span class="da-str">${daTally(n[i], {h:38})}</span></button><button class="da-un" data-dam="${i}" aria-label="Strich bei ${escHtml(w)} wegnehmen" ${n[i] ? '' : 'disabled'}>${icon('undo')}</button></div>`).join('')}</div></div>`;
+}
+function daClick(e, it, r){
+  const t = e.target.closest('[data-dat]'), a = e.target.closest('[data-dar]'), m = e.target.closest('[data-dam]');
+  if(t){ const i = +t.dataset.dat, L = r.ab ||= []; r.ab = L.includes(i) ? L.filter(x => x !== i) : [...L, i]; return true; }
+  if(a || m){ const i = +(a ? a.dataset.dar : m.dataset.dam); r.n = [...(r.n || it.cnt.map(() => 0))]; r.n[i] = Math.max(0, Math.min(25, r.n[i] + (a ? 1 : -1))); return true; }
+  return false;
+}
+function daEval(it, r){
+  const n = r.n; if(!n || !n.some(x => x)) return null;
+  const obs = it.it.map(([, w], i) => n[i] === it.cnt[i] ? '' : `${w}: ${n[i]} ${n[i] === 1 ? 'Strich' : 'Striche'} statt ${it.cnt[i]}`).filter(Boolean);
+  return {ok: !obs.length, given: it.it.map(([, w], i) => `${w} ${n[i]}`).join(', '), obs};
+}
+/* Vormachen: Bild abhaken, Strich machen – Zeile für Zeile */
+function daDemo(it, push){ const n = it.cnt.map(() => 0); let ab = []; it.things.map((t, i) => [t.k, i]).sort((a, b) => a[0] - b[0]).forEach(([k, i], j) => { ab = [...ab, i]; push(`[data-dat="${i}"]`, {ab, n:[...n]}, j); n[k]++; push(`[data-dar="${k}"]`, {ab, n:[...n]}, j); }); }
+const daT3 = kern => { const two = !kern, D = daSet(4, two ? 2 : 3, two ? 12 : 20), i = rnd(0, 3); let col = 0;
+  if(two){ D.cols = D.T.w[0] === 'BSS' ? ['Mai', 'Juni'] : ['Klasse A', 'Klasse B']; const b = daVals(4, 2, 12); D.vv = D.v.map((v, j) => [v, b[j] === v ? v + 1 : b[j]]); col = rnd(0, 1); }
+  const n = two ? D.vv[i][col] : D.v[i], up = D.v[i - 1] ?? null, o = two ? D.vv[i][1 - col] : null;
+  return daIn(D, daTable(D, {ask:i, col}), n, two ? `${D.cols[col]}: ${daHow(D, i)}` : daHow(D, i), 'Tabelle lesen', {tip: two ? 'Noch nicht. Fahre mit dem Finger die Zeile entlang bis zur richtigen Spalte.' : 'Noch nicht. Fahre mit dem Finger die Zeile entlang.', fehl: two ? {[o]:'falsche Spalte'} : up != null ? {[up]:'falsche Zeile'} : null, ...(kern ? {kern:true} : {})}); };
+const daT4 = kern => { const D = daSet(4, 1, 10), i = rnd(0, 3), n = D.v[i]; return daIn(D, daChartDoc(D, {ask:[i], top: Math.max(...D.v) + (Math.max(...D.v) < 10 ? 1 : 0)}), n, daHow(D, i), 'Säulen lesen', {tip:'Noch nicht. Schau, wo die Säule oben aufhört. Lies die Zahl links ab.', fehl:{[n - 1]:'eine Linie daneben', [n + 1]:'eine Linie daneben'}, ...(kern ? {kern:true} : {})}); };
+function daDiff(D, o, label, step = 1){
+  const ix = shuffle([...D.v.keys()]), [i, j] = D.v[ix[0]] > D.v[ix[1]] ? ix : [ix[1], ix[0]], a = D.v[i], b = D.v[j];
+  return daIn(D, daChartDoc(D, {...o, ask:[i, j]}), a - b, `Wie viele mehr sind es bei „${D.it[i][1]}“ als bei „${D.it[j][1]}“?`, label, {tip:`Noch nicht. Lies beide Säulen ab: ${a} und ${b}. Wie viel fehlt von ${b} bis ${a}?`, fehl:{[a]:'eine Säule abgelesen, nicht verglichen', [b]:'eine Säule abgelesen, nicht verglichen', [a + b]:'zusammengerechnet statt verglichen'}});
+}
+const daScale = (step, k = 10) => ({step, top: step*k});
+const daT5 = (kern, half) => { const st = half ? pick([2, 10]) : pick([2, 5, 10]), h = half ? st/2 : 0, D = daSet(4, st, st*8, st), i = rnd(0, 3); D.v[i] += h; const n = D.v[i];
+  return daIn(D, daChartDoc(D, {...daScale(st, 9), ask:[i]}), n, daHow(D, i), `Skala in ${st}er-Schritten`, {tip: half ? 'Noch nicht. Die Säule endet zwischen zwei Linien. Welche Zahl ist genau in der Mitte?' : `Noch nicht. Schau auf die Zahlen links: Jede Linie sind ${st} mehr.`, fehl:{[n/st]:'Linien gezählt, nicht die Zahlen am Rand gelesen', ...(half ? {[n - h]:'untere Linie abgelesen', [n + h]:'obere Linie abgelesen'} : {})}, ...(kern ? {kern:true} : {})}); };
+AXES.T = {place:'Daten', levels:T_LEVELS, info:T_INFO, mode:'daten', items:{
+  T1:[() => daT1(2, 12, {kern:true}), () => { const D = daSet(4, 2, 16); return daMost(D, daList(D), false, 'Strichliste lesen', {tip:'Noch nicht. Schau, wo die meisten Fünferbündel stehen.'}); }, () => daT1(8, 20, {})],
+  T2:[() => daT2(2, 2, 6, {kern:true}), () => daT2(3, 2, 6)],
+  T3:[() => daT3(true), () => { const D = daSet(4, 2, 20); return daMost(D, daTable(D), Math.random() < .5, 'Tabelle lesen', {}); }, () => daT3(false)],
+  T4:[() => daT4(true), () => { const D = daSet(4, 1, 10); return daDiff(D, {top:10}, 'Säulen vergleichen'); }],
+  T5:[() => daT5(true, false), () => daT5(false, true), () => { const st = pick([2, 5, 10]); return daDiff(daSet(4, st, st*9, st), daScale(st, 9), `Skala in ${st}er-Schritten vergleichen`, st); }]
+}};
+Object.assign(MAT_WAY, {
+  T1: MW('Stäbchen legen: vier senkrecht, das fünfte quer darüber. Bündel zählen: 5, 10, 15.', 'Gelegte Bündel mit Strichen abzeichnen und die Zahl danebenschreiben.', ['Stäbchen oder Streichhölzer ohne Kopf'], null),
+  T2: MW('Echte Dinge zählen (Löffel, Schrauben, Jacken): jedes gezählte Ding zur Seite legen und einen Strich machen.', 'Auf einem Bild jedes gezählte Ding durchstreichen und einen Strich machen.', ['Dinge aus dem Raum', 'Papier und Stift'], null),
+  T3: MW('In der Klasse fragen („Was möchtest du trinken?“) und die Zahlen auf Karten in eine Tabelle auf dem Tisch legen.', 'Mit Lineal oder Finger die Zeile entlangfahren.', ['Zahlenkarten', 'Lineal'], null),
+  T4: MW('Säulen aus Steckwürfeln bauen: ein Würfel für jede Stimme. Säulen nebeneinanderstellen: Wie viele mehr?', 'Die Würfelsäulen auf Kästchenpapier abmalen: ein Würfel ist ein Kästchen.', ['Steckwürfel', 'Kästchenpapier'], null),
+  T5: MW('Zehnerstangen als Säule stapeln: eine Stange steht für 10.', 'An der Säule den Zahlenstrahl hochkant anlegen und in Schritten zählen (10, 20, 30).', ['Zehnerstangen', 'Zahlenstrahl'], null)});
+/* ---------- Test „Daten“ ----------
+   Kurz (etwa 5–8 Minuten): von T1 aufwärts, je Stufe macht die App eine Aufgabe vor, dann drei Aufgaben. 2 von 3 = erreicht, 1 = teilweise; bei „nicht“ ist Schluss. */
+const T_KEYS = T_LEVELS.map(l => `T|${l}`);
+function daCell(key){
+  const l = key.slice(2), G = AXES.T.items[l], out = [], dem = l === 'T2' ? daT2(2, 1, 5) : G[0]();
+  while(l === 'T2' && dem.things.length > 7){ const D = daT2(2, 1, 5); Object.assign(dem, D); }
+  for(let i = 0; i < 3; i++){ let it, n = 0; do { it = G[i % G.length](); n++; } while([dem, ...out].some(x => x.label === it.label) && n < 8); out.push(it); }
+  return [{...dem, kern:false, demo:true}, ...out];
+}
+function* daPlan(d, keys){ for(const k of keys){ const s = yield* tst(d, k); if(s === 'nicht') return; } }
+addTest('T', {subj:'M', name:'Daten', long:'Daten: Strichlisten, Tabellen, Diagramme', axes:['T'], cap:20, start:'lernt Strichlisten und Tabellen kennen',
+  plan: d => { const m = d.m0 || matrixOf(d.pid), z = T_KEYS.findIndex(k => !isOk(m[k]?.status)); return daPlan(d, T_KEYS.slice(z > 0 ? z : 0)); },
+  rePlan: function*(d){ yield* walkUp(d, T_KEYS); },
+  cellItems: (d, key) => daCell(key),
+  decide: d => { const n = d.answers.length, ok = d.answers.filter(a => a.ok).length; return ok >= 2 ? 'erreicht' : n < 3 ? null : ok ? 'teilweise' : 'nicht'; },
+  title: () => 'Daten-Test', log: e => e.mode === 'daten', keys: () => T_KEYS,
+  intro: '<p>Vor jeder neuen Aufgabe zeigt Stufenweise einmal, wie es geht. <b>Schau gut zu.</b></p>',
+  infer: () => {},
+  zoneCells: (m, first) => { const k = first(T_KEYS); return k ? [k] : []; },
+  kann: m => { const k = highestIn(m, T_KEYS); return k ? [cellInfo(k).kann] : []; },
+  matrix: m => `<div class="mx-scroll"><table class="mx-table a-mx"><thead><tr><th></th>${T_LEVELS.map(l => `<th title="${escHtml(T_INFO[l].name)}">${l}<small>${escHtml(T_INFO[l].short)}</small></th>`).join('')}</tr></thead><tbody><tr><th>Daten</th>${T_LEVELS.map(l => cellChip(m, `T|${l}`)).join('')}</tr></tbody></table></div><p class="note mx-legend">✓ erreicht · ½ teilweise · ✗ nicht erreicht. Antippen ändert die Einstufung (Lehrkraft). Bezug: BP GENT 2022, ${T_BP}.</p>`,
+  mxTable: (m, sym) => `<table class="mx"><tr><th>Daten</th>${T_LEVELS.map(l => `<th>${l}<br><small>${escHtml(T_INFO[l].short)}</small></th>`).join('')}</tr><tr><td></td>${T_LEVELS.map(l => `<td>${sym(`T|${l}`)}</td>`).join('')}</tr></table>`});
+
 /* Typische Fehler beim Üben → nächster Schritt am Material */
 const ERR_MAT = {
   dreher: 'Zuerst die Zehnerstangen legen, dann die Einer, und beim Schreiben mit den Zehnern beginnen (Stellentafel).',
@@ -9992,7 +10167,7 @@ function renderRead(){
   $('#equation').innerHTML = ''; /* Stufe steht schon oben in der Leiste */
   $('#prompt').innerHTML = `${B_SYM[R.lvl] ? `<span class="bz-psym" aria-hidden="true">${bSym(R.lvl, 34)}</span>` : ''}<span class="dg-prompt${qOwn(it) ? ' dg-lead' : ''}">${escHtml(leadText(it, data.current))}</span>`; opSet(B_SYM[R.lvl] ? '' : opOf(leadText(it, data.current), it));
   /* In Mathe keine Silbenfarben für kurze Angaben (1 m = 100 cm, 8 Uhr): Blau und Rot stehen dort für Zehner und Hunderter. Sachtexte ab 4 Wörtern dürfen gefärbt werden. */
-  const colored = R.colored && (!/^[UGHZ]/.test(R.lvl) || (String(it.text || '').match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).length >= 3);
+  const colored = R.colored && (!/^[UGHZT]/.test(R.lvl) || (String(it.text || '').match(/[A-Za-zÄÖÜäöüß]{3,}/g) || []).length >= 3);
   const bzPre = BZ_TYPES.includes(it.type) && app.bzFlipItem === it ? {...bzRects(), ...(app.bzFlipFrom || {})} : null; app.bzFlipItem = it; /* Bewegung nur innerhalb derselben Aufgabe */
   const bzBadge = R.demo ? `<div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div>` : R.showYou ? `<div class="bz-you">${BZ_HAND.replace('bz-hand', 'bz-you-h')}<span>Jetzt du</span></div>` : ''; R.showYou = false;
   $('#stage').innerHTML = `<div class="blitz dg-stage${R.demo ? ' bz-demo' : ''}">${bzBadge}${itemStage(it, R.r, {colored, feedback: R.fb, inline: it.type === 'input'})}${it.type === 'input' && !inlineQ(it) ? `<div class="dg-ans">${fieldsHtml(it)}</div>` : ''}</div>`;
@@ -10024,7 +10199,7 @@ function renderRead(){
 /* Lösung in die Aufgabe einsetzen (Knopf „Lösung zeigen“ und Vormachen) */
 function readSolve(R){
   const it = R.item;
-  if(it.type === 'clockset'){ R.r.h = it.target.h; R.r.m = it.target.m; R.r.moved = true; } else if(it.type === 'write'){ R.r.text = it.target; R.r.used = []; R.r.slots = null; R.r.marks = null; } else if(it.type === 'sent'){ R.r.order = it.words.map((_, i) => i); } else if(it.type === 'board'){ if(it.mode === 'tap') R.r.sel = it.target; else if(it.mode === 'multi') R.r.set = [...it.set]; else { R.r.vals = it.fields.map(String); R.r.wrong = new Set(); } } else if(it.type === 'input') R.r.vals = it.fields.map(String); else if(BZ_TYPES.includes(it.type)) bzSolve(it, R.r); else if(it.type === 'mark') R.r.m = waSolve(it); else R.r.choice = it.correct;
+  if(it.type === 'clockset'){ R.r.h = it.target.h; R.r.m = it.target.m; R.r.moved = true; } else if(it.type === 'write'){ R.r.text = it.target; R.r.used = []; R.r.slots = null; R.r.marks = null; } else if(it.type === 'sent'){ R.r.order = it.words.map((_, i) => i); } else if(it.type === 'board'){ if(it.mode === 'tap') R.r.sel = it.target; else if(it.mode === 'multi') R.r.set = [...it.set]; else { R.r.vals = it.fields.map(String); R.r.wrong = new Set(); } } else if(it.type === 'input') R.r.vals = it.fields.map(String); else if(BZ_TYPES.includes(it.type)) bzSolve(it, R.r); else if(it.type === 'mark') R.r.m = waSolve(it); else if(it.type === 'strich') Object.assign(R.r, {n:[...it.cnt], ab: it.things.map((_, i) => i)}); else R.r.choice = it.correct;
 }
 /* Vormachen in Mathe und Deutsch (Komplettcheck F2, Stefan 14.12.2026): vor der ersten Aufgabe jeder Aufgabenart einmal „Schau zu“ –
    erst die Aufgabe, dann die Lösung eingesetzt –, danach „Jetzt du“ mit einer neuen Aufgabe derselben Art. Aufgabenart = Baustein, aus dem
@@ -10044,6 +10219,7 @@ function rdDemoSteps(it){
     it.fields.forEach((v, i) => { at(sel(i)); for(const d of String(v)){ vals[i] += d; S.push({hand: sel(i), r:{vals:[...vals], wrong: new Set()}, ms: 420}); } });
   }
   else if(it.type === 'mark'){ let m = {}; for(const k of it.tools){ if(it.tools.length > 1) at(`[data-wat="${k}"]`, {tool:k}, 600); it.words.forEach((_, i) => { if(it.ks[i] === k) at(`[data-waw="${i}"]`, {tool:k, m: m = {...m, [i]: k}}); }); } }   /* erst das Zeichen, dann die Wörter */
+  else if(it.type === 'strich') daDemo(it, (hand, r, j) => S.push({hand, r, ms: j < 2 ? 600 : 320}));
   else if(it.type === 'sort'){ const place = []; it.things.forEach((t, i) => { const fast = i > 1 ? 380 : 650; at(`[data-bzt="${i}"]`, {sel:i}, fast); place[i] = t.box; at(`[data-bzb="${t.box}"]`, {sel:null, place:[...place]}, fast); }); }
   else if(it.type === 'sent'){ const order = []; it.words.forEach((_, i) => { order.push(i); at(`[data-wword="${i}"]`, {order:[...order]}); }); }
   else if(it.type === 'write'){
@@ -10178,6 +10354,7 @@ const KID_TITLES = {
   'Z|Z1':'Zehnerpartner am Feld', 'Z|Z2':'Zehnerpartner im Kopf', 'Z|Z3':'Über die 10 rechnen',
   'L|L1':'Bilder und Zeichen lesen', 'L|L2':'Wörter auf Schildern lesen', 'L|L3':'Buchstaben und Laute', 'L|L4':'Wörter lesen', 'L|L5':'Genau lesen', 'L|L6':'Sätze lesen: Stimmt das?', 'L|L7':'Kurze Texte lesen', 'L|L8':'Pläne und Tabellen lesen', 'L|L9':'Längere Texte lesen', 'L|L10':'Schwierige Wörter verstehen', 'L|L11':'Sätze untersuchen', 'L|L12':'Schwierige Texte lesen',
   'W|W1':'Wörter abschreiben', 'W|W2':'Anfangsbuchstaben schreiben', 'W|W3':'Kurze Wörter schreiben', 'W|W4':'Lange Wörter in Silben schreiben', 'W|W5':'Richtig schreiben', 'W|W6':'Sätze schreiben',
+  'T|T1':'Strichlisten lesen', 'T|T2':'Mit Strichen zählen', 'T|T3':'Tabellen lesen', 'T|T4':'Säulen lesen und vergleichen', 'T|T5':'Diagramme mit großen Zahlen lesen',
   'A|A1':'Nomen finden', 'A|A2':'Verben finden', 'A|A3':'Nomen und Verb im Satz', 'A|A4':'der, die oder das?', 'A|A5':'Wie ist es? Adjektive finden', 'A|A6':'Alle vier Wortarten'
 };
 function kidOffer(key, info){
@@ -10207,6 +10384,7 @@ function homeAreasMath(g, lvOk){
     if(g && !g.modes.has('sub') && zpVis(g)) out.push(zpTile(g, lvOk));
     if(!g || g.axVisible('U')) out.push({mode:'read', lvl: g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1', last:'clock', sym:TILE_ILL.U, label:'Uhr'});
     if(!g || g.axVisible('G')) out.push({mode:'read', lvl: g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1', last:'size', sym:TILE_ILL.G, label:'Größen'});
+    if(!g || g.axVisible('T')) out.push({mode:'read', lvl: g && !lvOk(app.read.tlvl || 'T1') ? g.first('T') : app.read.tlvl || 'T1', last:'daten', sym:TILE_ILL.T, label:'Daten'});
   return [['', out]];
 }
 function homeAreasDeutsch(g, lvOk){
@@ -10281,7 +10459,7 @@ function wzGo(ds){
   const subj = app.wz?.subj || settings.subject; if(app.busy) return;
   settings.subject = subj; app.railGrp = null; leaveMode(); app.activeZone = null;
   if(ds.wzLvl){
-    if(ds.wzLast){ settings.lastMath = ds.wzLast; ({clock:() => app.read.ulvl = ds.wzLvl, size:() => app.read.glvl = ds.wzLvl, board:() => app.read.hlvl = ds.wzLvl, tenpair:() => app.read.zlvl = ds.wzLvl})[ds.wzLast]?.(); }
+    if(ds.wzLast){ settings.lastMath = ds.wzLast; ({clock:() => app.read.ulvl = ds.wzLvl, size:() => app.read.glvl = ds.wzLvl, daten:() => app.read.tlvl = ds.wzLvl, board:() => app.read.hlvl = ds.wzLvl, tenpair:() => app.read.zlvl = ds.wzLvl})[ds.wzLast]?.(); }
     Object.assign(app.read, {lvl: ds.wzLvl, item:null, streak:0, miss:0}); pmSetCalc(false); app.mode = 'read';
   } else { pmSetCalc(!!ds.wzCalc); app.mode = ds.wzMode; settings.lastMath = app.mode; autoConf(app.mode); }
   saveSettings(); app.wz = null; render();
@@ -10332,7 +10510,7 @@ const classMode = () => app.ctx === 'class';
 /* ---------- Testen: eigener Eingang auf der Startseite (Stefan, 19.11.) ----------
    Testen → Wer? → Welcher Test? Nur für die Lehrkraft (PIN). Je Fach die Teile mit Stand; Basis nur, wenn beim Kind
    eingeschaltet, schon getestet oder vom Lernstand vorgeschlagen (Mathe I / L1 nicht erreicht). */
-const PART_KEYS = {M1: k => /^[MRSZ]\|/.test(k), M2: k => /^[UGH]\|/.test(k), L: k => k.startsWith('L|'), W: k => k.startsWith('W|'), A: k => k.startsWith('A|')};
+const PART_KEYS = {M1: k => /^[MRSZ]\|/.test(k), M2: k => /^[UGH]\|/.test(k), L: k => k.startsWith('L|'), W: k => k.startsWith('W|'), A: k => k.startsWith('A|'), T: k => k.startsWith('T|')};
 for(const [n, ls] of Object.entries(B_PARTS)) PART_KEYS['B' + n] = k => ls.includes(k.split('|')[1]);
 function testChoices(p){
   const m = matrixOf(p.id), ks = Object.keys(m), low = ['M|10|I', 'L|L1'].filter(k => m[k] && !isOk(m[k].status)).length;
@@ -13468,6 +13646,13 @@ const SHEET_CSS = document.getElementById('font-css').textContent + TX_CSS + PK_
 .ab-bars{display:grid;grid-template-columns:auto 1fr;gap:1mm 2mm;align-items:center;width:100%;font-size:10pt}.ab-bars .ab-svg{max-height:10mm}
 .ab-ic{display:inline-block;vertical-align:middle}.ab-ic svg{width:100%;height:auto;display:block}
 .ab-pw{display:flex;align-items:center;gap:4mm;justify-content:center}
+.da-pd{align-self:stretch}.da-pd h3,.da-pu h3{margin:0 0 1mm;font-size:13pt}.da-pt{border-collapse:collapse}.da-pt th{text-align:left;font-weight:400;padding:.5mm 5mm .5mm 1mm;white-space:nowrap}.da-pt th b{font-size:14pt}.da-pi{display:inline-block;width:8.5mm;height:8.5mm;margin-right:3mm;vertical-align:middle}.da-pi svg{width:100%;height:100%;display:block}.da-pt td{padding:.5mm 3mm;min-width:46mm}.da-pt td.n{min-width:0}.da-pt tr+tr>*{border-top:.2mm solid #bbb}.da-pt td.h{font-size:10.5pt;color:#444}
+.da-pt.w td.h{min-width:0}.da-pt.g td{text-align:center;min-width:30mm;border-left:.2mm solid #bbb}.da-pt.g td.v{font-size:15pt;font-weight:700}.da-pt.w{margin-top:3mm;width:100%}.da-pt td.s{height:10.5mm;width:75mm;border:.3mm solid #999!important}.da-pt.w td.n{width:24mm}
+.da-pbox{position:relative;border:.3mm solid #999;border-radius:3mm}.da-pbox>span{position:absolute;width:17mm;height:17mm}.da-pbox svg{width:100%;height:100%;display:block}
+.da-pq{align-self:stretch;display:flex;align-items:center;gap:4mm;flex-wrap:wrap;margin-top:3mm;font-size:12.5pt}.da-pq b{font-weight:600}.da-po{display:inline-flex;gap:6mm;flex-wrap:wrap}
+.da-side{display:grid;grid-template-columns:auto 1fr;gap:8mm;align-items:start;align-self:stretch}.da-side .da-pq{margin:0 0 4mm;gap:2mm 4mm}.da-side .da-pq:has(>.ab-box){flex-wrap:nowrap}.da-side .da-pq>b{flex:1 1 0;min-width:0}.da-side .da-pq:has(.da-po)>b{flex-basis:100%}.da-pt .ab-box,.da-pq .ab-box{height:8.5mm}.da-side .da-po{display:grid;grid-template-columns:auto auto;gap:1.5mm 5mm}.da-pc svg{display:block;width:92mm;max-width:100%;height:auto}.da-side .da-pc svg{width:86mm}.da-pm{display:grid;grid-template-columns:auto 1fr;gap:8mm;align-items:start;align-self:stretch}.da-pm .da-pt td{min-width:36mm}.da-pm .da-pc svg{width:88mm}
+.gross .da-side,.gross .da-pm{grid-template-columns:1fr;gap:3mm}.gross .da-pt td.s{width:46mm;min-width:40mm}.gross .da-pt.w td.n{width:18mm;padding:.5mm 1mm}.gross .da-pc svg{max-width:118mm}.da-zb{display:inline-block;width:16mm;height:8mm;border:.4mm solid #222;border-radius:1.5mm}.da-pu{align-self:stretch}.da-pu h3{margin:4mm 0 1.5mm}.da-pu p{margin:1.2mm 0;font-size:12.5pt}.da-pu .own i{display:inline-block;width:120mm;border-bottom:.3mm solid #555;height:7mm}.da-pt.u th{width:52mm;height:11mm;border:.3mm solid #999}.da-pu .da-pc svg{width:84mm}
+.da-ph{display:grid;grid-template-columns:auto 1fr;gap:8mm;align-items:center}.da-ph .da-pc svg{width:92mm}.da-ph ol{font-size:13.5pt;line-height:1.7;padding-left:6mm}.da-pr{display:flex;gap:10mm;flex-wrap:wrap}.da-pr div{text-align:center}.da-pr b{display:block;font-size:14pt}
 .ab-word{font-size:24pt;font-weight:700;letter-spacing:1px;text-align:center;margin:0}.ab-sylc{display:inline-flex;gap:3mm;margin-left:3mm;vertical-align:middle}.ab-sylc i{width:9mm;height:9mm;border:.5mm solid #222;border-radius:50%;display:block}.ab-pics{display:flex;align-items:center;justify-content:space-around;gap:4mm;width:100%}.ab-sep{width:.6mm;height:18mm;background:#222}.ab-sent{font-size:17pt;font-weight:600;margin:0;text-align:center}.ab-words span{display:inline-block;padding:0 1.2mm}.ab-grid.gross>.ab-task:has(.ab-long)>.ab-body{zoom:.7407}.ab-long .dc-p{font-size:11.5pt;line-height:1.42;margin:0 0 1.6mm}.ab-hint{font-weight:400;font-size:13pt;color:#555}.ab-text{font-size:14pt;line-height:1.6;margin:0 0 1mm;padding:2mm 3mm;background:#f6f6f6;border-radius:2mm;align-self:stretch}
 .dc-bon{font-family:Menlo,Consolas,monospace;font-size:11pt;border-top:1px dashed #555;border-bottom:1px dashed #555;padding:1.5mm 0;max-width:80mm}.dc-bon>div{display:flex;justify-content:space-between}.dc-bon .dc-bon-sum{font-weight:700;border-top:1px solid #333}.dc-offer{display:inline-flex;flex-direction:column;border:2px solid #333;border-radius:3mm;padding:2mm 4mm}.dc-offer b{font-size:14pt}.dc-offer .dc-unit{font-size:11pt;color:#444}.dc-old{text-decoration:line-through}.dc-new{font-size:16pt;font-weight:700}.dc-tag{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #333;border-radius:2mm;padding:2mm 6mm}.dc-tag b{font-size:16pt}.ab-trace{display:block;margin:1mm 0 2mm;align-self:flex-start;max-width:100%;height:auto;overflow:visible}.ab-q{align-self:stretch;font-size:12.5pt}.ab-q div{display:flex;gap:1.5mm 6mm;flex-wrap:wrap;margin-top:1mm}.ab-doc{align-self:stretch;font-size:13pt;line-height:1.5;border:1px solid #bbb;border-radius:2mm;padding:3mm 4mm}.ab-doc .dc-g{font-size:8.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.5pt;color:#555}.ab-doc .dc-h{font-size:14pt;margin:1mm 0 2mm}.ab-doc .dc-p{margin:0 0 1.6mm}.ab-doc .dc-pn{display:inline-block;width:5mm;font-size:9pt;font-weight:700;color:#777}.ab-doc .dc-head{font-size:10pt;color:#555;margin:0 0 2mm}.dc-t{border-collapse:collapse;width:100%;font-size:11.5pt}.dc-t th,.dc-t td{border:1px solid #999;padding:1.2mm 2mm;text-align:left;vertical-align:top}.dc-t thead th{background:#eee}.dc-note{font-size:10.5pt;margin:1.5mm 0 0}.dc-veg{display:inline-block;border:1px solid #333;border-radius:50%;width:5mm;text-align:center;font-size:8pt;font-weight:700}.dc-msg{border:1px solid #bbb;border-radius:3mm;padding:1mm 3mm;margin:1.2mm 0;max-width:85%}.dc-msg.me{margin-left:auto;background:#f2f2f2}.dc-msg b{display:block;font-size:9pt;color:#555}.dc-rec{display:grid;grid-template-columns:1fr 1.6fr;gap:4mm}.cal{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12pt}.cal th{font-size:10pt;padding:1mm 0}.cal td{border:1px solid #999;height:10mm;vertical-align:top;padding:1mm}.cal td.cal-x{border:none}.cal td.cal-we{background:#eee}.cal .cal-d{font-weight:700}.cal .cal-t{display:block;font-size:8pt;line-height:1.1;border:1px solid #333;border-radius:1mm;padding:0 1mm;margin-top:1mm}.dc-rec ul,.dc-rec ol{margin:1mm 0 0;padding-left:5mm}
 .ab-wline{height:13mm;border-bottom:1.5px solid #444;background:linear-gradient(#fff 0 60%, #ddd 60% 62%, #fff 62%);align-self:stretch}
@@ -13496,6 +13681,7 @@ function sheetTopics(){
     ['Wortarten', Object.entries(A_SHEETS).map(([k, v]) => [`A:${k}`, `${k} ${v.name}`])],
     ['Hundertertafel und Tausenderbuch', Object.entries(H_SHEETS).map(([k, v]) => [`H:${k}`, v.mat ? v.name : `${k} ${v.name}`])],
     ['Größen und Einkaufen', Object.entries(G_SHEETS).map(([k, v]) => [`G:${k}`, `${k} ${v.name}`])],
+    ['Daten: Strichlisten und Diagramme', Object.entries(T_SHEETS).map(([k, v]) => [`T:${k}`, v.extra ? v.name : `${k} ${v.name}`])],
     ['Uhr und Kalender', Object.entries(U_SHEETS).map(([k, v]) => [`U:${k}`, `${k} ${v.name.replace('Uhr: ', '')}`])],
     ['Basis: Vergleichen und Ordnen', Object.entries(B_SHEETS).filter(([k]) => k[0] === 'V').map(([k, v]) => [`B:${k}`, `${k} ${v.name}`])],
     ['Basis: Sehen und Orientieren', Object.entries(B_SHEETS).filter(([k]) => k[0] === 'O').map(([k, v]) => [`B:${k}`, `${k} ${v.name}`])],
@@ -13511,7 +13697,7 @@ function sheetTree(){
   return [
     {id:'B', name:'Basis', areas:[['Vergleichen', of('B:V')], ['Orientieren', of('B:O')], ['Legeblätter', lg('B')]]},
     {id:'M', name:'Mathe', areas:[['Zahlen', M(['zaehlen', 'zahlenstrahl', 'zerlegen', 'stellenwert', 'zeichnen'])], ['Rechnen', M(['ergaenzen', 'zehnerpartner', 'ueber10', 'unterschied', 'plus', 'minus', 'einmaleins', 'schriftlich', 'sach', 'rechner', 'malen'])],
-      ['Hundertertafel', of('H:')], ['Uhr', of('U:')], ['Größen und Geld', ['M:geld', ...of('G:')]], ['Legeblätter', lg('M')]]},
+      ['Hundertertafel', of('H:')], ['Uhr', of('U:')], ['Größen und Geld', ['M:geld', ...of('G:')]], ['Daten', of('T:')], ['Legeblätter', lg('M')]]},
     {id:'D', name:'Deutsch', areas:[['Lesen', of('L:')], ['Schreiben', of('W:')], ['Hören', of('P:')], ['Wortarten', of('A:')], ['Legeblätter', lg('D')]]}
   ].map(f => ({...f, areas: f.areas.map(([name, items]) => ({name, items: items.filter(t => T[t]).map(t => [t, T[t]])})).filter(a => a.items.length)}));
 }
@@ -13539,6 +13725,7 @@ function zoneToSheet(key){
   if(ax === 'W') return {topic:`W:${a}`};
   if(ax === 'P') return P_SHEETS[a] ? {topic:`P:${a}`} : null;
   if(ax === 'A') return A_SHEETS[a] ? {topic:`A:${a}`} : null;
+  if(ax === 'T') return T_SHEETS[a] ? {topic:`T:${a}`} : null;
   if(ax === 'U') return {topic:`U:${a}`};
   if(ax === 'G') return {topic:`G:${a}`};
   if(ax === 'H') return {topic:`H:${a}`};
@@ -14256,6 +14443,7 @@ function heftBackFor(c){
   if(tp === 'M:einmaleins') return 'ein';
   if(ax === 'V' || ax === 'O' || tp.startsWith('B:')) return 'form';
   if(ax === 'A' || tp.startsWith('A:')) return 'wa';
+  if(ax === 'T' || tp.startsWith('T:')) return 'da';
   if(['L', 'P', 'W'].includes(ax) || /^[LPW]:/.test(tp)) return /^(L:L([6-9]|1[0-2])|W:W[56])$/.test(tp) ? 'merk' : 'abc';
   const zr = c.t.zr || +(c.key.match(/^M\|(\d+)/)?.[1] || 20);
   return zr <= 20 ? 'zf' : zr <= 100 ? 'taf' : 'stw';
@@ -14286,6 +14474,57 @@ const waHelp = () => `<div class="ab-top"><h1>Wortarten</h1></div><p class="hf-i
   .map(([k, t, p, b]) => `<div class="wa-hr"><span class="wa-hs">${waSym(k, 20, 'mm')}</span><div><h2>${WA_NAME[k][0]} <small>(${WA_NAME[k][1]})</small></h2><p>${t}</p><p><b>${p}</b></p><p class="wa-hb">${b}</p></div></div>`).join('')}</div>
   <h2 class="hf-sub">Ein Satz mit Zeichen</h2><div class="wa-p">${(t => { const ks = waTag(t); return t.split(' ').map((w, i) => `<span class="wa-pw"><i class="no">${waSym(ks[i], 10, 'mm')}</i><b>${w}</b></span>`).join(''); })('Der kleine Hund schläft auf dem Sofa.')}</div>${HEFT_LIC}`;
 HEFT_HELP.wa = {name:'Wortarten', on: () => false, need: () => false, html: () => waHelp()};
+/* ---------- Daten auf Papier (KC-F12): lesen, führen, malen, Umfrage ---------- */
+const daPFill = () => app.sheet.bw ? '#c4c4c4' : '#b9a6da';
+const daPH = (k, w) => `<span class="da-pi">${daIc(k, 100)}</span><b>${escHtml(w)}</b>`;
+const daPT = n => daTally(n, {h:7.5, unit:'mm', col:'#222'});
+const daPList = (D, last) => `<table class="da-pt">${D.it.map(([k, w], i) => `<tr><th>${daPH(k, w)}</th><td>${daPT(D.v[i])}</td>${last ? `<td class="n">${last(i)}</td>` : ''}</tr>`).join('')}</table>`;
+const daPDoc = (D, body) => `<div class="da-pd"><h3>${escHtml(D.T.t)}</h3>${body}</div>`;
+const daPSol = D => D.it.map(([, w], i) => `${w} ${D.v[i]}`).join(', ');
+const daPK = D => D.T.id + D.it.map(x => x[1]).sort().join() + D.v.join();
+const daPQ = (q, inner) => `<div class="da-pq"><b>${q}</b>${inner}</div>`;
+const daPOpt = (D, ok) => `<span class="da-po">${D.it.map(([, w], i) => `<span${i === ok ? ' data-v="x"' : ''}>☐ ${escHtml(w)}</span>`).join('')}</span>`;
+const daPMax = D => D.v.indexOf(Math.max(...D.v)), daPMin = D => D.v.indexOf(Math.min(...D.v));
+const daPLies = () => { const D = daSet(4, 2, 20); return {...T_(['zaehle', 'schreibe'], 'Zähle die Striche. Schreibe die Zahl.', daPDoc(D, daPList(D, i => box(16, D.v[i]))), daPSol(D)), k: daPK(D)}; };
+const daPMeist = () => { const D = daSet(4, 2, 18), a = daPMax(D), b = daPMin(D); return {...T_(['lies', 'kreuze'], 'Kreuze an.', daPDoc(D, daPList(D)) + daPQ('Wovon gibt es am meisten?', daPOpt(D, a)) + daPQ('Wovon gibt es am wenigsten?', daPOpt(D, b)), `am meisten ${D.it[a][1]}; am wenigsten ${D.it[b][1]}`), k: daPK(D)}; };
+const daPFuehr = () => { const it = daT2(3, 2, 7), R = Math.ceil(it.things.length/(it.things.length > 12 ? 5 : 4));
+  return {...T_(['zaehle', 'streiche', 'skizze'], 'Zähle mit Strichen. Streiche jedes Bild durch, das du gezählt hast.', `<div class="da-pd"><h3>${escHtml(it.titel)}</h3><div class="da-pbox" style="height:${R*22 + 3}mm">${it.things.map(t => `<span style="left:${t.p[0]}%;top:${t.p[1]}%;transform:translate(-50%,-50%) rotate(${t.p[2]}deg)">${daIc(it.it[t.k][0], 100)}</span>`).join('')}</div><table class="da-pt w"><tr><td></td><td class="h">Striche</td><td class="h">Zahl</td></tr>${it.it.map(([k, w], i) => `<tr><th>${daPH(k, w)}</th><td class="s" data-tally="${it.cnt[i]}"></td><td class="n">${box(16, it.cnt[i])}</td></tr>`).join('')}</table></div>`, it.it.map(([, w], i) => `${w} ${it.cnt[i]}`).join(', ')), k:'f' + it.label}; };
+const daPTab = () => { const D = daSet(4, 2, 12), b = daVals(4, 2, 12), C = D.T.w[0] === 'BSS' ? ['Mai', 'Juni'] : ['Klasse A', 'Klasse B']; D.vv = D.v.map((v, j) => [v, b[j] === v ? v + 1 : b[j]]);
+  const i = rnd(0, 3), j = (i + rnd(1, 3)) % 4, a = daPMax(D);
+  return {...T_(['lies', 'schreibe'], 'Lies die Tabelle. Beantworte die Fragen.', '<div class="da-side">' + daPDoc(D, `<table class="da-pt g"><tr><td></td>${C.map(c => `<td class="h">${c}</td>`).join('')}</tr>${D.it.map(([k, w], q) => `<tr><th>${daPH(k, w)}</th>${D.vv[q].map(v => `<td class="v">${v}</td>`).join('')}</tr>`).join('')}</table>`)
+    + '<div>' + daPQ(`${C[0]}: Wie viele sind es bei „${D.it[i][1]}“?`, box(16, D.vv[i][0])) + daPQ(`${C[1]}: Wie viele sind es bei „${D.it[j][1]}“?`, box(16, D.vv[j][1])) + daPQ(`${C[0]}: Wovon gibt es am meisten?`, daPOpt(D, a)) + '</div></div>', `${D.vv[i][0]}; ${D.vv[j][1]}; ${D.it[a][1]}`), k: daPK(D)}; };
+const daPChart = (step, half) => { const D = step === 1 ? daSet(4, 1, 10) : daSet(4, step, step*8, step); if(half) D.v[rnd(0, 3)] += step/2;
+  const o = step === 1 ? {top:10} : daScale(step, 9), ix = shuffle([0, 1, 2, 3]), [i, j] = D.v[ix[0]] > D.v[ix[1]] ? ix : [ix[1], ix[0]];
+  return {...T_(['lies', 'schreibe'], step === 1 ? 'Lies das Diagramm. Ein Kästchen ist eins.' : 'Lies das Diagramm. Achte auf die Zahlen am Rand.', '<div class="da-side">' + daPDoc(D, `<div class="da-pc">${daChart(D, {...o, fill: daPFill()})}</div>`)
+    + '<div>' + daPQ(`Wie viele ${D.T.eh} sind es bei „${D.it[i][1]}“?`, box(18, D.v[i])) + daPQ(`Wie viele ${D.T.eh} sind es bei „${D.it[j][1]}“?`, box(18, D.v[j])) + daPQ(`Wie viele mehr sind es bei „${D.it[i][1]}“ als bei „${D.it[j][1]}“?`, box(18, D.v[i] - D.v[j])) + '</div></div>', `${D.v[i]}; ${D.v[j]}; ${D.v[i] - D.v[j]}`), k: daPK(D)}; };
+const daPMal = () => { const D = daSet(4, 1, 10); return {...T_(['zaehle', 'male'], 'Male die Säulen. Ein Strich ist ein Kästchen.', `<div class="da-pm">${daPDoc(D, daPList(D))}<div class="da-pc" data-dafill='${escHtml(JSON.stringify({t: D.T.id, w: D.it.map(x => x[1]), v: D.v}))}'>${daChart(D, {top:10, empty:true})}</div></div>`, daPSol(D)), k:'m' + daPK(D)}; };
+const DA_ASK = () => W3(['Welches Obst magst du am liebsten?', 'Welches Tier magst du am liebsten?', 'Wie kommst du zur Schule?'], ['Welchen Sport magst du am liebsten?', 'Was machst du gern in der Freizeit?', 'Wie kommst du zur Schule?'], ['Was sollen wir am Freitag kochen?', 'Welche Arbeit machst du am liebsten?', 'Wohin geht der nächste Ausflug?']);
+const daPUmf = () => ({...T_(['kreuze', 'skizze', 'male'], 'Frage deine Klasse. Mache für jede Antwort einen Strich. Male dann die Säulen.', `<div class="da-pu"><h3>1. Wähle eine Frage.</h3>${DA_ASK().map(q => `<p>☐ ${q}</p>`).join('')}<p class="own">☐ <i></i></p>
+  <h3>2. Schreibe vier Antworten auf. Frage alle. Mache Striche.</h3><table class="da-pt w u"><tr><td class="h">Antwort</td><td class="h">Striche</td><td class="h">Zahl</td></tr>${'<tr><th></th><td class="s"></td><td class="n"><span class="da-zb"></span></td></tr>'.repeat(4)}</table>
+  <h3>3. Male die Säulen. Schreibe die Antworten darunter.</h3><div class="da-pc">${daChart({T:{t:''}, it:[], v:[]}, {top:10, empty:true, blank:4})}</div><h3>4. Was mag deine Klasse am meisten?</h3><p class="own"><i></i></p></div>`, '–'), k:'umfrage'});
+const T_SHEETS = {
+  T1: {name:'Strichliste lesen', cols:1, gens:[daPLies, daPMeist]},
+  T2: {name:'Strichliste führen', cols:1, gens:[daPFuehr]},
+  T3: {name:'Tabelle lesen', cols:1, gens:[daPTab]},
+  T4: {name:'Säulen lesen', cols:1, gens:[() => daPChart(1)]},
+  T4M: {name:'Säulendiagramm malen', cols:1, extra:true, gens:[daPMal]},
+  T5: {name:'Diagramm mit Skala', cols:1, gens:[() => daPChart(pick([2, 5, 10])), () => daPChart(pick([2, 10]), true)]},
+  TU: {name:'Umfrage in der Klasse', cols:1, max:1, extra:true, oneText:true, noGross:true, gens:[daPUmf]}
+};
+SHEET_SETS.T = T_SHEETS; SHEET_INFO.T = T_INFO;
+/* Beispiel im Heft: Striche bzw. Säulen einzeichnen */
+function daBsp(t1){
+  t1.querySelectorAll('[data-tally]').forEach(e => e.innerHTML = daTally(+e.dataset.tally, {h:8, unit:'mm', col:'#777'}));
+  const c = t1.querySelector('[data-dafill]'); if(!c) return false;
+  const f = JSON.parse(c.dataset.dafill), T = DA_THEMES.find(x => x.id === f.t); c.innerHTML = daChart({T, it: f.w.map(w => T.it.find(x => x[1] === w)), v: f.v}, {top:10, fill:'#c9c9c9'}); return true;
+}
+/* Nachguckseite für die Rückseite des Hefts: „So lese ich ein Säulendiagramm“ */
+const daHelp = () => { const T = forWorld(DA_THEMES)[0], D = {T, it: T.it.slice(0, 3), v:[7, 4, 9]};
+  return `<div class="ab-top"><h1>So lese ich ein Säulendiagramm</h1></div><div class="da-ph"><div class="da-pc">${daChart(D, {top:10, fill: daPFill()})}</div><ol><li>Ich suche das Bild unten.</li><li>Ich gehe mit dem Finger nach oben bis zum Ende der Säule.</li><li>Ich gehe nach links und lese die Zahl.</li><li>Bei „${D.it[0][1]}“ sind es <b>7</b>.</li></ol></div>
+  <h2 class="hf-sub">Wie viele mehr?</h2><p class="hf-intro">${D.it[2][1]}: 9. ${D.it[1][1]}: 4. Von 4 bis 9 fehlen 5. Es sind <b>5 mehr</b>.</p>
+  <h2 class="hf-sub">Achte auf die Zahlen am Rand</h2><p class="hf-intro">Steht dort 0, 10, 20, 30? Dann ist jede Linie 10 mehr.</p>
+  <h2 class="hf-sub">Strichliste: Der fünfte Strich geht quer</h2><div class="da-pr">${[1, 4, 5, 8, 10].map(n => `<div>${daTally(n, {h:11, unit:'mm', col:'#222'})}<b>${n}</b></div>`).join('')}</div>${HEFT_LIC}`; };
+HEFT_HELP.da = {name:'So lese ich ein Säulendiagramm', on: () => false, need: () => false, html: () => daHelp()};
 /* Mathe-Feinstufen (Schritt 3): Übungsseiten eines Kapitels werden schwerer – mit Bild → Bild selbst zeichnen/streichen → im Kopf;
    dazu innerhalb des Zahlenraums von kleinen zu großen Zahlen (app.sheet.stufe 0…1 wählt Aufgaben passender Schwierigkeit) */
 function heftKinds(t){   /* Zahl der Aufgabenarten eines Blatts (Generatoren) */
@@ -14328,6 +14567,7 @@ function bspFill(t1, sol0){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('a
   /* Kästen, Felder und Ankreuz-Kästchen mit bekanntem Inhalt (data-v), Zeiger einzeichnen (data-uhr) – DS1, 22.12.2026 */
   const dv = [...t1.querySelectorAll('[data-v]')], uhr = [...t1.querySelectorAll('[data-uhr]')];
   dv.forEach(e => e.dataset.v === 'x' ? cross(e) : e.innerHTML = gray(e.dataset.v));
+  if(daBsp(t1)) return;
   uhr.forEach(e => { const [h, m] = e.dataset.uhr.split(':'); e.innerHTML = clockSvg(+h, +m, {size:200, ring:false}); });
   const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
   if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = gray(fv[i]); });
@@ -15013,6 +15253,7 @@ function mapRoutes(pid){
   if(has(H_LEVELS.map(l => 'H|' + l))) routes.push({title:'Hundertertafel', sym:'▦', keys: H_LEVELS.map(l => 'H|' + l)});
   routes.push({title:'Lesen', sym:'Abc', keys: L_LEVELS.map(l => 'L|' + l)});
   routes.push({title:'Schreiben', sym:'✎', keys: W_LEVELS.map(l => 'W|' + l)});
+  if(has(T_KEYS)) routes.splice(routes.findIndex(x => x.title === 'Lesen') < 0 ? routes.length : routes.findIndex(x => x.title === 'Lesen'), 0, {title:'Daten', sym:'▥', keys: T_KEYS});
   if(has(A_KEYS)) routes.push({title:'Wortarten', sym:'▲●', keys: A_KEYS});
   return routes.map(r => { if(r.free) return {...r, st: r.keys.map(k => isOk(m[k]?.status) ? 'ok' : bz.has(k) ? 'now' : 'todo'), any: true};
     const st = r.keys.map(k => m[k]?.status === 'erreicht' ? 'ok' : m[k] ? 'now' : 'todo'); const first = st.findIndex(x => x !== 'ok'); const cur = first < 0 ? -1 : first; return {...r, st: st.map((x, i) => x === 'ok' ? 'ok' : i === cur ? 'now' : 'todo'), any: has(r.keys)}; });
@@ -15154,7 +15395,7 @@ $('#modes').addEventListener('click', e => {
   if(e.target.closest('[data-guide-off]')){ app.showAll = false; render(); return; }
   const rg = e.target.closest('[data-railgrp]'); if(rg){ app.railGrp = rg.dataset.railgrp; app.railGrpLvl = app.read.lvl; $('#modes').innerHTML = railHtml(); $('#modes').querySelector('.rail-h')?.scrollIntoView({block:'nearest'}); return; }
   const el = e.target.closest('[data-mode]'); if(!el || app.busy) return;
-  if(el.dataset.lvl){ if(app.mode === 'read' && app.read.lvl === el.dataset.lvl) return; leaveMode(); roundNew(); if(el.dataset.clock){ settings.lastMath = 'clock'; saveSettings(); } if(el.dataset.size){ settings.lastMath = 'size'; saveSettings(); } if(el.dataset.board){ settings.lastMath = 'board'; saveSettings(); } if(el.dataset.tenpair){ settings.lastMath = 'tenpair'; saveSettings(); } Object.assign(app.read, {lvl: el.dataset.lvl, item:null, streak:0, miss:0}); app.mode = 'read'; render(); return; }
+  if(el.dataset.lvl){ if(app.mode === 'read' && app.read.lvl === el.dataset.lvl) return; leaveMode(); roundNew(); if(el.dataset.clock){ settings.lastMath = 'clock'; saveSettings(); } if(el.dataset.size){ settings.lastMath = 'size'; saveSettings(); } if(el.dataset.daten){ settings.lastMath = 'daten'; saveSettings(); } if(el.dataset.board){ settings.lastMath = 'board'; saveSettings(); } if(el.dataset.tenpair){ settings.lastMath = 'tenpair'; saveSettings(); } Object.assign(app.read, {lvl: el.dataset.lvl, item:null, streak:0, miss:0}); app.mode = 'read'; render(); return; }
   if(el.dataset.mode === app.mode && !app.calc) return;
   leaveMode(); roundNew(); app.activeZone = null; pmSetCalc(false);
   app.mode = el.dataset.mode; settings.lastMath = app.mode; saveSettings(); autoConf(app.mode); render();
@@ -15162,7 +15403,7 @@ $('#modes').addEventListener('click', e => {
 $('#ranges').addEventListener('click', e => {
   const ra = e.target.closest('[data-rart]'); if(ra){ const m = bzMem(), a = +ra.dataset.rart; if(m.art !== a) Object.assign(m, {art:a, ok:0}); clearTimeout(app.demoT); Object.assign(app.read, {item:null, demo:false, streak:0, miss:0}); setHint(''); return render(); }
   const fm = e.target.closest('[data-fmat]'); if(fm){ const b = board(); b.mat = fm.dataset.fmat; b.sel.clear(); b.msel.clear(); $('#stage').innerHTML = ''; app.freeMat = null; render(); return; }
-  const rl = e.target.closest('[data-rlvl]'); if(rl){ if(rl.dataset.rlvl !== app.read.lvl) roundNew(); app.read.lvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'U') app.read.ulvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'G') app.read.glvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'H') app.read.hlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'Z') app.read.zlvl = rl.dataset.rlvl; Object.assign(app.read, {item:null, streak:0, miss:0}); setHint(''); render(); return; }
+  const rl = e.target.closest('[data-rlvl]'); if(rl){ if(rl.dataset.rlvl !== app.read.lvl) roundNew(); app.read.lvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'U') app.read.ulvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'G') app.read.glvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'T') app.read.tlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'H') app.read.hlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'Z') app.read.zlvl = rl.dataset.rlvl; Object.assign(app.read, {item:null, streak:0, miss:0}); setHint(''); render(); return; }
   const mr = e.target.closest('[data-mrange]'); if(mr){ app.money.range = +mr.dataset.mrange; app.money.ready = false; render(); return; }
   const br = e.target.closest('[data-brange]'); if(br){ app.blitz.range = +br.dataset.brange; app.blitz.phase = 'idle'; clearTimeout(app.blitz.timer); render(); return; }
   const row = e.target.closest('[data-row]');
@@ -15186,7 +15427,7 @@ $('#inputs').addEventListener('input', () => { const t = draftOwner(); t.draft =
 $('#inputs').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(app.mode === 'tword'){ app.tw.text = e.target.value || ''; return renderTword(); } if(app.mode === 'tblitz'){ tbSetWords(e.target.value); return renderTblitz(); } if(app.mode === 'tsatz'){ const v = e.target.value; app.ts.own = false; if(v.trim()) tsSet(v); return render(); } if(app.mode === 'tfield' && e.target.id === 'tf-num') return tfSetNum(e.target.value); if(TOOL_MODES.includes(app.mode)) return; commitAny(); } });
 $('#inputs').addEventListener('click', e => {
   const fp = e.target.closest('[data-fplace]'); if(fp){ const b = board(); if(b.place !== fp.dataset.fplace){ freeSave(b); b.place = fp.dataset.fplace; { const keep = freeCols(), gone = [...new Set(b.pieces.filter(q => !keep.includes(q.kind)).map(q => NAME[q.kind]))]; if(gone.length){ b.pieces = b.pieces.filter(q => keep.includes(q.kind)); toast(`${gone.join(' und ')} wurden weggelegt.`); } } b.sel.clear(); if(b.ordered) b.pieces = freeArrange(b.pieces); $('#stage').innerHTML = ''; render(); } return; }
-  const rl = e.target.closest('[data-rlvl]'); if(rl){ if(rl.dataset.rlvl !== app.read.lvl) roundNew(); app.read.lvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'U') app.read.ulvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'G') app.read.glvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'H') app.read.hlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'Z') app.read.zlvl = rl.dataset.rlvl; Object.assign(app.read, {item:null, streak:0, miss:0}); setHint(''); render(); return; }
+  const rl = e.target.closest('[data-rlvl]'); if(rl){ if(rl.dataset.rlvl !== app.read.lvl) roundNew(); app.read.lvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'U') app.read.ulvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'G') app.read.glvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'T') app.read.tlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'H') app.read.hlvl = rl.dataset.rlvl; if(rl.dataset.rlvl[0] === 'Z') app.read.zlvl = rl.dataset.rlvl; Object.assign(app.read, {item:null, streak:0, miss:0}); setHint(''); render(); return; }
   if(e.target.closest('[data-rsyl]')){ app.read.colored = !app.read.colored; render(); return; }
   { const hc = e.target.closest('[data-hcov]'); if(hc){ hcovSet(+hc.dataset.hcov); Object.assign(app.read, {item:null}); render(); return; } }
   if(e.target.closest('#btn-commit')) return commitAny();
@@ -15398,7 +15639,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.52.0 · 22.12.2026';
+const APP_VERSION = '0.53.0 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
@@ -15524,7 +15765,7 @@ setInterval(() => { if(document.visibilityState === 'visible') checkUpdate(false
 const HELP_AT = {
   dlg:{'dlg-stats':'schritt-4-lernstand-ansehen', 'dlg-sheet':'schritt-6-arbeitsblaetter-drucken', heft:'arbeitsheft', 'dlg-fb':'schritt-7-rueckmeldung-geben'},
   set:{general:'mehr-platz-auf-dem-bildschirm', math:'mathe-einstellungen-was-wo-gilt', german:'woerter-schreiben', kids:'schritt-1-lehrkraft-pin-festlegen'},
-  lvl:{W:'woerter-schreiben', P:'hoeren', A:'wortarten-mit-montessori-zeichen', H:'hundertertafel-und-tausenderbuch', U:'uhr-auf-die-minute-genau', Z:'zehnerpartner'},
+  lvl:{W:'woerter-schreiben', P:'hoeren', A:'wortarten-mit-montessori-zeichen', T:'daten-lesen', H:'hundertertafel-und-tausenderbuch', U:'uhr-auf-die-minute-genau', Z:'zehnerpartner'},
   class:'unterricht-an-der-tafel', kiste:'materialkiste-hilfen-fuer-die-kinder', diag:'schritt-3-der-test', pm:'plus-und-minus-ueben', ueben:'schritt-5-ueben'
 };
 function helpAnchor(dlg){
