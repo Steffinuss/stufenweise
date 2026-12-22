@@ -290,6 +290,8 @@ Die Buchstabentastatur ist wie am Handy angeordnet (QWERTZ). Wer lieber nach dem
 
 Schreibt das Kind ein Wort fast richtig, markiert die App die einzelnen Buchstaben: grün stimmt, rot ist falsch, ein gestricheltes Kästchen zeigt einen fehlenden Buchstaben, durchgestrichen heißt zu viel. Stimmt mindestens die Hälfte, bleiben die grünen Buchstaben beim Verbessern stehen und das Kind füllt nur die roten Kästchen neu (aus „Prot“ wird _rot, das Kind tippt das B). Ist das Wort weit weg, gibt es keine Markierung, damit das Kind nicht rät, sondern neu ansetzt. Auf den Stufen „lautgetreu“ zählt ein Wort, das genauso klingt, schon als richtig: „Hunt“, „Saife“, „Naase“, „Pilts“ oder „Schtuhl“; ab der Stufe Merkstellen wird es markiert.
 
+Klein geschriebene Nomen und lautgetreu geschriebene Wörter gelten als richtig, außer wenn die Rechtschreibung geübt wird. Danach zeigt die App, wie man das Wort schreibt, und unterstreicht die Stellen, die anders waren. Das Kind tippt selbst auf „Weiter“. Im Test gibt es diesen Hinweis nicht.
+
 **Meine Wörter:** Unter **Einstellungen → Deutsch** trägst du eigene Wörter ein, zum Beispiel die Namen der Klasse oder Wörter aus dem Praktikum. Sie erscheinen unter **Lesen → Meine Wörter**, unter **Schreiben → Meine Wörter** (anschauen, merken, abdecken, auswendig schreiben, vergleichen) und als Arbeitsblatt zum Nachspuren. Für Tests werden sie nicht verwendet.
 
 ### Bilder beim Schreiben und Anhören

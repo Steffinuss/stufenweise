@@ -5,8 +5,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 ## Unveröffentlicht
 
-Rückmeldungen von Stefan zu 0.51 (22.12.2026, 15:47 bis 16:00).
+Nichts.
 
+## 0.51.3 – 22.12.2026
+
+Rückmeldungen von Stefan zu 0.51 (22.12.2026, 15:47 bis 18:46), freigegeben auf „Kannst du dann freigeben!“ (18:41).
+
+- **Neu (Schreiben): Hinweis auf die richtige Schreibweise.** Klein geschriebene Nomen und lautgetreue Wörter gelten weiter. Danach steht da, wie man das Wort schreibt, die anderen Stellen sind markiert („Salat“, „Nomen schreibt man groß.“). In der Kinderansicht geht es dann erst mit „Weiter“ weiter. Im Test gibt es keinen Hinweis.
+- **Fehler behoben (Zahlenstrahl in Unterricht, Materialkiste und beim Üben):** Er hüpfte beim ersten Vergrößern, weil der Überblick dazukam. Der Platz dafür ist jetzt immer frei, der Strahl bleibt an derselben Stelle und gleich breit.
+- „Bilder vorher ansehen“ hat jetzt das Zeichen „schau“ statt „schreibe“.
 - **Fehler behoben (Auswahl):** Der Rahmen um die gewählte Antwort war auf großen Flächen unten abgeschnitten.
 - **Auswahl ruhiger:** Die gewählte Antwort ist hellblau mit blauem Rahmen statt schwarz. Ist sie richtig, bleibt sie blau und bekommt einen Haken.
 - **Fehler behoben (Übungsrunde):** Wechselt man links in der Leiste oder bei den Stufen oben zu einer anderen Aufgabenart, beginnt die Runde neu. Vorher lief die Leiter weiter.

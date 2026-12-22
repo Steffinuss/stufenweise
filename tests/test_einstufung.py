@@ -26,7 +26,7 @@ JS = r"""(() => { const o = {}, ev = evalItem, rd = renderDiag; renderDiag = () 
       const ch = x.items.slice(0, 2).some(DIAG_CHOICE); if(!ch){ script = null; continue; } let n = 0; const items = x.items; while(x.key === key && x.items === items && n++ < 9) diagAnswer(false); const c = x.tested.at(-1); if(c?.key !== key || c.status !== 'erreicht' || c.sum !== '4 von 5 richtig') o.leer.push([key, c?.status, c?.sum]); script = null; }
     /* DS3 */
     id = kid(); o.wKeys = run('W', key => key !== 'W|W5'); o.w5 = matrixOf(id)['W|W5']?.status + '/' + matrixOf(id)['W|W5']?.quelle; o.w6 = matrixOf(id)['W|W6']?.status; o.wzone = zoneCells(id, 'W'); o.wgap = zoneReport(id, 'W').gaps.length;
-    id = kid(); o.uKeys = run('M2', key => key !== 'U|U5' && key[0] === 'U'); o.u5 = matrixOf(id)['U|U5']?.status; o.u6 = matrixOf(id)['U|U6']?.status;
+    id = kid(); o.uKeys = run('M2', key => key !== 'U|U5' && key[0] === 'U'); o.u5 = matrixOf(id)['U|U5']?.status + '/' + matrixOf(id)['U|U5']?.quelle; o.u6 = matrixOf(id)['U|U6']?.status;
     id = kid(); run('W', key => ['W|W1', 'W|W2'].includes(key)); o.w5ohne = matrixOf(id)['W|W5'] === undefined;
     /* DS4 */
     kid(); const lk = run('L', () => true).filter(x => x !== 'L|L11' && x[0] === 'L').map(x => L_LINE().indexOf(x.slice(2))); o.sprung = Math.max(...lk.slice(1).map((x, i) => x - lk[i])); o.lk = lk;
@@ -55,7 +55,7 @@ async def main():
         check('DS2: keine Aufgabe doppelt', len(set(o['labels'])) == 5, o['labels'])
         check('DS2: 4 von 5 in allen Stufen mit Auswahl', not o['leer'], o['leer'][:4])
         check('DS3: W5 selbst getestet, nicht abgeleitet', o['w5'] == 'nicht/test' and o['w6'] == 'erreicht' and o['wzone'] == ['W|W5'] and o['wgap'] == 0, f"{o['wKeys']} W5 {o['w5']} W6 {o['w6']} Zone {o['wzone']} Widersprüche {o['wgap']}")
-        check('DS3: U5 selbst getestet', o['u5'] in ('nicht', 'teilweise') and o['u6'] == 'erreicht', f"{o['uKeys']} U5 {o['u5']} U6 {o['u6']}")
+        check('DS3: U5 selbst getestet', 'U|U5' in o['uKeys'] and o['u5'].endswith('/test') and o['u6'] == 'erreicht', f"{o['uKeys']} U5 {o['u5']} U6 {o['u6']}")
         check('DS3: W5 erst, wenn W4 klappt', o['w5ohne'])
         check('DS4: höchstens zwei Stufen nach oben', o['sprung'] <= 2, o['lk'])
         check('DS4: Start, wo das Kind steht', o['startL1'] == 'L|L1' and o['startNeu'] == 'L|L4' and o['startL6'] == 'L|L6', [o['startL1'], o['startNeu'], o['startL6']])

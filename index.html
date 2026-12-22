@@ -849,6 +849,10 @@ button.brand{background:none;box-shadow:none;border:0;padding:4px 0 2px;min-heig
 .w-keys button,.w-tiles button{min-height:48px;padding:0;font-size:24px;font-weight:700;font-family:Stufenfibel,Verdana,Arial,sans-serif}
 .w-keys .wide{grid-column:span 2;font-size:16px}
 .w-keys button[aria-pressed=true]{background:var(--dark);color:#fff}
+.w-kbox{display:grid;grid-template-columns:minmax(0,1fr);width:100%}.w-kbox>*{grid-area:1/1}.w-kold{visibility:hidden;display:flex;flex-direction:column;gap:12px;align-items:center}
+.w-soll{align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 30px 9px;border-radius:16px;background:#e3edf9;text-align:center;font-size:18px;font-weight:600;max-width:100%}
+.w-soll b{font:700 clamp(40px,5vw,48px)/1.25 Stufenfibel,Verdana,Arial,sans-serif;overflow-wrap:anywhere}.w-soll b.satz{font-size:clamp(26px,3.6vw,36px)}
+.w-soll mark{background:none;color:inherit;box-shadow:inset 0 -.14em 0 #e8890c}
 .w-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .w-tiles button{min-width:56px}
 .w-tiles button:disabled{opacity:.25}
@@ -3348,6 +3352,17 @@ function lineParts(b){
   if(h) out.push([h,'h']); if(z) out.push([z,'z']); if(e) out.push([e,'e']);
   return out;
 }
+/* Überblick mit Lupe unter dem vergrößerten Zahlenstrahl; der Trichter liegt hinter den Zahlen und Marken */
+const NL_OV = 74;
+function nlOverview(L, H, range, a, y0, X){
+  const W = 1000, M = 50, oy = y0 + 42, OX = v => M + v/range*(W - 2*M);
+  let s = `<path d="M${X(L)} ${y0 - 16} L${X(H)} ${y0 - 16} L${OX(H)} ${oy - 12} L${OX(L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
+  s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(range)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
+  s += `<rect x="${OX(L)}" y="${oy - 10}" width="${Math.max(4, OX(H) - OX(L))}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
+  for(let v = 0; v <= range; v += range/10) s += `<line x1="${OX(v)}" y1="${oy - 7}" x2="${OX(v)}" y2="${oy + 7}" stroke="#6b6672" stroke-width="1.5"/><text x="${OX(v)}" y="${oy + 26}" text-anchor="middle" font-size="15" fill="#6b6672">${v}</text>`;
+  s += `<circle cx="${OX(a)}" cy="${oy}" r="5" fill="#2b2930"/>`;
+  return s + `<rect data-ov x="${M - 10}" y="${oy - 22}" width="${W - 2*M + 20}" height="44" fill="transparent" style="cursor:pointer"/>`;
+}
 function drawLine(t){
   if(jumpOn(t)) return drawJumpLine(t);
   const mode = app.mode, a = t.a, res = resultOf(mode, a, t.b), range = app.range;
@@ -3419,18 +3434,9 @@ function drawLine(t){
     s += box(a, a, by, false);
     s += box(res, showRes ? res : '?', far ? by : by + 58, !showRes, showRes ? '#1f7a45' : '#2b2930');
   }
-  let Hgt = by + (mode === 'number' || Math.abs(X(res) - X(a)) > 90 ? 40 : 98);
-  // Überblick mit Lupe (nur bis 1000, wenn ein Ausschnitt gezeigt wird)
-  if(zoom){
-    const oy = Hgt + 70, OX = v => M + v/range*(W - 2*M);
-    s += `<path d="M${X(L)} ${Hgt + 6} L${X(H)} ${Hgt + 6} L${OX(H)} ${oy - 12} L${OX(L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
-    s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(range)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
-    s += `<rect x="${OX(L)}" y="${oy - 10}" width="${OX(H) - OX(L)}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
-    for(let v = 0; v <= range; v += range/10) s += `<line x1="${OX(v)}" y1="${oy - 7}" x2="${OX(v)}" y2="${oy + 7}" stroke="#6b6672" stroke-width="1.5"/><text x="${OX(v)}" y="${oy + 26}" text-anchor="middle" font-size="15" fill="#6b6672">${v}</text>`;
-    s += `<circle cx="${OX(a)}" cy="${oy}" r="5" fill="#2b2930"/>`;
-    s += `<rect data-ov x="${M - 10}" y="${oy - 22}" width="${W - 2*M + 20}" height="44" fill="transparent" style="cursor:pointer"/>`;
-    Hgt = oy + 36;
-  }
+  /* Ab 100 (zoombar): Höhe hängt nicht vom Ausschnitt ab, der Platz für den Überblick ist immer frei – beim Zoomen hüpft nichts (Stefan 22.12.2026) */
+  let Hgt = by + (range >= 100 ? (mode === 'number' ? 30 : 88) : mode === 'number' || Math.abs(X(res) - X(a)) > 90 ? 40 : 98);
+  if(range >= 100){ if(zoom) s = nlOverview(L, H, range, a, Hgt, X) + s; Hgt += NL_OV; }
   return `<svg class="nl-svg" viewBox="0 0 ${W} ${Hgt}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl von ${Math.round(L)} bis ${Math.round(H)}">${s}</svg>`;
 }
 /* ---------- Zahlenstrahl: Das Kind springt selbst (Arbeitspaket PS, Stefan 07.12.2026) ----------
@@ -3534,15 +3540,11 @@ function drawJumpLine(t){
   else if(t.jp.length && (S.done || showRes)) s += box(S.pos, showRes && S.pos === res ? res : '?', yFor(S.pos), showRes ? 'ok' : 'ask');
   else if(t.jp.length) s += `<circle cx="${X(Math.max(L, Math.min(H, S.pos)))}" cy="${Y}" r="7" fill="#2b2930"/>`;
   let Hgt = Math.max(...used.map(u => u[1])) + 34;
-  if(zoom){
-    const oy = Hgt + 60, OX = v => M + v/range*(W - 2*M);
-    s += `<path d="M${X(L)} ${Hgt + 4} L${X(H)} ${Hgt + 4} L${OX(H)} ${oy - 12} L${OX(L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
-    s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(range)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
-    s += `<rect x="${OX(L)}" y="${oy - 10}" width="${Math.max(4, OX(H) - OX(L))}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
-    for(let v = 0; v <= range; v += range/10) s += `<line x1="${OX(v)}" y1="${oy - 7}" x2="${OX(v)}" y2="${oy + 7}" stroke="#6b6672" stroke-width="1.5"/><text x="${OX(v)}" y="${oy + 26}" text-anchor="middle" font-size="15" fill="#6b6672">${v}</text>`;
-    s += `<circle cx="${OX(a)}" cy="${oy}" r="5" fill="#2b2930"/>`;
-    s += `<rect data-ov x="${M - 10}" y="${oy - 22}" width="${W - 2*M + 20}" height="44" fill="transparent" style="cursor:pointer"/>`;
-    Hgt = oy + 36;
+  if(range >= 100){   /* Höhe unabhängig vom Ausschnitt: so viele Reihen, wie die Marken beim ganzen Zahlenstrahl brauchen (2 bis 3); Platz für den Überblick immer frei */
+    const row = [], full = v => { let y = 0; while(row.some(([u, uy]) => uy === y && Math.abs(u - v)/range*(W - 2*M) < 80)) y++; row.push([v, y]); return y; };
+    const rows = Math.min(3, Math.max(2, 1 + Math.max(...used.map(u => full(u[0])))));
+    Hgt = Math.max(Hgt - 4, by + 54*(rows - 1) + 30);
+    if(zoom) s = nlOverview(L, H, range, a, Hgt, X) + s; Hgt += NL_OV;
   }
   return `<svg class="nl-svg" viewBox="0 ${Y - 160} ${W} ${Hgt - Y + 160}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Zahlenstrahl von ${Math.round(L)} bis ${Math.round(H)}">${s}</svg>`;
 }
@@ -4801,7 +4803,7 @@ function fkTitle(){
    ein Angebot („Schwerer“) oder ein Fenster offen ist. Neue Antwort im Protokoll = andere Aufgabe → kein doppeltes Weiter. */
 /* Stefan 14.12.2026: Beim schriftlichen Rechnen (Plus und Minus) geht es nach einer gelösten Aufgabe nicht von selbst weiter – das Kind
    soll das Ergebnis in Ruhe sehen und tippt selbst auf „Weiter“. Alles andere bleibt beim automatischen Weiter. */
-const fkManual = () => app.mode === 'written';   /* Stefan 14.12.2026: bei schriftlicher Addition und Subtraktion auf „Weiter“ warten */
+const fkManual = () => app.mode === 'written' || (app.mode === 'read' && !!app.read.fb?.soll);   /* Stefan 14.12.2026: bei schriftlicher Addition und Subtraktion auf „Weiter“ warten; 22.12.2026: auch wenn die richtige Schreibweise gezeigt wird */
 const fkTok = () => `${app.mode}|${(data.log[data.current || 'guest'] || []).length}`;
 function fkAuto(st, ready){
   const tok = fkTok();
@@ -7169,6 +7171,7 @@ function writeStage(it, r, opt = {}){
       : `<div class="w-keys qwertz">${[...QWERTZ[0]].map(key).join('')}<span class="off"></span><span class="off"></span>${[...QWERTZ[1]].map(key).join('')}${shift}${[...QWERTZ[2]].map(key).join('')}${del}</div>`;
     if(it.free) kb += `<div class="w-extra"><button data-wkey=" " class="wide space" aria-label="Leertaste">Leertaste</button><button data-wkey="." aria-label="Punkt">.</button><button data-wkey="?" aria-label="Fragezeichen">?</button><button data-wkey="!" aria-label="Ausrufezeichen">!</button></div>`;
   }
+  if(opt.feedback?.ok && opt.feedback.soll) kb = `<div class="w-kbox"><div class="w-kold" inert aria-hidden="true">${kb}</div>${spellHtml(opt.feedback.soll)}</div>`;   /* an der Stelle der Tastatur, damit nichts springt */
   return `<div class="it-wrap w-wrap${it.shop ? ' w-shopw' : ''}">${shopHtml}${head}${boxes}${kb}</div>`;
 }
 function sentStage(it, r){
@@ -7202,6 +7205,21 @@ function writeKey(e, it, r){
   }
   return false;
 }
+/* Richtige Schreibweise nach einer Antwort, die gilt, aber anders geschrieben ist (Stefan 22.12.2026, 18:40): klein geschriebenes Nomen, lautgetreu.
+   Nur beim Üben sichtbar, der Test gibt keine Hinweise. {w: richtig, bad: Stellen, die anders waren, why: Regel, laut} oder null */
+function spellSoll(it, a){
+  const one = it.max === 1, w = one ? (it.icon && it.icon[0].toLowerCase() === it.target.toLowerCase() ? it.icon : it.target) : it.target;
+  const strip = x => it.check === 'satzgleich' ? x.replace(/[.!?]+$/, '').replace(/\s+/g, ' ') : x, g = strip(one ? a + w.slice(1) : a), t = strip(w);
+  if(g === t) return null;
+  const G = [...g], T = [...t], L = Array.from({length: G.length + 1}, () => Array(T.length + 1).fill(0)), bad = [];
+  for(let i = G.length - 1; i >= 0; i--) for(let j = T.length - 1; j >= 0; j--) L[i][j] = G[i] === T[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  for(let i = 0, j = 0; j < T.length;){ if(i < G.length && G[i] === T[j] && L[i][j] === L[i+1][j+1] + 1){ i++; j++; } else if(i < G.length && L[i+1][j] >= L[i][j+1]) i++; else { bad.push(j); j++; } }
+  const up = c => c !== c.toLowerCase(), first = up(T[0]) !== up(G[0]), laut = g.toLowerCase() !== t.toLowerCase();
+  const why = first ? (up(T[0]) ? 'Nomen schreibt man groß.' : 'Dieses Wort schreibt man klein.') : !laut ? 'Nur der erste Buchstabe ist groß.' : '';
+  return {w, bad, why, laut, satz: it.check === 'satzgleich'};
+}
+const spellMsg = S => S.laut ? 'Richtig gehört! Schau, wie man es schreibt.' : S.why.startsWith('Nomen') ? 'Richtig! Achte noch auf den großen Anfangsbuchstaben.' : 'Richtig! Schau noch auf Groß und Klein.';
+const spellHtml = S => `<div class="w-soll"><span>So schreibt man ${S.satz ? 'den Satz' : 'das Wort'}:</span><b class="${S.satz ? 'satz' : ''}">${[...S.w].map((c, i) => S.bad.includes(i) ? `<mark>${escHtml(c)}</mark>` : escHtml(c)).join('')}</b>${S.why ? `<span>${S.why}</span>` : ''}</div>`;
 function evalWrite(it, r){
   if(it.type === 'sent'){ if((r.order || []).length < it.words.length) return null; const ok = sentOk(it.words, r.order, it.alt); return {ok, given: r.order.map(i => it.words[i]).join(' '), obs: ok ? [] : ['Satzbau unvollständig oder vertauscht']}; }
   if(r.slots && r.slots.some(x => !x.c)) return null;
@@ -7212,7 +7230,7 @@ function evalWrite(it, r){
     else { want.forEach((w, i) => { const g = got[i]; if(lautNorm(g) !== lautNorm(w)) obs.push('Wort falsch'); else if((g[0] === g[0].toUpperCase()) !== (w[0] === w[0].toUpperCase())) obs.push(i === 0 ? 'Satzanfang klein' : 'groß/klein'); }); }
     if(!/[.!?]$/.test(a)) obs.push('Punkt fehlt');
     it.tipNow = obs.includes('Wort fehlt') ? 'Noch nicht. Zähle die Wörter. Schau dir den Satz noch einmal an.' : obs.includes('Wort falsch') ? 'Noch nicht. Ein Wort stimmt nicht. Schau noch einmal hin.' : obs.includes('Satzanfang klein') ? 'Fast! Der Satz fängt mit einem großen Buchstaben an.' : obs.includes('groß/klein') ? 'Fast! Achte auf groß und klein: Dinge und Namen schreibt man groß.' : obs.includes('Punkt fehlt') ? 'Fast! Am Ende vom Satz steht ein Punkt.' : '';
-    return {ok: !obs.length, given: a, obs};
+    return {ok: !obs.length, given: a, obs, soll: obs.length ? null : spellSoll(it, a)};
   }
   if(it.check === 'satz'){ /* eigener Satz: großer Anfang, Punkt (oder ! ?), mindestens 3 Wörter, das Wort zum Bild (lautgetreu genügt) */
     const ws = a.replace(/[.!?]+$/, '').split(/\s+/).filter(Boolean), obs = [];
@@ -7222,7 +7240,7 @@ function evalWrite(it, r){
     const nw = ws.find(w => lautNorm(w) === lautNorm(it.target));
     if(!nw) obs.push('Wort zum Bild fehlt'); else if(!/^[A-ZÄÖÜ]/.test(nw)) obs.push('Nomen klein');
     it.tipNow = obs.includes('Wort zum Bild fehlt') ? `Noch nicht. Schreibe in deinem Satz, was auf dem Bild ist.` : obs.includes('zu kurz') ? 'Noch nicht. Schreibe einen ganzen Satz mit mindestens drei Wörtern.' : obs.includes('Satzanfang klein') ? 'Fast! Der Satz fängt mit einem großen Buchstaben an.' : obs.includes('Nomen klein') ? `Fast! „${nw}“ ist ein Ding. Dinge schreibt man groß.` : obs.includes('Punkt fehlt') ? 'Fast! Am Ende vom Satz steht ein Punkt.' : '';
-    return {ok: !obs.length, given: a, obs};
+    return {ok: !obs.length, given: a, obs, soll: obs.length ? null : spellSoll(it, nw)};
   }
   const exact = a === it.target, ci = a.toLowerCase() === it.target.toLowerCase(), laut = lautNorm(a) === lautNorm(it.target);
   const ok = it.check === 'exact' ? exact : it.check === 'ci' ? ci : (ci || laut);
@@ -7230,7 +7248,7 @@ function evalWrite(it, r){
   if(!exact && ci) obs.push('Groß-/Kleinschreibung');
   if(!ci && laut) obs.push(`lautgetreu: „${a}“`);
   if(!ci && !laut) obs.push(`geschrieben: „${a}“`);
-  return {ok, given: a, obs};
+  return {ok, given: a, obs, soll: ok ? spellSoll(it, a) : null};
 }
 
 /* =====================================================================
@@ -9837,7 +9855,7 @@ function renderTopRead(){
 }
 function renderRead(){
   const R = app.read;
-  if(R.wpre && W_POOLS[R.lvl]){ $('#words').hidden = true; $('#equation').innerHTML = ''; $('#prompt').innerHTML = '<span class="dg-prompt">Bilder ansehen</span>'; $('#stage').innerHTML = wPreviewHtml(R.wpre); $('#controls').innerHTML = toolBtn({id:'r-pics-go', ic:'next', label:'Los geht\'s', primary:true}); return; }
+  if(R.wpre && W_POOLS[R.lvl]){ $('#words').hidden = true; $('#equation').innerHTML = ''; $('#prompt').innerHTML = '<span class="dg-prompt">Bilder ansehen</span>'; opSet('schau'); $('#stage').innerHTML = wPreviewHtml(R.wpre); $('#controls').innerHTML = toolBtn({id:'r-pics-go', ic:'next', label:'Los geht\'s', primary:true}); return; }
   if(R.wpre) R.wpre = null;
   if(!R.item) return readNew();
   const it = R.item;
@@ -9974,7 +9992,7 @@ function readCheck(){
   if(!res) return isFill ? focusEmpty() : undefined;
   if(isFill) R.r.wrong = new Set(res.wrong || []);
   if(BZ_TYPES.includes(it.type)) R.r.mark = res.ok ? null : res.mark;
-  R.fb = {choice: R.r.choice, ok: res.ok};
+  R.fb = {choice: R.r.choice, ok: res.ok, soll: res.soll || null};
   if(R.lvl === 'H1') hcovTrack(res.ok, R.tries === 0);
   const waUp = rdMode(R.lvl) === 'wortart' && R.tries === 0 && waTrack(res.ok);
   if(res.ok && it.shop && !it.shop.done.includes(it.target)) it.shop.done.push(it.target);
@@ -9984,7 +10002,7 @@ function readCheck(){
     logAttempt({mode: rdMode(R.lvl), task: it.label, ok: R.tries === 0 && !it.unkWord, tries: R.tries + 1, lvl: R.lvl, given: res.given, ...(bzm ? {art: bzm.art} : {}), ...(it.unkWord ? {unk: it.unkWord} : {})});
     if(R.tries === 0){ R.streak = waUp ? 0 : (R.streak || 0) + 1; R.miss = 0; } else R.streak = 0;
     if(waUp) renderTopRead();
-    renderRead(); if(bzm) setHint(bzm.ok === bzNextAt(bzArt) && R.tries === 0 ? 'Richtig! Das kannst du schon gut.' : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok'); else setHint(R.streak >= 5 && !roundOn() && [L_LEVELS, W_LEVELS, U_LEVELS, G_LEVELS, H_LEVELS, Z_LEVELS].some(lv => lv.includes(R.lvl) && lv.at(-1) !== R.lvl) ? `${R.streak}-mal in Folge richtig. Du kannst die nächste Stufe probieren.` : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok');
+    renderRead(); if(R.fb.soll) setHint(spellMsg(R.fb.soll), 'ok'); else if(bzm) setHint(bzm.ok === bzNextAt(bzArt) && R.tries === 0 ? 'Richtig! Das kannst du schon gut.' : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok'); else setHint(R.streak >= 5 && !roundOn() && [L_LEVELS, W_LEVELS, U_LEVELS, G_LEVELS, H_LEVELS, Z_LEVELS].some(lv => lv.includes(R.lvl) && lv.at(-1) !== R.lvl) ? `${R.streak}-mal in Folge richtig. Du kannst die nächste Stufe probieren.` : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok');
     celebrate(document.querySelector('#stage .fb-ok'));
   } else {
     if(R.tries === 0){ R.miss = waUp ? 0 : (R.miss || 0) + 1; R.streak = 0; if(waUp) renderTopRead(); }
@@ -10488,7 +10506,7 @@ document.addEventListener('keydown', e => {
 /* ---------- Zahlenstrahl-Werkzeug (Unterricht) ---------- */
 /* Zoomen: Knöpfe + − ↔, zwei Finger auseinanderziehen, Mausrad mit Strg; Verschieben: mit einem Finger ziehen */
 app.nl = {range:100, start:null, jumps:[], hide:false, empty:false, shown:false, win:null};
-const ZS = {W:1000, x0:46, x1:954, y:230};
+const ZS = {W:1000, x0:46, x1:954, y:205};
 const zsWin = () => app.nl.win || {L:0, H:app.nl.range};
 const zsX = v => { const {L, H} = zsWin(); return ZS.x0 + (ZS.x1 - ZS.x0)*(v - L)/(H - L); };
 const zsSteps = () => {
@@ -10514,11 +10532,11 @@ function zsZoom(f, v){
 }
 /* Nach einem Sprung: Ziel ins Bild holen, falls es außerhalb liegt */
 function zsFollow(){ const c = zsCur(), w = app.nl.win; if(c == null || !w) return; const span = w.H - w.L, pad = span*0.12; if(c < w.L + pad) zsSetWin(c - pad, span); else if(c > w.H - pad) zsSetWin(c - span + pad, span); }
-function zsSvg(){ return zsSvgMain() + zsOverview(); }
+function zsSvg(){ return zsOverview() + zsSvgMain(); }   /* Marken liegen vor dem Trichter */
 function zsSvgMain(){
   const n = app.nl, y = ZS.y, {L, H} = zsWin(), {lab, minor, mid} = zsSteps(); let s = '';
-  s += `<defs><clipPath id="zs-clip"><rect x="${ZS.x0 - 46}" y="0" width="${ZS.x1 - ZS.x0 + 92}" height="400"/></clipPath></defs>`;
-  s += `<rect x="0" y="0" width="${ZS.W}" height="400" fill="transparent"/>`;
+  s += `<defs><clipPath id="zs-clip"><rect x="${ZS.x0 - 46}" y="0" width="${ZS.x1 - ZS.x0 + 92}" height="430"/></clipPath></defs>`;
+  s += `<rect x="0" y="0" width="${ZS.W}" height="366" fill="transparent"/>`;
   const lStart = L > 0 ? ZS.x0 - 30 : ZS.x0 - 22, lEnd = H < n.range ? ZS.x1 + 30 : ZS.x1 + 26;
   s += `<path d="M${lStart} ${y}H${lEnd}" stroke="#2b2930" stroke-width="4"/>`;
   if(H >= n.range) s += `<path d="M${ZS.x1 + 34} ${y}l-14 -8v16z" fill="#2b2930"/>`;
@@ -10541,7 +10559,7 @@ function zsSvgMain(){
   for(const g of groups){
     const col = placeCol(g.d), many = g.n >= 4, sw = many ? 3 : 5;
     for(let i = 0; i < g.n; i++){
-      const a = cur, b = cur + g.d, xa = zsX(a), xb = zsX(b), w = Math.abs(xb - xa), hgt = Math.min(150, 26 + w*0.45);
+      const a = cur, b = cur + g.d, xa = zsX(a), xb = zsX(b), w = Math.abs(xb - xa), hgt = Math.min(130, 26 + w*0.45);
       const mx = (xa + xb)/2, dir = Math.sign(xb - xa);
       s += `<path d="M${xa} ${y - 6}Q${mx} ${y - 6 - hgt*2} ${xb} ${y - 6}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
       /* Pfeilspitze in Richtung der Tangente am Bogenende */
@@ -10549,7 +10567,7 @@ function zsSvgMain(){
       s += `<path d="M${xb} ${y - 6}L${ax - uy*aw} ${ay + ux*aw}L${ax + uy*aw} ${ay - ux*aw}z" fill="${col}"/>`;
       cur = b; pts.push(b); if(many && i < g.n - 1) inner.add(b);
     }
-    const xa = zsX(g.from), xb = zsX(cur), w = Math.abs(xb - xa), hgt = Math.min(150, 26 + (g.n > 1 ? Math.abs(g.d)*unit : w)*0.45);
+    const xa = zsX(g.from), xb = zsX(cur), w = Math.abs(xb - xa), hgt = Math.min(130, 26 + (g.n > 1 ? Math.abs(g.d)*unit : w)*0.45);
     /* Beschriftungen dürfen sich nicht überdecken: notfalls eine Etage höher */
     const txt = g.n > 1 ? `${g.n}-mal ${sgn(g.d)}` : sgn(g.d), lx = (xa + xb)/2, lw = txt.length*17 + 10; let ly = y - 22 - hgt - (g.n > 1 ? 14 : 0);
     while(labs.some(o => Math.abs(o.x - lx) < (o.w + lw)/2 && Math.abs(o.y - ly) < 32) && ly > 30) ly -= 34;
@@ -10576,11 +10594,12 @@ function zsPathText(){
   return `${n.start}  ·  ${parts.map(p => p.n > 1 ? `${p.n}-mal ${sp(p.d)}` : sp(p.d)).join('  ·  ')}  ·  Ziel ${res}`;
 }
 /* Überblick mit Lupe wie beim Üben (drawLine): Trichter vom Ausschnitt zur kleinen Linie, Ausschnitt orange; Antippen verschiebt */
-const zsH = () => app.nl.win ? 510 : 400;
-const ZOV = {y: 470};
+/* Der Platz für den Überblick ist immer frei: Beim ersten Zoomen bleibt der Zahlenstrahl gleich groß an derselben Stelle (Stefan 22.12.2026, 18:46) */
+const zsH = () => 430;
+const ZOV = {y: 393};
 function zsOverview(){
   const n = app.nl, w = n.win; if(!w) return '';
-  const R = n.range, W = ZS.W, M = 50, oy = ZOV.y, OX = v => M + v/R*(W - 2*M), top = 405;
+  const R = n.range, W = ZS.W, M = 50, oy = ZOV.y, OX = v => M + v/R*(W - 2*M), top = 335;
   let s = `<path d="M${zsX(w.L)} ${top} L${zsX(w.H)} ${top} L${OX(w.H)} ${oy - 12} L${OX(w.L)} ${oy - 12} z" fill="#e8890c" fill-opacity=".09"/>`;
   s += `<line x1="${OX(0)}" y1="${oy}" x2="${OX(R)}" y2="${oy}" stroke="#6b6672" stroke-width="2"/>`;
   s += `<rect x="${OX(w.L)}" y="${oy - 10}" width="${OX(w.H) - OX(w.L)}" height="20" rx="4" fill="#e8890c" fill-opacity=".25" stroke="#e8890c" stroke-width="1.5"/>`;
@@ -15251,7 +15270,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.51.2 · 22.12.2026';
+const APP_VERSION = '0.51.3 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
