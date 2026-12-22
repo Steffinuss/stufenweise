@@ -10,9 +10,11 @@ async def main():
         res = lambda: pg.evaluate("JSON.stringify(app.round.res)")
         for _ in range(3): await pg.click('#btn-random'); await pg.wait_for_timeout(100)
         print('3 skips', await res())
-        # switch level and back: round continues
+        # Stufenwechsel beginnt eine neue Runde (Stefan 22.12.2026, 16:00; vorher lief sie weiter)
         btns = pg.locator('#ranges button'); await btns.nth(2).click(); await pg.wait_for_timeout(150); await btns.nth(0).click(); await pg.wait_for_timeout(150)
         print('after level switch', await res())
+        assert await res() == '[]', 'nach dem Stufenwechsel muss die Runde neu beginnen'
+        for _ in range(3): await pg.click('#btn-random'); await pg.wait_for_timeout(100)
         # solve one correctly via logAttempt path: use r-show? simulate correct: call logAttempt
         await pg.evaluate("logAttempt({mode:'board', task:'x', ok:true, tries:1})"); print('solved', await res())
         await pg.click('#btn-random'); print('next after solved (no skip)', await res())

@@ -56,6 +56,19 @@ async def main():
             if h == 740: break
             await pg.evaluate("app.ctx = null; app.mode = 'home'; app.wz = null; render()"); await pg.wait_for_timeout(120)
             check('Startseite: leere Leiste ausgeblendet', await pg.evaluate("getComputedStyle(document.querySelector('.rail')).display") == 'none')
+            # ---- Auswahl, Runde, Tischbilder (Stefan 22.12.2026, 15:58 und 16:00)
+            await pg.evaluate("data.current = null; setCtx('practice'); settings.subject = 'D'; app.wz = null; app.mode = 'read'; app.read.lvl = 'L5'; app.read.item = mkChoice({kern:true, layout:'col', icon:'Tasse', prompt:'Welches Wort passt zum Bild?', label:'x', w:'Tasse'}, ['Tasse', 'Tasche', 'Kasse'].map(plainWordOpt)); render()"); await pg.wait_for_timeout(200)
+            STIL = "(() => { const c = getComputedStyle(document.querySelector('[data-dgc][aria-pressed=true]')); return [c.backgroundColor, c.outlineStyle, /inset/.test(c.boxShadow)]; })()"
+            await pg.evaluate("document.querySelectorAll('[data-dgc]')[app.read.item.correct].click()"); await pg.wait_for_timeout(350); v1 = await pg.evaluate(STIL)
+            await pg.evaluate("document.querySelector('#r-check').click()"); await pg.wait_for_timeout(350); v2 = await pg.evaluate(STIL)
+            check('Auswahl: hellblau, Rahmen innen, bleibt nach „Richtig“ gleich', v1 == ['rgb(227, 237, 249)', 'none', True] and v2 == v1, [v1, v2])
+            await pg.evaluate("app.round.res = [true, true, false]; roundBar()"); await pg.evaluate("document.querySelector('#modes [data-lvl=L6]').click()"); await pg.wait_for_timeout(200)
+            v = await pg.evaluate("[app.read.lvl, app.round.res.length, document.querySelectorAll('.workspace > .round-bar i.ok').length]"); check('Leiste: andere Aufgabenart beginnt eine neue Runde', v == ['L6', 0, 0], v)
+            await pg.evaluate("settings.subject = 'M'; app.read.lvl = 'H2'; app.read.item = null; render(); app.round.res = [true, true]; roundBar(); document.querySelector('[data-rlvl=H3]')?.click()"); await pg.wait_for_timeout(200)
+            v = await pg.evaluate("[app.read.lvl, app.round.res.length]"); check('Stufen oben: Wechsel beginnt eine neue Runde', v == ['H3', 0], v)
+            v = await pg.evaluate("""(() => { const bad = [], d = document.createElement('div'); document.body.append(d);
+              for(const o of Object.keys(SCENE_OBJ)) for(const pos of SCENE_U[o]?.[1] ? [] : ['auf', 'neben']){ d.innerHTML = tableScene(pos, o); const s = d.querySelector('svg'), g = s.lastElementChild.getBoundingClientRect(), k = s.getBoundingClientRect().height/84, u = (g.bottom - s.getBoundingClientRect().top)/k, soll = pos === 'auf' ? 41 : 79.5; if(!SCENE_U[o] || Math.abs(u - soll) > 2.2) bad.push([o, pos, +u.toFixed(1)]); }
+              d.remove(); return bad; })()"""); check('Tischbilder: jedes Ding steht auf Platte oder Boden', not v, v)
             # ---- DS6 Kacheln
             t = await pg.evaluate("""(() => { const o = []; data.current = null; app.ctx = 'practice'; for(const s of ['M', 'D']){ app.mode = 'home'; app.wz = {step:'area', subj:s, guest:true}; render(); document.querySelectorAll('.wz-tile').forEach(e => { if(!e.querySelector('b svg') || e.querySelector('b').textContent.match(/[¶▦≡✦◷⚖▣≣≈]/)) o.push(e.textContent); }); }
               for(const [s, l] of [['M', 'G1'], ['D', 'L1'], ['D', 'W1'], ['D', 'P1']]){ settings.subject = s; app.wz = null; app.mode = 'read'; app.read.lvl = l; app.read.item = null; render(); document.querySelectorAll('#modes [data-mode] > b').forEach(e => { if(!e.querySelector('svg')) o.push('Leiste ' + e.parentNode.textContent); }); }
