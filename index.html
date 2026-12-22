@@ -413,6 +413,7 @@ body.m-task #controls{min-height:74px}   /* Knopfzeile gleich hoch, auch wenn ge
 .it-ast>:nth-child(5){grid-row:3;grid-column:1}.it-ast>:nth-child(6){grid-row:3;grid-column:2}.it-ast>:nth-child(7){grid-row:3;grid-column:3}.it-ast>:nth-child(8){grid-row:3;grid-column:4}.it-ast>:nth-child(9){grid-row:3;grid-column:5}.it-ast>:nth-child(10){grid-row:3;grid-column:6}.it-ast>:nth-child(11){grid-row:3;grid-column:7}
 .it-house{display:flex;flex-direction:column;align-items:center;font-size:clamp(26px,3.4vw,36px);font-weight:600;color:var(--ink,#222)}.ih-roof{width:240px;height:auto;display:block}.ih-row{display:grid;grid-template-columns:120px 120px;margin-top:-3px}.ih-c{border:3px solid currentColor;height:80px;display:flex;align-items:center;justify-content:center;background:#fff}.ih-c+.ih-c{border-left:0}.ih-c .dg-in{width:88px;text-align:center}   /* TL1 Zahlenhaus */
 .it-ast .dg-in{width:84px;text-align:center}.dg-in::-webkit-inner-spin-button,.dg-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:520px){.it-ast{grid-template-columns:auto 20px 62px 20px 62px 20px 70px;font-size:22px;padding:12px 8px;border-radius:14px}.it-ast .dg-in{width:58px;padding-left:2px;padding-right:2px}}   /* Handy: war links und rechts abgeschnitten (DS1) */
 .dg-stage{flex-direction:column;justify-content:flex-start;padding-top:clamp(6px,3vh,36px)}
 .it-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-height:100%;overflow:auto;padding:6px}
 .it-wrap.it-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),#0003);mask-image:linear-gradient(#000 calc(100% - 46px),#0003)}
@@ -699,6 +700,8 @@ body.role-tafel #btn-sheet,body.role-tafel #btn-profile,body.role-tafel #btn-sta
 .ct-note{font-size:15px}
 .ct-wbox{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ct-wbox>span{font-size:14px;color:var(--muted);font-weight:700}
 .ct-sym svg{width:34px;height:24px;display:block}
+/* gewähltes Werkzeug hell mit dunklem Rahmen: auf dunklem Grund verschwand die dunkle Zeichnung (DS1) */
+#modes button[aria-pressed=true]:has(>.ct-sym),#modes button[aria-pressed=true]:has(>.ct-sym):hover{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--dark)}
 /* Unterricht an der großen Tafel: alles etwas größer */
 @media (min-width:1500px){ body.class-mode{zoom:1.25} body.class-mode .shell{height:calc(100dvh / var(--uiz, 1) / 1.25)} }
 @media (min-width:2200px){ body.class-mode{zoom:1.6} body.class-mode .shell{height:calc(100dvh / var(--uiz, 1) / 1.6)} }
@@ -1937,10 +1940,12 @@ function forYouOffer(){
   return f ? {key:f, info:cellInfo(f)} : null;
 }
 /* Leiste je Fach */
+/* Zehnerpartner: sichtbar in Leiste und als Kachel auf der Startseite (fehlte dort bis 0.50.0, DS1) */
+const zpVis = g => !g || (g.axHas('Z') ? g.axVisible('Z') : g.mode !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20)));
+const zpTile = (g, lvOk) => ({mode:'read', lvl: g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1', last:'tenpair', sym:ZP_SYM, label:'Zehnerpartner'});
 function railMathHtml(g, lvOk){
   const tafelBtn = !g || g.axVisible('H') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1'}" data-board="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'H'}"><b aria-hidden="true">${TAFEL_SYM}</b>Hunderter&shy;tafel</button>` : '';
-  const zVis = (!g || (g.axHas('Z') ? g.axVisible('Z') : g.mode !== 'zone' || (g.modes?.has('add') && [...(g.addZrs || [])].some(r => r <= 20))));
-  const zBtn = zVis ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1'}" data-tenpair="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'Z'}"><b aria-hidden="true">${ZP_SYM}</b>Zehner&shy;partner</button>` : '';
+  const zBtn = zpVis(g) ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.zlvl || 'Z1') ? g.first('Z') : app.read.zlvl || 'Z1'}" data-tenpair="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'Z'}"><b aria-hidden="true">${ZP_SYM}</b>Zehner&shy;partner</button>` : '';
   return MATH_RAIL.filter(k => !g || g.modes.has(k)).map(k => `<button data-mode="${k}" aria-pressed="${app.mode === k && !(app.calc && ['add', 'sub'].includes(k))}"><b aria-hidden="true">${MODES[k].sym}</b>${MODES[k].label}</button>` + (k === 'number' ? tafelBtn : '') + (k === 'sub' ? zBtn : '')).join('') + (g && !g.modes.has('sub') ? zBtn : '') + (g && !g.modes.has('number') ? tafelBtn : '')
     + (!g || g.axVisible('U') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1'}" data-clock="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'U'}"><b aria-hidden="true">◷</b>Uhr</button>` : '')
     + (!g || g.axVisible('G') ? `<button data-mode="read" data-lvl="${g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1'}" data-size="1" aria-pressed="${app.mode === 'read' && String(app.read.lvl)[0] === 'G'}"><b aria-hidden="true">⚖</b>Größen</button>` : '');
@@ -5974,7 +5979,8 @@ const SCENE_OBJ = {Tasse:'steht', Dose:'steht', Kerze:'steht', Glas:'steht', Lim
 const FACTS = [['Banane','gelb','blau'], ['Tomate','rot','blau'], ['Sonne','heiß','kalt'], ['Eis','kalt','heiß'], ['Baum','grün','blau'], ['Wolke','weiß','grün'], ['Messer','scharf','weich'], ['Nagel','spitz','weich'], ['Pizza','rund','blau'], ['Ball','rund','eckig'], ['Kiste','eckig','rund'], ['Maus','klein','riesig'], ['Mütze','warm','aus Stein'], ['Haus','groß','winzig'], ['Apfel','rund','eckig'], ['Mond','am Himmel','im Wasser'], ['Fisch','im Wasser','im Baum'], ['Kerze','aus Wachs','aus Glas'], ['Glas','durchsichtig','weich'], ['Zug','lang','rund']];
 const TOOLS = [['Hammer','einen Nagel einschlagen'], ['Säge','Holz sägen'], ['Schere','Papier schneiden'], ['Pinsel','malen'], ['Stift','schreiben'], ['Gabel','essen'], ['Tasse','trinken'], ['Lupe','genau hinsehen'], ['Kamera','Fotos machen'], ['Handy','telefonieren'], ['Leiter','nach oben steigen'], ['Lampe','Licht machen'], ['Zange','einen Nagel ziehen'], ['Uhr','die Zeit ablesen'], ['Buch','lesen'], ['Radio','Musik hören'], ['Auto','fahren'], ['Messer','Brot schneiden']];
 /* Was man mit einem Ding AUCH machen kann – darf nie als falscher Satz kommen (Stefan, 26.11.: „Mit dem Messer kann man Papier schneiden“ ist nicht falsch) */
-const TOOL_ALSO = {Messer:['Papier schneiden'], Schere:['Brot schneiden'], Pinsel:['schreiben'], Stift:['malen'], Lupe:['lesen'], Handy:['Fotos machen', 'Musik hören', 'die Zeit ablesen', 'Licht machen', 'schreiben', 'lesen'], Kamera:['Licht machen'], Radio:['die Zeit ablesen'], Auto:['Musik hören', 'Licht machen'], Lampe:['lesen'], Uhr:['Licht machen']};
+const TOOL_ALSO = {Messer:['Papier schneiden', 'essen'], Schere:['Brot schneiden'], Pinsel:['schreiben'], Stift:['malen'], Lupe:['lesen'], Handy:['Fotos machen', 'Musik hören', 'die Zeit ablesen', 'Licht machen', 'schreiben', 'lesen', 'genau hinsehen', 'malen'], Kamera:['Licht machen', 'genau hinsehen'], Radio:['die Zeit ablesen'], Auto:['Musik hören', 'Licht machen', 'telefonieren'], Lampe:['lesen'], Uhr:['Licht machen', 'telefonieren', 'Musik hören', 'Fotos machen'],
+  Hammer:['einen Nagel ziehen'], Zange:['einen Nagel einschlagen'], Säge:['Brot schneiden'], Tasse:['essen'], Buch:['malen']};   /* DS1, 22.12.2026: Smartwatch, Zimmermannshammer, Suppentasse … */
 const scenePos = o => SCENE_OBJ[o] === 'steht' ? pick(['auf', 'neben']) : pick(['auf', 'unter', 'neben']);   /* eine Kerze steht nicht unter dem Tisch */
 function factSentence(){
   if(Math.random() < .5){ const [n, t, f] = pick(FACTS), yes = Math.random() < .5; return [`${cap(art(n))} ${n} ist ${yes ? t : f}.`, yes, n]; }
@@ -6577,7 +6583,7 @@ const G_VERB = [['Tom kauft im Laden ein Brot.', 'kauft', ['Laden', 'Brot']], ['
 const G_NOMEN = [['Der Bus hält an der Ampel.', 'Ampel', ['hält', 'an']], ['Mia isst gern Nudeln.', 'Nudeln', ['isst', 'gern']], ['Wir gehen heute ins Kino.', 'Kino', ['gehen', 'heute']], ['Tom liest ein spannendes Buch.', 'Buch', ['liest', 'spannendes']], ['Die Katze schläft auf dem Sofa.', 'Sofa', ['schläft', 'auf']], ['Lea trinkt kaltes Wasser.', 'Wasser', ['trinkt', 'kaltes']], ['Ben spielt laut Gitarre.', 'Gitarre', ['spielt', 'laut']], ['Nina kauft frisches Obst.', 'Obst', ['kauft', 'frisches']]];
 /* Umstellprobe: [Wer, Verb, Zeit/Ort, Rest] – das Verb bleibt an zweiter Stelle */
 const G_UMST = [['Tom', 'kauft', 'am Montag', 'ein Brot'], ['Lea', 'fährt', 'morgen', 'nach Ulm'], ['Die Klasse', 'macht', 'im Sommer', 'einen Ausflug'], ['Emre', 'arbeitet', 'jeden Tag', 'in der Gärtnerei'], ['Mia', 'trifft', 'nach der Schule', 'ihre Freundin'], ['Ben', 'spielt', 'am Abend', 'Fußball'], ['Wir', 'essen', 'in der Pause', 'einen Apfel'], ['Sara', 'besucht', 'am Wochenende', 'ihre Oma']];
-/* Zeitformen: [Person, Gegenwart, Vergangenheit, Rest] */
+/* Zeitformen: [Person, Gegenwart, Vergangenheit, Rest]. „Jetzt“ statt „Heute“: „Heute ging ich ins Kino“ ist auch richtig (DS1, 22.12.2026) */
 const G_ZEIT = [['ich', 'gehe', 'ging', 'ins Kino'], ['ich', 'esse', 'aß', 'eine Pizza'], ['ich', 'fahre', 'fuhr', 'mit dem Bus'], ['ich', 'schreibe', 'schrieb', 'einen Brief'], ['ich', 'trinke', 'trank', 'einen Saft'], ['ich', 'sehe', 'sah', 'einen Film'], ['ich', 'spiele', 'spielte', 'Fußball'], ['ich', 'kaufe', 'kaufte', 'ein Heft'], ['wir', 'gehen', 'gingen', 'in den Park'], ['wir', 'lachen', 'lachten', 'viel']];
 const G_MEHR = [['der Baum', 'die Bäume', 'die Baume', 'die Baumen'], ['das Buch', 'die Bücher', 'die Buchs', 'die Buchen'], ['der Apfel', 'die Äpfel', 'die Apfels', 'die Apfeln'], ['die Hand', 'die Hände', 'die Hands', 'die Handen'], ['das Kind', 'die Kinder', 'die Kinds', 'die Kinde'], ['die Katze', 'die Katzen', 'die Katzes', 'die Kätze'], ['der Stuhl', 'die Stühle', 'die Stuhls', 'die Stuhlen'], ['das Haus', 'die Häuser', 'die Hause', 'die Hausen'], ['die Maus', 'die Mäuse', 'die Mausen', 'die Maus']];
 const umstOk = u => `${cap(u[2])} ${u[1]} ${u[0] === 'Wir' ? 'wir' : u[0].replace(/^Die /, 'die ')} ${u[3]}.`;
@@ -6588,7 +6594,7 @@ function grammarItem(kind, kern){
   if(kind === 'verb'){ const [s, v, o] = pick(G_VERB); return mkChoice({kern, layout:'row', text: s, textCls:'rd-text', prompt:'Welches Wort ist das Verb (Tunwort)? Es sagt, was jemand tut.', label:`Verb finden: ${s}`, tip:'Noch nicht. Frage: Was tut jemand? Das Wort, das die Tätigkeit sagt, ist das Verb.'}, [v, ...o]); }
   if(kind === 'nomen'){ const [s, n, o] = pick(G_NOMEN); return mkChoice({kern, layout:'row', text: s, textCls:'rd-text', prompt:'Welches Wort ist ein Nomen (Namenwort)? Man kann „der, die, das“ davorsetzen.', label:`Nomen finden: ${s}`, tip:'Noch nicht. Probiere: Passt „der“, „die“ oder „das“ davor? Nomen schreibt man groß.'}, [n, ...o]); }
   if(kind === 'umst'){ const u = pick(G_UMST); return mkChoice({kern, layout:'col', text: umstBase(u), textCls:'rd-text', prompt:`Der Satz soll mit „${cap(u[2])}“ beginnen. Welcher Satz ist richtig?`, label:`Satz umstellen: ${umstOk(u)}`, tip:'Noch nicht. Das Verb steht immer an zweiter Stelle: Zuerst kommt der neue Anfang, dann gleich das Verb.'}, [umstOk(u), ...umstBad(u)]); }
-  if(kind === 'zeit'){ const z = pick(G_ZEIT), past = Math.random() < .6; return mkChoice({kern, layout:'row', text:`${past ? 'Gestern' : 'Heute'} ___ ${z[0]} ${z[3]}.`, textCls:'rd-text', prompt:'Welches Wort passt in die Lücke?', label:`Zeitform: ${past ? 'Gestern' : 'Heute'} ${past ? z[2] : z[1]} ${z[0]} ${z[3]}`, tip: past ? 'Noch nicht. „Gestern“ ist schon vorbei. Nimm die Vergangenheit.' : 'Noch nicht. „Heute“ ist jetzt. Nimm die Gegenwart.'}, past ? [z[2], z[1], z[0] === 'wir' ? z[1].replace(/en$/, 't') : z[1].replace(/e$/, 'en')] : [z[1], z[2], z[0] === 'wir' ? z[2].replace(/en$/, 'e') : z[1].replace(/e$/, 'en')]); }
+  if(kind === 'zeit'){ const z = pick(G_ZEIT), past = Math.random() < .6; return mkChoice({kern, layout:'row', text:`${past ? 'Gestern' : 'Jetzt'} ___ ${z[0]} ${z[3]}.`, textCls:'rd-text', prompt:'Welches Wort passt in die Lücke?', label:`Zeitform: ${past ? 'Gestern' : 'Jetzt'} ${past ? z[2] : z[1]} ${z[0]} ${z[3]}`, tip: past ? 'Noch nicht. „Gestern“ ist schon vorbei. Nimm die Vergangenheit.' : 'Noch nicht. „Jetzt“ heißt: Es passiert gerade. Nimm die Gegenwart.'}, past ? [z[2], z[1], z[0] === 'wir' ? z[1].replace(/en$/, 't') : z[1].replace(/e$/, 'en')] : [z[1], z[2], z[0] === 'wir' ? z[2].replace(/en$/, 'e') : z[1].replace(/e$/, 'en')]); }
   const m = pick(G_MEHR); return mkChoice({kern, layout:'row', text:`ein${/^die/.test(m[0]) ? 'e' : ''} ${m[0].split(' ')[1]} – viele …`, textCls:'rd-text', prompt:'Wie heißt die Mehrzahl?', label:`Mehrzahl: ${m[1]}`, tip:'Noch nicht. Sprich: „ein …, viele …“. Oft wird aus a, o, u ein ä, ö, ü.'}, m.slice(1));
 }
 /* L12: anspruchsvolle Texte – vier Abschnitte, schwierigere Wörter, Sachthemen aus Ausbildung, Gesellschaft, Gesundheit und Geschichte.
@@ -6866,7 +6872,7 @@ const L_INFO = {
   L9:{name:'Längere Texte verstehen', short:'Lange Texte', bp:'D 2.1.3.6 Texte erschließen (Zusammenhänge herstellen, Schlussfolgerungen ziehen)',
       kann:'versteht längere Texte verschiedener Textsorten, erkennt Zusammenhänge und zieht einfache Schlussfolgerungen', ziel:'liest mehrteilige Texte (Erzählung, Nachricht, Sachtext, Anleitung), erkennt Reihenfolge und Gründe und erschließt, was nicht wörtlich dasteht (Gefühle, Absichten, Folgen)',
       analog:'Lesestrategien üben: Überschrift und Textsorte vorab klären, Fragen zuerst lesen, Schlüsselwörter markieren, jeden Abschnitt mit eigenen Worten zusammenfassen; reziprokes Lesen in Kleingruppen (Fragen stellen, zusammenfassen, Unklares klären, vorhersagen); Nachrichten in einfacher Sprache lesen und besprechen'},
-  L10:{name:'Schwierige Wörter verstehen', short:'Wörter', bp:'D 2.1.3.6 Texte erschließen (Wortbedeutungen klären); D 2.1.4.3 (Wortbildung)',
+  L10:{name:'Schwierige Wörter verstehen', short:'Schwere Wörter', bp:'D 2.1.3.6 Texte erschließen (Wortbedeutungen klären); D 2.1.4.3 (Wortbildung)',
       kann:'versteht schwierige Wörter aus Alltag, Ausbildung und Behörde (Termin, Quittung, Kündigung) und erschließt zusammengesetzte Wörter', ziel:'klärt die Bedeutung eines Wortes aus dem Satz und weiß: Bei zusammengesetzten Wörtern sagt das letzte Wort, was es ist',
       analog:'eigenes Wörterheft mit schwierigen Wörtern aus Praktikum und Alltag anlegen (Wort, Erklärung, Beispielsatz); echte Formulare, Quittungen und Briefe besprechen; Wörter zerschneiden und neu zusammensetzen'},
   L11:{name:'Sätze untersuchen', short:'Grammatik', bp:'D 2.1.4.3 Wortarten und Satzstrukturen kennenlernen',
@@ -7407,7 +7413,7 @@ const G_ITEMS = {
 const BON_GOODS_GS = [['Brezel', .8], ['Apfel', .5], ['Milch', 1], ['Wasser', .7], ['Müsliriegel', .6], ['Kakao', 1.2], ['Brötchen', .4], ['Muffin', 1.5]];
 const BON_GOODS = [['Brot', 2.5], ['Milch', 1], ['Butter', 2], ['Äpfel (1 kg)', 3], ['Käse', 3.5], ['Nudeln', 1.5], ['Saft', 2], ['Joghurt', .5], ['Bananen', 2], ['Eier (10 Stück)', 3], ['Tomaten', 2.5], ['Müsli', 4]];
 function docBon(){
-  const gs = world() === 'GS', items = shuffle(gs ? BON_GOODS_GS : BON_GOODS).slice(0, 4), sum = items.reduce((a, [, p]) => a + p, 0), paid = gs && sum <= 5 ? 5 : sum <= 10 ? 10 : 20;
+  const gs = world() === 'GS', items = shuffle(gs ? BON_GOODS_GS : BON_GOODS).slice(0, 4), sum = Math.round(items.reduce((a, [, p]) => a + p, 0)*100)/100, paid = gs && sum < 5 ? 5 : sum < 10 ? 10 : 20;   /* immer Rückgeld, nie 0,00 € (DS1) */
   const html = dcBox('Kassenbon', gs ? 'Bäckerei Sonnenschein' : 'Supermarkt Frisch', `<div class="dc-bon">${items.map(([n, p]) => `<div><span>${n}</span><span>${euro(p)}</span></div>`).join('')}<div class="dc-bon-sum"><span>SUMME</span><span>${euro(sum)}</span></div><div><span>Gegeben bar</span><span>${euro(paid)}</span></div><div><span>Rückgeld</span><span>?</span></div></div>`);
   const mx = items.reduce((a, b) => b[1] > a[1] ? b : a), mn = items.reduce((a, b) => b[1] < a[1] ? b : a);
   const qs = [['info', 'Wie viel hat der Einkauf zusammen gekostet?', opt3(euro(sum), [euro(paid), euro(sum + 1), euro(mx[1])])],
@@ -7433,7 +7439,7 @@ function docOffer(){
 function docTag(){
   const [n, cnt, price] = pick([['Brötchen', 4, 2], ['Bananen', 5, 2.5], ['Joghurt', 4, 2], ['Kiwis', 3, 1.5], ['Brezeln', 2, 1.5], ['Muffins', 4, 6]]), one = price/cnt;
   const html = dcBox('Preisschild', n, `<div class="dc-tag"><span>${cnt} Stück</span><b>${euro(price)}</b></div>`);
-  return {title:'Preisschild', html, qs:[['info', `Wie viele ${n} bekommst du für ${euro(price)}?`, opt3(`${cnt} Stück`, [`${cnt + 1} Stück`, `1 Stück`, `${cnt*2} Stück`])], ['rechnen', `Was kostet 1 Stück?`, opt3(euro(one), [euro(price), euro(one*2), euro(price - one)])], ['rechnen', `Du kaufst ${cnt*2} Stück. Was zahlst du?`, opt3(euro(price*2), [euro(price), euro(price + 1), euro(price*3)])]]};
+  return {title:'Preisschild', html, qs:[['info', `Wie viele ${n} bekommst du für ${euro(price)}?`, opt3(`${cnt} Stück`, [`${cnt + 1} Stück`, `1 Stück`, `${cnt*2} Stück`])], ['rechnen', `Was kostet 1 Stück?`, opt3(euro(one), [euro(price), euro(one*2), euro(price - one), euro(one + .5)])], ['rechnen', `Du kaufst ${cnt*2} Stück. Was zahlst du?`, opt3(euro(price*2), [euro(price), euro(price + 1), euro(price*3)])]]};
 }
 const GOODS_DOCS = {docBon, docOffer, docTag};
 function goodsItem(kern){
@@ -7526,7 +7532,7 @@ function boardHtml(bd, o = {}){
     const n = hAt(page, r, c), sh = (bd.cover && o.fb?.ok ? 'num' : bd.show?.[n] || bd.def) || 'num';
     let cls = 'hb-c' + (c === 4 && c < c1 ? ' g5c' : '') + (r === 4 && r < r1 ? ' g5r' : '') + (bd.marks?.[n] ? ' ' + bd.marks[n] : '');
     if(sh === 'off'){ s += `<span class="hb-c hb-off${c === 4 && c < c1 ? ' g5c' : ''}${r === 4 && r < r1 ? ' g5r' : ''}" aria-hidden="true"></span>`; continue; }
-    if(sh === 'in' && o.print){ s += `<span class="${cls} hb-gap"></span>`; continue; }
+    if(sh === 'in' && o.print){ s += `<span class="${cls} hb-gap" data-v="${n}"></span>`; continue; }
     if(sh === 'in'){ const i = inputs[n]; s += `<input class="dg-in hb-in ${cls}${o.wrong?.has(i) ? ' no' : ''}" data-bdin="${i}" type="number" inputmode="numeric" value="${o.vals?.[i] ?? ''}" aria-label="fehlende Zahl ${i + 1}">`; continue; }
     if(o.sel === n) cls += o.fb ? (o.fb.ok ? ' fb-ok' : ' fb-no') : ' sel';
     if(set.has(n)) cls += o.fb && want && !want.has(n) ? ' fb-no' : o.fb?.ok ? ' fb-ok' : ' sel';
@@ -9929,7 +9935,9 @@ function homeAreasMath(g, lvOk){
   const out = [];
     for(const k of MATH_RAIL){ /* Rechenhilfe: seit Backlog D in der Materialkiste */
       if(g && !g.modes.has(k)) continue; out.push({mode:k, sym:MODES[k].sym, label:MODES[k].label});
-      if(k === 'number' && (!g || g.axVisible('H'))) out.push({mode:'read', lvl: g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1', last:'board', sym:TAFEL_SYM, label:'Hundertertafel'}); }
+      if(k === 'number' && (!g || g.axVisible('H'))) out.push({mode:'read', lvl: g && !lvOk(app.read.hlvl || 'H1') ? g.first('H') : app.read.hlvl || 'H1', last:'board', sym:TAFEL_SYM, label:'Hundertertafel'});
+      if(k === 'sub' && zpVis(g)) out.push(zpTile(g, lvOk)); }
+    if(g && !g.modes.has('sub') && zpVis(g)) out.push(zpTile(g, lvOk));
     if(!g || g.axVisible('U')) out.push({mode:'read', lvl: g && !lvOk(app.read.ulvl || 'U1') ? g.first('U') : app.read.ulvl || 'U1', last:'clock', sym:'◷', label:'Uhr'});
     if(!g || g.axVisible('G')) out.push({mode:'read', lvl: g && !lvOk(app.read.glvl || 'G1') ? g.first('G') : app.read.glvl || 'G1', last:'size', sym:'⚖', label:'Größen'});
   return [['', out]];
@@ -10032,7 +10040,7 @@ const CLASS_TOOLS = [
    in den Übersichten von Unterricht und Materialkiste und in der linken Leiste */
 const SUBJ_GRP = [['M', 'Mathe'], ['D', 'Deutsch']];
 /* Trennstellen für lange Namen auf den Kacheln (Stefan 16:36: „Hundertertafel“ zu lang) */
-const TILE_SHY = {Zwanzigerfeld:'Zwanziger&shy;feld', Zahlenstrahl:'Zahlen&shy;strahl', Hundertertafel:'Hunderter&shy;tafel', Anlauttabelle:'Anlaut&shy;tabelle', Bildwörterbuch:'Bild&shy;wörter&shy;buch', Taschenrechner:'Taschen&shy;rechner', Rechenhilfe:'Rechen&shy;hilfe', Blitzlesen:'Blitz&shy;lesen', Blitzblick:'Blitz&shy;blick'};
+const TILE_SHY = {Zwanzigerfeld:'Zwanziger&shy;feld', Zahlenstrahl:'Zahlen&shy;strahl', Hundertertafel:'Hunderter&shy;tafel', Zehnerpartner:'Zehner&shy;partner', Anlauttabelle:'Anlaut&shy;tabelle', Bildwörterbuch:'Bild&shy;wörter&shy;buch', Taschenrechner:'Taschen&shy;rechner', Rechenhilfe:'Rechen&shy;hilfe', Blitzlesen:'Blitz&shy;lesen', Blitzblick:'Blitz&shy;blick'};
 const tileName = l => TILE_SHY[l] || l;
 const subjTiles = (tools, tile, cls = '') => `<div class="sj-groups">${SUBJ_GRP.map(([sj, n]) => { const l = tools.filter(t => (t.subj || 'M') === sj); return l.length ? `<section class="sj-grp sj-${sj}" aria-label="${n}"><h3 class="sj-h">${n}</h3><div class="ct-tiles${cls}">${l.map(tile).join('')}</div></section>` : ''; }).join('')}</div>`;
 const subjRail = (tools, btn) => SUBJ_GRP.map(([sj, n]) => { const l = tools.filter(t => (t.subj || 'M') === sj); return l.length ? `<div class="rail-grp sj-${sj}" role="group" aria-label="${n}"><span class="rail-sj">${n}</span>${l.map(btn).join('')}</div>` : ''; }).join('');
@@ -11780,12 +11788,15 @@ function abAst(a, b, op){
 /* Schwierigkeit für die Reihenfolge auf dem Blatt: Überträge zählen stellenweise */
 const carries = (a, b, op) => { let c = 0, k = 0; for(let x = a, y = b; x > 0 || y > 0; x = Math.floor(x/10), y = Math.floor(y/10)){ const dx = x % 10, dy = y % 10; if(op === '+'){ k = dx + dy + k >= 10 ? 1 : 0; } else { k = dx - dy - k < 0 ? 1 : 0; } c += k; } return c; };
 const sheetD = g => { if(g.d != null) return g.d; const ns = String(g.a).match(/\d+(?:,\d+)?/g); return ns ? Math.max(...ns.map(n => parseFloat(n.replace(',', '.')))) : String(g.a).length; };
-const box = (w = 16) => `<span class="ab-box" style="width:${w}mm"></span>`;
+/* v = was hineingehört (data-v): Damit füllt bspFill das vorgemachte Beispiel im Heft. Vorher wurde es aus dem Lösungstext erraten –
+   dort stand dann „halb [halb]“, „[Zug:]“ oder „A = [A = 12]“ (DS1, 22.12.2026). Neue Aufgaben mit Kästen: v immer mitgeben. */
+const abV = v => v == null ? '' : ` data-v="${escHtml(String(v))}"`;
+const box = (w = 16, v) => `<span class="ab-box"${abV(v)} style="width:${w}mm"></span>`;
 /* Sätze nur zwischen den Sätzen umbrechen (Backlog S6: „640“ stand allein am Zeilenende) */
 const abSent = (...xs) => xs.map(x => `<span class="ab-s">${x}</span>`).join(' ');
 /* ab Zahlenraum 1000: Kästchen zum Rechnen neben der Antwort (Backlog S5/S6, Stefan: „Kästchen in jeder Aufgabe“) */
 const abKaro = (zr, inner, rw = '') => zr >= 1000 ? `<div class="ab-kr"><div class="ab-karo">${rw ? karoRW(rw) : ''}</div>${inner}</div>` : inner;   /* rw = Rechenweg, nur im Beispiel der Einstiegsseite sichtbar */
-const ans = (w = 18, unit = '') => `<div class="ab-ans">${box(w)}${unit ? ` ${unit}` : ''}</div>`;
+const ans = (w = 18, unit = '', v) => `<div class="ab-ans">${box(w, v)}${unit ? ` ${unit}` : ''}</div>`;
 const iconP = (k, mm = 24) => `<span class="ab-ic" style="width:${mm}mm">${iconSvg(k, 100)}</span>`;
 const zrMax = zr => zr === 10 ? 10 : zr === 20 ? 20 : zr === 100 ? 100 : 1000;
 /* Materialbilder für Papier */
@@ -11907,7 +11918,7 @@ const pkOf = (op, zr) => { const p = app.sheet.paket || 'einzeln'; return pkKind
 const pkRes = r => r.op === '+' ? r.a + r.b : r.a - r.b;
 const pkTxt = r => `${r.a} ${r.op} ${r.b} = ${pkRes(r)}`;
 /* eine Zeile: full = Aufgabe steht da · a = erste Zahl steht da · none = alles selbst schreiben (Rechenzeichen steht) */
-const pkR = (r, m = 'full') => `<p class="ab-row big seq">${m === 'none' ? box(13) : r.a} ${r.op} ${m === 'full' ? r.b : box(13)} = ${box(16)}</p>`;
+const pkR = (r, m = 'full') => `<p class="ab-row big seq">${m === 'none' ? box(13, r.a) : r.a} ${r.op} ${m === 'full' ? r.b : box(13, r.b)} = ${box(16, pkRes(r))}</p>`;
 const R_ = (a, op, b) => ({a, op, b});
 function pkZwerg(op, zr){   /* Zwerg ohne Zehner, Riese mit einem Zehner (bis 100: mit Zehnern) mehr */
   const Z = zr === 100 ? rnd(1, 8)*10 : 10;
@@ -12186,8 +12197,8 @@ function zLineCut(zr){
 }
 /* Nachbarzehner bzw. Nachbarhunderter */
 function zNbZ(zr){
-  if(zr === 100){ const n = rnd(1, 9)*10 + rnd(1, 9); return {...T_('schreibe', 'Schreibe die Nachbarzehner.', `<p class="ab-row seq">${box(14)}<span class="sep">&lt;</span><b>${n}</b><span class="sep">&lt;</span>${box(14)}</p>`, `${Math.floor(n/10)*10} und ${Math.floor(n/10)*10 + 10}`), k:`nz${n}`}; }
-  const n = rnd(1, 9)*100 + rnd(1, 99); return {...T_('schreibe', 'Schreibe die Nachbarhunderter.', `<p class="ab-row seq">${box(16)}<span class="sep">&lt;</span><b>${n}</b><span class="sep">&lt;</span>${box(16)}</p>`, `${Math.floor(n/100)*100} und ${Math.floor(n/100)*100 + 100}`), k:`nh${n}`};
+  if(zr === 100){ const n = rnd(1, 9)*10 + rnd(1, 9); return {...T_('schreibe', 'Schreibe die Nachbarzehner.', `<p class="ab-row seq">${box(14, Math.floor(n/10)*10)}<span class="sep">&lt;</span><b>${n}</b><span class="sep">&lt;</span>${box(14, Math.floor(n/10)*10 + 10)}</p>`, `${Math.floor(n/10)*10} und ${Math.floor(n/10)*10 + 10}`), k:`nz${n}`}; }
+  const n = rnd(1, 9)*100 + rnd(1, 99); return {...T_('schreibe', 'Schreibe die Nachbarhunderter.', `<p class="ab-row seq">${box(16, Math.floor(n/100)*100)}<span class="sep">&lt;</span><b>${n}</b><span class="sep">&lt;</span>${box(16, Math.floor(n/100)*100 + 100)}</p>`, `${Math.floor(n/100)*100} und ${Math.floor(n/100)*100 + 100}`), k:`nh${n}`};
 }
 /* Unterschiede: Sachsätze mit festem Muster, wechselnde Dinge */
 const udCut = (zr, a, b) => { const st = zr <= 20 ? 1 : zr <= 100 ? 10 : (b - a) <= 120 ? 10 : 100, lo = Math.max(0, Math.floor(a/st)*st - st), hi = Math.ceil(b/st)*st + st, step = (hi - lo)/st > 14 ? st*5 : st;
@@ -12205,17 +12216,17 @@ const trBig = zr => Math.max(zrMax(zr), 100);
 const trPair = (op, zr) => { const T = trBig(zr), lo = Math.ceil(T/10); for(let t = 0; t < 50; t++){ const a = rnd(lo, T - lo), b = rnd(Math.ceil(lo/2), T - lo); if(op === '+' && a + b <= T && a % 10 && b % 10) return [a, b]; if(op === '−' && a > b && a % 10 && b % 10) return [a, b]; } return [T/2 + 3, T/4 + 7]; };
 const TR_GENS = {
   kennen: [
-    zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_(['lies', 'schreibe'], 'Was zeigt der Rechner? Tippe die Tasten.', `<div class="tr-row">${trKeys(seq)}<span class="tr-arr">→</span>${box(20)}</div>`, op === '+' ? a + b : a - b), k:`k${seq}`}; },
-    zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_('schreibe', 'Welche Tasten drückst du? Schreibe sie auf.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div class="tr-row">${[...seq].map(() => '<span class="tr-k leer"></span>').join('')}</div>`, [...seq].join(' ').replace('-', '−')), k:`t${seq}`}; }],
+    zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_(['lies', 'schreibe'], 'Was zeigt der Rechner? Tippe die Tasten.', `<div class="tr-row">${trKeys(seq)}<span class="tr-arr">→</span>${box(20, op === '+' ? a + b : a - b)}</div>`, op === '+' ? a + b : a - b), k:`k${seq}`}; },
+    zr => { const op = pick(['+', '−']), [a, b] = trPair(op, Math.min(zr, 100)), seq = `${a}${op === '+' ? '+' : '-'}${b}=`; return {...T_('schreibe', 'Welche Tasten drückst du? Schreibe sie auf.', `<p class="ab-row big seq">${a} ${op} ${b}</p><div class="tr-row">${[...seq].map(k => `<span class="tr-k leer"${abV(k === '-' ? '−' : k)}></span>`).join('')}</div>`, [...seq].join(' ').replace('-', '−')), k:`t${seq}`}; }],
   rechnen: [
     zr => { const op = pick(['+', '−']), rows = []; for(let t = 0; rows.length < 3 && t < 60; t++){ const [a, b] = trPair(op, zr); if(!rows.some(r => r.a === a && r.b === b)) rows.push(R_(a, op, b)); } while(rows.length < 3) rows.push(R_(rows[0].a + rows.length, op, rows[0].b));   /* keine doppelten Zeilen */ return {...T_('rechne', 'Rechne mit dem Taschenrechner.', `<div class="pk-rows">${rows.map(r => pkR(r)).join('')}</div>`, rows.map(pkTxt).join('; '), rows[0].a), k:`r${rows.map(pkTxt).join()}`}; }],
   geld: [
-    zr => { const c = rnd(1, 19)*50 + pick([0, 10, 20, 30, 40]), v = c/100, d = String(v); return {...T_('lies', 'Wie viel Geld zeigt der Rechner?', `<div class="tr-row">${trD(d)}<span class="tr-arr">→</span>${box(22)} €</div>`, trEur(v)), k:`g${d}`}; },
+    zr => { const c = rnd(1, 19)*50 + pick([0, 10, 20, 30, 40]), v = c/100, d = String(v); return {...T_('lies', 'Wie viel Geld zeigt der Rechner?', `<div class="tr-row">${trD(d)}<span class="tr-arr">→</span>${box(22, trEur(v).replace(' €', ''))} €</div>`, trEur(v)), k:`g${d}`}; },
     zr => { const p = [0, 1, 2].map(() => (rnd(1, 9)*100 + pick([0, 10, 20, 49, 50, 90, 99]))/100), it = shuffle(['Brot', 'Milch', 'Käse', 'Äpfel', 'Saft', 'Nudeln', 'Butter', 'Eier']).slice(0, 3), sum = p.reduce((s, x) => s + x, 0);
-      return {...T_(['lies', 'rechne'], 'Wie viel kostet alles zusammen? Rechne mit dem Taschenrechner.', `<div class="tr-bon">${it.map((n, i) => `<div><span>${n}</span><span>${trEur(p[i])}</span></div>`).join('')}<div class="sum"><span>zusammen</span><span>${box(22)} €</span></div></div>`, trEur(sum)), k:`b${p.join()}`}; }],
+      return {...T_(['lies', 'rechne'], 'Wie viel kostet alles zusammen? Rechne mit dem Taschenrechner.', `<div class="tr-bon">${it.map((n, i) => `<div><span>${n}</span><span>${trEur(p[i])}</span></div>`).join('')}<div class="sum"><span>zusammen</span><span>${box(22, trEur(sum).replace(' €', ''))} €</span></div></div>`, trEur(sum)), k:`b${p.join()}`}; }],
   pruefen: [
     zr => { const rows = []; for(let t = 0; rows.length < 3 && t < 60; t++){ const op = pick(['+', '−']), [a, b] = trPair(op, zr), r = op === '+' ? a + b : a - b, ok = Math.random() < .5; if(!rows.some(x => x.a === a && x.b === b)) rows.push({a, op, b, show: ok ? r : r + pick([-10, 10, 1, -1, 100].filter(x => r + x > 0)), ok}); }   /* keine doppelten Zeilen */
-      return {...T_(['rechne', 'kreuze'], 'Stimmt das? Prüfe mit dem Taschenrechner. Kreuze an.', `<div class="tr-chk"><div class="h"><span></span><span>richtig</span><span>falsch</span></div>${rows.map(r => `<div><span class="ab-row seq">${r.a} ${r.op} ${r.b} = ${r.show}</span><span class="tr-x"></span><span class="tr-x"></span></div>`).join('')}</div>`, rows.map(r => `${r.a} ${r.op} ${r.b} = ${r.show}: ${r.ok ? 'richtig' : 'falsch'}`).join('; ')), k:`p${rows.map(r => r.a + r.op + r.b).join()}`}; }]};
+      return {...T_(['rechne', 'kreuze'], 'Stimmt das? Prüfe mit dem Taschenrechner. Kreuze an.', `<div class="tr-chk"><div class="h"><span></span><span>richtig</span><span>falsch</span></div>${rows.map(r => `<div><span class="ab-row seq">${r.a} ${r.op} ${r.b} = ${r.show}</span><span class="tr-x"${r.ok ? abV('X') : ''}></span><span class="tr-x"${r.ok ? '' : abV('X')}></span></div>`).join('')}</div>`, rows.map(r => `${r.a} ${r.op} ${r.b} = ${r.show}: ${r.ok ? 'richtig' : 'falsch'}`).join('; ')), k:`p${rows.map(r => r.a + r.op + r.b).join()}`}; }]};
 const TR_ERK = `<div class="pk-erk"><div class="pk-et">Der Taschenrechner</div><div class="pk-ecs">${trCalc()}<div class="tr-help"><p>${trK('C')} löscht alles.</p><p>${trK('=')} zeigt das Ergebnis.</p><p>${trK('.')} ist das Komma: ${trD('3.5')} heißt 3,50 €.</p><p>Tippe Zahl, Zeichen, Zahl, dann ${trK('=')}.</p></div></div></div>`;
 const TR_CSS = `.tr-k{display:inline-flex;align-items:center;justify-content:center;min-width:8.5mm;height:8.5mm;padding:0 1mm;border:1.3px solid #333;border-radius:1.8mm;background:#fff;font-weight:700;font-size:13pt;box-shadow:0 .6mm 0 #999;margin:0 .6mm}
 .tr-k.op{background:#e8e8e8}.tr-k.leer{width:9mm;height:9mm}.tr-ks{display:inline-flex;flex-wrap:nowrap}.tr-row{display:flex;align-items:center;justify-content:center;gap:2mm;flex-wrap:nowrap;font-size:14pt}
@@ -12227,7 +12238,7 @@ const TR_CSS = `.tr-k{display:inline-flex;align-items:center;justify-content:cen
 .tr-chk{display:grid;gap:2mm;font-size:13pt}.tr-chk>div{display:grid;grid-template-columns:1fr 18mm 18mm;align-items:center;justify-items:center}.tr-chk>div>.ab-row{justify-self:start;margin:0}.tr-chk .h{font-size:10.5pt;font-weight:700}.tr-x{width:7mm;height:7mm;border:1.4px solid #333;border-radius:1mm}`;
 /* ---------- Einmaleins-Aufgabenarten (Backlog X7) ---------- */
 const EM_NAMES = {alle:'gemischt (wie bisher)', kern:'Kernaufgaben', nachbar:'Nachbaraufgaben', tausch:'Tauschaufgaben'};
-const emRow = (a, b, m = 'full') => `<p class="ab-row big seq">${m === 'none' ? box(13) : a} · ${m === 'full' ? b : box(13)} = ${box(16)}</p>`;
+const emRow = (a, b, m = 'full') => `<p class="ab-row big seq">${m === 'none' ? box(13, a) : a} · ${m === 'full' ? b : box(13, b)} = ${box(16, a*b)}</p>`;
 function emKern(){ const b = pick(sheetRows()), as = Math.random() < .4 ? [1, 2, 5, 10] : shuffle([1, 2, 5, 10]); return {...T_('rechne', 'Rechne die Kernaufgaben.', `<div class="pk-rows">${as.map(a => emRow(a, b)).join('')}</div>`, as.map(a => `${a} · ${b} = ${a*b}`).join('; '), b), k:`k${b}${as.join('')}`}; }
 function emNachbar(){ const b = pick(sheetRows()), [k, n] = pick([[2, 3], [5, 4], [5, 6], [10, 9]]), st = pSt();
   return {...T_(st > 1 ? ['schreibe', 'rechne'] : 'rechne', st > 1 ? 'Rechne die Kernaufgabe. Schreibe die Nachbaraufgabe fertig.' : 'Rechne erst die Kernaufgabe, dann die Nachbaraufgabe.', `<div class="pk-rows">${emRow(k, b)}${emRow(n, b, st > 1 ? 'a' : 'full')}</div>`, `${k} · ${b} = ${k*b}; ${n} · ${b} = ${n*b}`, n*b), k:`n${k}${n}${b}`}; }
@@ -12336,32 +12347,32 @@ function geldKreis(zr){
 }
 function geldReicht(zr){
   const T = zr === 1000 ? 100 : zrMax(zr), have = rnd(Math.max(3, Math.ceil(T*.2)), Math.floor(T*.8)), p = Math.max(2, have + pick([-3, -2, -1, 1, 2, 4].map(x => x*Math.max(1, Math.round(T/40))))), list = greedy(have*100, geldNotes(T)) || [100], d = geldDing(p);
-  return {...T_(['zaehle', 'kreuze'], 'Reicht das Geld? Kreuze an.', `${abMoney(list)}<p class="ab-sent">${kostet(d)} <b>${p} €</b>.</p><p class="ab-row seq">☐ Ja&nbsp;&nbsp;&nbsp;&nbsp;☐ Nein</p>`, `${have} € – ${have >= p ? 'Ja, das reicht.' : 'Nein, das reicht nicht.'}`, have), k:`gr${have}|${p}`};
+  return {...T_(['zaehle', 'kreuze'], 'Reicht das Geld? Kreuze an.', `${abMoney(list)}<p class="ab-sent">${kostet(d)} <b>${p} €</b>.</p><p class="ab-row seq"><span${abV(have >= p ? 'x' : null)}>☐ Ja</span>&nbsp;&nbsp;&nbsp;&nbsp;<span${abV(have >= p ? null : 'x')}>☐ Nein</span></p>`, `${have} € – ${have >= p ? 'Ja, das reicht.' : 'Nein, das reicht nicht.'}`, have), k:`gr${have}|${p}`};
 }
 function geldTeurer(zr){
   const T = zr === 1000 ? 100 : zrMax(zr); let a, b, t = 0; do { a = rnd(2, Math.floor(T*.9)); b = rnd(2, Math.floor(T*.9)); t++; } while((a === b || Math.abs(a - b) > T/2) && t < 40);
   let da = geldDing(a), db = geldDing(b); for(let i = 0; da === db && i < 9; i++) db = geldDing(b);
-  return {...T_(['lies', 'kreuze'], 'Was ist teurer? Kreuze an.', `<div class="ab-row seq gt-row"><span>☐ ${da}<br><b>${a} €</b></span><span>☐ ${db}<br><b>${b} €</b></span></div>`, `${a > b ? da : db} (${Math.max(a, b)} €)`, Math.max(a, b)), k:`gt${a}|${b}`};
+  return {...T_(['lies', 'kreuze'], 'Was ist teurer? Kreuze an.', `<div class="ab-row seq gt-row"><span${abV(a > b ? 'x' : null)}>☐ ${da}<br><b>${a} €</b></span><span${abV(a > b ? null : 'x')}>☐ ${db}<br><b>${b} €</b></span></div>`, `${a > b ? da : db} (${Math.max(a, b)} €)`, Math.max(a, b)), k:`gt${a}|${b}`};
 }
 /* Zerlegen: Zahlenhaus und Schüttelbox (bis 20) */
 function zZahlenhaus(zr){
   const n = rnd(zr <= 10 ? 5 : 11, zr <= 10 ? 10 : 20), as = shuffle([...Array(n + 1).keys()]).slice(0, 4).sort((x, y) => x - y);
-  const rows = as.map((a, i) => i % 2 ? `<tr><td>${box(12)}</td><td>${n - a}</td></tr>` : `<tr><td>${a}</td><td>${box(12)}</td></tr>`).join('');
+  const rows = as.map((a, i) => i % 2 ? `<tr><td>${box(12, a)}</td><td>${n - a}</td></tr>` : `<tr><td>${a}</td><td>${box(12, n - a)}</td></tr>`).join('');
   return {...T_('schreibe', 'Fülle das Zahlenhaus aus. Beide Zahlen zusammen sind so viel wie die Zahl im Dach.', `<div class="zh"><svg viewBox="0 0 120 44" class="zh-roof"><path d="M4 42 L60 3 L116 42 Z" fill="#f4f4f2" stroke="#222" stroke-width="2"/><text x="60" y="34" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial">${n}</text></svg><table class="zh-t">${rows}</table></div>`, as.map(a => `${a} + ${n - a}`).join('; '), n), k:`zh${n}${as.join('')}`};
 }
 function zSchuettel(zr){
   const n = rnd(4, zr <= 10 ? 10 : 12), l = rnd(1, n - 1), dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#c9414a" stroke="#222" stroke-width=".8"/>`;
   let s = `<rect x="2" y="2" width="156" height="56" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><line x1="80" y1="2" x2="80" y2="58" stroke="#222" stroke-width="2" stroke-dasharray="4 3"/>`;
   for(let i = 0; i < l; i++) s += dot(14 + (i % 5)*13, 18 + Math.floor(i/5)*20);
-  return {...T_(['zaehle', 'schreibe'], `In der Schüttelbox sind immer ${n} Plättchen. Wie viele liegen rechts unter dem Deckel?`, `<svg viewBox="0 0 160 60" class="ab-svg zs">${s}<rect x="82" y="4" width="74" height="52" fill="#bbb" opacity=".55"/></svg><p class="ab-row seq">${n} = ${l} + ${box(13)}</p>`, `${n} = ${l} + ${n - l}`, n), k:`zs${n}|${l}`};
+  return {...T_(['zaehle', 'schreibe'], `In der Schüttelbox sind immer ${n} Plättchen. Wie viele liegen rechts unter dem Deckel?`, `<svg viewBox="0 0 160 60" class="ab-svg zs">${s}<rect x="82" y="4" width="74" height="52" fill="#bbb" opacity=".55"/></svg><p class="ab-row seq">${n} = ${l} + ${box(13, n - l)}</p>`, `${n} = ${l} + ${n - l}`, n), k:`zs${n}|${l}`};
 }
 /* Über 10: „Mach die 10 voll“ in Schritten */
 function u10Voll(zr){
   const op = app.sheet.wop === 'sub' ? '−' : app.sheet.wop === 'add' ? '+' : pick(['+', '−']);
   if(op === '+'){ const a = rnd(5, 9), b = rnd(11 - a, 9), f = 10 - a;
-    return {...T_('rechne', 'Mach erst die 10 voll. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} + ${b} = ${box(16)}</p><p class="ab-row seq u10s">${a} + ${box(13)} = 10</p><p class="ab-row seq u10s">10 + ${box(13)} = ${box(16)}</p></div>`, `${a} + ${f} = 10; 10 + ${b - f} = ${a + b}`, a + b), k:`v${a}+${b}`}; }
+    return {...T_('rechne', 'Mach erst die 10 voll. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} + ${b} = ${box(16, a + b)}</p><p class="ab-row seq u10s">${a} + ${box(13, f)} = 10</p><p class="ab-row seq u10s">10 + ${box(13, b - f)} = ${box(16, a + b)}</p></div>`, `${a} + ${f} = 10; 10 + ${b - f} = ${a + b}`, a + b), k:`v${a}+${b}`}; }
   const a = rnd(11, 17), b = rnd(a - 9, 9), f = a - 10;
-  return {...T_('rechne', 'Rechne erst bis 10. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} − ${b} = ${box(16)}</p><p class="ab-row seq u10s">${a} − ${box(13)} = 10</p><p class="ab-row seq u10s">10 − ${box(13)} = ${box(16)}</p></div>`, `${a} − ${f} = 10; 10 − ${b - f} = ${a - b}`, a), k:`v${a}-${b}`};
+  return {...T_('rechne', 'Rechne erst bis 10. Dann rechne weiter.', `<div class="pk-rows"><p class="ab-row big seq">${a} − ${b} = ${box(16, a - b)}</p><p class="ab-row seq u10s">${a} − ${box(13, f)} = 10</p><p class="ab-row seq u10s">10 − ${box(13, b - f)} = ${box(16, a - b)}</p></div>`, `${a} − ${f} = 10; 10 − ${b - f} = ${a - b}`, a), k:`v${a}-${b}`};
 }
 /* Uhr: Uhr und Zeit verbinden; Tagesablauf */
 function uMatch(lv){
@@ -12373,10 +12384,10 @@ const U_TAG = [['steht', 'auf', 6, 7], ['geht', 'zur Schule', 7, 8], ['isst', 'z
 function uTag(lv){
   const who = fresh(['Lea', 'Tom', 'Ali', 'Mia', 'Ben', 'Sara']), xs = shuffle(U_TAG).slice(0, 2).sort((a, b) => a[2] - b[2]);
   const rows = xs.map(([v, w, h0, h1]) => { const h = rnd(h0, h1), m = lv === 2 ? pick([0, 30]) : 0;
-    return [`<div class="ut"><span class="ab-ic" style="width:24mm">${clockSvg(h, m, {size:200})}</span><p class="ab-sent">${who} ${v} um ${m === 30 ? `halb ${box(12)}` : `${box(12)} Uhr`} ${w}.</p></div>`, m === 30 ? `halb ${H12(h + 1)}` : `${H12(h)} Uhr`]; });
+    return [`<div class="ut"><span class="ab-ic" style="width:24mm">${clockSvg(h, m, {size:200})}</span><p class="ab-sent">${who} ${v} um ${m === 30 ? `halb ${box(12, H12(h + 1))}` : `${box(12, H12(h))} Uhr`} ${w}.</p></div>`, m === 30 ? `halb ${H12(h + 1)}` : `${H12(h)} Uhr`]; });
   return {...T_(['lies', 'schreibe'], 'Tagesablauf: Schau auf die Uhr. Schreibe die Uhrzeit in den Satz.', rows.map(r => r[0]).join(''), rows.map(r => r[1]).join('; ')), k:`ut${who}${rows.map(r => r[1]).join()}`};
 }
-const X7_CSS = `.gt-row{gap:7mm;justify-content:center;text-align:center}.ab-row.gt-row,.ab-row.seq.gt-row{flex-wrap:wrap;row-gap:2mm}.gt-row span{border:1.2px solid #999;border-radius:2mm;padding:2mm 3.5mm}
+const X7_CSS = `.gt-row{gap:7mm;justify-content:center;text-align:center}.ab-row.gt-row,.ab-row.seq.gt-row{flex-wrap:wrap;row-gap:2mm}.gt-row>span{border:1.2px solid #999;border-radius:2mm;padding:2mm 3.5mm}
 .zh{display:flex;flex-direction:column;align-items:center}.zh-roof{width:46mm;height:auto;display:block}.zh-t{border-collapse:collapse;width:44mm;margin-top:-.6mm}.zh-t td{border:1.6px solid #222;width:50%;height:11mm;text-align:center;font-size:16pt}
 .ab-svg.zs{width:62mm;height:auto;max-height:none}.u10s{font-size:13pt;color:#333}
 .um{display:flex;flex-direction:column;gap:2mm}.gross .um .ab-ic,.gross .ut .ab-ic{width:19mm!important}.gross .um{gap:1mm}.um-r{display:flex;align-items:center;gap:3mm}.um-d{font-size:14pt}.um-gap{flex:1}.um-t{min-width:30mm;font-size:14pt}
@@ -12443,8 +12454,8 @@ const M_SHEETS = {
       return [...(S.zr >= 1000 ? [] : [g[0]]), ...(S.zr <= 20 ? [zr => { const n = rnd(zr <= 10 ? 4 : 11, zr <= 10 ? 10 : 20); return {...T_('zaehle', 'Wie viele Plättchen? Schreibe die Zahl.', `${abField(n, 0, '+', 20)}${ans()}`, n), k:`f${n}`}; }] : []), ...(st > 1 && !mix ? [zr => zStripTask(zr, st)] : [g[1]]), g[2]]; }},   /* mit Strahl-Block keine zweite Vorwärts-Reihe gleicher Art */
   zahlenstrahl: {name:'Zahlenstrahl und Nachbarzahlen', cols:2, gens:[
     zr => { const v = zr === 1000 ? rnd(1, 9)*100 + pick([0, 50]) : zr === 100 ? rnd(1, 9)*10 + pick([0, 5]) : rnd(1, zr - 1); return T_('schreibe', 'Welche Zahl zeigt der Pfeil?', `${abLine(zr, v)}${ans()}`, v); },
-    zr => { const n = zr === 1000 ? rnd(2, 9)*100 : zr === 100 ? rnd(2, 9)*10 : rnd(2, zr - 1); return T_('schreibe', 'Schreibe die Nachbarzahlen.', `<p class="ab-row">${box(15)}<span class="nb">${n}</span>${box(15)}</p>`, `${n - 1} und ${n + 1}`); },
-    zr => { const mk = () => { const a = rnd(1, zrMax(zr) - 1); let b; do { b = rnd(1, zrMax(zr) - 1); } while(b === a); return [a, b]; }; const ps = [], seen = new Set(); for(let t = 0; ps.length < 3 && t < 50; t++){ const q = mk(), k = Math.min(...q) + '|' + Math.max(...q); if(!seen.has(k)){ seen.add(k); ps.push(q); } } /* keine Zahlenpaare doppelt */ return T_('schreibe', 'Setze &lt;, &gt; oder = ein.', ps.map(([a, b]) => `<p class="ab-row">${a}<span class="ab-circle"></span>${b}</p>`).join(''), ps.map(([a, b]) => `${a} ${a < b ? '<' : '>'} ${b}`).join('; ')); }],
+    zr => { const n = zr === 1000 ? rnd(2, 9)*100 : zr === 100 ? rnd(2, 9)*10 : rnd(2, zr - 1); return T_('schreibe', 'Schreibe die Nachbarzahlen.', `<p class="ab-row">${box(15, n - 1)}<span class="nb">${n}</span>${box(15, n + 1)}</p>`, `${n - 1} und ${n + 1}`); },
+    zr => { const mk = () => { const a = rnd(1, zrMax(zr) - 1); let b; do { b = rnd(1, zrMax(zr) - 1); } while(b === a); return [a, b]; }; const ps = [], seen = new Set(); for(let t = 0; ps.length < 3 && t < 50; t++){ const q = mk(), k = Math.min(...q) + '|' + Math.max(...q); if(!seen.has(k)){ seen.add(k); ps.push(q); } } /* keine Zahlenpaare doppelt */ return T_('schreibe', 'Setze &lt;, &gt; oder = ein.', ps.map(([a, b]) => `<p class="ab-row">${a}<span class="ab-circle"${abV(a < b ? '<' : '>')}></span>${b}</p>`).join(''), ps.map(([a, b]) => `${a} ${a < b ? '<' : '>'} ${b}`).join('; ')); }],
     gensFor: S => S.zr >= 100 ? [zLineCut, M_SHEETS.zahlenstrahl.gens[1], zNbZ, ...M_SHEETS.zahlenstrahl.gens.slice(2)] : M_SHEETS.zahlenstrahl.gens},   /* Backlog X3: ab 100 Ausschnitt statt ganzem Strahl, dazu Nachbarzehner/-hunderter */
   zerlegen: {name:'Mengen erfassen und zerlegen', cols:2, gens:[
     zr => { if(zr <= 20){ const n = rnd(zr === 10 ? 4 : 11, zr); return T_(['zaehle', 'schreibe'], 'Wie viele Punkte?', `${abField(n, 0, '+', zr)}${ans()}`, n); } const n = zr === 100 ? rnd(2, 8)*10 + rnd(1, 9) : rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 7); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
@@ -12482,9 +12493,9 @@ const M_SHEETS = {
     gensFor: S => TR_GENS[S.tart] || M_SHEETS.rechner.gens},
   stellenwert: {name:'Zehner und Einer (Stellenwert)', cols:2, gens:[
     zr => { const n = zr >= 1000 ? rnd(1, 4)*100 + rnd(1, 6)*10 + rnd(1, 8) : rnd(2, 8)*10 + rnd(1, 9); return T_('schreibe', 'Welche Zahl ist das?', `${abMat(n, zr)}${ans()}`, n); },
-    zr => { const n = zr >= 1000 ? rnd(120, 980) : rnd(21, 98); return zr >= 1000 ? T_('schreibe', 'Zerlege in Hunderter, Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} H ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/100)} H ${Math.floor(n % 100/10)} Z ${n % 10} E`) : T_('schreibe', 'Zerlege in Zehner und Einer.', `<p class="ab-row">${n} = ${box(11)} Z ${box(11)} E</p>`, `${Math.floor(n/10)} Z ${n % 10} E`); },
+    zr => { const n = zr >= 1000 ? rnd(120, 980) : rnd(21, 98); return zr >= 1000 ? T_('schreibe', 'Zerlege in Hunderter, Zehner und Einer.', `<p class="ab-row">${n} = ${box(11, Math.floor(n/100))} H ${box(11, Math.floor(n % 100/10))} Z ${box(11, n % 10)} E</p>`, `${Math.floor(n/100)} H ${Math.floor(n % 100/10)} Z ${n % 10} E`) : T_('schreibe', 'Zerlege in Zehner und Einer.', `<p class="ab-row">${n} = ${box(11, Math.floor(n/10))} Z ${box(11, n % 10)} E</p>`, `${Math.floor(n/10)} Z ${n % 10} E`); },
     zr => { const z = rnd(2, 6), e = rnd(11, 17); return T_('schreibe', 'Welche Zahl ist das?', `${app.sheet.mat ? paperHZE(0, z, e) : ''}<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e); },
-    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11)} H ${box(11)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }],
+    zr => { if(zr < 1000){ const z = rnd(2, 9); return T_('schreibe', `Wie viele Einer sind ${z} Zehner?`, ans(), z*10); } const z = rnd(12, 38); return T_('schreibe', 'Bündle die Zehner.', `<p class="ab-row">${z} Zehner = ${box(11, Math.floor(z/10))} H ${box(11, z % 10)} Z</p>`, `${Math.floor(z/10)} H ${z % 10} Z`); }],
     /* Förderzone S3 „Bündeln ohne Material“ (Prüfung 05.12.2026, H4): nur unbündelte Darstellungen, ohne Bild */
     gensFor: S => S.swS3 && S.zr < 1000 ? [
       zr => { const z = rnd(2, 6), e = rnd(11, 17); return {...T_('schreibe', 'Welche Zahl ist das?', `<p class="ab-row">${z} Zehner und ${e} Einer = ${box(15)}</p>`, z*10 + e), k:`s3a${z}|${e}`}; },
@@ -12498,7 +12509,7 @@ const M_SHEETS = {
     if(gc === 'euro'){ const amt = rnd(Math.ceil(T*.3), T), list = greedy(amt*100, notes) || [100]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(18, '€')}`, amt + ' €'); }
     /* Euro und Cent: mit 10-, 20-, 50-Cent-Münzen; „auf den Cent“ auch mit 1, 2 und 5 Cent */
     const eu = rnd(Math.max(0, Math.ceil(T*.2) - 1), Math.max(1, Math.floor(T*.6))), ct = gc === 'cent10' ? rnd(1, 9)*10 : rnd(1, 99), coins = gc === 'cent10' ? [50, 20, 10] : [50, 20, 10, 5, 2, 1];
-    const list = [...(greedy(eu*100, notes) || []), ...greedy(ct, coins)]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(22, '€')}`, `${eu},${String(ct).padStart(2, '0')} €`, eu*100 + ct); }],
+    const list = [...(greedy(eu*100, notes) || []), ...greedy(ct, coins)]; return T_(['zaehle', 'schreibe'], 'Wie viel Geld ist das?', `${abMoney(list)}${ans(22, '€', `${eu},${String(ct).padStart(2, '0')}`)}`, `${eu},${String(ct).padStart(2, '0')} €`, eu*100 + ct); }],
     gensFor: S => (S.gcent || 'euro') === 'euro' ? [M_SHEETS.geld.gens[0], geldKreis, geldReicht, geldTeurer] : M_SHEETS.geld.gens},   /* Backlog X7: einkreisen, reicht es?, teurer */
   einmaleins: {name:'Einmaleins', cols:2, gens:[zr => { const rs = sheetRows(), b = pick(rs), a = rnd(app.sheet.mat && app.sheet.draw ? 2 : 1, 10); let dots = ''; /* Zeichnen: kein 1 · b als Beispiel */ if(app.sheet.mat){ for(let r = 0; r < a; r++) for(let c = 0; c < b; c++) dots += `<circle cx="${6 + c*10 + (c >= 5 ? 3 : 0)}" cy="${6 + r*10 + (r >= 5 ? 3 : 0)}" r="3.6" fill="#2f5ea8"/>`; dots = abMV(`<svg class="ab-svg dots" style="width:${(b*10 + 6)*.3}mm;height:${(a*10 + 6)*.3}mm" viewBox="0 0 ${b*10 + 6} ${a*10 + 6}">${dots}</svg>`, '<div class="ab-draw"></div>'); } return T_(app.sheet.mat && app.sheet.draw ? ['male', 'rechne'] : 'rechne', app.sheet.mat && app.sheet.draw ? abEx('Rechne.', 'Male das Punktefeld. Rechne.') : 'Rechne.', `${dots}<p class="ab-row big">${a} · ${b} = ${box(18)}</p>`, a*b, ([1, 2, 5, 10].includes(a) ? 0 : 1e5) + a*b); }],
     /* Backlog X7: Einmaleins-Aufgabenarten (app.sheet.eart): Kernaufgaben (1·, 2·, 5·, 10·), Nachbaraufgaben (von der Kernaufgabe aus), Tauschaufgaben */
@@ -12506,18 +12517,18 @@ const M_SHEETS = {
   schriftlich: {name:'Schriftlich rechnen', cols: S => S.wart !== 'stellen' && pSt() < 3 ? 3 : 2, erk:true, top: S => srErk(S), gens:[srTask],
     gensFor: S => S.wart === 'stellen' ? [srStellen, srSchreibRechne, srSchreibRechne] : [srTask], noSplit:true}   /* „stellen“: ein Drittel nur schreiben, zwei Drittel schreiben und rechnen (Stefan 29.11.) */   /* Stufen und Erklärkasten (Stefan 29.11.2026) */
 };
-const abClock = (h, m, hands = true) => `<span class="ab-ic" style="width:40mm">${clockSvg(h, m, {size:200, hands, ring: false})}</span>`;
-const digBox = () => `<p class="ab-row big">${box(12)}<b>:</b>${box(12)}</p>`;
+const abClock = (h, m, hands = true) => `<span class="ab-ic"${hands ? '' : ` data-uhr="${h}:${m}"`} style="width:40mm">${clockSvg(h, m, {size:200, hands, ring: false})}</span>`;
+const digBox = (h, m) => `<p class="ab-row big">${box(12, h)}<b>:</b>${box(12, String(m).padStart(2, '0'))}</p>`;
 const U_SHEETS = {
-  U1: {name:'Uhr: volle Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 0)}<p class="ab-row">${box(14)} Uhr</p>`, `${h} Uhr`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: ${h} Uhr.`, abClock(h, 0, false), `${h} Uhr`); }]},
-  U2: {name:'Uhr: halbe Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 30)}<p class="ab-row">halb ${box(14)}</p>`, `halb ${H12(h + 1)} (${dig(h, 30)})`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: halb ${H12(h + 1)}.`, abClock(h, 30, false), dig(h, 30)); }]},
+  U1: {name:'Uhr: volle Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 0)}<p class="ab-row">${box(14, h)} Uhr</p>`, `${h} Uhr`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: ${h} Uhr.`, abClock(h, 0, false), `${h} Uhr`); }]},
+  U2: {name:'Uhr: halbe Stunden', cols:2, gens:[() => { const h = rnd(1, 12); return T_('schreibe', 'Wie spät ist es?', `${abClock(h, 30)}<p class="ab-row">halb ${box(14, H12(h + 1))}</p>`, `halb ${H12(h + 1)} (${dig(h, 30)})`); }, () => { const h = rnd(1, 12); return T_('zeichne', `Zeichne die Zeiger: halb ${H12(h + 1)}.`, abClock(h, 30, false), dig(h, 30)); }]},
   U3: {name:'Uhr: Viertelstunden', cols:2, gens:[() => { const h = rnd(1, 12), m = pick([15, 30, 45]); return T_('schreibe', 'Wie spät ist es? Schreibe in Worten.', `${abClock(h, m)}${lineW()}`, timeWords(h, m)); }, () => { const h = rnd(1, 12), m = pick([15, 45]); return T_('zeichne', `Zeichne die Zeiger: ${timeWords(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
-  U4: {name:'Uhr: auf 5 Minuten genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox()}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
-  U4b: {name:'Uhr: auf die Minute genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin1(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox()}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin1(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
+  U4: {name:'Uhr: auf 5 Minuten genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox(h, m)}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
+  U4b: {name:'Uhr: auf die Minute genau', cols:2, gens:[() => { const h = rnd(1, 12), m = uMin1(); return T_('schreibe', 'Wie spät ist es? Schreibe digital.', `${abClock(h, m)}${digBox(h, m)}`, dig(h, m)); }, () => { const h = rnd(1, 12), m = uMin1(); return T_('zeichne', `Zeichne die Zeiger: ${dig(h, m)}.`, abClock(h, m, false), dig(h, m)); }]},
   U5: {name:'Uhr: Zeitspannen im Alltag', cols:1, gens:[
-    () => { const h = rnd(6, 16), m = pick([30, 40, 45, 50]), d = pick([15, 20, 30]), e = h*60 + m + d; const who = fresh(['Lea','Tom','Ali','Mia','Ben','Sara','Jonas','Nina']); return T_(['lies', 'rechne'], `${who.endsWith('s') ? who + '’' : who + 's'} Bus fährt um ${dig(h, m)} ab. Die Fahrt dauert ${d} Minuten. Wann kommt der Bus an?`, `<p class="ab-row big">Um ${box(12)}<b>:</b>${box(12)} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); },
-    () => { const h = rnd(8, 14), m = pick([40, 45, 50]), d = pick([15, 20, 25]), e = h*60 + m + d; return T_(['lies', 'rechne'], `Die Pause beginnt um ${dig(h, m)} und endet um ${dig(Math.floor(e/60), e % 60)}. Wie lange dauert die Pause?`, `<p class="ab-row big">${box(14)} Minuten</p>`, `${d} Minuten`); },
-    () => { const h = rnd(14, 19), d = pick([[1, 30], [2, 0], [1, 15]]), e = h*60 + d[0]*60 + d[1]; return T_(['lies', 'rechne'], `Der Film beginnt um ${h}:00 Uhr. Er dauert ${d[0]} Stunde${d[0] > 1 ? 'n' : ''}${d[1] ? ` und ${d[1]} Minuten` : ''}. Wann ist er zu Ende?`, `<p class="ab-row big">Um ${box(12)}<b>:</b>${box(12)} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); }]}
+    () => { const h = rnd(6, 16), m = pick([30, 40, 45, 50]), d = pick([15, 20, 30]), e = h*60 + m + d; const who = fresh(['Lea','Tom','Ali','Mia','Ben','Sara','Jonas','Nina']); return T_(['lies', 'rechne'], `${who.endsWith('s') ? who + '’' : who + 's'} Bus fährt um ${dig(h, m)} ab. Die Fahrt dauert ${d} Minuten. Wann kommt der Bus an?`, `<p class="ab-row big">Um ${box(12, Math.floor(e/60))}<b>:</b>${box(12, String(e % 60).padStart(2, '0'))} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); },
+    () => { const h = rnd(8, 14), m = pick([40, 45, 50]), d = pick([15, 20, 25]), e = h*60 + m + d; return T_(['lies', 'rechne'], `Die Pause beginnt um ${dig(h, m)} und endet um ${dig(Math.floor(e/60), e % 60)}. Wie lange dauert die Pause?`, `<p class="ab-row big">${box(14, d)} Minuten</p>`, `${d} Minuten`); },
+    () => { const h = rnd(14, 19), d = pick([[1, 30], [2, 0], [1, 15]]), e = h*60 + d[0]*60 + d[1]; return T_(['lies', 'rechne'], `Der Film beginnt um ${h}:00 Uhr. Er dauert ${d[0]} Stunde${d[0] > 1 ? 'n' : ''}${d[1] ? ` und ${d[1]} Minuten` : ''}. Wann ist er zu Ende?`, `<p class="ab-row big">Um ${box(12, Math.floor(e/60))}<b>:</b>${box(12, String(e % 60).padStart(2, '0'))} Uhr.</p>`, dig(Math.floor(e/60), e % 60)); }]}
 };
 /* Backlog X7: Uhr und Uhrzeit verbinden, Tagesablauf */
 U_SHEETS.U1.gens.push(() => uMatch(1), () => uTag(1)); U_SHEETS.U2.gens.push(() => uMatch(2), () => uTag(2)); U_SHEETS.U3.gens.push(() => uMatch(3));
@@ -12554,7 +12565,7 @@ const R_SHEETS = {
   L5: {name:'Genau lesen', cols:2, gens:[() => { const k = fresh(MINIMAL.map(s => s[0])), set = MINIMAL.find(s => s[0] === k); return T_(['lies', 'kreise'], 'Kreise das richtige Wort ein.', `${iconP(k, 22)}<p class="ab-row words">${shuffle(set).map(w => `<span>${w}</span>`).join('')}</p>`, k); },
                                           () => { const k = fresh(LONG_POOL), dis = others(LONG_POOL, [k], 2); return T_(['lies', 'kreise'], 'Lies das Wort. Kreise das Bild ein.', `<p class="ab-word">${k}</p><p class="ab-row">${shuffle([k, ...dis]).map(x => iconP(x, 17)).join(' ')}</p>`, k); }]},
   L6: {name:'Sätze verstehen', cols:1, gens:[() => { const o = fresh(Object.keys(SCENE_OBJ)), pos = scenePos(o); return T_(['lies', 'kreise'], 'Lies den Satz. Kreise das passende Bild ein.', `<p class="ab-sent">${cap(art(o))} ${o} ${SCENE_OBJ[o]} ${pos} dem Tisch.</p><p class="ab-row">${shuffle(['auf', 'unter', 'neben']).map(p => `<span class="ab-ic" style="width:32mm">${tableScene(p, o)}</span>`).join(' ')}</p>`, `${o} ${pos} dem Tisch`); },
-                                         () => { let s, yes, n, t = 0; do { [s, yes, n] = factSentence(); t++; } while(FRESH.used.has(s) && t < 20); FRESH.used.add(s); return T_(['lies', 'kreuze'], 'Lies den Satz. Stimmt das?', `<p class="ab-sent">${s}</p><p class="ab-row yn">☐ ja <span style="width:12mm"></span> ☐ nein</p>`, yes ? 'ja' : 'nein'); }]},
+                                         () => { let s, yes, n, t = 0; do { [s, yes, n] = factSentence(); t++; } while(FRESH.used.has(s) && t < 20); FRESH.used.add(s); return T_(['lies', 'kreuze'], 'Lies den Satz. Stimmt das?', `<p class="ab-sent">${s}</p><p class="ab-row yn"><span${abV(yes ? 'x' : null)}>☐ ja</span> <span style="width:12mm"></span> <span${abV(yes ? null : 'x')}>☐ nein</span></p>`, yes ? 'ja' : 'nein'); }]},
   L7: {name:'Texte lesen und verstehen', cols:1, gens:[() => { const tx = shuffle(forWorld(TEXTS)).find(t => !FRESH.used.has(t.text)) || pick(forWorld(TEXTS)); FRESH.used.add(tx.text); return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<p class="ab-text">${tx.text}</p>${tx.qs.map(([q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, tx.qs.map(([q, o]) => `${q} ${o[0]}`).join('; ')); }]},
   L8: {name:'Pläne und Tabellen lesen', cols:1, max:3, gens:[() => { const id = sheetTextId('L8'), g = id && !FRESH.used.has('doc' + id) ? (FRESH.used.add('doc' + id), FRESH.used.add(id), id) : fresh(docKeys()), d = DOCS[g](); return T_(['lies', 'kreuze'], 'Lies genau. Kreuze die richtige Antwort an.', `<div class="ab-doc" data-doc="${g}">${d.html}</div>${d.qs.slice(0, 4).map(([k, q, o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${d.title}: ` + d.qs.slice(0, 4).map(([k, q, o]) => o[0]).join(' · ')); }]},
   L9: {name:'Längere Texte verstehen', cols:1, max:1, oneText:true, noGross:true, gens:[() => { const id = sheetTextId('L9'), t = forWorld(LONG).some(x => x.t === id) ? id : fresh(forWorld(LONG).map(x => x.t)), tx = LONG.find(x => x.t === t);   /* ein Text je Blatt (zwei passten nie), Text wählbar (Backlog Z2/Z3) */ return T_(['lies', 'kreuze'], 'Lies den Text. Kreuze die richtige Antwort an.', `<div class="ab-doc">${longHtml(tx)}</div>${tx.q.map(([k, w, q, ...o]) => `<div class="ab-q"><b>${q}</b><div>${shuffle(o).map(x => `<span>☐ ${x}</span>`).join('')}</div></div>`).join('')}`, `${tx.t}: ` + tx.q.map(q => q[3]).join(' · ')); }]},
@@ -12564,7 +12575,7 @@ const R_SHEETS = {
     () => { const avail = COMPOUNDS.filter(c => !FRESH.used.has(c[0])), [w, ok, ...wr] = pick(avail.length ? avail : COMPOUNDS); FRESH.used.add(w); return {...T_(['lies', 'kreuze'], 'Was bedeutet das Wort? Das letzte Wort sagt, was es ist. Kreuze an.', `<div class="ab-lt"><p>Das Wort heißt: <b>${w}</b></p>${l10Opts([ok, ...wr])}</div>`, `${w}: ${ok}`), k:w}; },
     () => { const avail = HARD_WORDS.filter(h => !FRESH.used.has(h[0])), [w, , , , sx] = pick(avail.length ? avail : HARD_WORDS); FRESH.used.add(w); const bank = shuffle([w, ...others(HARD_WORDS.map(h => h[0]).filter(x => x !== w), [w], 2)]); return {...T_(['lies', 'schreibe'], 'Welches Wort passt? Schreibe es in die Lücke.', `<div class="ab-lt"><p class="lt-bank">${bank.map(x => `<span>${x}</span>`).join('')}</p><p>${escHtml(sx).replace(w, '<span class="lt-gap"></span>')}</p></div>`, w), k:'g' + w}; }]},
   L11: {name:'Sätze untersuchen', cols:1, gens:[
-    () => { const xs = shuffle(G_SATZ).slice(0, 3); return {...T_(['lies', 'schreibe'], 'Setze das richtige Zeichen: . ? oder !', `<div class="ab-lt">${xs.map(([sx]) => `<p>${escHtml(sx)} ${box(9)}</p>`).join('')}</div>`, xs.map(([sx, z]) => sx + z).join(' '))}; },
+    () => { const xs = shuffle(G_SATZ).slice(0, 3); return {...T_(['lies', 'schreibe'], 'Setze das richtige Zeichen: . ? oder !', `<div class="ab-lt">${xs.map(([sx, z]) => `<p>${escHtml(sx)} ${box(9, z)}</p>`).join('')}</div>`, xs.map(([sx, z]) => sx + z).join(' '))}; },
     () => { const [sx, v] = pick(G_VERB); return {...T_(['lies', 'kreise'], 'Kreise das Verb (Tunwort) ein.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, v), k:'v' + sx}; },
     () => { const [sx] = pick(G_NOMEN), n = waNouns(sx).join(', '); return {...T_(['lies', 'kreise'], 'Kreise alle Nomen (Namenwörter) ein. Auch Namen sind Nomen.', `<div class="ab-lt"><p class="lt-w">${sx.split(' ').map(x => `<span>${x}</span>`).join('')}</p></div>`, n), k:'n' + sx}; },
     () => { const u = pick(G_UMST); return {...T_(['lies', 'schreibe'], 'Stelle den Satz um. Beginne mit dem fett gedruckten Teil. Das Verb bleibt an Platz 2.', `<div class="ab-lt"><p>${u[0]} ${u[1]} <b>${u[2]}</b> ${u[3]}.</p>${lineW(1)}</div>`, umstOk(u)), k:'u' + u[0] + u[2]}; },
@@ -12584,7 +12595,7 @@ function traceWord(w, px = 44){
 const W_SHEETS = {
   WX: {name:'Meine Wörter (nachspuren und schreiben)', cols:2, gens:[() => { const ws = ownWords(), k = fresh(ws.length ? ws : ['Name', 'Schule', 'Montag', 'Arbeit']); return T_(['lies', 'schreibe'], 'Spure nach. Schreibe dann selbst.', `${traceWord(k)}${lineW(2)}`, k); }]},
   W1: {name:'Wörter abschreiben', cols:2, gens:[() => { const k = fresh([...LAUT_SHORT, 'Lampe','Tasse','Hose','Banane','Blume','Kiste']); return T_(['lies', 'schreibe'], 'Lies und schreibe ab.', `<div class="ab-pw">${iconP(k, 18)}<p class="ab-word">${k}</p></div>${lineW()}`, k); }]},
-  W2: {name:'Anfangsbuchstaben schreiben', cols:3, gens:[() => { const k = fresh(wPool(W_POOLS.W2())); return T_('schreibe', 'Erster Buchstabe', `${iconP(k, 22)}${ans(13)}`, `${k}: ${k[0]}`); }]},
+  W2: {name:'Anfangsbuchstaben schreiben', cols:3, gens:[() => { const k = fresh(wPool(W_POOLS.W2())); return T_('schreibe', 'Erster Buchstabe', `${iconP(k, 22)}${ans(13, '', k[0])}`, `${k}: ${k[0]}`); }]},
   W3: {name:'Kurze Wörter schreiben', cols:2, wbank:true, gens:[() => { const k = fresh(wPool(LAUT_SHORT)); return T_('schreibe', 'Schreibe das Wort.', `${iconP(k, 22)}${lineW()}`, k); }]},
   W4: {name:'Lange Wörter schreiben', cols:2, wbank:true, gens:[() => { const k = fresh(wPool(LAUT_LONG)); return T_('schreibe', 'Sprich in Silben und schreibe.', `${iconP(k, 22)}<p class="ab-syl">${(WORDS[k] || [k]).map(() => '◡').join(' ')}</p>${lineW()}`, `${k} (${(WORDS[k] || [k]).join('-')})`); }]},
   W5: {name:'Merkstellen: doppelte Mitlaute, ck, tz', cols:2, gens:[() => { const k = fresh(wPool(MERK).filter(w => merkOf(w)).length ? wPool(MERK).filter(w => merkOf(w)) : wPool(MERK)); const m = k.match(/(ss|nn|mm|ll|tt|pp|ff|rr|ck|tz|zz|sch|ft)/); const gap = m ? k.replace(m[0], '__') : k; return T_('schreibe', 'Setze ein und schreibe das Wort.', `${iconP(k, 20)}<p class="ab-word">${gap.replace('__', '<span class="ab-gap"></span>')}</p>${lineW()}`, `${k}${m ? ` (${m[0]})` : ''}`); }]},
@@ -12773,7 +12784,7 @@ function txwSheet(lv){
   }
   if(kind === 'edit'){   /* Satzzeichen-Fehler: Kästchen hinter dem Wort; Wort-Fehler: unterstrichen (Schritt 1) */
     const P = z => /[.,]$/.test(z[1]) && z[1].slice(0, -1) === z[0], words = x.err.filter(z => !P(z));
-    const marked = st === 1 ? x.err.reduce((h, z) => h.replace(new RegExp('(^|[\\s,.])' + reEsc(z[0]) + '(?=[\\s,.]|$)'), (m, pre) => pre + (P(z) ? z[0] + '<span class="ab-box tx-pz"></span>' : '<u>' + z[0] + '</u>')), escHtml(x.text)) : escHtml(x.text);
+    const marked = st === 1 ? x.err.reduce((h, z) => h.replace(new RegExp('(^|[\\s,.])' + reEsc(z[0]) + '(?=[\\s,.]|$)'), (m, pre) => pre + (P(z) ? z[0] + `<span class="ab-box tx-pz"${abV(z[1].slice(-1))}></span>` : '<u>' + z[0] + '</u>')), escHtml(x.text)) : escHtml(x.text);
     const half = TX_W/2 - 5, two = words.every(([w, r]) => (w.length + 2)*PR_L[txLin()] + 4 + hwMM(r) <= half);   /* zwei Spalten nur, wenn jede Antwort hineinpasst */
     const list = st === 1 ? `<div class="${two ? 'tx-two' : ''}">${words.map(([w, r]) => txRow([`${w} →`, ''], [r], two ? half : TX_W)).join('')}</div><p class="tx-sit">Schreibe den ganzen Text richtig ab:</p>` : '';
     return R(['lies', 'schreibe'], st === 1 ? `Die Fehler sind markiert. Schreibe die unterstrichenen Wörter richtig.${x.err.some(P) ? ' Setze Punkt oder Komma in die Kästchen.' : ''}` : st === 2 ? `Im Text sind ${x.err.length} Fehler. Finde sie. Schreibe den Text richtig ab.` : 'Finde die Fehler. Schreibe den Text richtig ab. Die Checkliste hilft dir.',
@@ -12808,7 +12819,7 @@ function txwItem(lv, n){
   if(kind === 'starts'){
     const last = n % 2 === 1, i = last ? x.s.length - 1 : 0;
     const body = para(x.s.map((sx, j) => j === i ? `${GAP} ${escHtml(sx.replace(/^Dann\s+/, ''))}` : escHtml(sx.replace(/^Dann/, x.f[j]))));
-    return item(last ? 'Welcher Satzanfang passt zum letzten Satz?' : 'Welcher Satzanfang passt zum ersten Satz?', last ? [x.f.at(-1), x.f[0], x.f[1]] : [x.f[0], x.f.at(-1), x.f[1]], body, last ? 'Noch nicht. Am Ende sagt man zum Beispiel „Zum Schluss“.' : 'Noch nicht. Am Anfang sagt man zum Beispiel „Zuerst“.', 'Satzanfänge');
+    return item(last ? 'Welcher Satzanfang passt zum letzten Satz?' : 'Welcher Satzanfang passt zum ersten Satz?', last ? [x.f.at(-1), x.f[0], ['Am Anfang', 'Zuerst'].find(f => f !== x.f[0])] :   /* „Danach“ passt auch zum letzten Satz (DS1) */ [x.f[0], x.f.at(-1), x.f[1]], body, last ? 'Noch nicht. Am Ende sagt man zum Beispiel „Zum Schluss“.' : 'Noch nicht. Am Anfang sagt man zum Beispiel „Zuerst“.', 'Satzanfänge');
   }
   const gi = x.s.map((p, j) => TXW_GREET.test(p) ? j : -1).filter(j => j > 0).pop();
   const kinds = [...(x.reg ? ['an'] : []), 'gap', ...(x.reg && gi != null ? ['gr'] : []), 'next'], k = kinds[n % kinds.length];
@@ -12833,7 +12844,7 @@ const H_SHEETS = {
   H1: {name:'Zahlen in der Hundertertafel finden', taf:true, cols:2, gens:[
     () => { const ns = hDistinct(3, () => Math.random() < .25 ? rnd(1, 9)*10 : hDecade()); return T_(['lies', 'kreise'], `Kreise ein: <b>${ns.join(', ')}</b>`, hbP({}, 6.4), ns.join(', ')); },
     () => { const show = {}, marks = {}, gaps = hDistinct(3, () => hAt(0, rnd(1, 9), rnd(1, 9))).sort((a, b) => a - b); for(let i = 0; i < 10; i++){ show[i + 1] = 'num'; show[i*10 + 1] = 'num'; } gaps.forEach((n, i) => { show[n] = 'L:' + 'ABC'[i]; marks[n] = 'mk'; });
-      return T_(['lies', 'schreibe'], 'Welche Zahlen stehen bei A, B und C?', `${hbP({def:'blank', show, marks}, 6.2)}<p class="ab-row">${'ABC'.split('').map(x => `${x} = ${box(13)}`).join('&nbsp;&nbsp;')}</p>`, gaps.map((n, i) => `${'ABC'[i]} = ${n}`).join(', ')); }
+      return T_(['lies', 'schreibe'], 'Welche Zahlen stehen bei A, B und C?', `${hbP({def:'blank', show, marks}, 6.2)}<p class="ab-row">${'ABC'.split('').map(x => `${x} = ${box(13, gaps['ABC'.indexOf(x)])}`).join('&nbsp;&nbsp;')}</p>`, gaps.map((n, i) => `${'ABC'[i]} = ${n}`).join(', ')); }
   ]},
   H2: {name:'Hundertertafel und Material verbinden', taf:true, cols:2, gens:[
     () => { const z = rnd(1, 9), e = rnd(1, 9); return T_(['zaehle', 'schreibe'], 'Welche Zahl ist das?', `<span class="ab-ic" style="width:46mm">${materialSvg(z, e)}</span>${ans()}`, z*10 + e); },
@@ -12866,9 +12877,9 @@ const H_SHEETS = {
       const o = [`alle mit ${k} am Ende`, `die ${k}er-Reihe`, `alle mit ${k} Zehnern`]; return T_('kreuze', 'Welches Muster ist grau?', `${hbP({marks}, 5.6)}<p class="ab-row" style="font-size:12pt;flex-direction:column;align-items:flex-start;gap:1mm">${o.map(x => `<span>☐ ${x}</span>`).join('')}</p>`, o[['end', 'row', 'ten'].indexOf(kind)]); }
   ]},
   H7: {name:'Tausenderbuch', cols:2, gens:[
-    () => { const n = hInPage(rnd(1, 9)), p = hPageOf(n); return T_('schreibe', `Auf welcher Seite im Tausenderbuch steht die <b>${n}</b>?`, `<p class="ab-row">Seite ${box(14)} bis ${box(14)}</p>`, hPageName(p)); },
+    () => { const n = hInPage(rnd(1, 9)), p = hPageOf(n); return T_('schreibe', `Auf welcher Seite im Tausenderbuch steht die <b>${n}</b>?`, `<p class="ab-row">Seite ${box(14, p*100 + 1)} bis ${box(14, p*100 + 100)}</p>`, hPageName(p)); },
     () => { const p = rnd(1, 9), x = hCut(p, {cells:[[-1, 0], [0, -1], [0, 0], [0, 1], [1, 0]], given:2}); return T_('schreibe', 'Ein Stück aus dem Tausenderbuch. Fülle die leeren Felder.', hbP(x.bd, 11), hFields(x.bd).join(', ')); },
-    () => { const n = hAt(rnd(1, 8), rnd(1, 8), rnd(1, 8)); return T_('schreibe', `Nachbarn der <b>${n}</b> im Tausenderbuch`, `<p class="ab-row" style="font-size:13pt;flex-direction:column;align-items:flex-start;gap:2mm"><span>darunter: ${box(14)}</span><span>rechts daneben: ${box(14)}</span><span>eine Seite weiter: ${box(14)}</span></p>`, `${n + 10}, ${n + 1}, ${n + 100}`); }
+    () => { const n = hAt(rnd(1, 8), rnd(1, 8), rnd(1, 8)); return T_('schreibe', `Nachbarn der <b>${n}</b> im Tausenderbuch`, `<p class="ab-row" style="font-size:13pt;flex-direction:column;align-items:flex-start;gap:2mm"><span>darunter: ${box(14, n + 10)}</span><span>rechts daneben: ${box(14, n + 1)}</span><span>eine Seite weiter: ${box(14, n + 100)}</span></p>`, `${n + 10}, ${n + 1}, ${n + 100}`); }
   ]},
   HM: {name:'Material: Hundertertafel (ausgefüllt)', cols:1, max:1, mat:true, gens:[() => T_('lies', 'Hundertertafel 1 bis 100', hbP({}, 16.2), '–')]},
   HL: {name:'Material: leere Hundertertafel', cols:1, max:1, mat:true, gens:[() => { const show = {1:'num', 100:'num'}; return T_('schreibe', 'Trage die Zahlen von 1 bis 100 ein.', hbP({def:'blank', show}, 16.2), '1 bis 100'); }]},
@@ -13518,7 +13529,7 @@ R_SHEETS.L7.gens.push(() => { const pool = forWorld(TEXTS), tx = shuffle(pool).f
   return T_(['lies', 'unterstreiche'], `Lies den Text. Unterstreiche diese Wörter: <b>${ws.join(', ')}</b>`, `<p class="ab-text">${tx.text}</p>`, ws.join(', ')); });
 R_SHEETS.L7.gens.push(() => { const pool = forWorld(TEXTS).filter(t => txSents(t.text).length >= 3 && txSents(t.text).length <= 4), tx = shuffle(pool).find(t => !FRESH.used.has(t.text)) || pick(pool); FRESH.used.add(tx.text);
   const ss = txSents(tx.text); let ord; do { ord = shuffle(ss.map((_, i) => i)); } while(ord.every((x, i) => x === i));
-  return T_(['lies', 'schreibe'], 'Was passiert zuerst? Schreibe 1, 2, 3 … in die Kästchen.', `<div style="display:flex;flex-direction:column;gap:2.5mm;align-self:stretch">${ord.map(i => `<p class="ab-row" style="justify-content:flex-start;gap:3mm;font-size:13.5pt;margin:0">${box(10)}<span>${ss[i]}</span></p>`).join('')}</div>`, ord.map(i => i + 1).join(' – ')); });
+  return T_(['lies', 'schreibe'], 'Was passiert zuerst? Schreibe 1, 2, 3 … in die Kästchen.', `<div style="display:flex;flex-direction:column;gap:2.5mm;align-self:stretch">${ord.map(i => `<p class="ab-row" style="justify-content:flex-start;gap:3mm;font-size:13.5pt;margin:0">${box(10, i + 1)}<span>${ss[i]}</span></p>`).join('')}</div>`, ord.map(i => i + 1).join(' – ')); });
 W_SHEETS.W3.gens.push(() => { const k = fresh(wPool(LAUT_SHORT)), vs = [...k].map((c, i) => /[aeiouäöü]/i.test(c) && i > 0 ? i : -1).filter(i => i >= 0), i = vs.length ? pick(vs) : 1;
   return T_('schreibe', 'Setze den Buchstaben ein. Schreibe das Wort.', `${iconP(k, 20)}<p class="ab-word">${k.slice(0, i)}<span class="ab-gap"></span>${k.slice(i + 1)}</p>${lineW()}`, `${k} (${k[i]})`); });
 W_SHEETS.W4.gens.push(() => { const k = fresh(wPool(LAUT_LONG)), sy = WORDS[k] || [k]; let s = shuffle(sy); if(sy.length > 1) for(let t = 0; t < 5 && s.join() === sy.join(); t++) s = shuffle(sy);
@@ -13901,7 +13912,7 @@ const HEFT_CSS = `.page.hf-p{padding-bottom:9mm}.hf-main.hf-grow{display:flex;fl
 .wa-hp{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:4mm 0}.wa-hr{display:flex;gap:4mm;border:.4mm solid #999;border-radius:3mm;padding:4mm}.wa-hs{width:23mm;flex:none;display:flex;align-items:center;justify-content:center}.wa-hr h2{font-size:16pt;margin:0 0 1mm}.wa-hr h2 small{font-size:11pt;font-weight:400}.wa-hr p{margin:0 0 1mm;font-size:12pt}.wa-hb{color:#444}
 .ab-lt{align-self:stretch;font-size:14pt;line-height:1.45;text-align:left}.ab-lt p{margin:0 0 2.5mm}.ab-lt .ab-box{vertical-align:middle;margin-left:1mm}.ab-lt .lt-w span{margin-right:4mm}.ab-lt .ab-lrow .lt-s{white-space:nowrap}.ab-lt .ab-lrow{margin:0 0 2.5mm}.lt-opts{display:flex;flex-direction:column;gap:2mm}.lt-bank{display:flex;gap:4mm;flex-wrap:wrap}.lt-bank span{border:.3mm solid #888;border-radius:1.5mm;padding:.5mm 2.5mm}.lt-gap{display:inline-block;width:38mm;border-bottom:1.6px solid #222;height:1em;vertical-align:baseline}
 .ab-lrow{display:flex;align-items:flex-end;gap:3mm;margin:2mm 0;align-self:stretch;width:100%}.ab-lrow .ab-wline{flex:1;margin:0}.ab-lrow .ab-sent{white-space:nowrap;margin:0}
-.ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}.ab-kx{position:relative;display:inline-block}.ab-kx::after{content:'X';position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;font-family:'Stufenfibel',sans-serif;font-weight:400;color:#666;font-size:1.25em;line-height:1}
+.ab-rw,.ab-bsp-v{font-family:'Stufenfibel',sans-serif;color:#777;font-size:15pt}.ab-rw{display:block;padding:1.5mm 2.5mm;letter-spacing:.5mm}.ab-rw[hidden]{display:none}.ab-bsp-v{display:flex;align-items:center;justify-content:center;height:100%}.hb-gap .ab-bsp-v{font-size:inherit}.ab-bsp-lab{display:inline-block;font-size:10pt;font-weight:700;color:#555;border:1.2px solid #777;border-radius:2mm;padding:0 2mm;margin:0 0 1.5mm}.ab-bsp-sol{margin-top:2mm;font-size:12.5pt;color:#444}.ab-kx{position:relative;display:inline-block}.ab-kx::after{content:'X';position:absolute;left:0;right:0;top:52%;transform:translateY(-50%);text-align:center;font-family:'Stufenfibel',sans-serif;font-weight:400;color:#666;font-size:1.25em;line-height:1}
 .len-opts{flex-wrap:wrap;gap:1mm 5mm}.len-opts span{white-space:nowrap}
 .ab-stufe{font-size:12pt;font-weight:600;color:#555;margin-left:2mm;white-space:nowrap}
 .hf-kis{margin-top:6mm;border:2px solid #222;border-radius:3mm;padding:3mm 5mm;break-inside:avoid}.hf-kis.kurz{display:flex;flex-wrap:wrap;align-items:center;gap:1mm 7mm;margin-top:3mm;padding:2mm 4mm}.hf-kis.kurz h2{width:100%;font-size:12pt}.hf-kis.kurz .hf-kis-row{padding:0;font-size:12pt;gap:2.5mm}.hf-kis h2{font-size:14pt;margin:0 0 1mm}.hf-kis-row{display:flex;align-items:center;gap:4mm;font-size:14pt;padding:1.5mm 0}.hf-kis-row .kb{width:8mm;height:8mm;border:2px solid #222;border-radius:1.5mm;flex:none}.hf-kis-row svg{width:8mm;height:8mm;flex:none}
@@ -14026,6 +14037,31 @@ function heftStufe(t, p){
   return o;
 }
 const HEFT_RESERVE = 6;   /* mm, die Kopf- und Fußzeile im Heft mehr brauchen als die Fußzeile eines einzelnen Blatts */
+/* Beispiel ganz vorgemacht (grau): Einstieg und – seit der Prüfung vom 05.12.2026 (H1) – die erste Aufgabe jeder Aufgabenart,
+   die im Kapitel zum ersten Mal vorkommt. */
+function bspFill(t1, sol0){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
+  rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
+  const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
+  if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
+    sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
+  const wp = t1.querySelector('[data-wafill]');   /* Wortarten: Zeichen über die Wörter setzen */
+  if(wp){ wp.querySelectorAll('.wa-pw>i').forEach((b, i) => { const k = wp.dataset.wafill[i]; if(WA_FILL[k]) b.innerHTML = waSym(k, 10, 'mm'); }); return; }
+  const gray = v => `<span class="ab-bsp-v">${escHtml(String(v))}</span>`, cross = e => { e.innerHTML = e.innerHTML.replace('☐', '<span class="ab-kx">☐</span>'); };
+  /* Kästen, Felder und Ankreuz-Kästchen mit bekanntem Inhalt (data-v), Zeiger einzeichnen (data-uhr) – DS1, 22.12.2026 */
+  const dv = [...t1.querySelectorAll('[data-v]')], uhr = [...t1.querySelectorAll('[data-uhr]')];
+  dv.forEach(e => e.dataset.v === 'x' ? cross(e) : e.innerHTML = gray(e.dataset.v));
+  uhr.forEach(e => { const [h, m] = e.dataset.uhr.split(':'); e.innerHTML = clockSvg(+h, +m, {size:200, ring:false}); });
+  const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
+  if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = gray(fv[i]); });
+  if(uhr.length || dv.length && !t1.querySelector('.ab-wline')) return;   /* alles steht schon an seinem Platz; mit Schreibzeilen bleibt „Lösung: …“ darunter */
+  /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
+  const opt = String(sol0 ?? '').trim(), kx = !fv && one ? [...t1.querySelectorAll('.ab-body span, .ab-body label')].filter(e => { const o = e.textContent.replace(/^☐\s+/, '').trim(); return e.children.length === 0 && /^☐\s/.test(e.textContent) && (o === opt || opt.endsWith(': ' + o)); }) : [];
+  if(kx.length === 1) cross(kx[0]);
+  /* ein Kasten: nur eine Zahl (auch mit Einheit dahinter) oder ein einzelnes Wort hineinschreiben, sonst nichts raten */
+  else if(!fv && !dv.length && one && bx.length === 1 && /^(\d+( [a-zäöüA-ZÄÖÜ€]+)?|\S+)$/.test(opt) && !/[:=]/.test(opt)) bx[0].innerHTML = gray(opt.replace(/ .*$/, ''));
+  else if(!fv && !dv.length && bx.length > 1 && opt.split(/\s*[;,]\s*/).length === bx.length && !/[:=]/.test(opt)) opt.split(/\s*[;,]\s*/).forEach((v, i) => bx[i].innerHTML = gray(v));   /* mehrere Kästen: jede Lösung in ihren Kasten (H1) */
+  else if(!fv && !rw.length && sol0 && sol0 !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(sol0)}</b></div>`);
+}
 async function heftPages(pid, specs, prog = () => {}){
   const keep = {...app.sheet}, H = app.heft, items = [], raw0 = sheetRaw, w0 = app.sheetWorld; sheetRaw = true;
   const chK = {}; let curCh;   /* Schlüssel der Aufgaben je Kapitel: spätere Seiten wiederholen sie möglichst nicht (Stefan 04.12.2026) */
@@ -14065,23 +14101,6 @@ async function heftPages(pid, specs, prog = () => {}){
     if(app.sheet.gross) return full(t, {...o, gross:false});   /* passt groß nicht einmal eine Aufgabe (z. B. lange Texte): diese Seite normal groß (Stefan 26.11.) */
     return r0;
   }
-  /* Beispiel ganz vorgemacht (grau): Einstieg und – seit der Prüfung vom 05.12.2026 (H1) – die erste Aufgabe jeder Aufgabenart,
-     die im Kapitel zum ersten Mal vorkommt. */
-  const bspFill = (t1, sol0) => { t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
-            rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
-            const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
-            if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
-              sr.innerHTML = srTable(D, op, A, B, {color: tb.classList.contains('sr-color'), rw: empty, ...(md === 'stellen' ? {} : {carry: srCarry(D, op, A, B), res: op === '+' ? A + B : A - B})}); }
-            const wp = t1.querySelector('[data-wafill]');   /* Wortarten: Zeichen über die Wörter setzen */
-            if(wp){ wp.querySelectorAll('.wa-pw>i').forEach((b, i) => { const k = wp.dataset.wafill[i]; if(WA_FILL[k]) b.innerHTML = waSym(k, 10, 'mm'); }); return; }
-            const fv = sr ? [] : fl?.dataset.fill ? fl.dataset.fill.split('|') : null;
-            if(fv && fl) fl.querySelectorAll('.ab-box').forEach((b, i) => { if(fv[i] != null) b.innerHTML = `<span class="ab-bsp-v">${escHtml(fv[i])}</span>`; });
-            /* Ankreuzen: Im Beispiel ist das richtige Kästchen angekreuzt statt „Lösung: …“ darunter (Stefan 04.12.2026: „Warum nicht angekreuzt?“) */
-            const kx = !fv && one ? [...t1.querySelectorAll('.ab-body span')].filter(e => e.children.length === 0 && /^☐\s/.test(e.textContent) && e.textContent.replace(/^☐\s+/, '').trim() === String(sol0).trim()) : [];
-            if(kx.length === 1) kx[0].innerHTML = kx[0].innerHTML.replace('☐', '<span class="ab-kx">☐</span>');
-            else if(!fv && one && bx.length === 1) bx[0].innerHTML = `<span class="ab-bsp-v">${escHtml(String(sol0).replace(/ .*$/, ''))}</span>`;
-            else if(!fv && bx.length > 1 && sol0 != null && String(sol0).split(/\s*[;,]\s*/).length === bx.length){ const vs = String(sol0).split(/\s*[;,]\s*/); bx.forEach((b, i) => b.innerHTML = `<span class="ab-bsp-v">${escHtml(vs[i])}</span>`); }   /* mehrere Kästen: jede Lösung in ihren Kasten (H1) */
-            else if(!fv && !rw.length && sol0 && sol0 !== '–') t1.insertAdjacentHTML('beforeend', `<div class="ab-bsp-sol">Lösung: <b>${escHtml(sol0)}</b></div>`); };
   const chArt = {};   /* Aufgabenarten je Kapitel, die schon vorgemacht sind */
   const newArts = (r, sp, ch, only) => { if(ch === undefined || sp.t.topic.startsWith('B:')) return;
     const seen = chArt[ch] ||= new Set(), tp = sp.t.topic + '|' + (sp.o?.paket || '');
@@ -15101,7 +15120,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.50.0 · 21.12.2026';
+const APP_VERSION = '0.50.1 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];

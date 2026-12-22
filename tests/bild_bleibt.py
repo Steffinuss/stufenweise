@@ -39,6 +39,7 @@ async def main():
             await pg.goto(URL); await pg.wait_for_timeout(400)
             await pg.evaluate("settings.roundLen=0; saveSettings()")
 
+            # Falsche Antworten immer „Ergebnis + 1“ …: feste Zahlen (1, 2, 3) waren manchmal zufällig richtig, dann gab es kein Feld mehr (D5, 22.12.2026)
             async def flow(name, steps):
                 pos = []
                 for js in steps:
@@ -52,13 +53,13 @@ async def main():
                     await pg.evaluate(f"({SET})(100,'{m}','2','{view}')")
                     await flow(f'{m} {view} richtig', [None, USE, f"{FILL}({RES})", CHECK])
                     await pg.evaluate(f"({SET})(100,'{m}','2','{view}')")
-                    await flow(f'{m} {view} Kopf falsch', [None, f"{FILL}(1); {CHECK}", f"{FILL}(2); {CHECK}", USE, f"{FILL}(3); {CHECK}", f"{FILL}({RES}); {CHECK}"])
+                    await flow(f'{m} {view} Kopf falsch', [None, f"{FILL}({RES} + 1); {CHECK}", f"{FILL}({RES} + 2); {CHECK}", USE, f"{FILL}({RES} + 3); {CHECK}", f"{FILL}({RES}); {CHECK}"])
             await pg.evaluate("app.ctx='practice'; settings.subject='M'; leaveMode(); app.mode='times'; render(); timesRandom()")
             await flow('Einmaleins richtig', [None, f"{FILL}(app.times.a*app.times.b)", CHECK])
             await pg.evaluate("timesRandom()")
-            await flow('Einmaleins falsch', [None, f"{FILL}(1); {CHECK}", f"{FILL}(2); {CHECK}", f"{FILL}(app.times.a*app.times.b); {CHECK}"])
+            await flow('Einmaleins falsch', [None, f"{FILL}(app.times.a*app.times.b + 1); {CHECK}", f"{FILL}(app.times.a*app.times.b + 2); {CHECK}", f"{FILL}(app.times.a*app.times.b); {CHECK}"])
             await pg.evaluate("app.ctx='practice'; settings.subject='M'; leaveMode(); app.mode='number'; app.range=1000; render(); startRandom()")
-            await flow('Zahlen zählen', [None, f"{FILL}(1); {CHECK}", f"{FILL}(task().a); {CHECK}"])
+            await flow('Zahlen zählen', [None, f"{FILL}(task().a + 1); {CHECK}", f"{FILL}(task().a); {CHECK}"])
             await pg.evaluate("app.ctx='practice'; settings.subject='M'; leaveMode(); app.mode='blitz'; render(); app.blitz.dur=0.3")
             await flow('Blitzblick', ["blitzStart()", "new Promise(r=>setTimeout(r,700))", f"{FILL}(app.blitz.n+3); blitzCheck()", f"{FILL}(app.blitz.n); blitzCheck()"])
             for lvl in ['U1', 'U4', 'G2', 'H1', 'H4', 'Z2', 'L2', 'L5', 'W1', 'W4']:

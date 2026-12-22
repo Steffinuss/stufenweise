@@ -7,6 +7,20 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.50.1 – 22.12.2026
+
+Fehler aus der Durchsicht vom 22.12.2026 (DS1), freigegeben auf Stefans „DS1 beheben, freigeben“ (22.12.2026, 11:43).
+
+- **Fehler behoben (Arbeitsheft, vorgemachte Beispiele):** Im Beispiel stand bei einigen Aufgabenarten etwas Falsches in den Kästen („halb halb“, „3 Uhr Uhr“, „Zug:“, „A = 12“, ganze Rechnung statt Ergebnis, im Zahlenhaus und bei der Schüttelbox die falsche Zahl). Jetzt kennt jeder Kasten seinen Inhalt. Vorher leere Kästen sind ausgefüllt (Uhr digital, Zeitspannen, Stellenwert, Nachbarzahlen, Rechnen über die 10, Euro und Cent, Taschenrechner, Hundertertafel, Tausenderbuch, Satzzeichen, Sätze ordnen), bei „Zeichne die Zeiger“ sind die Zeiger eingezeichnet, bei „Kreuze an“ ist öfter das richtige Kästchen angekreuzt. **Schon gedruckte Hefte:** Seiten „Einstieg“ und Beispiele prüfen oder das Heft neu erstellen.
+- **Fehler behoben (Unterricht und Materialkiste):** Das Bild des gewählten Werkzeugs verschwand in der Leiste (dunkel auf dunkel). Jetzt heller Grund mit dunklem Rahmen.
+- **Fehler behoben (Startseite Mathe):** Die Kachel „Zehnerpartner“ fehlte.
+- **Fehler behoben (Deutsch, Lesen):** Zwei Kacheln hießen „Wörter“. L10 heißt jetzt „Schwere Wörter“.
+- **Fehler behoben (Aufgaben mit zwei richtigen Antworten):** „Stimmt das?“ (L6) ohne Sätze, die doch stimmen (Messer: essen, Uhr: telefonieren, Hammer: Nagel ziehen …). Zeitform (L11) mit „Jetzt“ statt „Heute“ (auch „Heute ging ich …“ ist richtig). Satzanfänge (W11): „Danach“ steht beim letzten Satz nicht mehr zur Wahl.
+- **Fehler behoben (Einkaufen, G4):** Beim Kassenbon gibt es immer Rückgeld (vorher manchmal 0,00 €), beim Preisschild immer drei Antworten.
+- **Fehler behoben (Handy):** Die Zerlegung bei „über 10“ war links und rechts abgeschnitten.
+- Neuer Test `heft_beispiele`: alle Aufgabenarten aller Blätter in allen Einstellungen.
+- Test `bild_bleibt` stabil (D5): Die falschen Antworten im Test waren manchmal zufällig richtig; an der App lag es nicht.
+
 ## 0.50.0 – 21.12.2026
 
 - **Fehler behoben (22.12.2026):** Die Datei `version.json` war seit 0.49.0 leer. Geräte bekamen deshalb keinen Hinweis „Neue Version“, und das GitHub-Release wurde nicht angelegt. Neuer Test prüft die Datei.
