@@ -23,6 +23,7 @@ Auftrag Stefan 22.12.2026, 11:17: ganze App mit höherwertigem Modell (Opus 5.6)
 - [ ] **DS6 Kachel-Bilder beim Üben** statt Schriftzeichen (Entwurf im Doc). **DS7** „tippe an“, Hilfe, Abwählen; Rabe, Limo, Löffel, Schal, Nudel.
 - [ ] **DS8** „viertel vier / dreiviertel vier“ als Schalter. **DS9** `lautNorm`: ai/ei, eu/oi, ts/z, Doppelvokale. **DS10** `sw.js`: nach 3 s ohne Antwort die gespeicherte App.
 - Tests: `kinder_sim`/`simlib` lesen „L12“ als Stufe 1 (`p[1][1]`).
+- **Beim Beheben von DS1 aufgefallen, noch offen (klein):** Sachaufgaben „Es sind noch 1 Fotos auf dem Handy“ (Einzahl); Handy im Konzentrationsmodus: „Aufgabe 1 von 10“ überlappt „Pause“; „Welcher Satz kommt als Nächstes?“ bei Postkarte, „Ich stelle mich vor“ und Bewerbung mit mehr als einer sinnvollen Antwort.
 
 ## Arbeitspaket Wortarten mit Montessori-Zeichen (WA) (Stefan, 21.12.2026, 17:29) – **freigegeben mit 0.49.0** (21.12.2026)
 
