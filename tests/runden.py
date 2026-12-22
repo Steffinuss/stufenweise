@@ -7,7 +7,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1180,'height':820}); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(500)
         # Lesen L3: solve items by choosing correct
-        await pg.evaluate("leaveMode(); settings.subject='D'; app.mode='read'; Object.assign(app.read,{lvl:'L3',item:null}); render();")
+        await pg.evaluate("leaveMode(); settings.subject='D'; app.mode='read'; Object.assign(app.read,{lvl:'L3',item:null}); blkMem('L3').done = true; render();")  # „Schwerer“ gibt es erst, wenn alle Aufgabenarten dran waren (bloecke.py)
         for i in range(10):
             await pg.evaluate("(()=>{const R=app.read; if(R.item.type==='choice'){R.r.choice=R.item.correct; readCheck();} else { readControl({id:'r-show'}); } })()")
             if i<9: await pg.evaluate("readNew()")

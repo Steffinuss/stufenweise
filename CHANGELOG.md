@@ -7,6 +7,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.54.0 – 22.12.2026
+
+**Üben in Blöcken (KC-F1)**, Stefan: „F1 A / bauen, und wenn alles passt direkt freigeben“ (22.12.2026, 20:55).
+
+- **Eine Aufgabenart je Runde statt gemischt:** L3, L11, W6, U1–U6, G2, G3, H2, H5, Z2, Z3. Nach 5 gleich richtigen Aufgaben kommt mit der nächsten Runde die nächste Art, vorher wird sie vorgemacht. Der Rückblick nennt sie. „Schwerer“ gibt es erst, wenn alle Arten dran waren. Der Stand wird je Kind gemerkt.
+- **Auch in U4b (auf die Minute) und Daten T1, T3, T4, T5:** Diese Stufen kamen nach dem Komplettcheck dazu und mischten ebenfalls. Bei „Daten“ standen Blöcke schon im Konzept und fehlten in 0.53.0.
+- **Auswahl „Aufgabe“** oben in der Einstellleiste. Test, Aufwärmen, Blätter und Hefte sind unverändert.
+- **Mehr verschiedene Aufgaben** bei Satz umstellen, Nomen, Längen und Gewichte; die letzten sechs Aufgaben wiederholen sich nicht.
+
 ## 0.53.0 – 22.12.2026
 
 **Neuer Bereich „Daten“ (KC-F12)**, freigegeben auf Stefans „Du hast für alles mein OK … gib direkt frei“ (22.12.2026, 19:18). Schließt die Lücke zum Bildungsplan GENT, Mathematik 2.1.4 „Daten erfassen und darstellen“.

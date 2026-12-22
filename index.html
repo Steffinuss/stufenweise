@@ -1917,7 +1917,7 @@ function trackRun(e){
   if(!guideZones(p.id, subjOfKey(k) || 'M').includes(k)) return;
   app.run ??= {}; const r = app.run[k] ??= []; r.push(!!e.ok && (e.tries ?? 1) <= 1); if(r.length > 10) r.shift();
   app.offered ??= {};
-  if(r.length >= 10 && r.filter(Boolean).length >= 9 && !app.offered[k] && !roundOn()){ app.offered[k] = true; showLevelUp(k); }
+  if(r.length >= 10 && r.filter(Boolean).length >= 9 && !app.offered[k] && !roundOn() && !blkOpen()){ app.offered[k] = true; showLevelUp(k); }
 }
 function showLevelUp(k){
   document.querySelector('.lvlup')?.remove();
@@ -4774,9 +4774,9 @@ function roundEnd(){
   const ws = document.querySelector('.workspace'); if(!ws) return;
   document.querySelector('.round-end')?.remove(); document.querySelector('.adapt-tip')?.remove();
   const R = app.round, n = R.res.length, good = R.res.filter(x => x === true).length, skipped = R.res.filter(x => x === 'skip').length;
-  const up = roundStep(1), down = roundStep(-1), strong = good >= Math.ceil(n*0.9), weak = good < n/2;
+  const offen = blkOpen(), up = offen ? null : roundStep(1), down = roundStep(-1), strong = good >= Math.ceil(n*0.9), weak = good < n/2;
   /* Geführte Oberfläche: bei einer sehr guten Runde in einer Förderzone einen Kurztest für die nächste Stufe anbieten */
-  const zk = activeZoneKey(), p = curProfile(), kurz = strong && !up && zk && p && guideOn() && guideZones(p.id, subjOfKey(zk) || 'M').includes(zk);
+  const zk = activeZoneKey(), p = curProfile(), kurz = strong && !offen && !up && zk && p && guideOn() && guideZones(p.id, subjOfKey(zk) || 'M').includes(zk);
   if(kurz){ document.querySelector('.lvlup')?.remove(); (app.offered ??= {})[zk] = true; }
   const msg = skipped >= n/2 ? 'Viele Aufgaben übersprungen. Probier es noch einmal – du schaffst das!' : good === n ? 'Alles gleich richtig. Super!' : strong ? 'Fast alles gleich richtig. Stark!' : weak ? 'Das war nicht leicht. Gut, dass du drangeblieben bist.' : 'Gut gemacht!';
   const sv = d => `<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -4791,7 +4791,7 @@ function roundEnd(){
   const d = document.createElement('div'); d.className = 'round-end'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Runde geschafft');
   const head = good === 0 || skipped >= n/2 ? 'Runde vorbei' : 'Geschafft!';   /* „Geschafft!“ nur, wenn auch etwas gelöst wurde */
   d.setAttribute('aria-label', head);
-  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p>${pmPractice() && pmMem().next != null ? `<p class="pm-nextround">Nächste Runde: ${pmMem().nextStep != null ? `neuer Schritt – ${escHtml(psName(psList()[pmMem().nextStep]))}, ` : ''}${pmWith(pmStage({v: pmMem().next}))}.</p>` : ''}<div class="acts">${acts.join('')}</div></div>`;
+  d.innerHTML = `<div class="round-card"><h2>${head}</h2>${roundBarHtml(R.res, n, false)}<p><b>${n} Aufgaben</b> – ${good} davon gleich richtig${skipped ? `, ${skipped} übersprungen` : ''}.</p><p>${msg}</p>${pmPractice() && pmMem().next != null ? `<p class="pm-nextround">Nächste Runde: ${pmMem().nextStep != null ? `neuer Schritt – ${escHtml(psName(psList()[pmMem().nextStep]))}, ` : ''}${pmWith(pmStage({v: pmMem().next}))}.</p>` : ''}${blkNextName() ? `<p class="pm-nextround">Nächste Runde: ${escHtml(blkNextName())}</p>` : ''}<div class="acts">${acts.join('')}</div></div>`;
   d.addEventListener('click', ev => {
     const b = ev.target.closest('[data-round]'); if(!b) return;
     d.remove(); app.round = {key:null, res:[]};
@@ -6815,9 +6815,9 @@ function compoundItem(kern){
 /* Grammatik (L11): Satzarten, Verben, Nomen, Umstellprobe, Zeitformen, Mehrzahl */
 const G_SATZ = [['Wann fährt der nächste Bus', '?'], ['Ich gehe heute zum Fußball', '.'], ['Pass auf, das Glas fällt', '!'], ['Hast du deine Jacke dabei', '?'], ['Morgen schreiben wir einen Test', '.'], ['Hilfe, das Wasser ist zu heiß', '!'], ['Wo ist mein Handy', '?'], ['Die Pause dauert 20 Minuten', '.'], ['Kommst du heute mit ins Kino', '?'], ['Mach bitte das Fenster zu', '!'], ['Lea arbeitet in einer Bäckerei', '.'], ['Wie viel kostet das Brot', '?']];
 const G_VERB = [['Tom kauft im Laden ein Brot.', 'kauft', ['Laden', 'Brot']], ['Die Kinder spielen auf dem Hof.', 'spielen', ['Kinder', 'Hof']], ['Lea schreibt eine Nachricht.', 'schreibt', ['Lea', 'Nachricht']], ['Der Hund bellt laut.', 'bellt', ['Hund', 'laut']], ['Mia trinkt einen Tee.', 'trinkt', ['Mia', 'Tee']], ['Wir fahren mit dem Bus.', 'fahren', ['Wir', 'Bus']], ['Ben repariert sein Fahrrad.', 'repariert', ['Ben', 'Fahrrad']], ['Die Sonne scheint hell.', 'scheint', ['Sonne', 'hell']], ['Emre gießt die Pflanzen.', 'gießt', ['Emre', 'Pflanzen']], ['Ali wäscht seine Hände.', 'wäscht', ['Hände', 'seine']]];
-const G_NOMEN = [['Der Bus hält an der Ampel.', 'Ampel', ['hält', 'an']], ['Mia isst gern Nudeln.', 'Nudeln', ['isst', 'gern']], ['Wir gehen heute ins Kino.', 'Kino', ['gehen', 'heute']], ['Tom liest ein spannendes Buch.', 'Buch', ['liest', 'spannendes']], ['Die Katze schläft auf dem Sofa.', 'Sofa', ['schläft', 'auf']], ['Lea trinkt kaltes Wasser.', 'Wasser', ['trinkt', 'kaltes']], ['Ben spielt laut Gitarre.', 'Gitarre', ['spielt', 'laut']], ['Nina kauft frisches Obst.', 'Obst', ['kauft', 'frisches']]];
+const G_NOMEN = [['Der Bus hält an der Ampel.', 'Ampel', ['hält', 'an']], ['Mia isst gern Nudeln.', 'Nudeln', ['isst', 'gern']], ['Wir gehen heute ins Kino.', 'Kino', ['gehen', 'heute']], ['Tom liest ein spannendes Buch.', 'Buch', ['liest', 'spannendes']], ['Die Katze schläft auf dem Sofa.', 'Sofa', ['schläft', 'auf']], ['Lea trinkt kaltes Wasser.', 'Wasser', ['trinkt', 'kaltes']], ['Ben spielt laut Gitarre.', 'Gitarre', ['spielt', 'laut']], ['Nina kauft frisches Obst.', 'Obst', ['kauft', 'frisches']], ['Emre repariert schnell das Fahrrad.', 'Fahrrad', ['repariert', 'schnell']], ['Oma backt heute einen Kuchen.', 'Kuchen', ['backt', 'heute']], ['Der kleine Hund schläft.', 'Hund', ['kleine', 'schläft']], ['Wir essen gern Suppe.', 'Suppe', ['essen', 'gern']]];
 /* Umstellprobe: [Wer, Verb, Zeit/Ort, Rest] – das Verb bleibt an zweiter Stelle */
-const G_UMST = [['Tom', 'kauft', 'am Montag', 'ein Brot'], ['Lea', 'fährt', 'morgen', 'nach Ulm'], ['Die Klasse', 'macht', 'im Sommer', 'einen Ausflug'], ['Emre', 'arbeitet', 'jeden Tag', 'in der Gärtnerei'], ['Mia', 'trifft', 'nach der Schule', 'ihre Freundin'], ['Ben', 'spielt', 'am Abend', 'Fußball'], ['Wir', 'essen', 'in der Pause', 'einen Apfel'], ['Sara', 'besucht', 'am Wochenende', 'ihre Oma']];
+const G_UMST = [['Tom', 'kauft', 'am Montag', 'ein Brot'], ['Lea', 'fährt', 'morgen', 'nach Ulm'], ['Die Klasse', 'macht', 'im Sommer', 'einen Ausflug'], ['Emre', 'arbeitet', 'jeden Tag', 'in der Gärtnerei'], ['Mia', 'trifft', 'nach der Schule', 'ihre Freundin'], ['Ben', 'spielt', 'am Abend', 'Fußball'], ['Wir', 'essen', 'in der Pause', 'einen Apfel'], ['Sara', 'besucht', 'am Wochenende', 'ihre Oma'], ['Oma', 'backt', 'am Sonntag', 'einen Kuchen'], ['Paul', 'putzt', 'nach dem Essen', 'den Tisch'], ['Ali', 'hört', 'im Bus', 'Musik'], ['Die Kinder', 'spielen', 'nach dem Regen', 'auf dem Hof'], ['Herr Kaya', 'repariert', 'am Morgen', 'das Auto'], ['Nina', 'schreibt', 'am Nachmittag', 'eine Nachricht']];
 /* Zeitformen: [Person, Gegenwart, Vergangenheit, Rest]. „Jetzt“ statt „Heute“: „Heute ging ich ins Kino“ ist auch richtig (DS1, 22.12.2026) */
 const G_ZEIT = [['ich', 'gehe', 'ging', 'ins Kino'], ['ich', 'esse', 'aß', 'eine Pizza'], ['ich', 'fahre', 'fuhr', 'mit dem Bus'], ['ich', 'schreibe', 'schrieb', 'einen Brief'], ['ich', 'trinke', 'trank', 'einen Saft'], ['ich', 'sehe', 'sah', 'einen Film'], ['ich', 'spiele', 'spielte', 'Fußball'], ['ich', 'kaufe', 'kaufte', 'ein Heft'], ['wir', 'gehen', 'gingen', 'in den Park'], ['wir', 'lachen', 'lachten', 'viel']];
 const G_MEHR = [['der Baum', 'die Bäume', 'die Baume', 'die Baumen'], ['das Buch', 'die Bücher', 'die Buchs', 'die Buchen'], ['der Apfel', 'die Äpfel', 'die Apfels', 'die Apfeln'], ['die Hand', 'die Hände', 'die Hands', 'die Handen'], ['das Kind', 'die Kinder', 'die Kinds', 'die Kinde'], ['die Katze', 'die Katzen', 'die Katzes', 'die Kätze'], ['der Stuhl', 'die Stühle', 'die Stuhls', 'die Stuhlen'], ['das Haus', 'die Häuser', 'die Hause', 'die Hausen'], ['die Maus', 'die Mäuse', 'die Mausen', 'die Maus']];
@@ -7496,7 +7496,7 @@ const calPair = c => { const t = rnd(1, c.n - 8), e = t + rnd(3, 8), e2 = (() =>
 CLOCK.U6 = [
   () => { const c = calMonth(), d = rnd(1, c.n), i = wdIdx(c.y, c.mo, d); return mkChoice({kern:true, layout:'side', html: calHtml(c.y, c.mo), q:`Welcher Wochentag ist der ${d}. ${MONATE[c.mo]}?`, prompt:'Schau in den Kalender. Beantworte dann die Frage.', label:`Kalender: Wochentag am ${d}.${c.mo + 1}.`, tip:'Noch nicht. Suche die Zahl im Kalender. Fahre dann nach oben zum Wochentag.'}, opt3(WD7[i], [WD7[(i + 1) % 7], WD7[(i + 6) % 7], WD7[(i + 2) % 7]])); },
   () => { const c = calMonth(), p = calPair(c); return mkChoice({layout:'side', html: calHtml(c.y, c.mo, {marks:{[p.e]: p.n1, [p.e2]: p.n2}, today:p.t}), q:`In wie vielen Tagen ist „${p.n1}“?`, prompt:'Schau in den Kalender. Beantworte dann die Frage.', label:`Kalender: Tage bis Termin (${p.e - p.t})`, tip:'Noch nicht. Zähle die Tage von heute bis zum Termin. Den heutigen Tag zählst du nicht mit.'}, opt3(`in ${p.e - p.t} Tagen`, [`in ${p.e - p.t + 1} Tagen`, `in ${p.e - p.t - 1} Tagen`, `in ${p.e} Tagen`])); },
-  () => { const c = calMonth(), p = calPair(c), f = d => `am ${WD7[wdIdx(c.y, c.mo, d)]}, ${d}. ${MONATE[c.mo]}`; return mkChoice({layout:'side', html: calHtml(c.y, c.mo, {marks:{[p.e]: p.n1, [p.e2]: p.n2}}), q:`Wann ist „${p.n1}“?`, prompt:'Schau in den Kalender. Beantworte dann die Frage.', label:`Kalender: Termin finden`, tip:'Noch nicht. Suche den Termin im Kalender. Lies Zahl und Wochentag.'}, opt3(f(p.e), [f(p.e2), `am ${WD7[(wdIdx(c.y, c.mo, p.e) + 1) % 7]}, ${p.e}. ${MONATE[c.mo]}`])); },
+  () => { const c = calMonth(), p = calPair(c), f = d => `am ${WD7[wdIdx(c.y, c.mo, d)]}, ${d}. ${MONATE[c.mo]}`; return mkChoice({layout:'side', html: calHtml(c.y, c.mo, {marks:{[p.e]: p.n1, [p.e2]: p.n2}}), q:`Wann ist „${p.n1}“?`, prompt:'Schau in den Kalender. Beantworte dann die Frage.', label:`Kalender: Termin finden (${p.e}.${c.mo + 1}.)`, tip:'Noch nicht. Suche den Termin im Kalender. Lies Zahl und Wochentag.'}, opt3(f(p.e), [f(p.e2), `am ${WD7[(wdIdx(c.y, c.mo, p.e) + 1) % 7]}, ${p.e}. ${MONATE[c.mo]}`])); },
   () => { const i = rnd(0, 6), [w, k] = pick([['morgen', 1], ['übermorgen', 2], ['gestern', -1], ['vorgestern', -2]]); return mkChoice({layout:'col', text:`Heute ist ${WD7[i]}.`, textCls:'rd-text', prompt:`Welcher Tag ist ${w}?`, label:`Wochentage: ${w} (heute ${WD7[i]})`, tip:'Noch nicht. Sag die Wochentage der Reihe nach auf: Montag, Dienstag, Mittwoch …'}, opt3(WD7[(i + k + 7) % 7], [WD7[(i - k + 7) % 7], WD7[(i + k + 8) % 7], WD7[i]])); },
   () => { const i = rnd(0, 11), after = Math.random() < .6; return mkChoice({layout:'col', text:`Die Monate: Januar, Februar, März …`, textCls:'rd-text', prompt:`Welcher Monat kommt ${after ? 'nach' : 'vor'} ${MONATE[i]}?`, label:`Monate: ${after ? 'nach' : 'vor'} ${MONATE[i]}`, tip:'Noch nicht. Sag die Monate der Reihe nach auf.'}, opt3(MONATE[(i + (after ? 1 : 11)) % 12], [MONATE[(i + (after ? 11 : 1)) % 12], MONATE[(i + 2) % 12], MONATE[(i + 6) % 12]])); },
   () => { const c = calMonth(), d = rnd(1, c.n), dd = String(d).padStart(2, '0'), mm = String(c.mo + 1).padStart(2, '0'); return mkChoice({layout:'col', text:`${d}. ${MONATE[c.mo]} ${c.y}`, textCls:'rd-text', prompt:'Wie schreibt man dieses Datum kurz?', label:`Datum kurz: ${dd}.${mm}.`, tip:'Noch nicht. Zuerst der Tag, dann der Monat als Zahl, dann das Jahr.'}, opt3(`${dd}.${mm}.${c.y}`, [`${mm}.${dd}.${c.y}`, `${dd}.${String(c.mo + 2).padStart(2, '0')}.${c.y}`, `${c.y}.${mm}.${dd}`])); }
@@ -7655,16 +7655,16 @@ const G_ITEMS = {
   G2: [
     () => { const [thing, , q, v, u] = fresh(LEN_ALLTAG);
       return mkChoice({kern:true, layout:'col', prompt:`${q} ungefähr?`, label:`Längen schätzen: ${thing}`, tip:'Noch nicht. Stell es dir vor: 1 cm ist so breit wie ein Fingernagel, 1 m ist ein großer Schritt.'}, [`${v} ${u}`, ...['cm', 'm', 'km'].filter(x => x !== u).map(x => `${v} ${x}`)]); },
-    () => { const m = rnd(1, 5); return mkChoice({layout:'col', text:'1 m = 100 cm', textCls:'rd-text', prompt:`Wie viele Zentimeter sind ${m} m?`, label:`umrechnen ${m} m in cm`, tip:'Noch nicht. 1 Meter hat 100 Zentimeter.'}, opt3(`${m*100} cm`, [`${m*10} cm`, `${m} cm`, `${m*1000} cm`])); },
-    () => { const [a, b, big] = pick([['1 m', '90 cm', 0], ['50 cm', '1 m', 1], ['2 m', '150 cm', 0], ['120 cm', '1 m', 0], ['1 km', '900 m', 0], ['80 cm', '1 m', 1]]); return mkChoice({layout:'row', prompt:'Was ist länger?', label:`vergleichen ${a} / ${b}`, tip:'Noch nicht. Rechne beides in die gleiche Einheit um: 1 m = 100 cm.'}, big ? [b, a] : [a, b]); },
-    () => { const c = rnd(1, 4)*50 + 100; return mkChoice({layout:'col', text:`Ein Regal ist ${c} cm breit.`, textCls:'rd-text', prompt:'Wie viel ist das in Metern?', label:`umrechnen ${c} cm in m`, tip:'Noch nicht. 100 cm sind 1 m. 50 cm sind ein halber Meter.'}, opt3(`${String(c/100).replace('.', ',')} m`, [`${c} m`, `${c/10} m`, `${Math.floor(c/100)} m`])); }
+    () => { const m = rnd(1, 10); return mkChoice({layout:'col', text:'1 m = 100 cm', textCls:'rd-text', prompt:`Wie viele Zentimeter sind ${m} m?`, label:`umrechnen ${m} m in cm`, tip:'Noch nicht. 1 Meter hat 100 Zentimeter.'}, opt3(`${m*100} cm`, [`${m*10} cm`, `${m} cm`, `${m*1000} cm`])); },
+    () => { const [a, b, big] = pick([['1 m', '90 cm', 0], ['50 cm', '1 m', 1], ['2 m', '150 cm', 0], ['120 cm', '1 m', 0], ['1 km', '900 m', 0], ['80 cm', '1 m', 1], ['3 m', '250 cm', 0], ['2 km', '1500 m', 0], ['1 m', '110 cm', 1], ['4 m', '300 cm', 0], ['500 m', '1 km', 1], ['60 cm', '1 m', 1]]); return mkChoice({layout:'row', prompt:'Was ist länger?', label:`vergleichen ${a} / ${b}`, tip:'Noch nicht. Rechne beides in die gleiche Einheit um: 1 m = 100 cm.'}, big ? [b, a] : [a, b]); },
+    () => { const c = rnd(1, 10)*50; return mkChoice({layout:'col', text: c <= 200 ? `Ein Regal ist ${c} cm breit.` : `Ein Seil ist ${c} cm lang.`, textCls:'rd-text', prompt:'Wie viel ist das in Metern?', label:`umrechnen ${c} cm in m`, tip:'Noch nicht. 100 cm sind 1 m. 50 cm sind ein halber Meter.'}, opt3(`${String(c/100).replace('.', ',')} m`, [`${c} m`, `${c/10} m`, ...(c > 100 ? [`${Math.floor(c/100)} m`] : [])])); }
   ],
   G3: [
     () => { const g = rnd(1, 9)*100, it = pick(SCALE_GOODS); return mkChoice({kern:true, svg: scaleSvg(g, it), layout:'row', prompt:`Wie schwer ${['Äpfel', 'Kartoffeln', 'Nudeln', 'Tomaten'].includes(it) ? 'sind die' : 'ist der'.replace('der', ['Käse', 'Reis', 'Zucker'].includes(it) ? 'der' : 'das')} ${it}?`, label:`Waage ablesen ${g} g`, tip:'Noch nicht. Schau, wohin der rote Zeiger zeigt. Zähle in 100er-Schritten.'}, opt3(`${g} g`, [`${g + 100} g`, `${g - 100 || 50} g`, `${g/100} g`])); },
     () => { const g = rnd(1, 19)*50, it = pick(SCALE_GOODS); return mkChoice({layout:'row', svg: scaleSvg(g, it), prompt:`Wie viel Gramm zeigt die Waage?`, label:`Waage ablesen ${g} g`, tip:'Noch nicht. Zwischen zwei langen Strichen sind 100 g. Ein mittlerer Strich ist 50 g.'}, opt3(`${g} g`, [`${g + 50} g`, `${Math.abs(g - 50) || 100} g`, `${g + 100} g`])); },
-    () => { const [thing, v, u] = pick([['eine Packung Zucker', 1, 'kg'], ['ein Apfel', 150, 'g'], ['ein Fahrrad', 15, 'kg'], ['eine Tafel Schokolade', 100, 'g'], ['ein Sack Kartoffeln', 5, 'kg'], ['ein Brief', 20, 'g'], ['ein Erwachsener', 70, 'kg'], ['ein Stück Butter', 250, 'g']]);
+    () => { const [thing, v, u] = pick([['eine Packung Zucker', 1, 'kg'], ['ein Apfel', 150, 'g'], ['ein Fahrrad', 15, 'kg'], ['eine Tafel Schokolade', 100, 'g'], ['ein Sack Kartoffeln', 5, 'kg'], ['ein Brief', 20, 'g'], ['ein Erwachsener', 70, 'kg'], ['ein Stück Butter', 250, 'g'], ['ein Handy', 200, 'g'], ['eine Banane', 120, 'g'], ['eine Katze', 4, 'kg'], ['ein Stuhl', 5, 'kg']]);
       return mkChoice({layout:'col', prompt:`Wie schwer ist ${thing} ungefähr?`, label:`Gewichte schätzen: ${thing}`, tip:'Noch nicht. 1 kg ist so schwer wie eine Packung Zucker. Ein Apfel wiegt etwa 150 g.'}, [`${v} ${u}`, `${v} ${u === 'g' ? 'kg' : 'g'}`, `${u === 'g' ? v*10 : v*100} ${u}`]); },
-    () => { const k = pick([1, 2, 5]), half = Math.random() < .4; return mkChoice({layout:'col', text:'1 kg = 1000 g', textCls:'rd-text', prompt: half ? 'Wie viel Gramm sind ein halbes Kilogramm?' : `Wie viel Gramm sind ${k} kg?`, label: half ? 'umrechnen ½ kg' : `umrechnen ${k} kg in g`, tip:'Noch nicht. 1 Kilogramm hat 1000 Gramm.'}, half ? ['500 g', '50 g', '5000 g'] : opt3(`${k*1000} g`, [`${k*100} g`, `${k*10} g`, `${k} g`])); }
+    () => { const k = rnd(1, 9), half = Math.random() < .15; return mkChoice({layout:'col', text:'1 kg = 1000 g', textCls:'rd-text', prompt: half ? 'Wie viel Gramm sind ein halbes Kilogramm?' : `Wie viel Gramm sind ${k} kg?`, label: half ? 'umrechnen ½ kg' : `umrechnen ${k} kg in g`, tip:'Noch nicht. 1 Kilogramm hat 1000 Gramm.'}, half ? ['500 g', '50 g', '5000 g'] : opt3(`${k*1000} g`, [`${k*100} g`, `${k*10} g`, `${k} g`])); }
   ],
   G4: [() => goodsItem(true), () => goodsItem(false), () => goodsItem(false)]
 };
@@ -10123,22 +10123,84 @@ function readDefaultLevel(){
 const rdMode = l => AXES[String(l)[0]]?.mode || ({W:'write', U:'clock', G:'size', H:'board', Z:'tenpair'})[String(l)[0]] || 'read';
 const rdLevels = l => (TX_LEVELS.includes(l) && TX_LEVELS) || (AXES[String(l)[0]] && axLevels(String(l)[0])) || ({W:W_LEVELS, P:P_LEVELS, U:U_LEVELS, G:G_LEVELS, H:H_LEVELS, Z:Z_LEVELS})[String(l)[0]] || L_LEVELS;
 const rdInfo = l => PRACT_INFO[l] || L_INFO[l] || W_INFO[l] || U_INFO[l] || G_INFO[l] || H_INFO[l] || Z_INFO[l] || AXES[String(l)[0]]?.info[l];
+/* =====================================================================
+   Üben in Blöcken (KC-F1, Stefan 22.12.2026, 20:55: „F1 A bauen“): Stufen mit mehreren Aufgabenarten mischen nicht mehr. Eine Runde = eine Art.
+   Nach BLK_NEXT Aufgaben, die gleich richtig waren, kommt mit der nächsten Runde die nächste Art (ohne Runden sofort); vorher macht die App sie vor.
+   Nach der letzten Art geht es von vorn los. „Schwerer“ und „Nächste Stufe probieren“ erst, wenn alle Arten dran waren. Gemerkt je Kind und Stufe
+   (p.ladder['blk|U1'] = {art, next, ok, done}). Test, Aufwärmen, Blätter und Hefte sind davon unberührt.
+   BLK[Stufe] = [[Name, [Bausteine der Bank]], …] von leicht nach schwer.
+   ===================================================================== */
+const BLK_NEXT = 5;
+const BLK = {
+  L3: [['Anfangsbuchstabe', [0, 1]], ['Groß und klein', [2]]],
+  L11: [['Satzzeichen', [0]], ['Nomen', [1]], ['Verb', [2]], ['Mehrzahl', [3]], ['Jetzt oder gestern', [4]], ['Satz umstellen', [5]]],
+  W6: [['Satz merken', [1]], ['Satz zum Bild', [0]]],
+  U1: [['Uhr ablesen', [0]], ['Passende Uhr', [2]], ['Uhr stellen', [1]]],
+  U2: [['Uhr ablesen', [0]], ['So sagt man', [1]], ['Uhr stellen', [2]]],
+  U3: [['Uhr ablesen', [0]], ['Passende Uhr', [1]], ['Uhr stellen', [2]]],
+  U4: [['Uhr ablesen', [0]], ['So sagt man', [2]], ['Uhr stellen', [1]]],
+  U4b: [['Uhr ablesen', [0]], ['Passende Uhr', [2]], ['Uhr stellen', [1]]],
+  U5: [['Wann ist es zu Ende?', [0, 2]], ['Wie lange?', [1]]],
+  U6: [['Gestern und morgen', [3]], ['Monate', [4]], ['Wochentag finden', [0]], ['Termin finden', [2]], ['Tage zählen', [1]], ['Datum kurz', [5]]],
+  G2: [['Schätzen', [0]], ['Meter in Zentimeter', [1]], ['Was ist länger?', [2]], ['Zentimeter in Meter', [3]]],
+  G3: [['Waage ablesen', [0, 1]], ['Schätzen', [2]], ['Kilogramm in Gramm', [3]]],
+  H2: [['Material ablesen', [0]], ['Punkte ablesen', [1]], ['Zahlwort lesen', [2]], ['Material finden', [3]]],
+  H5: [['Weg gehen', [0]], ['Weg erkennen', [3]], ['Plus', [1]], ['Minus', [2]]],
+  Z2: [['Partner finden', [3]], ['Ergänzen', [0]], ['Lücke vorn', [1]], ['Minus', [2]]],
+  Z3: [['Plus über die 10', [0, 2]], ['Minus über die 10', [1]]],
+  T1: [['Striche zählen', [0]], ['Am meisten', [1]], ['Viele Striche', [2]]],
+  T3: [['Zahl finden', [0]], ['Vergleichen', [1]], ['Zwei Spalten', [2]]],
+  T4: [['Säule ablesen', [0]], ['Wie viele mehr?', [1]]],
+  T5: [['Zahl ablesen', [0]], ['Zwischen den Linien', [1]], ['Wie viele mehr?', [2]]]
+};
+/* L11: beim Üben je Aufgabenart ein eigener Baustein (die Bank für den Test mischt sie) */
+const BLK_BANK = {L11: ['satz', 'nomen', 'verb', 'mehr', 'zeit', 'umst'].map(k => () => grammarItem(k, false))};
+function blkMem(l = app.read.lvl){
+  const k = `${data.current || 'guest'}|${l}`; let M = (app.blkMem ||= {})[k];
+  if(!M) M = app.blkMem[k] = {art:0, next:null, ok:0, done:false, ...(curProfile()?.ladder?.['blk|' + l] || {})};
+  if(!BLK[l][M.art]) Object.assign(M, {art:0, next:null, ok:0});
+  return M;
+}
+function blkSave(M, l = app.read.lvl){ const p = curProfile(); if(!p) return; (p.ladder ||= {})['blk|' + l] = {art: M.art, next: M.next, ok: M.ok, done: M.done}; saveData(); }
+/* sind auf dieser Stufe noch Aufgabenarten offen? */
+const blkOpen = (l = app.read.lvl) => app.mode === 'read' && !!BLK[l] && !blkMem(l).done;
+const blkNextName = (l = app.read.lvl) => { const M = app.mode === 'read' && BLK[l] ? blkMem(l) : null; return M?.next != null ? BLK[l][M.next][0] : ''; };
+/* Wechsel nur zwischen zwei Runden: in einer Runde bleibt es bei einer Art */
+function blkTurn(M, l){
+  if(M.next == null || (roundOn() && app.round.res.length && app.round.res.length < roundLen())) return;
+  Object.assign(M, {art: M.next, next:null, ok:0}); blkSave(M, l); renderTopRead(); if(!roundOn()) toast(`Neue Aufgabe: ${BLK[l][M.art][0]}`);   /* mit Runden steht es schon im Rückblick */
+}
+function blkTrack(l){
+  const M = blkMem(l), n = BLK[l].length; M.ok++;
+  if(M.ok >= BLK_NEXT && M.next == null){ if(M.art === n - 1) M.done = true; M.next = (M.art + 1) % n; }
+  blkSave(M, l);
+}
+/* Lehrkraft oder Kind wählt die Art oben selbst */
+const blkPickHtml = l => BLK[l] ? `<label class="pm-step"><span class="pm-l">Aufgabe</span><select data-blk aria-label="Aufgabenart">${BLK[l].map(([n], i) => `<option value="${i}" ${blkMem(l).art === i ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` : '';
+document.addEventListener('change', e => {
+  const s = e.target.closest?.('[data-blk]'); if(!s || app.mode !== 'read' || !BLK[app.read.lvl]) return;
+  const M = blkMem(); Object.assign(M, {art: +s.value, next:null, ok:0}); blkSave(M); clearTimeout(app.demoT); roundNew();
+  Object.assign(app.read, {item:null, nextGi:null, nextArt:null, demo:false, streak:0, miss:0}); setHint(''); render();
+});
+const blkSig = it => [it.label, it.q, it.text, it.prompt, it.html].join('|');
 function readNew(){
   const R = app.read; R.lvl ||= readDefaultLevel();
   const axBank = l => AXES[String(l)[0]]?.items[l];
   if(!READ[R.lvl] && !PHON[R.lvl] && !WRITE[R.lvl] && !CLOCK[R.lvl] && !G_ITEMS[R.lvl] && !H_ITEMS[R.lvl] && !Z_ITEMS[R.lvl] && !PRACT_ITEMS[R.lvl] && !axBank(R.lvl)) R.lvl = 'L4';
-  const bank = WRITE_UEBEN[R.lvl] || [...(PRACT_ITEMS[R.lvl] || READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
+  const bank = BLK_BANK[R.lvl] || WRITE_UEBEN[R.lvl] || [...(PRACT_ITEMS[R.lvl] || READ[R.lvl] || PHON[R.lvl] || WRITE[R.lvl] || CLOCK[R.lvl] || G_ITEMS[R.lvl] || H_ITEMS[R.lvl] || Z_ITEMS[R.lvl] || axBank(R.lvl) || []), ...(WRITE_PRACTICE[R.lvl] || [])];
   const arts = bzArts(R.lvl), m = arts && bzMem(); if(m && !arts[m.art]) Object.assign(m, {art:0, ok:0});
   freshNew(); let it, tries = 0, gi = R.nextGi != null && bank[R.nextGi] ? R.nextGi : -1; const keep = gi >= 0, artWas = keep ? R.nextArt : null; R.nextGi = null; R.nextArt = null;
+  const B = BLK[R.lvl] && blkMem(); if(B) blkTurn(B, R.lvl); const gis = B && BLK[R.lvl][B.art][1], old = B ? (R.blkOld ||= []) : null;   /* Blöcke: nur Bausteine dieser Art, die letzten sechs Aufgaben nicht wiederholen */
   if(A_LEVELS.includes(R.lvl)) app.waCs = waCsOf(waMem());
-  do { const g = keep ? gi : Math.floor(Math.random()*bank.length); it = arts ? arts[m.art][1](bzStep(m, arts[m.art])) : bank[g](); if(!arts){ gi = g; it._gi = bank.indexOf(bank[g]); } tries++; } while(R.item && (it.label === String(R.item.label).replace(/ \(alles (GROSS|klein)\)$/, '') || (keep && !arts && rdArtKey(it) !== artWas)) && tries < 8);
+  do { const g = keep ? gi : gis ? pick(gis) : Math.floor(Math.random()*bank.length); it = arts ? arts[m.art][1](bzStep(m, arts[m.art])) : bank[g](); if(!arts){ gi = g; it._gi = bank.indexOf(bank[g]); } tries++; } while(R.item && (it.label === String(R.item.label).replace(/ \(alles (GROSS|klein)\)$/, '') || (keep && !arts && rdArtKey(it) !== artWas)) && tries < 8 || (old && old.includes(blkSig(it)) && tries < 25));
+  if(old){ old.push(blkSig(it)); if(old.length > 6) old.shift(); }
   if(R.lvl === 'H1') it = hCover(it);
   if(A_LEVELS.includes(R.lvl)) it = waCased(it, app.waCs); app.waCs = 'n';
   Object.assign(R, {item: it, r:{}, fb:null, tries:0, spoken:false, demo:false});
   setHint(''); /* neue Aufgabe: „Richtig“ der vorigen Aufgabe weg, auch über „Neue Aufgabe“ oben */
   /* Basis: vor jeder neuen Aufgabenart einmal vormachen (je Kind und Sitzung) */
   if(arts){ const key = `${data.current || 'guest'}|${R.lvl}#${m.art}`; if(!(R.seen ||= new Set()).has(key)){ R.seen.add(key); bzDemoStart(); } }
-  else if(demoWanted() && !R.wpre){ const key = `${data.current || 'guest'}|${R.lvl}#${rdArtKey(it)}`; R.gi = gi; if(!(R.seen ||= new Set()).has(key)){ R.seen.add(key); rdDemoStart(); } }
+  else if(demoWanted() && !R.wpre){ const key = `${data.current || 'guest'}|${R.lvl}#${B ? 'b' + B.art : rdArtKey(it)}`; R.gi = gi; if(!(R.seen ||= new Set()).has(key)){ R.seen.add(key); rdDemoStart(); } }
   else R.gi = gi;
   renderRead();
 }
@@ -10146,14 +10208,14 @@ function renderTopRead(){
   const R = app.read, rb = $('#btn-random'); R.lvl ||= readDefaultLevel();
   $('#range-label').textContent = '';
   const info = rdInfo(R.lvl);
-  if(R.lvl[0] === 'G'){ $('#range-label').textContent = 'Größen'; $('#ranges').innerHTML = G_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${G_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
-  if(R.lvl[0] === 'Z'){ $('#range-label').textContent = 'Partner'; $('#ranges').innerHTML = Z_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${Z_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
-  if(R.lvl[0] === 'H'){ $('#range-label').textContent = 'Hundertertafel'; $('#ranges').innerHTML = H_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${H_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = R.lvl === 'H1' ? `<span class="seg" role="group" aria-label="Tafel verdecken">${HCOV_NAMES.map((t, i) => `<button data-hcov="${i}" aria-pressed="${hcovLv() === i}">${t}</button>`).join('')}</span>` : ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
-  if(R.lvl[0] === 'U'){ $('#range-label').textContent = 'Zeit'; $('#ranges').innerHTML = U_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${U_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
+  if(R.lvl[0] === 'G'){ $('#range-label').textContent = 'Größen'; $('#ranges').innerHTML = G_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${G_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = blkPickHtml(R.lvl); rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
+  if(R.lvl[0] === 'Z'){ $('#range-label').textContent = 'Partner'; $('#ranges').innerHTML = Z_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${Z_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = blkPickHtml(R.lvl); rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
+  if(R.lvl[0] === 'H'){ $('#range-label').textContent = 'Hundertertafel'; $('#ranges').innerHTML = H_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${H_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = R.lvl === 'H1' ? `<span class="seg" role="group" aria-label="Tafel verdecken">${HCOV_NAMES.map((t, i) => `<button data-hcov="${i}" aria-pressed="${hcovLv() === i}">${t}</button>`).join('')}</span>` : blkPickHtml(R.lvl); rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
+  if(R.lvl[0] === 'U'){ $('#range-label').textContent = 'Zeit'; $('#ranges').innerHTML = U_LEVELS.filter(l => !guideOf('M') || guideOf('M').lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${U_INFO[l].short}</button>`).join(''); $('#inputs').innerHTML = blkPickHtml(R.lvl); rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
   if(bzArts(R.lvl)){ const m = bzMem(); $('#range-label').textContent = 'Aufgabe'; $('#ranges').innerHTML = bzArts(R.lvl).map(([n], i) => `<button data-rart="${i}" aria-pressed="${m.art === i}">${escHtml(n)}</button>`).join(''); $('#inputs').innerHTML = ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
-  if(AXES[R.lvl[0]]){ const ax = R.lvl[0], g = guideOf(subjOfLvl(R.lvl)); $('#range-label').textContent = 'Stufe'; $('#ranges').innerHTML = axLevels(ax).filter(l => !g || g.lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${escHtml(AXES[ax].info[l].short)}</button>`).join('') + (ax === 'A' ? `<button data-rlvl="AS" aria-pressed="${R.lvl === 'AS'}">${PRACT_INFO.AS.short}</button>` : ''); $('#inputs').innerHTML = ax === 'A' ? waPickHtml(R.lvl) : ''; rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
+  if(AXES[R.lvl[0]]){ const ax = R.lvl[0], g = guideOf(subjOfLvl(R.lvl)); $('#range-label').textContent = 'Stufe'; $('#ranges').innerHTML = axLevels(ax).filter(l => !g || g.lvlOk(l)).map(l => `<button data-rlvl="${l}" aria-pressed="${R.lvl === l}">${escHtml(AXES[ax].info[l].short)}</button>`).join('') + (ax === 'A' ? `<button data-rlvl="AS" aria-pressed="${R.lvl === 'AS'}">${PRACT_INFO.AS.short}</button>` : ''); $('#inputs').innerHTML = ax === 'A' ? waPickHtml(R.lvl) : blkPickHtml(R.lvl); rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; return; }
   $('#ranges').innerHTML = `<span class="rd-title">${escHtml(info.name)}</span>`;
-  $('#inputs').innerHTML = R.lvl[0] === 'L' && !['L7', 'L8', 'L9', 'L12'].includes(R.lvl) ? `<button data-rsyl aria-pressed="${R.colored}" class="chip-toggle">Silben färben</button>` : '';
+  $('#inputs').innerHTML = blkPickHtml(R.lvl) + (R.lvl[0] === 'L' && !['L7', 'L8', 'L9', 'L12'].includes(R.lvl) ? `<button data-rsyl aria-pressed="${R.colored}" class="chip-toggle">Silben färben</button>` : '');
   rb.hidden = false; rb.innerHTML = icon('next') + '<span>Neue Aufgabe</span>'; rb.setAttribute('aria-label', 'Neue Aufgabe');
 }
 function renderRead(){
@@ -10186,7 +10248,7 @@ function renderRead(){
     $('#controls').innerHTML = (up ? toolBtn({id:'r-art-up', ic:'next', label:nx, primary:true}) : '') + (R.fb?.ok ? toolBtn({id:'r-next', ic:'next', label: up ? 'Hier weiter' : 'Weiter', primary:!up}) : toolBtn({id:'r-check', ic:'check', label:'Prüfen', primary:true, disabled: !evalItem(it, R.r, [])})) +
       (R.fb && !R.fb.ok && R.tries >= 2 ? toolBtn({id:'r-show', ic:'eye', label:'Lösung zeigen'}) : '') + '<span class="sep"></span>' + toolBtn({id:'r-demo', ic:'eye', label:'Vormachen'});
     bzAfter(); glanceArm(it, R.r, () => app.mode === 'read' && app.read.item === it && !R.demo, renderRead); return; }
-  const up = R.streak >= 5 && li >= 0 && li < lv.length - 1 && !guideOn() && !roundOn(), down = R.miss >= 3 && li > 0;
+  const up = R.streak >= 5 && li >= 0 && li < lv.length - 1 && !guideOn() && !roundOn() && !blkOpen(), down = R.miss >= 3 && li > 0;
   $('#controls').innerHTML = (up && R.fb?.ok ? toolBtn({id:'r-up', ic:'next', label:'Nächste Stufe', primary:true}) : '') + (down ? toolBtn({id:'r-down', ic:'undo', label:'Leichtere Stufe'}) : '') + (R.fb?.ok ? toolBtn({id:'r-next', ic:'next', label:up ? 'Hier weiter' : 'Weiter', primary:!up}) : toolBtn({id:'r-check', ic:'check', label:'Prüfen', primary:true, disabled: it.type === 'choice' ? R.r.choice == null : (it.type === 'board' && it.mode === 'fill') || it.type === 'input' ? false : !evalItem(it, R.r, [])})) +
     (R.fb && !R.fb.ok && R.tries >= 2 && it.check !== 'satz' ? toolBtn({id:'r-show', ic:'eye', label:'Lösung zeigen'}) : '') +
     (wUnkOk(it) && !R.fb?.ok ? toolBtn({id:'r-unk', ic:'help', label:'Kenne ich nicht'}) : '') +
@@ -10298,6 +10360,7 @@ function readCheck(){
   if(BZ_TYPES.includes(it.type)) R.r.mark = res.ok ? null : res.mark;
   R.fb = {choice: R.r.choice, ok: res.ok, soll: res.soll || null};
   if(R.lvl === 'H1') hcovTrack(res.ok, R.tries === 0);
+  if(BLK[R.lvl] && res.ok && R.tries === 0) blkTrack(R.lvl);
   const waUp = rdMode(R.lvl) === 'wortart' && R.tries === 0 && waTrack(res.ok);
   if(res.ok && it.shop && !it.shop.done.includes(it.target)) it.shop.done.push(it.target);
   const bzm = bzArts(R.lvl) && bzMem(), bzArt = bzm && bzArts(R.lvl)[bzm.art];
@@ -10306,7 +10369,7 @@ function readCheck(){
     logAttempt({mode: rdMode(R.lvl), task: it.label, ok: R.tries === 0 && !it.unkWord, tries: R.tries + 1, lvl: R.lvl, given: res.given, ...(bzm ? {art: bzm.art} : {}), ...(it.unkWord ? {unk: it.unkWord} : {})});
     if(R.tries === 0){ R.streak = waUp ? 0 : (R.streak || 0) + 1; R.miss = 0; } else R.streak = 0;
     if(waUp) renderTopRead();
-    renderRead(); if(R.fb.soll) setHint(spellMsg(R.fb.soll), 'ok'); else if(bzm) setHint(bzm.ok === bzNextAt(bzArt) && R.tries === 0 ? 'Richtig! Das kannst du schon gut.' : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok'); else setHint(R.streak >= 5 && !roundOn() && [L_LEVELS, W_LEVELS, U_LEVELS, G_LEVELS, H_LEVELS, Z_LEVELS].some(lv => lv.includes(R.lvl) && lv.at(-1) !== R.lvl) ? `${R.streak}-mal in Folge richtig. Du kannst die nächste Stufe probieren.` : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok');
+    renderRead(); if(R.fb.soll) setHint(spellMsg(R.fb.soll), 'ok'); else if(bzm) setHint(bzm.ok === bzNextAt(bzArt) && R.tries === 0 ? 'Richtig! Das kannst du schon gut.' : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok'); else setHint(R.streak >= 5 && !roundOn() && !blkOpen() && [L_LEVELS, W_LEVELS, U_LEVELS, G_LEVELS, H_LEVELS, Z_LEVELS].some(lv => lv.includes(R.lvl) && lv.at(-1) !== R.lvl) ? `${R.streak}-mal in Folge richtig. Du kannst die nächste Stufe probieren.` : R.tries ? 'Richtig – gut weitergemacht!' : 'Richtig!', 'ok');
     celebrate(document.querySelector('#stage .fb-ok'));
   } else {
     if(R.tries === 0){ R.miss = waUp ? 0 : (R.miss || 0) + 1; R.streak = 0; if(waUp) renderTopRead(); }
@@ -15639,7 +15702,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.53.0 · 22.12.2026';
+const APP_VERSION = '0.54.0 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
