@@ -24,6 +24,14 @@ const offlinePage = () => new Response('<!DOCTYPE html><html lang="de"><head><me
   + '<p>Öffne sie einmal mit Internet. Danach geht sie auch ohne Internet.</p><p><a href="' + ROOT_PATH + '" target="_top" style="color:#346bc3">Zur App</a></p></body></html>',
   {headers: {'Content-Type': 'text/html; charset=utf-8'}});
 
+/* Anleitungsbilder, die in der neuen Anleitung nicht mehr vorkommen, löschen (D1): Bei jeder Bildänderung entsteht ein neuer Name. */
+const GUIDE_IMG = /\/anleitung\/bilder\/[^/]+$/;
+async function cleanGuide(res){
+  const html = await res.text(); if(!html.includes('</html>')) return;
+  const c = await caches.open(CACHE);
+  for(const k of await c.keys()){ const p = new URL(k.url).pathname; if(GUIDE_IMG.test(p) && !html.includes(p.split('/').pop())) await c.delete(k); }
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if(req.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -40,6 +48,7 @@ self.addEventListener('fetch', e => {
       ? fetch(url.href, {cache: 'no-cache', credentials: 'same-origin'}).then(r => r.redirected ? fetch(req) : r)
       : fetch(new Request(req, {cache: 'no-cache'}));
     const saved = net.then(res => {
+      if(res.ok && /\/anleitung\/(index\.html)?$/.test(url.pathname)) e.waitUntil(cleanGuide(res.clone()).catch(() => {}));
       if(res.ok){ const copy = res.clone(); return caches.open(CACHE).then(c => c.put(new Request(url.pathname), copy)).catch(() => {}).then(() => res); }   /* erst zeigen, wenn die Seite ganz da ist */
       return res;
     });
@@ -53,9 +62,13 @@ self.addEventListener('fetch', e => {
       || Response.error()));
     return;
   }
-  // Bilder und Ähnliches: aus dem Zwischenspeicher, sonst aus dem Netz
-  e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {
-    if(res.ok){ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
+  // Bilder, Schrift und Ähnliches: sofort aus dem Zwischenspeicher, im Hintergrund erneuern (D1, 22.12.2026); sonst aus dem Netz.
+  // Anleitungsbilder tragen eine Prüfsumme im Namen und ändern sich nie – sie werden nicht noch einmal geholt.
+  const load = opt => fetch(req, opt).then(res => {
+    if(res.ok){ const copy = res.clone(); return caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}).then(() => res); }
     return res;
-  })));
+  });
+  const cached = caches.match(req);
+  e.respondWith(cached.then(r => r || load()));
+  if(!GUIDE_IMG.test(url.pathname)) e.waitUntil(cached.then(r => r && load({cache: 'no-cache'})).catch(() => {}));
 });

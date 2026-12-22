@@ -241,6 +241,15 @@ JS = r'''
   if(inApp) document.documentElement.classList.add('in-app');
   // Esc schließt das Fenster in der App
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && inApp){ try{ parent.postMessage('stufenweise:anleitung-schliessen', location.origin); }catch(x){} } });
+  // zum Abschnitt springen, den die App nennt (ohne Gleiten); Bilder, die erst danach laden, verschieben ihn nicht mehr
+  var ziel = null, stop = function(){ ziel = null; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function(t){ addEventListener(t, stop, {passive:true}); });
+  function hin(){ var h = ziel && document.getElementById(ziel), r = document.documentElement; if(!h) return; r.style.scrollBehavior = 'auto'; h.scrollIntoView(); r.style.scrollBehavior = ''; }
+  function springe(id){ ziel = id; if(!id) return scrollTo(0, 0); hin(); [150, 500, 1200].forEach(function(t){ setTimeout(hin, t); }); setTimeout(stop, 1300); }
+  if(inApp){
+    addEventListener('message', function(e){ if(e.origin === location.origin && e.data && e.data.anleitung !== undefined) springe(e.data.anleitung); });
+    if(location.hash.length > 1) springe(location.hash.slice(1));
+  }
   // nach oben
   var up = document.getElementById('up');
   addEventListener('scroll', function(){ up.classList.toggle('show', scrollY > 600); }, {passive:true});
@@ -505,6 +514,20 @@ async def browser_test():
             if 'ohne Internet' not in txt: errs.append('Ohne Internet fehlt der Hinweis')
             await ctx2.set_offline(False)
         await ctx2.close()
+        # Sprungziele (D2, 22.12.2026): jede Marke gibt es; Lernstand, Material drucken und Einstellungen öffnen beim passenden Abschnitt
+        pg5 = await b.new_page(viewport={'width': 1180, 'height': 820}); pg5.on('pageerror', lambda e: perr.append(str(e)))
+        await pg5.goto(URL); await pg5.wait_for_timeout(400)
+        ziele = await pg5.evaluate("(() => { const o = []; const f = v => typeof v === 'string' ? o.push(v) : Object.values(v).forEach(f); f(HELP_AT); return [...new Set(o)]; })()")
+        seite = AUS.read_text(encoding='utf-8') if 'AUS' in globals() else (ROOT / 'anleitung' / 'index.html').read_text(encoding='utf-8')
+        fehlt = [z for z in ziele if f'id="{z}"' not in seite]
+        if fehlt or len(ziele) < 10: errs.append(f'Sprungziele fehlen in der Anleitung: {fehlt}')
+        for auf, dlg, ziel in (("setCtx('practice'); openStats()", 'dlg-stats', 'schritt-4-lernstand-ansehen'), ('openSheets()', 'dlg-sheet', 'schritt-6-arbeitsblaetter-drucken'), ("$('#dlg-settings').showModal(); showSetTab('math')", 'dlg-settings', 'mathe-einstellungen-was-wo-gilt')):
+            await pg5.evaluate(auf); await pg5.wait_for_timeout(200); await pg5.click(f'#{dlg} [data-help]'); await pg5.wait_for_timeout(900)
+            oben = await pg5.evaluate("id => document.querySelector('#help-frame').contentDocument.getElementById(id)?.getBoundingClientRect().top", ziel)
+            print('Sprung', dlg, oben)
+            if oben is None or not -5 <= oben <= 160: errs.append(f'{dlg}: Anleitung steht nicht bei „{ziel}“ ({oben})')
+            await pg5.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())")
+        await pg5.close()
         # Schülergerät: Kinder sehen „Anleitung“ nicht (wie bisher)
         pg3 = await (await launch(p, rolle='schueler', args=['--no-sandbox'])).new_page()
         await pg3.add_init_script("try{const k='stufenweise.settings',s=JSON.parse(localStorage.getItem(k)||'{}');s.pin='1234';localStorage.setItem(k,JSON.stringify(s))}catch(e){}")

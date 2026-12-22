@@ -7,6 +7,15 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.52.0 – 22.12.2026
+
+Offene Vorschläge, freigegeben auf Stefans „Du hast für alles mein OK … gib direkt frei“ (22.12.2026, 19:18).
+
+- **Neu (KC-F2, zweiter Teil): Vormachen in den Material-Übungen.** Zahlen, Plus, Minus, Schriftlich, Einmaleins, Geld und Blitzblick: Bei der ersten Aufgabe jeder Art zeigt eine Hand, wie es geht – sie zählt, legt, springt, tauscht um und trägt das Ergebnis ein. Dann „Jetzt du“ mit einer neuen Aufgabe. Gewertet wird dabei nichts. Der Knopf „Vormachen“ zeigt es jederzeit noch einmal. Abschalten wie bisher unter Einstellungen → Kinder & Daten.
+- **Neu (D2): Anleitung an der passenden Stelle.** Einstellungen, Lernstand, Material drucken und Rückmeldung haben oben den Knopf „Anleitung“; ⋯ → Anleitung springt zum Bereich, in dem du gerade bist.
+- **Technik (D1):** Nicht mehr verwendete Anleitungsbilder werden aus dem Zwischenspeicher gelöscht; Schrift und Symbole erneuern sich im Hintergrund.
+- **Texte (D4):** README spricht alle Schulstufen an. Neu `CLAUDE.md` mit den Arbeitsregeln (D3).
+
 ## 0.51.3 – 22.12.2026
 
 Rückmeldungen von Stefan zu 0.51 (22.12.2026, 15:47 bis 18:46), freigegeben auf „Kannst du dann freigeben!“ (18:41).

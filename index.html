@@ -204,6 +204,7 @@ legend{font-weight:700;padding:0;float:left;margin-bottom:2px;font-size:17px}
 .row input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;accent-color:var(--dark)}
 .note{font-size:14px;color:var(--muted);margin:-4px 0 0;line-height:1.4}.note.print-ios{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--accent,#3a6ea5);background:rgba(58,110,165,.08);border-radius:6px;color:inherit}
 /* Anleitung (Arbeitspaket AN, 17.12.2026): großes Fenster mit der Seite anleitung/ (erzeugt aus docs/anleitung.md – eine Quelle) */
+.dlg-help-btn{margin-left:auto}
 #dlg-help{width:min(1240px,calc(100vw - 16px));height:min(94dvh,1100px);max-height:94dvh;padding:12px 14px 14px}
 #dlg-help[open]{display:flex;flex-direction:column}
 #dlg-help .dlg-head{flex:none;margin:0 2px 8px}
@@ -784,6 +785,18 @@ body.class-mode #controls button{min-height:58px}
 .adapt-tip button{min-height:40px;padding:4px 12px;font-size:14px}
 @keyframes tipIn{from{opacity:0;transform:translateY(-8px)}}
 .workspace{position:relative}
+/* Vormachen in den Material-Übungen: durchsichtige Fläche mit Hand, „Schau zu“ und Knöpfen; das Bild darunter bewegt sich nicht */
+.md-lay{position:absolute;inset:0;z-index:20;border-radius:inherit;touch-action:none}
+.md-lay .bz-watch{left:14px;top:8px;transform:none;font-size:22px;animation:none}.md-lay .bz-watch svg{width:32px;height:32px}
+.md-lay .rd-hand{z-index:22}
+.md-skip,.md-go{position:absolute;display:flex;align-items:center;gap:8px;min-height:44px;border-radius:14px;font-weight:700}
+.md-skip{right:14px;top:8px;z-index:21;padding:6px 16px;font-size:18px}
+.md-go{left:14px;bottom:12px;z-index:6;flex-direction:column;gap:2px;padding:6px 10px;font-size:14px;background:#fff}.md-go svg{width:28px;height:28px;display:block}
+.md-end{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:14px;padding:12px;background:var(--paper);border-radius:0 0 24px 24px}
+.md-you{pointer-events:none;top:8px}
+body.md-on #numpad{display:none}
+/* Handy: Auge und „Überspringen“ in der Kopfzeile, damit die Rechnung frei bleibt */
+@media (max-width:600px){.md-lay .bz-watch{top:-50px;left:2px;padding:2px 6px}.md-lay .bz-watch span{display:none}.md-skip{top:-51px;left:56px;right:auto;padding:4px 12px;font-size:16px}.md-go{left:8px;bottom:8px;padding:4px 8px}.md-go span:last-child{display:none}}
 
 /* Startseite */
 .home{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
@@ -1261,7 +1274,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 </div>
 
 <dialog id="dlg-settings" aria-labelledby="set-title">
-  <div class="dlg-head"><h2 id="set-title">Einstellungen</h2><button data-close class="icon-btn">Fertig</button></div>
+  <div class="dlg-head"><h2 id="set-title">Einstellungen</h2><button data-help class="icon-btn dlg-help-btn">Anleitung</button><button data-close class="icon-btn">Fertig</button></div>
   <div class="set-tabs" role="tablist" aria-label="Bereiche der Einstellungen"><button role="tab" data-stab="general" aria-selected="true">Allgemein</button><button role="tab" data-stab="math" aria-selected="false">Mathe</button><button role="tab" data-stab="german" aria-selected="false">Deutsch</button><button role="tab" data-stab="kids" aria-selected="false">Kinder &amp; Daten</button></div>
   <div class="set-panel" data-stab-panel="general" role="tabpanel">
   <fieldset><legend>Dieses Gerät</legend>
@@ -1385,7 +1398,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
   <div id="profile-body"></div>
 </dialog>
 <dialog id="dlg-stats" aria-labelledby="stats-title">
-  <div class="dlg-head"><h2 id="stats-title">Lernstand</h2><button data-close class="icon-btn">Schließen</button></div>
+  <div class="dlg-head"><h2 id="stats-title">Lernstand</h2><button data-help class="icon-btn dlg-help-btn">Anleitung</button><button data-close class="icon-btn">Schließen</button></div>
   <div id="stats-body"></div>
 </dialog>
 
@@ -1396,7 +1409,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 </dialog>
 
 <dialog id="dlg-sheet" aria-labelledby="sheet-title">
-  <div class="dlg-head"><h2 id="sheet-title">Material drucken</h2><button data-close class="icon-btn">Schließen</button></div>
+  <div class="dlg-head"><h2 id="sheet-title">Material drucken</h2><button data-help class="icon-btn dlg-help-btn">Anleitung</button><button data-close class="icon-btn">Schließen</button></div>
   <div id="sheet-body"></div>
 </dialog>
 
@@ -1406,7 +1419,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 </dialog>
 
 <dialog id="dlg-fb" aria-labelledby="fb-title">
-  <div class="dlg-head"><h2 id="fb-title">Rückmeldung geben</h2><button data-close class="icon-btn">Schließen</button></div>
+  <div class="dlg-head"><h2 id="fb-title">Rückmeldung geben</h2><button data-help class="icon-btn dlg-help-btn">Anleitung</button><button data-close class="icon-btn">Schließen</button></div>
   <div id="fb-body"></div>
 </dialog>
 <dialog id="dlg-legal" aria-labelledby="legal-title">
@@ -1751,6 +1764,7 @@ function toast(text){ document.querySelector('.toast')?.remove(); const t = docu
 /* Ruhige Erfolgs-Rückmeldung: Ring + kleine Material-Würfel in den Stellenwertfarben */
 const okCheck = '<svg class="okcheck" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12.5l5 5L20 6.5"/></svg>';
 function celebrate(anchor){
+  if(MD.run) return;
   if(!anchor || reduced()) return;
   const r = anchor.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
   const ring = document.createElement('div'); ring.className = 'okring';
@@ -2066,6 +2080,7 @@ function railHtml(){
   return h + guideRailBtn();
 }
 function leaveMode(){
+  mdStop();
   if(app.kiste){ app.kiste = false; pmSetCalc(false); }
   document.querySelector('.adapt-tip')?.remove(); document.querySelector('.round-end')?.remove(); clearTimeout(app.round?.timer);
   clearTimeout(app.blitz.timer); if(app.blitz.phase === 'show') app.blitz.phase = 'idle';
@@ -3794,7 +3809,7 @@ function wrInput(el){
     w.done = true; renderWritten();
     if(!w.reveal) logAttempt({mode:'written', op:w.op, range:w.range, task:`${w.a} ${w.op === 'add' ? '+' : '−'} ${w.b}`, ok: !(w.errDigit || w.errCarry), tries: 1 + (w.errDigit || 0) + (w.errCarry || 0), errDigit: w.errDigit || 0, errCarry: w.errCarry || 0, carry: w.calc.cols.some(c => c.cout)});
     const sym = w.op === 'add' ? '+' : '−';
-    setHint(`Super! Alles richtig: ${w.a} ${sym} ${w.b} = ${w.calc.res}`, 'good');
+    setHint(`${MD.run ? 'Fertig' : 'Super! Alles richtig'}: ${w.a} ${sym} ${w.b} = ${w.calc.res}`, 'good');
     celebrate($('.wr-res') || $('#equation .res'));
     return;
   }
@@ -4665,7 +4680,7 @@ app.round = {key:null, res:[]};
 const roundLen = () => Number(settings.roundLen ?? 10) || 0;
 const roundOn = () => roundLen() > 0 && (ROUND_MODES.includes(app.mode) || (app.mode === 'number' && countOn(task()))) && app.ctx !== 'class' && !app.kiste; /* „Mengen legen und abzählen“ (Zählaufgabe) läuft auch in Runden (Stefan 24.11.) */
 /* Wechsel der Aufgabenart (Leiste, Stufen oben, „Für dich“) beginnt eine neue Runde (Stefan 22.12.2026); in der Kinderansicht gibt es beides nicht */
-function roundNew(){ clearTimeout(app.round.timer); app.round = {key:null, res:[]}; app.solved = false; document.querySelector('.round-end')?.remove(); }
+function roundNew(){ mdStop(); clearTimeout(app.round.timer); app.round = {key:null, res:[]}; app.solved = false; document.querySelector('.round-end')?.remove(); }
 const roundKey = () => `${data.current || 'guest'}|${app.mode}|${app.mode === 'read' ? (app.read.lvl || '')[0] : ''}`;
 function roundSync(){ const k = roundKey(); if(app.round.key !== k){ app.round = {key:k, res:[]}; app.solved = false; document.querySelector('.round-end')?.remove(); } }
 /* Weiterklicken ohne Lösung zählt in der Runde als „übersprungen“ – so lassen sich schwere Aufgaben nicht einfach wegklicken. */
@@ -4821,8 +4836,120 @@ function fkAuto(st, ready){
     nb ? nb.click() : $('#btn-random').click();
   }, 1500);
 }
+/* =====================================================================
+   Vormachen in den Material-Übungen (F2 Teil 2, Stefans OK 22.12.2026, 19:18): Zahlen, Plus/Minus, Schriftlich, Einmaleins, Geld, Blitzblick
+   Eine Hand löst die erste Aufgabe jeder Art und bedient dabei die echten Knöpfe; dann „Jetzt du“ mit einer neuen Aufgabe. Einmal je Kind,
+   Art und Sitzung, abschaltbar wie das übrige Vormachen. Eine durchsichtige Fläche darüber fängt Finger ab; nichts wird gewertet (logAttempt).
+   ===================================================================== */
+const MD = {tok:0, run:false, seen:new Set(), xy:null};
+const MD_MODES = ['number', 'add', 'sub', 'written', 'times', 'money', 'blitz'];
+const mdIn = () => app.ctx === 'practice' && !app.kiste && !app.calc && !classMode() && MD_MODES.includes(app.mode);
+/* Art der Aufgabe; '' = hier wird nichts vorgemacht (im Kopf, ohne Frage, noch keine Aufgabe) */
+function mdArt(){
+  const m = app.mode, t = ['number', 'add', 'sub'].includes(m) ? task() : null;
+  if(m === 'number') return t.ready && countOn(t) && t.check !== 'ok' ? 'number|' + (nfOn(t) ? 'feld' : 'material') : '';
+  if(t) return t.ready && pmPractice() && t.view !== 'none' && t.check !== 'ok' ? `${m}|${t.view}` : '';
+  if(m === 'written') return app.written.ready && !app.written.done && !app.written.reveal ? 'written|' + app.written.op : '';
+  if(m === 'times') return app.times.ready && app.times.check !== 'ok' && !(tmKopf() && !app.times.pic) ? 'times' : '';
+  if(m === 'money') return app.money.ready && app.money.check !== 'ok' ? 'money|' + app.money.sub : '';
+  return m === 'blitz' && app.blitz.phase === 'idle' ? 'blitz' : '';
+}
+/* noch unberührt? Eine begonnene Aufgabe wird nicht von selbst vorgemacht */
+function mdFresh(){
+  const m = app.mode, t = task();
+  if(m === 'written') return app.written.inp.res.every(v => v === '');
+  if(m === 'times') return !app.times.tries;
+  if(m === 'money') return !app.money.items.length && !app.money.tries;
+  if(m === 'blitz') return true;
+  return !t.tries && !t.done && !(t.jp || []).length && (t.bpath || []).length < 2 && !(t.hist || []).length && !t.guessVal && !(t.fd && t.fd.key.startsWith(`${t.a}|${t.b}|`) && t.fd.hist.length);
+}
+const mdNew = () => app.mode === 'written' ? wrRandom() : app.mode === 'times' ? timesRandom() : app.mode === 'money' ? moneyNew() : app.mode === 'blitz' ? (Object.assign(app.blitz, {phase:'idle', shown:0, tries:0}), renderBlitz()) : startRandom();
+function mdStop(){ MD.tok++; MD.run = false; MD.xy = null; clearTimeout(app.blitz.timer); document.body.classList.remove('md-on'); document.querySelector('.md-lay')?.remove(); }
+function mdSync(){
+  const ws = document.querySelector('.workspace'); if(!ws) return;
+  if(MD.run){ const jetzt = mdArt(); if(mdIn() && MD.mode === app.mode && (!jetzt || jetzt === MD.art)) return; mdStop(); }
+  const art = mdIn() && demoWanted() && !document.querySelector('.round-end') ? mdArt() : '';
+  let b = ws.querySelector(':scope > .md-go'); if(!art) b?.remove();
+  else if(!b) ws.insertAdjacentHTML('beforeend', `<button class="md-go" type="button">${icon('eye')}<span>Vormachen</span></button>`);
+  if(!art || document.querySelector('dialog[open]')) return;
+  const key = `${data.current || 'guest'}|${art}`; if(MD.seen.has(key) || !mdFresh()) return;
+  MD.seen.add(key); mdStart();
+}
+async function mdStart(){
+  mdStop(); const tok = MD.tok, ws = document.querySelector('.workspace'), art = mdArt(); if(!art) return;
+  MD.run = true; MD.mode = app.mode; MD.art = art; document.activeElement?.blur?.(); document.body.classList.add('md-on'); ws.querySelector(':scope > .md-go')?.remove();
+  ws.insertAdjacentHTML('beforeend', `<div class="md-lay"><div class="bz-watch">${BZ_EYE}<span>Schau zu</span></div><button class="md-skip" type="button">${icon('next')}<span>Überspringen</span></button></div>`);
+  const lay = ws.lastElementChild, live = () => tok === MD.tok && lay.isConnected && mdIn(), OFF = {off:1};
+  const wait = ms => new Promise((ok, no) => setTimeout(() => live() ? ok() : no(OFF), ms));
+  /* Hand gleitet zum Element; Breite und Höhe der Hand zeigen auf dessen Mitte */
+  const zeig = async (el, ms = 650) => { if(!live()) throw OFF; if(typeof el === 'string') el = document.querySelector(el); if(!el) throw OFF; el.scrollIntoView?.({block:'nearest'}); rdHandPut(lay, el.getBoundingClientRect(), MD.hand); await wait(ms); return el; };
+  const tipp = async (el, ms) => { (await zeig(el, ms)).click(); await wait(420); };
+  const schreib = async (sel, txt) => { await zeig(sel, 650); for(let i = 1; i <= String(txt).length; i++){ const f = document.querySelector(sel); if(!f) throw OFF; f.value = String(txt).slice(0, i); f.dispatchEvent(new Event('input', {bubbles:true})); await wait(380); } };
+  MD.hand = {dHandXY:null};
+  try { await wait(900); await mdSteps(art, {zeig, tipp, schreib, wait}); await wait(500); }
+  catch(e){ if(e !== OFF) console.error(e); if(tok === MD.tok) mdStop(); return; }
+  lay.querySelector('.rd-hand')?.remove(); lay.querySelector('.bz-watch')?.remove(); lay.querySelector('.md-skip')?.remove();
+  lay.insertAdjacentHTML('beforeend', `<div class="md-end"><button class="md-again tool" type="button">${icon('eye')}<span>Nochmal vormachen</span></button><button class="md-try tool primary" type="button">${icon('next')}<span>Jetzt du</span></button></div>`);
+  lay.lastElementChild.scrollIntoView?.({block:'nearest'});
+}
+/* Schritte je Aufgabenart. Alles läuft über die echten Knöpfe, damit das Kind genau das sieht, was es selbst tut. */
+async function mdSteps(art, {zeig, tipp, schreib, wait}){
+  const m = app.mode, t = task(), $$ = q => [...document.querySelectorAll(q)];
+  if(m === 'number'){
+    if(nfOn(t)){ const d = $$('#stage .nf-svg circle').slice(0, t.a); if(t.a > 10){ await zeig(d[0], 500); await zeig(d[9], 900); } for(const c of d.slice(t.a > 10 ? 10 : 0)) await zeig(c, 380); }
+    else { const g = {}; for(const e of $$('#stage [data-id]')){ const n = e.querySelectorAll('[data-cell]').length, k = n >= 100 ? 'h' : n >= 10 ? 'z' : 'e'; (g[k] ||= []).push(e); } for(const k of ['h', 'z', 'e']) for(const e of g[k] || []) await zeig(e, 400); }
+    await schreib('#guess', t.a); return void await zeig('#c-check', 900);
+  }
+  if(m === 'add' || m === 'sub'){
+    const sg = m === 'add' ? 1 : -1, parts = lineParts(t.b).map(([v, k]) => [v/({h:100, z:10, e:1})[k], {h:100, z:10, e:1}[k]]);
+    if(t.view === 'field'){ for(let n = t.b; n > 0;){ const k = n >= 5 ? 5 : 1; await tipp(`[data-fds="${k}"]`); n -= k; } }
+    else {
+      const attr = t.view === 'board' ? 'data-tbj' : t.view === 'line' ? 'data-pj' : 'data-pm';
+      for(let [n, u] of parts){
+        if(u === 100 && !document.querySelector(`[${attr}="${sg*100}"]`)){ n *= 10; u = 10; }
+        for(let i = 0; i < n; i++){
+          const v0 = t.view === 'material' ? matDone(t) : 0;
+          await tipp(`[${attr}="${sg*u}"]`, i ? 380 : 650);
+          if(t.view === 'material' && matDone(t) === v0){   /* fehlt ein Teil: erst umtauschen, dann weiter */
+            const von = u === 10 ? 'h' : live(t.rows[0]).some(p => p.kind === 'z') ? 'z' : 'h', st = live(t.rows[0]).filter(p => p.kind === von).at(-1); if(!st) return;
+            await zeig(`#stage [data-id="${st.id}"]`, 700); tradeButton(von + (von === 'h' ? 'z' : 'e')); await wait(1300); i--;
+          }
+          if(t.ask != null){ await wait(300); await schreib('#pj-in', t.ask); await tipp('#c-pjok', 600); }
+        }
+      }
+    }
+    await schreib('#guess', resultOf(m, t.a, t.b)); return void await zeig('#c-check', 900);
+  }
+  if(m === 'written'){
+    const w = app.written; let n = 0;
+    while(!w.done && n++ < 20){ const {kind, i} = w.active, c = w.calc.cols[i]; await wait(500); await schreib(`.wr input[data-kind="${kind}"][data-i="${i}"]`, kind === 'res' ? c.digit : c.cin); }
+    return void await wait(900);
+  }
+  if(m === 'times'){
+    const T = app.times;
+    for(let i = 1; i <= T.a; i++){ const d = $$('#stage [data-rc]').filter(e => { const [a, b] = e.dataset.rc.split(/\D+/).map(Number); return a === i && b === T.b; })[0] || $$('#stage [data-rc]')[i*T.b - 1]; if(d) await zeig(d, 480); }
+    await schreib('#guess', T.a*T.b); return void await zeig('#c-check', 900);
+  }
+  if(m === 'money'){
+    const den = $$('#stage [data-den]').filter(b => !b.disabled).map(b => +b.dataset.den).sort((a, b) => b - a);
+    for(const d of greedy(app.money.target, den) || []){ await zeig(`#stage [data-den="${d}"]`, 700); moneyAdd(d); await wait(450); }
+    return void await zeig('#m-check', 900);
+  }
+  if(m === 'blitz'){
+    const b = app.blitz; await tipp('#b-go', 900);
+    for(let i = 0; b.phase === 'show' && i < 60; i++) await wait(150);
+    await wait(500); await schreib('#guess', b.n); await zeig('#c-check', 900);
+  }
+}
+document.addEventListener('click', e => {
+  if(e.target.closest?.('.md-go, .md-again')){ if(e.target.closest('.md-again')){ mdStop(); mdNew(); } return void queueMicrotask(() => { if(mdArt()) mdStart(); }); }
+  if(e.target.closest?.('.md-skip, .md-try')){ mdStop(); mdNew(); const ws = document.querySelector('.workspace'); ws.querySelector(':scope > .md-you')?.remove(); ws.insertAdjacentHTML('beforeend', `<div class="bz-you md-you">${BZ_HAND.replace('bz-hand', 'bz-you-h')}<span>Jetzt du</span></div>`); setTimeout(() => ws.querySelector(':scope > .md-you')?.remove(), 2300); }
+});
+/* Tastatur während des Vormachens: nur die Knöpfe der Fläche */
+addEventListener('keydown', e => { if(MD.run && !e.target.closest?.('.md-lay') && !document.querySelector('dialog[open]') && e.key !== 'Tab'){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
 function fokusSync(){
-  fokusClass();
+  fokusClass(); mdSync();
   const bar = $('#fokus-bar'); if(!bar) return;
   const on = fokusTask(); bar.hidden = !on;
   if(!on){ if(bar.innerHTML){ bar.innerHTML = ''; bar.dataset.h = ''; } return; }
@@ -4850,6 +4977,7 @@ document.addEventListener('click', e => {
   const fm = e.target.closest('[data-fk-money]'); if(fm){ app.money.sub = fm.dataset.fkMoney; app.money.ready = false; moneyNew(); return; }
 });
 function logAttempt(e){
+  if(MD.run) return;   /* Vormachen zählt nicht */
   if(app.ctx === 'class' || app.kiste) return;   /* Materialkiste: nur die Nutzung wird gezählt (kisteCount) */
   const id = data.current || 'guest';
   const list = data.log[id] ??= [];
@@ -15270,7 +15398,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.51.3 · 22.12.2026';
+const APP_VERSION = '0.52.0 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
@@ -15392,7 +15520,32 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 setInterval(() => { if(document.visibilityState === 'visible') checkUpdate(false); }, 30*60e3);
 
 /* Anleitung: die Seite anleitung/ (aus docs/anleitung.md) erst beim ersten Öffnen laden. Esc in der Seite schließt das Fenster. */
-$('#btn-help').addEventListener('click', () => { const f = $('#help-frame'); if(!f.getAttribute('src')) f.src = 'anleitung/'; dlgHelp.showModal(); });
+/* Anleitung öffnet beim passenden Abschnitt (Vorschlag D2, Stefan 22.12.2026). Die Namen sind die Sprungmarken aus docs/anleitung.md; der Test anleitung_seite prüft, dass es sie gibt. */
+const HELP_AT = {
+  dlg:{'dlg-stats':'schritt-4-lernstand-ansehen', 'dlg-sheet':'schritt-6-arbeitsblaetter-drucken', heft:'arbeitsheft', 'dlg-fb':'schritt-7-rueckmeldung-geben'},
+  set:{general:'mehr-platz-auf-dem-bildschirm', math:'mathe-einstellungen-was-wo-gilt', german:'woerter-schreiben', kids:'schritt-1-lehrkraft-pin-festlegen'},
+  lvl:{W:'woerter-schreiben', P:'hoeren', A:'wortarten-mit-montessori-zeichen', H:'hundertertafel-und-tausenderbuch', U:'uhr-auf-die-minute-genau', Z:'zehnerpartner'},
+  class:'unterricht-an-der-tafel', kiste:'materialkiste-hilfen-fuer-die-kinder', diag:'schritt-3-der-test', pm:'plus-und-minus-ueben', ueben:'schritt-5-ueben'
+};
+function helpAnchor(dlg){
+  if(dlg === 'dlg-settings') return HELP_AT.set[setTab] || '';
+  if(dlg === 'dlg-sheet' && app.sheetMode === 'heft') return HELP_AT.dlg.heft;
+  if(dlg) return HELP_AT.dlg[dlg] || '';
+  if(app.mode === 'diag' || app.wz?.test) return HELP_AT.diag;
+  if(app.mode === 'home') return app.ctx === 'practice' ? HELP_AT.ueben : '';
+  if(classMode()) return HELP_AT.class;
+  if(app.kiste) return HELP_AT.kiste;
+  if(app.mode === 'read') return HELP_AT.lvl[String(app.read.lvl)[0]] || HELP_AT.ueben;
+  return ['add', 'sub'].includes(app.mode) ? HELP_AT.pm : app.ctx === 'practice' ? HELP_AT.ueben : '';
+}
+function openHelp(id = ''){
+  const f = $('#help-frame'), url = 'anleitung/' + (id ? '#' + id : ''); $('#help-open').href = url;
+  if(!dlgHelp.open) dlgHelp.showModal();   /* erst öffnen: Ein verstecktes Fenster kann nicht zum Abschnitt springen */
+  let done = false; try { const d = f.getAttribute('src') && f.contentDocument; if(d?.querySelector('main')){ done = true; f.contentWindow.postMessage({anleitung: id}, location.origin); } } catch(e){}
+  if(!done) f.src = url;
+}
+$('#btn-help').addEventListener('click', () => openHelp(helpAnchor()));
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-help]'); if(b) openHelp(helpAnchor(b.closest('dialog')?.id)); });
 addEventListener('message', e => { if(e.origin === location.origin && e.data === 'stufenweise:anleitung-schliessen' && dlgHelp.open) dlgHelp.close(); });
 $('#btn-profile').addEventListener('click', () => { renderProfiles(); $('#dlg-profile').showModal(); });
 $('#btn-stats').innerHTML = icon('chart') + '<span>Lernstand</span>';
