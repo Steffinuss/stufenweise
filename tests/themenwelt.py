@@ -59,6 +59,12 @@ async def main():
           for(let i = 0; i < 300; i++){ const t = sxGen('vergleich', 100).body.replace(/<[^>]+>/g, ' ');
             const m = t.match(/^\\s*(\\w+) [^.]*\\. (\\w+) /); if(m && m[1] === m[2] && /^[A-Z]/.test(m[1]) && !['Der', 'Die', 'Das'].includes(m[1])) bad++; } return bad; })()""")
         chk('TW5: zwei verschiedene Namen beim Vergleichen', r == 0, str(r))
+        # Einzahl (0.51.1): kein Ergebnis unter 2, sonst „Es sind noch 1 Fotos“; bei allen Übergangs-Einstellungen
+        r = await pg.evaluate("""(()=>{ const bad = new Set(), ue0 = app.sheet.ue;
+          for(const w of ['GS', 'HS', 'BSS']){ settings.world = w; for(const ue of ['egal', 'mit', 'ohne', ue0]){ app.sheet.ue = ue;
+            for(const k of [...SX_KINDS, 'mix']) for(const zr of [10, 20, 100, 1000]) for(let i = 0; i < 60; i++){ const g = sxGen(k, zr), m = g.a?.match(/= (\\d+)\\./); if(m && +m[1] < 2) bad.add(k + ' ' + zr + ': ' + g.a); if(!m) bad.add('kein Ergebnis: ' + g.a); } } }
+          app.sheet.ue = ue0; return [...bad].slice(0, 5); })()""")
+        chk('Sachaufgaben: Ergebnis mindestens 2 (Einzahl)', not r, str(r))
 
         # TW2: Protokoll-Beschriftung passt zum Text
         r = await pg.evaluate("""(()=>{ let bad = []; data.current = null;

@@ -7,6 +7,14 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.51.1 – 22.12.2026
+
+Drei kleine Fehler, freigegeben auf Stefans „Ja mach das bitte“ (22.12.2026, 13:59).
+
+- **Fehler behoben (Sachaufgaben, Arbeitsblätter und Hefte):** Das Ergebnis ist immer mindestens 2. Vorher gab es Sätze wie „Es sind noch 1 Fotos auf dem Handy“.
+- **Fehler behoben (Handy, Üben):** „Aufgabe 1 von 10“ und die Punkte lagen über „Pause“. Jetzt stehen sie untereinander.
+- **Fehler behoben (Texte schreiben W7–W10, „Welcher Satz kommt als Nächstes?“):** Es passt immer nur eine Antwort. Spätere Sätze des Textes stehen nur noch zur Auswahl, wo die Reihenfolge fest ist, sonst Sätze, die nicht zum Text gehören. Der Gruß am Ende wird nicht mehr gefragt.
+
 ## 0.51.0 – 22.12.2026
 
 Vorschläge aus der Durchsicht vom 22.12.2026 (DS2–DS10), gebaut und freigegeben auf Stefans „Bau bitte DS2 - DS10 direkt und gib es frei“ (22.12.2026, 12:11).

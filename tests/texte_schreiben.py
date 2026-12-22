@@ -86,6 +86,17 @@ async def main():
         r = await pg.evaluate("""() => { const out = []; for(const lv of TX_LEVELS) for(const w of ['GS', 'HS', 'BSS']){ settings.world = w; for(let i = 0; i < 12; i++){ const it = WRITE[lv][i % WRITE[lv].length]();
             const os = it.options.map(o => o.a ?? o.t ?? ''); if(it.type !== 'choice' || os.length < 2 || new Set(os).size !== os.length || !(it.correct >= 0 && it.correct < os.length) || !it.html || !it.q) out.push(`${lv} ${w}: ${it.q} ${os.join(' | ')}`); } } return out; }""")
         check('Übungen W7–W11: Auswahl mit einer richtigen Antwort, Text daneben', not r, '; '.join(r[:3]))
+        # „Welcher Satz kommt als Nächstes?“ (0.51.1): nur eine Antwort passt – andere Sätze des Textes nur an fester Stelle, nie der Gruß, sonst fremde Sätze
+        r = await pg.evaluate("""() => { const bad = new Set(), T = Object.values(TXW).flat().filter(x => (x.kind || 'text') === 'text'), low = s => s.toLowerCase(), F = TXW_FREMD.map(low); let n = 0;
+            for(const k of Object.keys(TXW_FEST)) if(!T.some(x => x.t === k)) bad.add('unbekannter Text ' + k);
+            for(const x of T) for(const f of F) if(x.s.some(s => low(s) === f)) bad.add('fremder Satz im Text ' + x.t);
+            for(const lv of TX_LEVELS) for(const w of ['GS', 'HS', 'BSS']){ settings.world = w; for(let i = 0; i < 400; i++){ const it = txwItem(lv, i % 4); if(!/als Nächstes/.test(it.q)) continue; n++;
+              const x = T.find(y => it.label.includes('„' + y.t + '“')), os = it.options.map(o => o.a ?? o.t), ok = os[it.correct], j = x.s.indexOf(ok), wrong = os.filter(o => o !== ok);
+              if(j < 1 || (x.reg && (j === x.s.length - 1 || TXW_GREET.test(ok)))) bad.add(`${x.t}: fragt „${ok}“`);
+              if(os.length !== 3) bad.add(`${x.t}: ${os.length} Antworten`);
+              for(const o of wrong) if(!F.includes(low(o)) && !((TXW_FEST[x.t] || []).includes(j) && low(o) === low(x.s[j + 1]))) bad.add(`${x.t}: „${o}“ könnte auch passen`); } }
+            return [n, [...bad]]; }""")
+        check(f'Nächster Satz: genau eine passende Antwort ({r[0]} Aufgaben)', r[0] > 200 and not r[1], '; '.join(r[1][:4]))
         await pg.evaluate("settings.world = 'HS'; settings.subject = 'D'; data.profiles.push({id:'k1', name:'Mia'}); data.current = 'k1'; saveData(); setCtx('practice'); app.mode = 'read'; app.read.lvl = 'W8'; app.read.item = null; render()")
         await pg.wait_for_timeout(500)
         check('Übung W8 läuft in der App', await pg.locator('#stage .opt, #stage [data-opt], #stage button').count() >= 2)

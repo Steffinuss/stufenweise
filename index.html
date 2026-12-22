@@ -648,6 +648,8 @@ body.fokus #controls .views,body.fokus #controls .views + .sep{display:none}   /
 .fokus-bar button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fokus-bar button svg{width:24px;height:24px}
 .fokus-bar .fk-t{min-width:52px;padding:6px 12px;border-color:transparent;background:transparent;opacity:.55}
+/* Handy: Punkte und „Aufgabe 1 von 10“ untereinander, sonst liefen sie unter „Pause“; mit „Weiter“ entfallen die Punkte und das Wort „Pause“ */
+@media(max-width:600px){ .fokus-bar{gap:8px} .fk-prog{flex-direction:column;align-items:flex-start;gap:5px;font-size:16px;line-height:1.2} .fk-dots{gap:4px;flex-wrap:wrap} .fk-dots i{width:12px;height:12px;border-width:2px} .fk-dots i.now{border-width:3px} .fokus-bar .fk-what{display:none} .fokus-bar button{flex:none;font-size:16px;padding:6px 12px} .fokus-bar .fk-t{min-width:44px;padding:6px 8px} .fokus-bar:has(#fk-next) .fk-dots,.fokus-bar:has(#fk-next) #fk-pause span{display:none} }
 body.rail-off .shell{grid-template-columns:minmax(0,1fr)}
 body.rail-off .rail-show{display:block}
 @media(max-width:760px){ .rail-toggle,.rail-show{display:none!important} body.rail-off .rail{display:flex} }
@@ -4834,7 +4836,7 @@ function fokusSync(){
     prog = `<div class="fk-dots" aria-hidden="true">${Array.from({length:n}, (_, k) => `<i class="${R.res[k] === true ? 'ok' : R.res[k] === false ? 'late' : R.res[k] === 'skip' ? 'skip' : k === R.res.length ? 'now' : ''}"></i>`).join('')}</div><span>Aufgabe ${i} von ${n}</span>`; }
   const what = fkTitle();
   /* „Weiter“ (Überspringen nach zwei Fehlversuchen) steht links bei den Punkten, weit weg von „Pause“ (Stefan 07.12.2026) */
-  const html = `<div class="fk-prog">${prog}${what ? `<span class="fk-what">${escHtml(what)}</span>` : ''}</div>${showNext ? `<button id="fk-next" class="${free || st.solved ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<span class="fk-sp"></span><button id="fk-pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
+  const html = `<div class="fk-prog">${prog}${what ? `<span class="fk-what">${escHtml(what)}</span>` : ''}</div>${showNext ? `<button id="fk-next" class="${free || st.solved ? 'primary' : ''}">${icon('next')}<span>Weiter</span></button>` : ''}<span class="fk-sp"></span><button id="fk-pause" aria-label="Pause">${FK_PAUSE}<span>Pause</span></button><button id="fk-teacher" class="fk-t" aria-label="Lehrkraft: alles zeigen" title="Lehrkraft: alles zeigen (PIN)">${icon('settings')}</button>`;
   if(bar.dataset.h !== html){ bar.innerHTML = html; bar.dataset.h = html; }
 }
 document.addEventListener('click', e => {
@@ -12236,7 +12238,7 @@ function sxNums(kind, op, zr){
     if(kind === 'ergaenzen'){ const b = zr <= 10 ? 10 : zr <= 20 ? pick([10, 12, 20]) : pick([20, 30, 50, 100].filter(v => v <= T)), a = rnd(Math.ceil(b/3), b - 2); return {a, b, calc: R_(b, '−', a)}; }
     if(kind === 'vergleich'){ const a = rnd(2, Math.floor(T*.6)), b = a + rnd(2, Math.max(2, Math.floor(T*.35))); if(b > T) continue; return {a, b, calc: R_(b, '−', a)}; }
     if(kind === 'geld' && op === '−'){ const a = zr <= 20 ? pick([10, 20].filter(v => v <= T)) : pick([20, 50, 100].filter(v => v <= T)), b = rnd(2, a - 2); return {a, b, calc: R_(a, '−', b)}; }
-    let [x, y] = abPair(op, zr, app.sheet.ue); if(x < 2 || y < 2) continue;
+    let [x, y] = abPair(op, zr, app.sheet.ue); if(x < 2 || y < 2 || (op === '−' && x - y < 2)) continue;   /* Ergebnis ab 2, sonst „Es sind noch 1 Fotos“ */
     return {a: x, b: y, calc: R_(x, op, y)};
   }
   return {a: 5, b: 3, calc: R_(5, op, 3)};
@@ -12838,6 +12840,10 @@ Object.assign(W_INFO, {
 for(const k of TX_LEVELS){ const v = W_INFO[k]; v.offer = {text:`Schreiben: ${v.name}`, set:{mode:'read', lvl:k}}; v.bp = 'BP GENT 2022, ' + v.bp; }
 const reEsc = t => t.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 const txwList = lv => forWorld(TXW[lv] || []);
+/* Texte, bei denen der übernächste Satz an dieser Stelle sicher falsch ist (er bezieht sich auf den fehlenden Satz: „ihn“, „darin“, „Danach“) */
+const TXW_FEST = {'Notiz: Anruf für den Vater':[1], 'Dankeskarte':[1], 'Eine Geschichte: Der Ball im Baum':[1], 'Tagesbericht im Praktikum':[1, 2], 'Bericht: Ein Unfall in der Werkstatt':[1]};
+/* Sätze, die zu keinem der Texte passen; beginnen mit Artikel, damit sie nach der Anrede klein weitergehen können */
+const TXW_FREMD = ['Ein Dreieck hat drei Ecken.', 'Die Woche hat sieben Tage.', 'Der Januar ist der erste Monat.', 'Die Lampe hängt an der Decke.', 'Ein Jahr hat zwölf Monate.', 'Die Brücke geht über den Fluss.', 'Ein Igel schläft im Winter.', 'Das Lineal ist aus Holz.', 'Der Schrank steht im Keller.', 'Die Kerze ist aus Wachs.', 'Der Stuhl hat vier Beine.'];
 const TXW_GREET = /Grüß|Gruß|^Bis |^Danke|^Dein |^deine /;
 /* Zeilen bis zum Ende der Aufgabe (füllen den Kasten; PAGE_FIT_JS rundet auf ganze Zeilen) */
 const LIN_MM = {eins:15, zwei:16, haus:19};
@@ -12944,8 +12950,10 @@ function txwItem(lv, n){
   if(k === 'gr'){ const p = x.s[gi], [g0, ...nm] = p.split(', '), name = nm.length ? ', ' + nm.join(', ') : '', alt = x.reg === 'f' ? 'i' : 'f';
     return item('Welcher Gruß passt hier?', [p, pick(TXW_GR[alt].filter(a => a !== g0)) + name, pick(TXW_GR.x) + name], sit + para([...x.s.slice(0, gi).map(escHtml), GAP, ...x.s.slice(gi + 1).map(escHtml)]), x.reg === 'f' ? 'Noch nicht. Förmlich grüßt man zum Beispiel mit „Viele Grüße“ oder „Mit freundlichen Grüßen“.' : 'Noch nicht. Welcher Gruß passt zu Familie und Freunden?', 'Nachricht'); }
   if(k === 'gap'){ const g = pick(x.gap); return item('Welches Wort fehlt?', [g, ...others(e => e.gap || [], x.gap)], sit + para(x.s.map(p => escHtml(p).replace(escHtml(g), GAP))), 'Noch nicht. Lies den ganzen Satz. Welches Wort ergibt Sinn?', 'Lückentext'); }
-  const j = rnd(1, x.s.length - 1);
-  return item('Welcher Satz kommt als Nächstes?', [x.s[j], ...shuffle([...(x.s[j + 1] && !TXW_GREET.test(x.s[j + 1]) ? [x.s[j + 1]] : []), ...others(e => (e.s || []).slice(1, -1), x.s)])], sit + para([...x.s.slice(0, j).map(escHtml), '…']), 'Noch nicht. Was passt gut zum Satz davor? Was kommt erst später?', 'Reihenfolge');
+  /* nächster Satz: genau eine richtige Antwort. Der Gruß am Ende wird nicht gefragt; ein späterer Satz des Textes steht nur zur Auswahl, wo die Reihenfolge fest ist (TXW_FEST) */
+  const end = x.reg ? Math.min(x.s.length - 1, ...x.s.map((p, i) => i && TXW_GREET.test(p) ? i : 99)) : x.s.length, j = rnd(1, end - 1), fest = (TXW_FEST[x.t] || []).includes(j);
+  const low = v => x.reg && j === 1 ? v[0].toLowerCase() + v.slice(1) : v;   /* nach der Anrede mit Komma geht es klein weiter */
+  return item('Welcher Satz kommt als Nächstes?', [x.s[j], ...(fest ? [low(x.s[j + 1])] : []), ...shuffle([...TXW_FREMD]).map(low)], sit + para([...x.s.slice(0, j).map(escHtml), '…']), fest ? 'Noch nicht. Was passt gut zum Satz davor? Was kommt erst später?' : 'Noch nicht. Welcher Satz passt zu diesem Text?', 'Reihenfolge');
 }
 for(const lv of TX_LEVELS) WRITE[lv] = [0, 1, 2, 3].map(n => () => txwItem(lv, n));
 Object.assign(W_SHEETS, Object.fromEntries(TX_LEVELS.map(lv => [lv, {name: W_INFO[lv].name, cols:1, max:1, oneText:true, lines:true, noGross:true, steps:true, gens:[() => txwSheet(lv)]}])));
@@ -15237,7 +15245,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.51.0 · 22.12.2026';
+const APP_VERSION = '0.51.1 · 22.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];

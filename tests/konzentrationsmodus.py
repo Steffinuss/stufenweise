@@ -139,6 +139,16 @@ async def main():
         check('aus: Einstellleiste da, kein Balken', await pg.evaluate(VIS, '.toolbar') and await pg.evaluate("$('#fokus-bar').hidden"))
         await pg.evaluate("settings.fokus = 'on'; saveSettings()")
 
+        # Handy (0.51.1): Punkte, Text und Knöpfe oben überdecken sich nicht, auch mit „Weiter“
+        LAP = """() => { const R = [...document.querySelectorAll('#fokus-bar .fk-dots, #fokus-bar .fk-prog > span, #fokus-bar button')].filter(e => e.offsetWidth).map(e => [e.id || e.className || 'Text', e.getBoundingClientRect()]), o = [];
+          for(let i = 0; i < R.length; i++) for(let j = i + 1; j < R.length; j++){ const a = R[i][1], b = R[j][1]; if(a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) o.push(R[i][0] + ' × ' + R[j][0]); } return o; }"""
+        await pg.evaluate("settings.subject = 'M'; goHome(); setCtx('practice'); app.wz = null; app.mode = 'add'; render()"); await pg.wait_for_timeout(300)
+        for w in (320, 390, 430):
+            await pg.set_viewport_size({'width': w, 'height': 844}); await pg.evaluate("document.querySelector('#fk-next')?.remove(); render()"); await pg.wait_for_timeout(250)
+            a = await pg.evaluate(LAP); da = 'Aufgabe' in await pg.evaluate("$('#fokus-bar').innerText")
+            await pg.evaluate("document.querySelector('#fk-next')?.remove(); document.querySelector('#fokus-bar .fk-prog').insertAdjacentHTML('afterend', `<button id=\"fk-next\">${icon('next')}<span>Weiter</span></button>`)")
+            b = await pg.evaluate(LAP)
+            check(f'Handy {w} px: oben überdeckt sich nichts', da and not a and not b, str(a + b))
         print('Fehler:', ERR or 'keine')
         await br.close()
         if ERR: raise SystemExit(1)
