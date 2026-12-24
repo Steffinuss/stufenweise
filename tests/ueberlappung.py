@@ -43,6 +43,12 @@ async def main():
             if o: bad['Lernlandkarte'] = o[0]
             print(('ok     ' if not bad else 'FEHLER ') + f'[{name}] {n} Aufgaben' + ('' if not bad else ' ' + str(dict(list(bad.items())[:6])))); ERR.extend(bad)
             await cx.close()
+        # Anzeigegröße 120 %: Basis liegt nicht unter den Knöpfen
+        for name, (w, h) in {'iPad Safari': VP['iPad Safari'], 'Mac': (1200, 760)}.items():
+            pg = await br.new_page(viewport={'width': w, 'height': h}); await pg.goto(URL); await pg.wait_for_timeout(400); await pg.evaluate(KIND, 'HS'); await pg.evaluate("() => { settings.uiSize = '120'; saveSettings(); applyUiSize(); settings.subject = 'B'; }")
+            bad = await pg.evaluate(r"""async () => { const bad = []; for(const l of B_ZONE_ORDER.map(k => k.split('|')[1])) for(let i = 0; i < 4; i++){ Object.assign(app.read, {lvl:l, item:null, demo:false}); app.mode = 'read'; render(); await new Promise(r => setTimeout(r, 60));
+              const c = Math.min(...[...document.querySelectorAll('#controls button')].map(b => b.getBoundingClientRect().top)), u = Math.max(...[...document.querySelectorAll('#stage .it-wrap button, #stage .it-wrap svg')].map(b => b.getBoundingClientRect().bottom)); if(u > c + 1) bad.push(`${l} ${Math.round(u - c)} px`); } return [...new Set(bad)]; }""")
+            print(('ok     ' if not bad else 'FEHLER ') + f'[{name}, 120 %] Basis über den Knöpfen ' + str(bad[:4] or '')); ERR.extend(bad); await pg.close()
         await br.close()
     print('FEHLER: ' + ', '.join(ERR[:12]) if ERR else 'alles ok'); sys.exit(1 if ERR else 0)
 

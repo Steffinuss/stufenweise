@@ -55,6 +55,9 @@ async def main():
         check('Angebot: Packung auf dem Zettel, keine Frage nach „Stück“', all(u and 'Stück' not in q for u, q in o), str([q for u, q in o if not u or 'Stück' in q][:3]))
         tw = await pg.evaluate("[fmtTwin({kern:true}, {a:1, b:10}).prompt, fmtTwin({kern:true}, {a:4, b:10}).prompt]")
         check('Zwilling: Einzahl bei 1 Punkt', tw[0].startswith('Hier ist ein Punkt.') and tw[1].startswith('Hier sind 4 Punkte.'), str(tw))
+        # Komplettcheck 24.12.2026: Plus und Minus mit 1 („Lege einen orangen Punkt dazu“, nicht „1 orange Punkte“)
+        ein = await pg.evaluate("""() => { const out = []; setCtx('practice'); app.range = 10; for(const [m, a, b] of [['add', 9, 1], ['add', 7, 2], ['sub', 9, 1], ['sub', 9, 2]]){ app.mode = m; app.tasks[m] = blankTask(); app.range = 10; for(let i = 0; i < 400; i++){ startRandom(); if(task().b === b) break; } out.push([m, task().b, document.querySelector('#prompt').textContent]); } return out; }""")
+        check('Plus und Minus: Einzahl bei 1', all(('einen' in t) == (b == 1) and ' 1 ' not in t for _, b, t in ein) and [b for _, b, _ in ein] == [1, 2, 1, 2], str(ein))
         # Stefan 16.12.2026: „Du musst um 7:28 in der Schule sein“ ist unrealistisch → Schulbeginn auf 0 oder 5; Antwort eindeutig
         bus = await pg.evaluate(r"""() => { const out = []; for(let i = 0; i < 200; i++){ const d = docBus(), doc = new DOMParser().parseFromString(d.html, 'text/html');
             const rows = [...doc.querySelectorAll('tbody tr')], cells = r => [...r.querySelectorAll('td')].map(td => td.textContent), min = t => { const [h, m] = t.split(':'); return +h*60 + +m; };

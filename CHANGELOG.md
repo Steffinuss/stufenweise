@@ -7,6 +7,14 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.54.2 – 24.12.2026
+
+**Nachtrag zum Komplettcheck** (zweiter Durchgang: Anzeigegröße 120 %, lange Namen, Plus und Minus mit 1).
+
+- **Basis bei Anzeigegröße 120 %:** Beim Sortieren (V3) und bei „Wie viele waren es?“ (V8) lag die Aufgabe unter den Knöpfen. Jetzt passt sie sich an.
+- **Einzahl:** „Lege einen orangen Punkt dazu“ statt „Lege 1 orange Punkte dazu“, ebenso beim Wegstreichen.
+- **Lernstand:** Häkchen stehen genau unter der Überschrift, lange Namen in der Klassenübersicht linksbündig.
+
 ## 0.54.1 – 24.12.2026
 
 **Komplettcheck der ganzen App**, Stefan: „Alles was du eindeutig korrigieren möchtest kannst du direkt machen und freigeben“ (24.12.2026, 13:43). Nur Fehlerbehebungen, keine neuen Funktionen.

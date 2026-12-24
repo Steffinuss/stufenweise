@@ -322,7 +322,7 @@ body.m-task #controls{min-height:74px}   /* Knopfzeile gleich hoch, auch wenn ge
 /* Kompetenzmatrix */
 .mx-table{border-collapse:separate;border-spacing:4px;margin:4px 0}
 .mx-table th{font-size:13px;color:var(--muted);font-weight:700;padding:0 4px;text-align:center}
-.mx-table tbody th{text-align:left;white-space:nowrap}
+.mx-table tbody th{text-align:left;white-space:nowrap}.mx-table tbody td{text-align:center}
 .mx{width:40px;height:34px;min-height:0;padding:0;border-radius:9px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;border:1.5px solid #e4dccb;background:#fff}
 .mx.ok{background:#1f7a45;color:#fff;border-color:#1f7a45}
 .mx.okd{background:#d6ebdd;color:#1f7a45;border-color:#b5d8c0}
@@ -2522,7 +2522,7 @@ function fieldStep(t, k){
 }
 function taskPrompt(t){
   const ex = settings.words === 'bundle';
-  if(t.view === 'field'){ const fi = fieldInfo(t); if(app.mode === 'add') return fi.done ? 'Wie viele sind es zusammen?' : fi.over ? 'Das sind zu viele. Tippe einen orangen Punkt an, dann geht er weg.' : `Lege ${t.b} orange Punkte dazu. Erst die obere Reihe voll machen.`; return fi.done ? 'Wie viele bleiben übrig?' : fi.over ? 'Das sind zu viele. Tippe einen durchgestrichenen Punkt an, dann ist er wieder da.' : `Streiche ${t.b} Punkte weg. Fang hinten an.`; }
+  if(t.view === 'field'){ const fi = fieldInfo(t); if(app.mode === 'add') return fi.done ? 'Wie viele sind es zusammen?' : fi.over ? 'Das sind zu viele. Tippe einen orangen Punkt an, dann geht er weg.' : `Lege ${t.b === 1 ? 'einen orangen Punkt' : `${t.b} orange Punkte`} dazu. Erst die obere Reihe voll machen.`; return fi.done ? 'Wie viele bleiben übrig?' : fi.over ? 'Das sind zu viele. Tippe einen durchgestrichenen Punkt an, dann ist er wieder da.' : `Streiche ${t.b === 1 ? 'einen Punkt' : `${t.b} Punkte`} weg. Fang hinten an.`; }
   if(t.view === 'board'){ const w = app.range === 1000 ? 'im Tausenderbuch' : 'in der Hundertertafel'; return app.mode === 'number' ? (t.find ? `Wo steht die Zahl ${w}? Tippe das Feld an.` : `Hier steht die Zahl ${w}.`) : app.mode === 'add' ? `Starte bei ${t.a} und gehe ${t.b} weiter. Wo landest du?` : `Starte bei ${t.a} und gehe ${t.b} zurück. Wo landest du?`; }
   if(t.view === 'none') return 'Rechne im Kopf. Schreibe das Ergebnis oben in die Rechnung.';
   if(t.view === 'line' && jumpOn(t)){ const S = jumpState(t); if(t.check === 'ok') return ''; if(t.ask != null) return 'Wo bist du jetzt? Schreibe die Zahl unten hin.'; if(S.done) return 'Wo bist du gelandet? Schreibe das Ergebnis oben in die Rechnung.';
@@ -2593,7 +2593,7 @@ function pmUsed(t){
 function pmUseHint(t){
   const add = app.mode === 'add', n = t.b;
   if(t.view === 'material') return add ? `Nutze das Material: Lege ${n} dazu.` : `Nutze das Material: Nimm ${n} weg.`;
-  if(t.view === 'field') return `Nutze das ${pmName('field')}: ${add ? `Lege ${n} Punkte dazu.` : `Streiche ${n} Punkte weg.`}`;
+  if(t.view === 'field') return `Nutze das ${pmName('field')}: ${add ? `Lege ${n === 1 ? 'einen Punkt' : `${n} Punkte`} dazu.` : `Streiche ${n === 1 ? 'einen Punkt' : `${n} Punkte`} weg.`}`;
   if(t.view === 'board') return `Nutze die Hundertertafel: Gehe ${n} ${add ? 'weiter' : 'zurück'}.`;
   if(t.view === 'line') return `Nutze den Zahlenstrahl: Springe ${n} ${add ? 'weiter' : 'zurück'}.`;
   return '';
@@ -5555,7 +5555,7 @@ function classHtml(){
   const last = p => { const t = Math.max(0, ...TEST_IDS.map(t => p['lastDiag' + t] || 0)); return t ? new Date(t).toLocaleDateString('de-DE') : '–'; };
   const warmTxt = pid => { const w = (data.warm?.[pid] || []).at(-1); if(!w) return '–'; const n = w.res.filter(a => a.ok).length; return `<span title="${escHtml(w.res.map(a => `${a.ok ? '✓' : '✗'} ${cellLabel(a.key)}`).join('\n'))}">${n}/${w.res.length} · ${dShort(w.date)}</span>`; };
   return `<fieldset><legend>Klassenübersicht: Förderzonen</legend><div class="mx-scroll"><table class="cl-table"><thead><tr><th>Kind</th>${TEST_IDS.map(t => `<th>${TESTS[t].name}</th>`).join('')}<th>Letzter Test</th><th>Aufwärmen</th><th>Seit dem Test</th></tr></thead><tbody>
-    ${data.profiles.map(p => `<tr><th><button class="linkish" data-open="${p.id}">${escHtml(p.name)}</button></th>${TEST_IDS.map(t => `<td>${zoneTxt(p.id, t)}</td>`).join('')}<td>${last(p)}</td><td>${warmTxt(p.id)}</td><td>${TEST_IDS.map(t => due(p, t) && TESTS[t].name + ': ' + due(p, t)).filter(Boolean).join('<br>')}</td></tr>`).join('')}
+    ${data.profiles.map(p => `<tr><th><button class="linkish" style="text-align:left" data-open="${p.id}">${escHtml(p.name)}</button></th>${TEST_IDS.map(t => `<td>${zoneTxt(p.id, t)}</td>`).join('')}<td>${last(p)}</td><td>${warmTxt(p.id)}</td><td>${TEST_IDS.map(t => due(p, t) && TESTS[t].name + ': ' + due(p, t)).filter(Boolean).join('<br>')}</td></tr>`).join('')}
   </tbody></table></div><p class="note">Förderzone = erste offene Stufe über dem sicheren Können (orange = teilweise, rot = nicht erreicht). Name antippen öffnet die Einzelansicht mit Begründung und ILEB-Vorschlag. Gruppen mit gleicher Förderzone lassen sich gut gemeinsam fördern.</p><div class="row" style="justify-content:flex-start"><button id="class-csv" class="icon-btn">${icon("download")}<span style="display:inline">Als Tabelle speichern (Excel)</span></button></div></fieldset>
   ${groupsHtml()}`;
 }
@@ -7861,7 +7861,9 @@ function itFit(){
   for(const w of document.querySelectorAll('#stage .it-wrap')){
     const kids = [...w.children].filter(c => !c.matches('.hb') && !c.querySelector('.hb'));
     const set = z => kids.forEach(c => c.style.zoom = z === 1 ? '' : z);
-    const over = () => w.scrollHeight - w.clientHeight;
+    /* Basis: Der Kasten wächst mit dem Inhalt; bei Anzeigegröße 120 % lag er sonst unter den Knöpfen (Komplettcheck 24.12.2026) */
+    const st = $('#stage'), low = w.classList.contains('bz') && Math.min(innerWidth, innerHeight) >= 600 ? () => (w.getBoundingClientRect().bottom - st.getBoundingClientRect().bottom)*st.clientHeight/(st.getBoundingClientRect().height || 1) : () => 0;
+    const over = () => Math.max(w.scrollHeight - w.clientHeight, low());
     set(1); w.classList.remove('it-more'); w.onscroll = null;
     if(over() <= 2){ itGrow(w, kids, set, over); continue; }
     const key = String((app.mode === 'diag' ? app.diag?.key : app.read?.lvl) || ''), min = /(^|\|)L([6-9]|1[0-2])$/.test(key) ? .75 : .6;
@@ -15783,7 +15785,7 @@ document.addEventListener('change', e => { const c = e.target.closest('[data-sub
 document.addEventListener('change', e => { const s = e.target.closest('[data-guide-pid]'); if(!s) return; const p = data.profiles.find(x => x.id === s.dataset.guidePid); if(p){ p.guide = s.value || undefined; saveData(); render(); } });
 
 /* ---------- Rückmeldung (Testphase): Art, Schwere, Text + automatischer Kontext → E-Mail ---------- */
-const APP_VERSION = '0.54.1 · 24.12.2026';
+const APP_VERSION = '0.54.2 · 24.12.2026';
 const FB_REPO = 'https://github.com/Steffinuss/stufenweise';
 const fbMail = () => String(settings.fbMail || '').trim();
 const FB_ART = [['fehler', 'Fehler', 'Etwas funktioniert nicht'], ['passung', 'Passt nicht', 'Aufgabe, Sprache oder Einstufung passt nicht'], ['idee', 'Idee', 'Vorschlag oder Wunsch'], ['lob', 'Gefällt mir', 'Das ist gut so']];
