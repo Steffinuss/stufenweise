@@ -489,7 +489,7 @@ body.m-task #controls{min-height:74px}   /* Knopfzeile gleich hoch, auch wenn ge
 .memo-peek{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;border:1.5px solid #ddd4c3;background:#fff;color:var(--ink);margin-bottom:6px}
 .it-text.rd-text{text-align:left;font-size:clamp(22px,2.6vw,28px);line-height:1.6}
 /* Lesen L8/L9: Dokument links, Frage rechts */
-.it-wrap.side{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(250px,1fr);gap:22px;align-items:start;width:100%;max-width:1120px;text-align:left}
+.it-wrap.side{display:grid;grid-template-columns:minmax(min-content,1.4fr) minmax(250px,1fr);gap:22px;align-items:start;width:100%;max-width:1120px;text-align:left}
 .side-doc{min-width:0}
 .side-ans{display:flex;flex-direction:column;gap:12px;position:sticky;top:0}
 .it-q{text-align:center;margin:-6px 0 -8px;font-size:23px}
@@ -975,7 +975,19 @@ svg{-webkit-touch-callout:none}
 .lk-st{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;min-width:0}
 .lk-st:not(:last-child)::after{content:'';position:absolute;top:22px;left:calc(50% + 24px);right:calc(-50% + 24px);height:4px;border-radius:2px;background:#e4dccb}
 .lk-st.ok:not(:last-child)::after{background:#1f7a45}
-.lk-since{font-size:11px;font-weight:700;color:#1f7a45}
+/* Lange Wege in zwei Reihen, hochkant vier je Reihe, am Handy untereinander (sonst liegen die Sätze übereinander, Komplettcheck 24.12.2026) */
+.lk-path.long{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:16px}.lk-path.long .lk-st:nth-child(6n)::after{display:none}
+@media (min-width:561px) and (max-width:900px){
+  .lk-path,.lk-path.long{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+  .lk-path.long .lk-st:nth-child(6n)::after{display:block}.lk-path .lk-st:nth-child(4n)::after,.lk-path.long .lk-st:nth-child(4n)::after,.lk-path.long .lk-st:last-child::after{display:none}
+}
+@media (max-width:560px){
+  .lk-legend{flex-wrap:wrap;gap:6px 10px}
+  .lk-path,.lk-path.long{display:flex;flex-direction:column;gap:14px}
+  .lk-st{flex-direction:row;flex-wrap:wrap;text-align:left;gap:2px 12px}.lk-st .lk-txt{flex:1 1 calc(100% - 60px);font-size:16px}.lk-st .lk-since,.lk-st .lk-tag{margin-left:56px}
+  .lk-st:not(:last-child)::after,.lk-path.long .lk-st:nth-child(6n):not(:last-child)::after{display:block;top:46px;bottom:-14px;left:20px;right:auto;width:4px;height:auto}
+}
+.lk-since{font-size:12px;font-weight:700;color:#1f7a45}
 .rail button[data-zone]{position:relative}
 .rail.compact #modes button.rail-fold{flex-direction:column;justify-content:center;align-items:center;gap:1px;text-align:center}
 .backup-due{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff4e3;border:1.5px solid #e8890c;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}
@@ -1027,10 +1039,10 @@ a.icon-btn{text-decoration:none}a.icon-btn:not(.primary){background:#fff;color:v
 .lk-news{background:#e4f2e8;border-radius:12px;padding:10px 14px;font-size:17px;margin:0 0 14px}
 .lk-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;border:3px solid #d9cfbd;color:#7a736b;background:#fff;flex:none}
 .lk-st.ok .lk-dot,.lk-legend .lk-dot.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}
-.lk-st.now .lk-dot,.lk-legend .lk-dot.now{background:#e8890c;border-color:#e8890c;color:#fff;transform:scale(1.12)}
-.lk-legend .lk-dot{width:30px;height:30px;font-size:14px}
+.lk-st.now .lk-dot,.lk-legend .lk-dot.now{background:#c96f00;border-color:#c96f00;color:#fff;transform:scale(1.12)}
+.lk-legend>span{display:inline-flex;align-items:center;gap:10px}.lk-legend .lk-dot{width:30px;height:30px;font-size:14px}
 .lk-txt{font-size:14px;line-height:1.25;font-weight:600}
-.lk-st.todo .lk-txt{color:#a39e97;font-weight:500}
+.lk-st.todo .lk-txt{color:#6f6961;font-weight:500}
 .lk-tag{font-size:12px;font-weight:800;color:#9a5a10;background:#fbe8cf;border-radius:8px;padding:1px 8px}
 .lk-none{color:var(--muted);margin:6px 0 0}
 .home-map{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
@@ -4447,7 +4459,8 @@ function pdfCuts(win, el, r, P, pt, pb){
   const H = r.height; if(H <= P + 2) return [[0, H, 0]];
   const box = a => { const q = pdfRect(win, a); return [q.top - r.top, q.bottom - r.top]; };
   const atoms = [...el.querySelectorAll('.ab-grid > *'), ...[...el.querySelectorAll(':scope > *, :scope > .fitz > *, :scope > .hf-main > *')].filter(c => !c.matches('.ab-grid, .fitz, .hf-main') && !c.querySelector('.ab-grid'))]
-    .map(box).filter(q => q[1] > q[0]);
+    .map(e => [...box(e), e.matches('h2, h3, .h3')]).filter(q => q[1] > q[0]);
+  atoms.forEach((q, i) => { if(q[2] && atoms[i + 1]) q[1] = Math.max(q[1], atoms[i + 1][0] + 1); });   /* Überschriften bleiben bei dem, was darunter steht */
   const segs = []; let y0 = 0, off = 0, fine = null;
   while(H - y0 + off > P + 2 && segs.length < 40){
     const lim = y0 + P - off - pb, best = A => { const ok = A.map(q => q[1]).filter(b => b > y0 + 1 && b <= lim && !A.some(q => q[0] < b - .5 && q[1] > b + .5)); return ok.length ? Math.max(...ok) : -1; };
@@ -7832,7 +7845,9 @@ function itGrow(w, kids, set, over){
   const rows = () => [...w.querySelectorAll('.dg-choice, .bz-row, .rd-keys')].map(c => new Set([...c.children].map(x => Math.round(x.offsetTop/8))).size).join(), base = rows();
   const pad = w.querySelector('input') ? 150 : w.classList.contains('side') ? -2 : 12;   /* Platz für die Zifferntastatur */
   const wide = () => { const b = w.getBoundingClientRect(); let l = 1e9, r = -1e9, u = -1e9; for(const e of w.querySelectorAll('button, svg, input, canvas, table, .rd-word, .rd-text, .rd-letter, .it-ast, .it-house, .bz *')){ const x = e.getBoundingClientRect(); if(!x.width) continue; l = Math.min(l, x.left); r = Math.max(r, x.right); u = Math.max(u, x.bottom); } if(u > st.getBoundingClientRect().bottom - 10) return false; return r < 0 || (l >= b.left + pad && r <= b.right - pad && w.scrollWidth <= w.clientWidth + 1); };
-  const ok = z => { set(z); return over() <= 2 && rows() === base && (z <= 1 || wide()); };
+  /* breite Tabellen (Stundenplan) dürfen beim Vergrößern nicht unter die Antworten geraten (Komplettcheck 24.12.2026) */
+  const tabOk = () => w.scrollWidth <= w.clientWidth + 1 && [...w.querySelectorAll('.side-doc table')].every(t => t.getBoundingClientRect().right <= t.closest('.side-doc').getBoundingClientRect().right + 1);
+  const ok = z => { set(z); return over() <= 2 && rows() === base && (z <= 1 || wide() && tabOk()); };
   const size = `${innerWidth}|${innerHeight}`, h = st.clientHeight, c = IT_Z.get(it), touched = !diag && (app.read.fb || app.read.tries);
   if(c && c.size === size && (touched || Math.abs(c.h - h) <= 4) && ok(c.z)) return;
   const key = String((diag ? app.diag.key : app.read.lvl) || ''), text = /(^|\|)(L([7-9]|1[0-2])|W([7-9]|1[01]))$/.test(key) || !!w.querySelector('.side-doc :is(.dc-h, .dc-p, table, p)');
@@ -13107,7 +13122,7 @@ const lineRow = (...parts) => `<div class="ab-lrow lr-${linFor(app.sheet.lin, ap
 /* L10/L11 in einer Schriftgröße und linksbündig wie die Lesetexte (Stefan 29.11.2026: „die vielen verschiedenen Schriftgrößen eher verwirrend“, „sonst immer linksbündig in diesem Niveau“): .ab-lt, nur das gesuchte Wort fett */
 const l10Opts = xs => `<div class="lt-opts">${shuffle(xs).map(x => `<span>☐ ${x}</span>`).join('')}</div>`;
 const R_SHEETS = {
-  L1: {name:'Bilder und Schilder zuordnen', match:true, gen:() => { const ks = freshN(Object.keys(PICTO_MATCH), 4); return {left: ks.map(k => iconP(PICTO_MATCH[k], 17)), right: shuffle(ks).map(k => `<span class="ab-ic" style="width:16mm">${pictoSvg(k, 100)}</span>`), a: ks.map(k => `${PICTO_MATCH[k]} – ${k}`).join('; ')}; }},
+  L1: {name:'Bilder und Schilder zuordnen', match:true, gen:() => { const ks = freshN(Object.keys(PICTO_MATCH), 4); return {left: ks.map(k => iconP(PICTO_MATCH[k], 17)), right: shuffle(ks).map(k => `<span class="ab-ic" style="width:16mm">${pictoSvg(k, 100)}</span>`), a: ks.map(k => `${PICTO_MATCH[k]} – Schild „${({essen:'Essen', wc:'WC', telefon:'Telefon', hilfe:'Erste Hilfe', bus:'Bus', zug:'Bahnhof', kaffee:'Café', einkauf:'Einkaufen'})[k]}“`).join('; ')}; }},
   L2: {name:'Signalwörter', match:true, gen:() => { const ks = freshN(Object.keys(SIGN_PIC), 4); return {left: ks.map(k => SIGN_PIC[k].icon ? iconP(SIGN_PIC[k].icon, 17) : `<span class="ab-ic" style="width:16mm">${pictoSvg(SIGN_PIC[k].picto, 100)}</span>`), right: shuffle(ks).map(k => `<span class="ab-sign${app.sheet.lcase ? ' lc' : ''}">${sigCase(k)}</span>`), a: ks.map(sigCase).join(', ')}; }},
   L3: {name:'Anfangsbuchstaben', cols:2, gens:[() => { const k = fresh(wPool(W_POOLS.W2())), L = k[0]; const opts = shuffle([L, ...others(['A','M','S','T','L','R','H','B','K','O','E','F','N','P','G','Z','D','W'], [L], 2)]); return T_('kreise', 'Womit fängt das Wort an?', `${iconP(k)}<p class="ab-row big letters">${opts.join(' ')}</p>`, `${k}: ${L}`); }]},
   L4: {name:'Wörter lesen', cols:2, gens:[() => { const k = fresh(L4_POOL), dis = others(WITH_ICON().filter(x => x[0] !== k[0]), [k], 2); return T_(['lies', 'kreise'], 'Lies das Wort. Kreise das Bild ein.', `<p class="ab-word">${k}</p><p class="ab-row">${shuffle([k, ...dis]).map(x => iconP(x, 17)).join(' ')}</p>`, k); }]},
@@ -13425,8 +13440,8 @@ const H_SHEETS = {
   ]},
   H5: {name:'Wege gehen: Plus und Minus an der Hundertertafel', taf:true, cols:2, gens:[
     () => { const d = rnd(1, 3), k = rnd(1, 4), s = hAt(0, rnd(0, 9 - d), rnd(0, 9 - k)); return T_(['lies', 'schreibe'], `Start bei <b>${s}</b>: <b class="ab-arrows">${'↓'.repeat(d)}${'→'.repeat(k)}</b> Wo kommst du an?`, `${hbP({marks:{[s]:'mk'}}, 5.6)}${ans()}`, s + 10*d + k); },
-    () => { const z = rnd(1, 4), e = rnd(0, 5), s = hAt(0, rnd(0, 9 - z), rnd(0, 9 - e)), b = z*10 + e; return T_(['rechne', 'schreibe'], `Rechne mit der Tafel: <b>${s} + ${b}</b>`, `${hbP({marks:{[s]:'mk'}}, 5.6)}<p class="ab-row">${s} + ${b} = ${box(14)}</p>`, s + b); },
-    () => { const z = rnd(1, 4), e = rnd(0, 5), s = hAt(0, rnd(z, 9), rnd(e, 9)), b = z*10 + e; return T_(['rechne', 'schreibe'], `Rechne mit der Tafel: <b>${s} − ${b}</b>`, `${hbP({marks:{[s]:'mk'}}, 5.6)}<p class="ab-row">${s} − ${b} = ${box(14)}</p>`, s - b); }
+    () => { const z = rnd(1, 4), e = rnd(0, 5), s = hAt(0, rnd(0, 9 - z), rnd(0, 9 - e)), b = z*10 + e; return T_(['rechne', 'schreibe'], `Rechne mit der Tafel: <b style="white-space:nowrap">${s} + ${b}</b>`, `${hbP({marks:{[s]:'mk'}}, 5.6)}<p class="ab-row">${s} + ${b} = ${box(14)}</p>`, s + b); },
+    () => { const z = rnd(1, 4), e = rnd(0, 5), s = hAt(0, rnd(z, 9), rnd(e, 9)), b = z*10 + e; return T_(['rechne', 'schreibe'], `Rechne mit der Tafel: <b style="white-space:nowrap">${s} − ${b}</b>`, `${hbP({marks:{[s]:'mk'}}, 5.6)}<p class="ab-row">${s} − ${b} = ${box(14)}</p>`, s - b); }
   ]},
   H6: {name:'Muster in der Hundertertafel erkennen', taf:true, cols:2, gens:[
     () => { const e = rnd(1, 9); return T_('male', `Male alle Zahlen an, die mit <b>${e}</b> enden.`, hbP({}, 6.2), Array.from({length:10}, (_, i) => i*10 + e).join(', ')); },
@@ -14659,7 +14674,7 @@ function heftStufe(t, p){
 const HEFT_RESERVE = 6;   /* mm, die Kopf- und Fußzeile im Heft mehr brauchen als die Fußzeile eines einzelnen Blatts */
 /* Beispiel ganz vorgemacht (grau): Einstieg und – seit der Prüfung vom 05.12.2026 (H1) – die erste Aufgabe jeder Aufgabenart,
    die im Kapitel zum ersten Mal vorkommt. */
-function bspFill(t1, sol0){ t1.classList.add('ab-bsp'); t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
+function bspFill(t1, sol0){ t1.classList.add('ab-bsp'); t1.querySelectorAll(':scope > .ab-ins > span > b').forEach(b => { if(/^Beispiel:?$/.test(b.textContent.trim())) (b.parentElement.textContent.trim() === b.textContent.trim() ? b.parentElement : b).remove(); });   /* steht schon oben im Balken */  t1.insertAdjacentHTML('afterbegin', '<span class="ab-bsp-lab">Beispiel</span>'); const rw = t1.querySelectorAll('.ab-rw'), bx = t1.querySelectorAll('.ab-box'), one = sol0 != null && !/[;,]/.test(String(sol0)) && sol0 !== '–', fl = t1.querySelector('[data-fill]');
   rw.forEach(x => x.removeAttribute('hidden'));   /* Beispiel ganz vorgemacht: Rechenweg im Kästchenfeld, Ergebnisse in den Kästen */
   const sr = t1.querySelector('[data-sr]');   /* schriftlich: Beispiel ganz ausgerechnet, mit Übertrag */
   if(sr){ const [d, op, a, b, md] = sr.dataset.sr.split('|'), D = +d, A = +a, B = +b, tb = sr.querySelector('table'), empty = !tb.rows[1].cells[1].textContent.trim() && !tb.rows[1].cells[2].textContent.trim();
@@ -15406,25 +15421,25 @@ function progressHtml(pid, forTeacher = true){
 }
 function mapHtml(pid, print){
   const routes = mapRoutes(pid), pr = progressOf(pid);
-  return routes.map(r => `<section class="lk-route ${r.any ? '' : 'empty'}"><h3><b>${r.sym}</b>${escHtml(r.title)}</h3><ol class="lk-path">${r.keys.map((k, i) => `<li class="lk-st ${r.st[i]}"><span class="lk-dot">${r.st[i] === 'ok' ? '✓' : r.st[i] === 'now' ? '★' : i + 1}</span><span class="lk-txt">${escHtml(ichOf(k))}</span>${r.st[i] === 'ok' && pr?.sinceOf(k) ? `<span class="lk-since">${pr.gained.includes(k) ? 'neu seit' : 'seit'} ${dShort(pr.sinceOf(k))}</span>` : ''}${r.st[i] === 'now' ? '<span class="lk-tag">Daran arbeite ich</span>' : ''}${print ? '<span class="lk-self">☐ Das kann ich</span>' : ''}</li>`).join('')}</ol>${r.any ? '' : '<p class="lk-none">Noch kein Test – frag deine Lehrkraft.</p>'}</section>`).join('');
+  return routes.map(r => `<section class="lk-route ${r.any ? '' : 'empty'}"><h3><b>${r.sym}</b>${escHtml(r.title)}</h3><ol class="lk-path${r.keys.length > 8 ? ' long' : ''}">${r.keys.map((k, i) => `<li class="lk-st ${r.st[i]}"><span class="lk-dot">${r.st[i] === 'ok' ? '✓' : r.st[i] === 'now' ? '★' : i + 1}</span><span class="lk-txt">${escHtml(ichOf(k))}</span>${r.st[i] === 'ok' && pr?.sinceOf(k) ? `<span class="lk-since">${pr.gained.includes(k) ? 'neu seit' : 'seit'} ${dShort(pr.sinceOf(k))}</span>` : ''}${r.st[i] === 'now' ? '<span class="lk-tag">Daran arbeite ich</span>' : ''}${print ? '<span class="lk-self">☐ Das kann ich</span>' : ''}</li>`).join('')}</ol>${r.any ? '' : '<p class="lk-none">Noch kein Test – frag deine Lehrkraft.</p>'}</section>`).join('');
 }
 function renderMap(){
   const p = curProfile();
   $('#equation').textContent = ''; $('#words').hidden = true; $('#prompt').textContent = ''; setHint('');
-  $('#stage').innerHTML = `<div class="lk"><h2>${p ? `Lernlandkarte von ${escHtml(p.name)}` : 'Lernlandkarte'}</h2><p class="lk-legend"><span class="lk-dot ok">✓</span> Das kann ich schon <span class="lk-dot now">★</span> Daran arbeite ich <span class="lk-dot todo">3</span> Das kommt noch</p>${p && progressOf(p.id)?.gained.length ? `<p class="lk-news">Seit dem ${new Date(progressOf(p.id).start).toLocaleDateString('de-DE')} hast du <b>${progressOf(p.id).gained.length} neue ${progressOf(p.id).gained.length === 1 ? 'Stufe' : 'Stufen'}</b> geschafft. Super!</p>` : ''}${p ? mapHtml(p.id) : '<p>Wähle zuerst deinen Namen auf der Startseite.</p>'}</div>`;
+  $('#stage').innerHTML = `<div class="lk"><h2>${p ? `Lernlandkarte von ${escHtml(p.name)}` : 'Lernlandkarte'}</h2><p class="lk-legend"><span><span class="lk-dot ok">✓</span> Das kann ich schon</span><span><span class="lk-dot now">★</span> Daran arbeite ich</span><span><span class="lk-dot todo">3</span> Das kommt noch</span></p>${p && progressOf(p.id)?.gained.length ? `<p class="lk-news">Seit dem ${new Date(progressOf(p.id).start).toLocaleDateString('de-DE')} hast du <b>${progressOf(p.id).gained.length} neue ${progressOf(p.id).gained.length === 1 ? 'Stufe' : 'Stufen'}</b> geschafft. Super!</p>` : ''}${p ? mapHtml(p.id) : '<p>Wähle zuerst deinen Namen auf der Startseite.</p>'}</div>`;
   $('#controls').innerHTML = toolBtn({id:'map-home', ic:'home', label:'Zur Startseite', primary:true});
 }
 /* ---------- Berichte ---------- */
 const REPORT_CSS = SHEET_CSS + `@page{size:A4;margin:12mm}@media print{.page{width:186mm;padding:0}}.wk-days{display:flex;gap:4mm;align-items:flex-end;margin:4mm 0 2mm}.wk-day{display:flex;flex-direction:column;align-items:center;gap:1mm;width:18mm}.wk-bar{height:28mm;width:10mm;background:#f1ece1;border-radius:2mm;display:flex;align-items:flex-end;overflow:hidden}.wk-bar i{display:block;width:100%;background:#2f5ea8}.wk-day small{color:#555}.wk-tab{border-collapse:collapse;width:100%;font-size:11pt}.wk-tab th,.wk-tab td{border:1px solid #999;padding:1.5mm 2mm;text-align:left}.wk-tab th{background:#f1ece1}.wk-notes{height:35mm;border:1px solid #999;border-radius:2mm}.rp h2,.rp h3{break-after:avoid}.rp .rp-2{columns:2;column-gap:8mm}.rp .rp-2 li{break-inside:avoid}.rp table.mx.mx-w{width:100%;table-layout:fixed;font-size:9pt}.rp table.mx.mx-w th,.rp table.mx.mx-w td{padding:1mm .4mm}.rp table.mx.mx-w small{font-size:6.8pt;overflow-wrap:anywhere;hyphens:auto}.rp h2{font-size:15pt;margin:6mm 0 2mm;border-bottom:1.5px solid #222;padding-bottom:1mm}.rp h3{font-size:12.5pt;margin:4mm 0 1mm}.rp p,.rp li{font-size:11pt;line-height:1.45}.rp table.mx{border-collapse:collapse;margin:2mm 0;font-size:10pt}.rp table.mx td,.rp table.mx th{border:1px solid #bbb;padding:1mm 2mm;text-align:center}.rp table.mx th{background:#f0f0f0}.rp .z{background:#fff4e2;border-left:3px solid #e8890c;padding:2mm 3mm;margin:2mm 0}.z,table.mx,.rp p{break-inside:avoid}.rp .note{font-size:9pt;color:#666}
 .lk-route{break-inside:avoid;margin:0 0 5mm}.lk-route h3{display:flex;align-items:center;gap:2mm;font-size:13pt;margin:0 0 2mm}.lk-route h3 b{display:inline-flex;min-width:9mm;height:7mm;border-radius:2mm;background:#222;color:#fff;font-size:9pt;align-items:center;justify-content:center;padding:0 1.5mm}
-.lk-since{font-size:7.5pt;color:#1f7a45;font-weight:700}.lk-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2mm}.lk-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1mm;font-size:9.5pt}.lk-dot{width:9mm;height:9mm;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:1.5px solid #999;color:#999}.lk-st.ok .lk-dot,.lk-dot.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}.lk-st.now .lk-dot,.lk-dot.now{background:#e8890c;border-color:#e8890c;color:#fff}.lk-tag{font-size:8pt;font-weight:700;color:#9a5a10}.lk-self{font-size:8.5pt;color:#444}.lk-none{font-size:9pt;color:#888}.lk-legend{display:flex;gap:4mm;align-items:center;font-size:10pt}.lk-legend .lk-dot{width:6mm;height:6mm;font-size:8pt}`;
+.lk-since{font-size:7.5pt;color:#1f7a45;font-weight:700}.lk-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:2mm}.lk-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1mm;font-size:9.5pt}.lk-dot{width:9mm;height:9mm;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;border:1.5px solid #999;color:#999}.lk-st.ok .lk-dot,.lk-dot.ok{background:#1f7a45;border-color:#1f7a45;color:#fff}.lk-st.now .lk-dot,.lk-dot.now{background:#c96f00;border-color:#c96f00;color:#fff}.lk-tag{font-size:8pt;font-weight:700;color:#9a5a10}.lk-self{font-size:8.5pt;color:#444}.lk-none{font-size:9pt;color:#888}.lk-legend{display:flex;gap:4mm;align-items:center;font-size:10pt}.lk-legend .lk-dot{width:6mm;height:6mm;font-size:8pt}`;
 function mxTable(pid, subj){
   const m = matrixOf(pid), sym = k => { const c = m[k]; return !c ? '–' : c.status === 'erreicht' ? (c.quelle === 'abgeleitet' ? '(✓)' : '✓') : c.status === 'teilweise' ? '½' : '✗'; };
   if(TESTS[subj]?.mxTable) return TESTS[subj].mxTable(m, sym);
   if(subj === 'M') return `<table class="mx"><tr><th></th>${N_LEVELS.map(l => `<th>${l}<br><small>${N_NAMES[l]}</small></th>`).join('')}</tr>${ZR.map(zr => `<tr><th>ZR ${zr}</th>${N_LEVELS.map(l => `<td>${sym(`M|${zr}|${l}`)}</td>`).join('')}</tr>`).join('')}</table>
     <table class="mx"><tr><th>Stellenwert</th>${S_LEVELS.map(l => `<th>${l}</th>`).join('')}<th>Uhr/Kalender</th>${U_LEVELS.map(l => `<th>${l}</th>`).join('')}</tr><tr><td></td>${S_LEVELS.map(l => `<td>${sym('S|' + l)}</td>`).join('')}<td></td>${U_LEVELS.map(l => `<td>${sym('U|' + l)}</td>`).join('')}</tr></table><table class="mx"><tr><th>Rechnen</th>${R_LEVELS.map(l => `<th>${l}<br><small>${R_INFO[l].short}</small></th>`).join('')}<th>Zehnerpartner</th>${Z_LEVELS.map(l => `<th>${l}<br><small>${Z_INFO[l].short}</small></th>`).join('')}</tr><tr><td></td>${R_LEVELS.map(l => `<td>${sym('R|' + l)}</td>`).join('')}<td></td>${Z_LEVELS.map(l => `<td>${sym('Z|' + l)}</td>`).join('')}</tr></table><table class="mx"><tr><th>Größen</th>${G_LEVELS.map(l => `<th>${l}</th>`).join('')}</tr><tr><td></td>${G_LEVELS.map(l => `<td>${sym('G|' + l)}</td>`).join('')}</tr></table><table class="mx"><tr><th>Hundertertafel</th>${H_LEVELS.map(l => `<th>${l}<br><small>${H_INFO[l].short}</small></th>`).join('')}</tr><tr><td></td>${H_LEVELS.map(l => `<td>${sym('H|' + l)}</td>`).join('')}</tr></table>`;
   const lv = subj === 'L' ? L_LEVELS : W_LEVELS, info = subj === 'L' ? L_INFO : W_INFO;
-  return `<table class="mx${lv.length > 8 ? ' mx-w' : ''}"><tr>${lv.map(l => `<th>${l}<br><small>${info[l].short}</small></th>`).join('')}</tr><tr>${lv.map(l => `<td>${sym(subj + '|' + l)}</td>`).join('')}</tr></table>`;
+  return `<table class="mx${lv.length > 8 ? ' mx-w' : ''}"><tr>${lv.map(l => `<th>${l}<br><small>${info[l].short.replace('Signalwörter', 'Signal-<br>wörter')}</small></th>`).join('')}</tr><tr>${lv.map(l => `<td>${sym(subj + '|' + l)}</td>`).join('')}</tr></table>`;
 }
 function buildReport(pid, kind){
   const p = data.profiles.find(x => x.id === pid), name = p?.name || 'Gast', date = new Date().toLocaleDateString('de-DE');
