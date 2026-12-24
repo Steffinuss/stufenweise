@@ -161,6 +161,8 @@ Im Menü **⋯** zeigt **Lernstand** drei Dinge untereinander. Oben wählst du d
 
 **Übungsprotokoll:** Darunter stehen die geübten Bereiche, **typische Fehler** und **übersprungene Aufgaben**. Kommt ein Fehler öfter vor (ab 3-mal), steht unter „Nächster Schritt am Material“, wie das Kind die Aufgabe mit Material nachlegen kann, zum Beispiel beim Zehnerübergang: 10 Einer sichtbar gegen eine Zehnerstange tauschen. Typische Fehler erkennt die App beim Rechnen selbst: um 1 verzählt, Zahlendreher, Zehner falsch, falsche Rechenart (plus statt minus), Zehnerübergang nicht beachtet und „klein von groß“ bei Minus (bei 32 − 5 wird 5 − 2 gerechnet). Das Kind bekommt dazu sofort einen passenden Tipp. Übersprungen heißt: Das Kind hat zur nächsten Aufgabe geklickt, ohne die Aufgabe zu lösen. Du siehst, wie oft, in welchem Bereich und bei welchen Aufgaben.
 
+**Elterninfo:** Eine Seite in einfachen Worten: Das kann das Kind schon, daran arbeitet es gerade, so kann man zu Hause helfen. Zu jeder Stufe steht dort ein kurzer Vorschlag für den Alltag, ohne Schulmaterial. Lies die Seite vor dem Ausdrucken durch; für die Unterschrift ist unten Platz.
+
 **Wochenübersicht:** Unter **Bericht drucken** gibt es neben Lernstandsbericht, Elterninfo und Lernlandkarte die **Wochenübersicht** für die letzten 7 Tage: Aufgaben pro Tag als Balken, geübte Bereiche mit Anzahl, Anteil gleich richtig, geschätzter Übungszeit, übersprungenen Aufgaben und Stufen, dazu „Läuft sicher“, „Braucht noch Unterstützung“ und Platz für Notizen. Am Ende steht der nächste Schritt am Material für jede Förderzone. Gut für das ILEB- oder Elterngespräch.
 
 ## Schritt 5: Üben

@@ -3,6 +3,6 @@
 Was gerade begonnen ist. Erledigtes wandert nach `CHANGELOG.md`, Geplantes steht in `BACKLOG.md`.
 Arbeitsweise mit zwei Zweigen: `docs/entwicklung.md`.
 
-Stand: 22.12.2026 – 0.54.0 freigegeben (Üben in Blöcken, KC-F1).
+Stand: 24.12.2026 – 0.54.1 freigegeben (Komplettcheck der ganzen App, nur Fehlerbehebungen).
 
 Zurzeit ist nichts in Arbeit.

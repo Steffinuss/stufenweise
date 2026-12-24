@@ -7,6 +7,29 @@ Versionen: Hauptversion.Nebenversion.Korrektur (Korrektur = Fehlerbehebung, Nebe
 
 Nichts.
 
+## 0.54.1 – 24.12.2026
+
+**Komplettcheck der ganzen App**, Stefan: „Alles was du eindeutig korrigieren möchtest kannst du direkt machen und freigeben“ (24.12.2026, 13:43). Nur Fehlerbehebungen, keine neuen Funktionen.
+
+**Für die Kinder**
+
+- **Stundenplan (L8):** Auf iPad und Mac lag die letzte Spalte unter den Antworten. Jetzt ist die Tabelle immer ganz zu sehen.
+- **Lernlandkarte:** Am Handy lagen die Sätze übereinander, jetzt stehen die Stufen untereinander. Hochkant und bei langen Wegen gibt es zwei oder mehr Reihen. „Das kommt noch“ ist besser lesbar.
+- **Aufgaben mit zwei richtigen oder falschen Angaben:** Öffnungszeiten („Samstag“ war auch geschlossen), Uhr („24:05“), „Was ist länger?“ (Tipp zu km), Rezept („Wie viele Orange“), „Ruf bei Herrn Blum an“.
+- **Texte:** glaubwürdige Preise, kein Praktikum in der Grundstufe, Paul ist 10; „Handschuhe beim Sägen“ ersetzt (Unfallgefahr an Maschinen).
+- **Größer:** Nummern der Absätze und Textsorten in Lesetexten; am Smartboard Uhr und Anlauttabelle; am Handy steht die Zeit unter der Uhr und das gewählte Werkzeug ist in der Leiste zu sehen.
+
+**Für die Lehrkräfte**
+
+- **Elterninfo:** „So können Sie zu Hause helfen“ hat zu jeder Stufe einen eigenen Vorschlag für zu Hause (`HOME_TIP`), vorher standen dort Vorschläge aus der Schule. Leere Punkte bei Hundertertafel, Zehnerpartner und Hören sind gefüllt.
+- **Lernstand und Berichte:** Das Übungsprotokoll zeigt auch Wortarten, Daten, Stellenwert und Ergänzen (vorher ohne Überschrift); Bündeln und Ergänzen zählen als Mathe. Klassenübersicht breiter, „bisher alles erreicht“, solange Stufen ungeprüft sind. Wochenübersicht stimmt auch nach der Zeitumstellung. ILEB-Texte ohne doppelte Satzzeichen, überall „BP GENT 2022“.
+- **Drucken und PDF:** Überschriften stehen nicht mehr allein am Seitenende, die Tabelle „Lesen“ passt auf das Blatt. Lösungen zu „Bilder und Schilder“ lesbar, „Beispiel“ steht nur einmal im Kasten.
+- **Nachtest:** prüft auch das Einmaleins (R7). „Nächste Stufe probieren“ gibt es bei jeder Stufe, die ein Test prüft.
+- **Sicherung:** Zusammenführen übernimmt auch Aufwärmen, Materialkiste und Fehlerzähler. Ältere Sicherungen werden beim Laden umgestellt.
+- **Speicher voll:** Nach etwa einem Schuljahr können die Protokolle einer Klasse den Speicher füllen. Die App kürzt dann zuerst die ältesten Zeilen langer Protokolle (mindestens 500 je Kind bleiben) und speichert weiter. Lernstand und Tests bleiben vollständig.
+
+**Tests:** neu `berichte`, `nachtest`, `ueberlappung`; `speicher_voll` und `themenwelt` erweitert.
+
 ## 0.54.0 – 22.12.2026
 
 **Üben in Blöcken (KC-F1)**, Stefan: „F1 A / bauen, und wenn alles passt direkt freigeben“ (22.12.2026, 20:55).

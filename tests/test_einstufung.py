@@ -12,8 +12,8 @@ def check(name, ok, info=''):
     print(('ok  ' if ok else 'ERR ') + f'[{name}] {info}')
     if not ok: ERR.append(name)
 
-JS = r"""(() => { const o = {}, ev = evalItem, rd = renderDiag; renderDiag = () => {}; let can = () => true, P = 1, script = null;
-  evalItem = it => ({ok: script && script.length ? script.shift() : Math.random() < (can(app.diag.key) ? P : DIAG_CHOICE(it) ? 1/3 : .05), given:'1', obs:[]});
+JS = r"""(() => { const o = {}, ev = evalItem, rd = renderDiag; renderDiag = () => {}; let can = () => true, P = 1, script = null, fest = false;   /* fest: „kann nicht“ heißt immer falsch, ohne Raten */
+  evalItem = it => ({ok: script && script.length ? script.shift() : Math.random() < (can(app.diag.key) ? P : fest ? 0 : DIAG_CHOICE(it) ? 1/3 : .05), given:'1', obs:[]});
   const kid = (m = {}) => { const id = newId('p-'); data.profiles.push({id, name:'Kind A', created:1, updated:1, world:'HS'}); data.current = id; for(const [k, v] of Object.entries(m)) setCell(id, k, v); return id; };
   const run = (subj, f, p = 1) => { can = f; P = p; diagStart(subj); const d = app.diag, keys = []; let g = 0; while(!d.done && g++ < 200){ if(keys.at(-1) !== d.key) keys.push(d.key); diagAnswer(false); } return keys; };
   try {
@@ -25,7 +25,7 @@ JS = r"""(() => { const o = {}, ev = evalItem, rd = renderDiag; renderDiag = () 
       kid(); diagStart(key[0] === 'L' || key[0] === 'P' ? 'L' : 'M2'); const x = app.diag; x.key = key; freshNew(); x.items = cellGen(itemsFor(key)); x.answers = []; x.idx = 0; script = [true, false, true, true, true];
       const ch = x.items.slice(0, 2).some(DIAG_CHOICE); if(!ch){ script = null; continue; } let n = 0; const items = x.items; while(x.key === key && x.items === items && n++ < 9) diagAnswer(false); const c = x.tested.at(-1); if(c?.key !== key || c.status !== 'erreicht' || c.sum !== '4 von 5 richtig') o.leer.push([key, c?.status, c?.sum]); script = null; }
     /* DS3 */
-    id = kid(); o.wKeys = run('W', key => key !== 'W|W5'); o.w5 = matrixOf(id)['W|W5']?.status + '/' + matrixOf(id)['W|W5']?.quelle; o.w6 = matrixOf(id)['W|W6']?.status; o.wzone = zoneCells(id, 'W'); o.wgap = zoneReport(id, 'W').gaps.length;
+    fest = true; id = kid(); o.wKeys = run('W', key => key !== 'W|W5'); fest = false; o.w5 = matrixOf(id)['W|W5']?.status + '/' + matrixOf(id)['W|W5']?.quelle; o.w6 = matrixOf(id)['W|W6']?.status; o.wzone = zoneCells(id, 'W'); o.wgap = zoneReport(id, 'W').gaps.length;
     id = kid(); o.uKeys = run('M2', key => key !== 'U|U5' && key[0] === 'U'); o.u5 = matrixOf(id)['U|U5']?.status + '/' + matrixOf(id)['U|U5']?.quelle; o.u6 = matrixOf(id)['U|U6']?.status;
     id = kid(); run('W', key => ['W|W1', 'W|W2'].includes(key)); o.w5ohne = matrixOf(id)['W|W5'] === undefined;
     /* DS4 */
