@@ -48,8 +48,8 @@ async def main():
               Object.assign(app.sheet, {topic, zr, n: 8, sol: false, sart: 'mix', pstufe: 1}); t += buildSheet().html.replace(/<[^>]+>/g, ' '); }
             out[w] = t; }
           return out; })()""")
-        nur = {'GS': ['Murmeln', 'Kekse', 'Brezel', 'Malkasten', 'Knete'], 'HS': ['Jugendhaus', 'Kinokarte', 'Kopfhörer', 'Fotos'],
-               'BSS': ['Werkstatt', 'Kantine', 'Kartons', 'Waschgang', 'Der Herd', 'Kaffee']}
+        nur = {'GS': ['Murmeln', 'Kekse', 'Malbuch', 'Lupe', 'Eisbecher'], 'HS': ['Jugendhaus', 'Gürtel', 'Kopfhörer', 'Fotos'],
+               'BSS': ['Werkstatt', 'Kantine', 'Kartons', 'Waschgang', 'Besen', 'Kaffee']}
         for w, t in r.items():
             eig = [x for x in nur[w] if x in t]
             fremd = [x for k, l in nur.items() if k != w for x in l if x in t]
