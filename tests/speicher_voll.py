@@ -72,6 +72,15 @@ async def main():
         await pg.evaluate("() => { Storage.prototype.setItem = window.__o; saveData(); }")
         check('anderer Fehler behoben: Leiste weg', await bar.count() == 0)
 
+        # lange Protokolle machen Platz (Komplettcheck 24.12.2026): Das Neue wird gespeichert, je Kind bleiben mindestens 500 Zeilen, der Lernstand bleibt
+        r = await pg.evaluate("() => { const z = data.profiles[0].id; for(let k = 0; k < 6; k++) data.log['alt' + k] = Array.from({length:3000}, (_, i) => ({ts:i + 1, mode:'read', lvl:'L8', task:'Plan „Busfahrplan“: Wann fährt der erste Bus am Bahnhof ab?', ok:true, tries:1})); setCell(z, 'R|R1', {status:'erreicht', quelle:'test'}); saveData(); return !!document.querySelector('.store-bar'); }")
+        await pg.evaluate(FILL)
+        await pg.evaluate("() => { data.profiles[0].name = 'Mia drei'; data.log.alt0.push({ts:99999, mode:'add', task:'7 + 5', ok:true, tries:1}); saveData(); }")
+        s = await pg.evaluate("(s => [s.profiles[0].name, s.log.alt0.length, s.log.alt0.at(-1).ts, Object.values(s.matrix[s.profiles[0].id]).length > 0, !!s.logCut, data.log.alt0.length === s.log.alt0.length])(JSON.parse(localStorage.getItem(DATA_KEY)))")
+        check('lange Protokolle: Neues gespeichert, Altes gekürzt', not r and s[0] == 'Mia drei' and 500 <= s[1] < 3001 and s[2] == 99999 and s[3] and s[4] and s[5] and await bar.count() == 0, str([r, *s]))
+        await pg.evaluate(FREE)
+        await pg.evaluate("() => { for(let k = 0; k < 6; k++) delete data.log['alt' + k]; data.profiles[0].name = 'Mia neu'; saveData(); }")
+
         # Neustart: Stand ist da
         await pg.reload(); await pg.wait_for_timeout(500)
         n = await pg.evaluate("data.profiles[0]?.name")

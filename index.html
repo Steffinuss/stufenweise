@@ -1181,6 +1181,7 @@ button.tb-jump{font-size:22px;font-weight:800;min-width:66px}
 .bz-psym{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-size:clamp(22px,2.6vw,31px);width:1.45em;height:1.45em;margin:0 .4em .12em 0;border-radius:50%;background:#2b3a55;color:#fff;flex:none}.bz-psym svg{width:80%;height:80%}.bz-psym svg [stroke]{stroke-width:3.6}.bz-rs{display:inline-flex;color:var(--ink)}.bz-rs svg{display:block}
 @media (max-width:560px){
   .rail{margin-right:170px;padding:6px 6px 0}
+  body.class-mode .rail{margin-right:76px}
   .top-tools .profile-chip{max-width:112px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   #modes button{min-width:64px;min-height:46px;font-size:14px}
   .subj{grid-template-columns:auto auto;grid-auto-flow:row}.subj button{min-width:0;min-height:30px;padding:3px 4px;font-size:11.5px}.rail .brand{width:64px;min-width:0}
@@ -2126,6 +2127,10 @@ function setSubject(subj){
 function railMore(){ const r = document.querySelector('.rail'); r.classList.toggle('more', r.scrollHeight - r.clientHeight - r.scrollTop > 8); }
 function railSee(){
   const r = document.querySelector('.rail'), b = r.querySelector('#modes [aria-pressed=true]:not([data-subj])'); if(!b && app.mode === 'home') r.scrollTop = 0; railMore();
+  if(b && r.scrollWidth > r.clientWidth + 4){   /* Handy: die Leiste liegt quer */
+    const q = r.getBoundingClientRect(), y = b.getBoundingClientRect(), k = q.width/r.offsetWidth || 1;
+    if(y.right > q.right - 8) r.scrollLeft += (y.right - q.right + 24)/k; else if(y.left < q.left + 8) r.scrollLeft -= (q.left - y.left + 24)/k;
+  }
   if(!b || r.scrollHeight <= r.clientHeight + 4) return;
   const R = r.getBoundingClientRect(), x = b.getBoundingClientRect(), k = R.height/r.offsetHeight || 1, top = R.top + ($('#btn-home')?.offsetHeight || 0)*k + 8, bot = R.bottom - 48*k;
   if(x.bottom > bot) r.scrollTop += (x.bottom - bot)/k; else if(x.top < top) r.scrollTop -= (top - x.top)/k; railMore();
@@ -4283,7 +4288,7 @@ function mergeStores(b, m, t){
   const out = mergeObj(rest(b), rest(m), rest(t), []);
   out.profiles = mergeProfiles(b?.profiles || [], m.profiles || [], t.profiles || []);
   const gone = (b?.profiles || []).map(p => p.id).filter(id => !out.profiles.some(p => p.id === id));
-  for(const id of gone) for(const k of ['log', 'skips', 'errs', 'kiste']) if(isObj(out[k])) delete out[k][id];   /* wie beim Löschen eines Kindes */
+  for(const id of gone) for(const k of ['log', 'skips', 'errs', 'kiste', 'matrix', 'mhist', 'warm']) if(isObj(out[k])) delete out[k][id];   /* wie beim Löschen eines Kindes */
   out.log ??= {};
   out.current = out.profiles.some(p => p.id === m.current) ? m.current : null;   /* Wer übt, entscheidet jedes Fenster selbst */
   return out;
@@ -4308,9 +4313,21 @@ const saveData = opt => { try {
   if(!data.profiles.length && !opt?.empty && cur){ let t = null; try { t = JSON.parse(cur); } catch {}
     if(t?.profiles?.length){ dataBase = null; adoptStore(cur); dataBase = cur; console.warn('Stufenweise: Stand ohne Kinder nicht gespeichert, gespeicherter Stand übernommen.'); return; } }
   const s = JSON.stringify(data);
-  try { localStorage.setItem(DATA_KEY, s); } catch(e){ storeFail(e); return; }
+  try { localStorage.setItem(DATA_KEY, s); } catch(e){ if(!isQuota(e) || !logCut()) storeFail(e); return; }
   dataBase = s; storeOk();
 } catch {} };
+/* Komplettcheck 24.12.2026: Nach etwa einem Schuljahr füllen die Übungsprotokolle einer Klasse den Speicher. Dann fallen die ältesten
+   Zeilen der langen Protokolle weg (je Kind bleiben mindestens die letzten 500) und das Neue wird gespeichert. Lernstand, Tests und
+   Einstufungen bleiben unberührt. Reicht auch das nicht, meldet sich die Leiste „Der Speicher ist voll“. */
+function logCut(){
+  for(const n of [2000, 1500, 1000, 700, 500]){
+    if(!Object.values(data.log || {}).some(l => l.length > n)) continue;
+    const log = Object.fromEntries(Object.entries(data.log).map(([id, l]) => [id, l.length > n ? l.slice(-n) : l])), s = JSON.stringify({...data, log, logCut: Date.now()});
+    try { localStorage.setItem(DATA_KEY, s); } catch { continue; }
+    data.log = log; data.logCut = JSON.parse(s).logCut; dataBase = s; storeOk(); return true;
+  }
+  return false;
+}
 /* Voller Speicher (Backlog O1, Stefan 26.11.2026): Schlägt das Schreiben fehl, arbeitet die App mit dem Stand im Arbeitsspeicher
    weiter. Bisher geschah das still, nach einem Neustart fehlte dann alles Neue. Jetzt erscheint oben eine Leiste für die Lehrkraft.
    „Jetzt sichern“ speichert den Stand aus dem Arbeitsspeicher, also auch das noch nicht Gespeicherte. Die Leiste verschwindet,
@@ -5552,7 +5569,7 @@ function renderStats(){
   if(statsId === 'class'){ statsReport = null; $('#stats-body').innerHTML = backupBox() + `<label class="row">Kind <select id="stats-who">${ids.map(([id, n]) => `<option value="${id}" ${id === statsId ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` + classHtml(); return; }
   const secs = statsSections(statsId), teacher = teacherSectionHtml(statsId);
   statsReport = teacher.rep;
-  $('#stats-body').innerHTML = backupBox() + `<label class="row">Kind <select id="stats-who">${ids.map(([id, n]) => `<option value="${id}" ${id === statsId ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` + teacher.html + (secs.length ? '<h3 class="stats-h">Übungsprotokoll</h3>' : '') +
+  $('#stats-body').innerHTML = backupBox() + `<label class="row">Kind <select id="stats-who">${ids.map(([id, n]) => `<option value="${id}" ${id === statsId ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}</select></label>` + teacher.html + (secs.length ? `<h3 class="stats-h">Übungsprotokoll</h3>${data.logCut ? `<p class="note">Der Speicher war voll. Deshalb sind seit dem ${new Date(data.logCut).toLocaleDateString('de-DE')} nur noch die neueren Aufgaben im Protokoll. Der Lernstand ist vollständig.</p>` : ''}` : '') +
     (secs.length ? secs.map(s => `<fieldset><legend>${s.title}</legend><ul class="stat-lines">${s.lines.map(l => `<li>${escHtml(l)}</li>`).join('')}</ul></fieldset>`).join('') : '<p class="note" style="margin:14px 0">Noch keine Aufgaben geprüft. Gezählt wird jede Aufgabe mit „Prüfen“ oder „Fertig“.</p>') +
     `<div class="row" style="margin-top:10px"><button id="stats-report" class="icon-btn primary">${icon('print')}<span style="display:inline">Bericht drucken</span></button><button id="stats-heft" class="icon-btn">${icon('print')}<span style="display:inline">Arbeitsheft zur Förderzone</span></button><button id="stats-copy" class="icon-btn">${icon('check')}<span style="display:inline">Als Text kopieren</span></button><button id="stats-del" class="icon-btn">${icon('trash')}<span style="display:inline">Daten löschen</span></button></div><textarea id="stats-text" readonly hidden></textarea>`;
   statsJump();
@@ -6267,7 +6284,7 @@ const TEXTS = [
   {w:["BSS"], text:"Kai und Dennis wohnen zusammen in einer WG. Heute kauft Kai ein. Er braucht Milch, Brot und Nudeln. Am Abend kocht Dennis.", qs:[["Wo wohnen Kai und Dennis?", ["in einer WG", "bei den Eltern", "im Hotel"]], ["Was braucht Kai?", ["Milch, Brot und Nudeln", "nur Milch", "Fisch und Reis"]], ["Wer kocht am Abend?", ["Dennis", "Kai", "die Mutter"]]]},
   {w:["BSS"], text:"Lisa fährt jeden Tag mit dem Bus zur Arbeit. Sie hat eine Monatskarte. Die Karte kostet 45 Euro. Am Monatsende kauft sie eine neue Karte.", qs:[["Womit fährt Lisa zur Arbeit?", ["mit dem Bus", "mit dem Zug", "mit dem Fahrrad"]], ["Was kostet die Monatskarte?", ["45 Euro", "4 Euro", "54 Euro"]], ["Wann kauft Lisa eine neue Karte?", ["am Monatsende", "jeden Tag", "jeden Montag"]]]},
   {w:["BSS"], text:"Murat ist krank und hat Fieber. Um 7 Uhr ruft er seinen Chef an. Er sagt: „Ich bin krank und komme heute nicht.“ Danach geht er zum Arzt.", qs:[["Was hat Murat?", ["Fieber", "einen Unfall", "Urlaub"]], ["Wen ruft Murat an?", ["seinen Chef", "seine Mutter", "den Busfahrer"]], ["Was macht Murat danach?", ["Er geht zum Arzt.", "Er geht zur Arbeit.", "Er geht einkaufen."]]]},
-  {w:["HS", "BSS"], text:"In der Werkstatt trägt Anna immer eine Schutzbrille. Beim Sägen trägt sie auch Handschuhe. Nach der Arbeit fegt sie den Boden mit dem Besen.", qs:[["Was trägt Anna immer?", ["eine Schutzbrille", "eine Mütze", "einen Helm"]], ["Was trägt Anna beim Sägen?", ["Handschuhe", "eine Schürze", "Stiefel"]], ["Womit fegt Anna den Boden?", ["mit dem Besen", "mit dem Lappen", "mit dem Staubsauger"]]]},
+  {w:["HS", "BSS"], text:"In der Werkstatt trägt Anna immer eine Schutzbrille. Beim Schleifen trägt sie auch eine Staubmaske. Nach der Arbeit fegt sie den Boden mit dem Besen.", qs:[["Was trägt Anna immer?", ["eine Schutzbrille", "eine Mütze", "einen Helm"]], ["Was trägt Anna beim Schleifen?", ["eine Staubmaske", "eine Schürze", "Stiefel"]], ["Womit fegt Anna den Boden?", ["mit dem Besen", "mit dem Lappen", "mit dem Staubsauger"]]]},
   {text:"Am Samstag ist Markt. Herr Kaya verkauft Obst und Gemüse. Ein Kilo Äpfel kostet 2 Euro. Frau Neumann kauft Äpfel und einen Salat.", qs:[["Wann ist Markt?", ["am Samstag", "am Montag", "jeden Tag"]], ["Was verkauft Herr Kaya?", ["Obst und Gemüse", "Brot und Kuchen", "Blumen"]], ["Was kauft Frau Neumann?", ["Äpfel und einen Salat", "nur Tomaten", "Bananen"]]]},
 ];
 /* Neue Kurztexte (Backlog J, Schritt 4; von Stefan durchgesehen und freigegeben am 26.11.2026). Format wie TEXTS: richtige Antwort zuerst. */
@@ -6427,6 +6444,7 @@ function docCinema(){
   return {title:'Kinoprogramm', html, qs};
 }
 
+const herrn = n => n.replace(/^Herr /, 'Herrn ');   /* „Ruf bei Herrn Blum an“ */
 const PLACES = [['Stadtbücherei', 'die Stadtbücherei'], ['Fahrradwerkstatt Speiche', 'die Fahrradwerkstatt'], ['Jugendhaus Mitte', 'das Jugendhaus', ['HS','BSS']], ['Kleiderkammer', 'die Kleiderkammer', ['HS','BSS']], ['Hallenbad Sonnental', 'das Hallenbad', ['GS']], ['Spielzeugladen Kunterbunt', 'der Spielzeugladen', ['GS']]];
 function docHours(){
   const [name, the] = pick(forWorld(PLACES.map(x => ({x, w:x[2]}))).map(o => o.x)), closed = rnd(0, 4); let half; do { half = rnd(0, 4); } while(half === closed);
@@ -6435,7 +6453,7 @@ function docHours(){
   const txt = i => iv[i].length ? iv[i].map(([a, b]) => `${tf(a)} – ${tf(b)} Uhr`).join('<br>') : 'geschlossen';
   const html = dcBox('Aushang', `${name} · Öffnungszeiten`, dcTable(null, WDAYS.map((d, i) => [d, txt(i)])), 'Samstag und Sonntag geschlossen.');
   const qs = [], others = i => WDAYS.filter((_, j) => j !== i);
-  qs.push(['info', `An welchem Wochentag ist ${the} geschlossen?`, opt3(WDAYS[closed], [...others(closed), 'Samstag'])]);
+  qs.push(['info', `An welchem Wochentag ist ${the} geschlossen?`, opt3(WDAYS[closed], others(closed))]);
   { const i = [0, 1, 2, 3, 4].find(j => j !== closed); qs.push(['info', `Wann macht ${the} am ${WDAYS[i]} morgens auf?`, opt3(`um ${tf(o1)} Uhr`, [`um ${tf(o2)} Uhr`, `um ${tf(c1)} Uhr`, `um ${tf(c2)} Uhr`])]); }
   { const yes = Math.random() < .5, i = yes ? [0, 1, 2, 3, 4].find(j => j !== closed && j !== half) : half, t = o2 + 60;
     qs.push(['schluss', `Du willst am ${WDAYS[i]} um ${tf(t)} Uhr hingehen. Ist ${the} dann offen?`, yes ? ['Ja, dann ist offen.', 'Nein, dann ist geschlossen.'] : ['Nein, dann ist geschlossen.', 'Ja, dann ist offen.']]); }
@@ -6451,11 +6469,11 @@ const JOBS = [
 ];
 function docJob(){
   const j = pick(JOBS), o = JOBS.filter(x => x !== j);
-  const html = dcBox('Aushang', `${j.job}!`, `<p><b>${j.who}</b> sucht Unterstützung – <b>${j.when}</b>.</p><p>Deine Aufgaben: ${j.tasks.join(', ')}.</p><p>${j.need}</p><p>Bezahlung: ${j.pay}.</p><p>Interesse? Ruf bei ${j.who2} an: ${j.tel}</p>`);
+  const html = dcBox('Aushang', `${j.job}!`, `<p><b>${j.who}</b> sucht Unterstützung – <b>${j.when}</b>.</p><p>Deine Aufgaben: ${j.tasks.join(', ')}.</p><p>${j.need}</p><p>Bezahlung: ${j.pay}.</p><p>Interesse? Ruf bei ${herrn(j.who2)} an: ${j.tel}</p>`);
   const qs = [];
   qs.push(['info', 'Wer sucht Hilfe?', opt3(j.who, o.map(x => x.who))]);
   qs.push(['info', 'Was gehört zu den Aufgaben?', opt3(pick(j.tasks), o.flatMap(x => x.tasks))]);
-  qs.push(['info', 'Wen sollst du anrufen?', opt3(j.who2, o.map(x => x.who2))]);
+  qs.push(['info', 'Wen sollst du anrufen?', opt3(herrn(j.who2), o.map(x => herrn(x.who2)))]);
   qs.push(['schluss', `${pick(['Tim', 'Selin', 'Marco', 'Julia'])} hat samstags nur nachmittags Zeit. Passt der Job?`, j.morning ? ['Nein, die Arbeit ist am Vormittag.', 'Ja, die Zeit passt genau.', 'Ja, man kann kommen, wann man will.'] : ['Ja, die Arbeit ist am Nachmittag.', 'Nein, die Arbeit ist am Vormittag.', 'Nein, die Arbeit ist in der Nacht.']]);
   return {title:j.job, html, qs};
 }
@@ -6470,7 +6488,7 @@ function docRecipe(){
   const r = pick(RECIPES), o = RECIPES.filter(x => x !== r);
   const html = dcBox('Rezept', `${r.t} (für ${r.p} Personen)`, `<div class="dc-rec"><div><b>Zutaten</b><ul>${r.ing.map(([a, n]) => `<li>${a} ${n}</li>`).join('')}</ul></div><div><b>So geht es</b><ol>${r.st.map(s => `<li>${s}</li>`).join('')}</ol></div></div>`);
   const qs = [];
-  { const [a, n] = pick(r.ing.filter(x => !/Prise/.test(x[0]))); qs.push(['info', `Wie viel${/^\d+$/.test(a) ? 'e' : ''} ${n} brauchst du?`, opt3(a, r.ing.map(x => x[0]), ['500 g', '3', '1 Liter'])]); }
+  { const [a, n] = pick(r.ing.filter(x => !/Prise/.test(x[0]))); qs.push(['info', /^(Äpfel|Bananen|Orange|Trauben|Zitrone|Eier|Nudeln|Paprika|Gurke)$/.test(n) ? `Wie viele ${n.replace(/^(Orange|Zitrone|Gurke)$/, '$1n')} brauchst du?` : `Wie viel ${n} brauchst du?`, opt3(a, r.ing.map(x => x[0]), ['500 g', '3', '1 Liter'])]); }
   { const k = rnd(1, 3); qs.push(['folge', `Was machst du direkt nach Schritt ${k}?`, opt3(r.st[k], [r.st[k - 1], r.st[k + 1]], r.st)]); }
   { const no = pick(o.flatMap(x => x.ing.map(i => i[1])).filter(n => !r.ing.some(i => i[1] === n))); qs.push(['schluss', 'Was brauchst du für dieses Rezept NICHT?', [no, ...shuffle(r.ing.map(i => i[1])).slice(0, 2)]]); }
   qs.push(['folge', 'Was ist der letzte Schritt?', opt3(r.st[4], r.st.slice(0, 4))]);
@@ -6486,7 +6504,7 @@ function docWeather(){
   qs.push(['info', 'An welchem Tag regnet es?', opt3(WDAYS[rain], others(rain))]);
   qs.push(['schluss', 'An welchem Tag ist es am wärmsten?', opt3(WDAYS[mx], others(mx))]);
   { const i = rnd(0, 4); qs.push(['info', `Wie warm wird es am ${WDAYS[i]}?`, opt3(`${temp[i]} Grad`, temp.filter((_, j) => j !== i).map(t => `${t} Grad`))]); }
-  { const [nm, pr] = pick([['Ben', 'er'], ['Lea', 'sie'], ['Kevin', 'er'], ['Aylin', 'sie']]); qs.push(['schluss', `${nm} geht am ${WDAYS[rain]} zu Fuß zum Praktikum. Was sollte ${pr} mitnehmen?`, ['einen Regenschirm', 'eine Sonnenbrille', 'eine Badehose']]); }
+  { const [nm, pr] = pick([['Ben', 'er'], ['Lea', 'sie'], ['Kevin', 'er'], ['Aylin', 'sie']]); qs.push(['schluss', `${nm} geht am ${WDAYS[rain]} zu Fuß ${W3('zur Schule', 'zum Praktikum')}. Was sollte ${pr} mitnehmen?`, ['einen Regenschirm', 'eine Sonnenbrille', 'eine Badehose']]); }
   return {title:'Wetter', html, qs};
 }
 
@@ -7267,7 +7285,7 @@ const WRITE = {
   W5: [() => wItem(wPick(MERK), {kern:true, check:'ci', prompt:'Schreibe das Wort richtig.'}), () => wItem(wPick(MERK), {check:'ci', prompt:'Schreibe das Wort richtig.'}), () => wItem(wPick(MERK), {check:'ci', prompt:'Schreibe das Wort richtig.'})],
   W6: [() => wItem(wPick(W_POOLS.W6()), {kern:true, check:'exact', prompt:'Schreibe das Wort richtig – denk an den großen Anfangsbuchstaben.', label:'Nomen groß schreiben'}),
        () => { const n = fresh(FACTS.map(f => f[0])), t = FACTS.find(f => f[0] === n)[1]; const s = [cap(art(n)), n, 'ist', ...(t + '.').split(' ')]; return {type:'sent', icon: n, words: s, tiles: shuffle(s.map((_, i) => i)), prompt:'Lege den Satz zum Bild.', label:`Satz legen: ${s.join(' ')}`}; },
-       () => { const w2 = fresh(['Hose','Lampe','Gabel','Tasse','Jacke','Mütze','Blume','Kerze','Kiste','Leiter','Schere','Pizza','Banane','Tomate']); const right = `Die ${w2} ist neu.`; return mkChoice({layout:'col', icon: w2, prompt:'Welcher Satz ist richtig geschrieben?', label:`richtig geschriebener Satz (${w2})`}, [right, `die ${w2} ist neu.`, `Die ${w2.toLowerCase()} ist neu.`, `Die ${w2} Ist neu`].map(t => ({h:`<span class="rd-word" style="font-size:26px">${escHtml(t)}</span>`, a:t})), 0); }]
+       () => { const w2 = fresh(['Hose','Lampe','Gabel','Tasse','Jacke','Mütze','Blume','Kerze','Kiste','Leiter','Schere','Pizza','Banane','Tomate']); const adj = {Pizza:'lecker', Banane:'lecker', Tomate:'lecker', Blume:'schön', Kerze:'schön'}[w2] || 'neu', right = `Die ${w2} ist ${adj}.`; return mkChoice({layout:'col', icon: w2, prompt:'Welcher Satz ist richtig geschrieben?', label:`richtig geschriebener Satz (${w2})`}, [right, `die ${w2} ist ${adj}.`, `Die ${w2.toLowerCase()} ist ${adj}.`, `Die ${w2} Ist ${adj}`].map(t => ({h:`<span class="rd-word" style="font-size:26px">${escHtml(t)}</span>`, a:t})), 0); }]
 };
 /* Nur beim Üben (nicht im Test): W4 Silbenkarten legen als Zwischenschritt (Backlog I, D2) */
 function sylCardItem(){
@@ -13168,7 +13186,7 @@ const TXW = {
     {w:['GS'], t:'Postkarte an Oma', sit:'Du bist mit deiner Familie im Urlaub am Meer. Schreibe Oma eine Postkarte.', reg:'i',
      s:['Liebe Oma,', 'wir sind am Meer.', 'Es ist warm.', 'Wir baden jeden Tag.', 'Deine Nele'], f:['Liebe …,', 'wir sind …', 'Es ist …', 'Wir … jeden Tag.', 'Deine …'], gap:['Meer', 'warm', 'baden'], plan:['Wo bist du?', 'Wie ist das Wetter?', 'Was machst du?']},
     {w:['GS', 'HS'], t:'Brief an eine Brieffreundin', sit:'Eure Klasse schreibt Briefe an eine Klasse in einer anderen Stadt. Schreibe an deine Brieffreundin Sofia.', reg:'i',
-     s:['Liebe Sofia,', 'ich heiße Paul und bin 9 Jahre alt.', 'Ich spiele gern Fußball.', 'Was machst du gern?', 'Dein Paul'], f:['Liebe …,', 'ich heiße … und bin … alt.', 'Ich spiele gern …', 'Was …?', 'Dein …'], gap:['Paul', 'Fußball'], plan:['Wer bist du?', 'Was machst du gern?', 'Was möchtest du wissen?']},
+     s:['Liebe Sofia,', 'ich heiße Paul und bin 10 Jahre alt.', 'Ich spiele gern Fußball.', 'Was machst du gern?', 'Dein Paul'], f:['Liebe …,', 'ich heiße … und bin … alt.', 'Ich spiele gern …', 'Was …?', 'Dein …'], gap:['Paul', 'Fußball'], plan:['Wer bist du?', 'Was machst du gern?', 'Was möchtest du wissen?']},
     {w:['HS', 'BSS'], kind:'form', t:'Formular: Anmeldung im Sportverein', sit:'Jana meldet sich im Sportverein an. Lies, was Jana über sich erzählt. Fülle das Formular für sie aus.',
      info:'Ich heiße Jana Becker und wohne in der Lindenstraße 12 in 89077 Ulm. Ich bin am 4. Mai 2012 geboren. Ich möchte Volleyball spielen. Meine Mutter heißt Petra Becker, ihre Handynummer ist 0170 000 45 67.',
      fields:[['Name', 'Becker'], ['Vorname', 'Jana'], ['Straße und Hausnummer', 'Lindenstraße 12'], ['Postleitzahl und Ort', '89077 Ulm'], ['Geburtsdatum', '04.05.2012'], ['Sportart', 'Volleyball'], ['Telefon der Eltern', '0170 000 45 67']]},
@@ -13187,7 +13205,7 @@ const TXW = {
     {w:['HS', 'BSS'], t:'Mein Ferienbericht', sit:'Die Ferien sind vorbei. Schreibe einen Bericht über deine Ferien.', s:['In den Ferien war ich bei Oma und Opa.', 'Sie wohnen auf einem Bauernhof.', 'Ich habe die Hühner gefüttert.', 'Die Ferien waren schön.'], f:['In den Ferien war ich …', 'Sie wohnen …', 'Ich habe …', 'Die Ferien waren …'], gap:['Bauernhof', 'Hühner'], plan:['Wo warst du?', 'Was hast du gemacht?', 'Wie war es?']},
     {w:['HS', 'BSS'], t:'Reisebericht: Klassenfahrt nach Konstanz', sit:'Eure Klasse war auf Klassenfahrt. Schreibe einen Reisebericht für die Schulhomepage.', s:['Im Juni war die Klasse 8 in Konstanz.', 'Wir sind mit dem Zug gefahren.', 'Wir haben eine Schifffahrt gemacht.', 'Die Fahrt war toll.'], f:['Im … war …', 'Wir sind mit … gefahren.', 'Wir haben …', 'Die Fahrt war …'], gap:['Zug', 'Schifffahrt'], plan:['Wann und wohin?', 'Wie seid ihr gefahren?', 'Was habt ihr gemacht?', 'Wie war es?']},
     {w:['BSS'], t:'Tagesbericht im Praktikum', sit:'Im Praktikum schreibst du jeden Tag einen kurzen Tagesbericht. Schreibe über einen Arbeitstag.', s:['Am Montag habe ich um 7 Uhr angefangen.', 'Zuerst habe ich Pflanzen gegossen.', 'Danach habe ich Blumen umgetopft.', 'Der Tag hat mir Spaß gemacht.'], f:['Am … habe ich um … angefangen.', 'Zuerst habe ich …', 'Danach habe ich …', 'Der Tag hat …'], gap:['7 Uhr', 'gegossen'], plan:['Wann hast du angefangen?', 'Was hast du gemacht?', 'Wie war der Tag?']},
-    {w:['BSS'], t:'Bericht: Ein Unfall in der Werkstatt', sit:'In der Schulwerkstatt hat sich jemand verletzt. Schreibe einen sachlichen Bericht. Ein Bericht beantwortet die W-Fragen.', s:['Am Donnerstag war ich in der Werkstatt.', 'Leon hat sich mit der Säge geschnitten.', 'Herr Maier hat den Finger verbunden.', 'Jetzt tragen alle Handschuhe.'], f:['Am … war ich …', 'Leon hat sich mit … geschnitten.', 'Herr Maier hat den Finger …', 'Jetzt …'], gap:['Säge', 'Handschuhe'], plan:['Wann? Wo?', 'Wer?', 'Was ist passiert?', 'Was wurde getan?']}
+    {w:['BSS'], t:'Bericht: Ein Unfall in der Werkstatt', sit:'In der Schulwerkstatt hat sich jemand verletzt. Schreibe einen sachlichen Bericht. Ein Bericht beantwortet die W-Fragen.', s:['Am Donnerstag war ich in der Werkstatt.', 'Leon hat sich mit der Säge geschnitten.', 'Herr Maier hat den Finger verbunden.', 'Jetzt spannen wir das Holz immer fest.'], f:['Am … war ich …', 'Leon hat sich mit … geschnitten.', 'Herr Maier hat den Finger …', 'Jetzt …'], gap:['Säge', 'Holz'], plan:['Wann? Wo?', 'Wer?', 'Was ist passiert?', 'Was wurde getan?']}
   ],
   W10: [
     {w:['GS'], kind:'form', t:'Steckbrief: Das bin ich', sit:'Lies, was Ella über sich erzählt. Fülle den Steckbrief für Ella aus.', info:'Ich heiße Ella und bin 8 Jahre alt. Ich gehe in die Klasse 2b. In meiner Freizeit male ich gern. Am liebsten esse ich Nudeln. Ich kann gut schnell rennen.',
@@ -15442,14 +15460,15 @@ function buildReport(pid, kind){
 app.report = {pid:null, kind:'teacher'};
 /* Wochenübersicht: Was wurde an den letzten 7 Tagen geübt, wie lange, wie sicher? Für ILEB-Gespräch und Elterngespräch. */
 function weekReportHtml(pid, head){
-  const DAY = 864e5, end = new Date(); end.setHours(24, 0, 0, 0);
-  const start = end.getTime() - 7*DAY, L = (data.log[pid] || []).filter(e => e.ts >= start && MODE_NAMES[e.mode] && !['diag', 'screen', 'warm'].includes(e.mode));
+  /* Kalendertage statt 24 Stunden: am Wochenende der Zeitumstellung stimmen sonst die Tage nicht */
+  const day0 = n => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); };
+  const start = day0(-6), L = (data.log[pid] || []).filter(e => e.ts >= start && MODE_NAMES[e.mode] && !['diag', 'screen', 'warm'].includes(e.mode));
   const SK = (data.skips?.[pid] || []).filter(e => e.ts >= start);
   const pct = es => es.length ? Math.round(100*es.filter(e => e.ok).length/es.length) : 0;
   /* Übungszeit: Abstände zwischen zwei Aufgaben unter 5 Minuten zählen, plus 30 Sekunden für die erste */
   const dur = new Map(); L.forEach((e, i) => { const d = i ? e.ts - L[i - 1].ts : 3e4; dur.set(e, d >= 0 && d < 3e5 ? d : 3e4); });
   const mins = es => Math.round(es.reduce((t, e) => t + dur.get(e), 0)/6e4);
-  const days = Array.from({length:7}, (_, i) => { const d0 = start + i*DAY, es = L.filter(e => e.ts >= d0 && e.ts < d0 + DAY); return {d: new Date(d0), es, sk: SK.filter(e => e.ts >= d0 && e.ts < d0 + DAY).length}; });
+  const days = Array.from({length:7}, (_, i) => { const d0 = day0(i - 6), d1 = day0(i - 5), es = L.filter(e => e.ts >= d0 && e.ts < d1); return {d: new Date(d0), es, sk: SK.filter(e => e.ts >= d0 && e.ts < d1).length}; });
   const maxN = Math.max(1, ...days.map(d => d.es.length));
   const byMode = {}; for(const e of L) (byMode[e.mode] ??= []).push(e);
   const skBy = {}; for(const e of SK) skBy[e.mode] = (skBy[e.mode] || 0) + 1;
